@@ -76,6 +76,53 @@ val AddPageSymbol: ImageVector by lazy {
     )
 }
 
+/** "image" (outlined), for the wallpaper. */
+val WallpaperSymbol: ImageVector by lazy {
+    symbol(
+        "Wallpaper",
+        "M19,5v14H5V5h14m0,-2H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2z" +
+            "M14.14,11.86l-3,3.87L9,13.14 6,17h12l-3.86,-5.14z",
+    )
+}
+
+/** "category" (outlined): triangle, circle and square, for icon shapes. */
+val ShapesSymbol: ImageVector by lazy {
+    symbol(
+        "Shapes",
+        "M12,2l-5.5,9h11L12,2zM12,5.84L13.93,9h-3.87L12,5.84z" +
+            "M17.5,13c-2.49,0 -4.5,2.01 -4.5,4.5s2.01,4.5 4.5,4.5 4.5,-2.01 4.5,-4.5 -2.01,-4.5 -4.5,-4.5z" +
+            "M17.5,20c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z" +
+            "M3,21.5h8v-8H3v8zM5,15.5h4v4H5v-4z",
+    )
+}
+
+/** A phone outline with a bar at the bottom, for the dock. */
+val DockSymbol: ImageVector by lazy {
+    symbol(
+        "Dock",
+        "M17,1H7C5.9,1 5,1.9 5,3v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3C19,1.9 18.1,1 17,1z" +
+            "M17,21H7V3h10V21zM8.5,17h7v2h-7z",
+    )
+}
+
+/** "folder" (outlined). */
+val FolderSymbol: ImageVector by lazy {
+    symbol(
+        "Folder",
+        "M9.17,6l2,2H20v10H4V6h5.17M10,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16" +
+            "c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z",
+    )
+}
+
+/** "apps": a grid of nine squares, for the app drawer. */
+val DrawerSymbol: ImageVector by lazy {
+    symbol(
+        "Drawer",
+        "M4,8h4V4H4v4zM10,20h4v-4h-4v4zM4,20h4v-4H4v4zM4,14h4v-4H4v4zM10,14h4v-4h-4v4z" +
+            "M16,4v4h4V4h-4zM10,8h4V4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z",
+    )
+}
+
 /** "replay": round arrow turning backwards, for resetting settings (like Smart Launcher). */
 val ResetSymbol: ImageVector by lazy {
     symbol(

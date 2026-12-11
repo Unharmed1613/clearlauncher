@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInWindow
@@ -104,13 +105,14 @@ fun LauncherScreen(
             ui.openFolderId != null -> ui.openFolderId = null
             ui.secretOpen -> ui.lockSecret()
             drawer.progress > 0f -> drawer.close()
+            ui.agenda.progress > 0f -> ui.agenda.close()
         }
     }
 
     LaunchedEffect(homeEvents) {
         homeEvents.collect { alreadyOnHome ->
             val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen ||
-                ui.resizingWidgetId != null || drawer.progress > 0f
+                ui.resizingWidgetId != null || drawer.progress > 0f || ui.agenda.progress > 0f
             ui.closeAll()
             if (alreadyOnHome && !somethingOpen && pager.currentPage != 0) pager.animateScrollToPage(0)
         }
@@ -162,12 +164,19 @@ fun LauncherScreen(
     ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val heightPx = constraints.maxHeight.toFloat()
+        val widthPx = constraints.maxWidth.toFloat()
+        val agendaEnabled by model.agenda.pageEnabled.collectAsState()
+        val agendaScroll = rememberAgendaScroll(ui, pager, widthPx, agendaEnabled)
 
         // Homescreen: pages, indicator and dock; swipe up opens the drawer.
         Column(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = 1f - drawer.progress }
+                .graphicsLayer {
+                    alpha = 1f - drawer.progress
+                    // The agenda page pushes the homescreen out to the right.
+                    translationX = ui.agenda.progress * widthPx
+                }
                 .pointerInput(Unit) {
                     val tracker = VelocityTracker()
                     detectVerticalDragGestures(
@@ -201,6 +210,7 @@ fun LauncherScreen(
                     .weight(layout.rows.toFloat())
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
+                    .nestedScroll(agendaScroll)
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() },
             ) { page ->
                 HomePage(page, layout, ui, drag)
@@ -215,6 +225,8 @@ fun LauncherScreen(
             }
         }
 
+        if (agendaEnabled) AgendaPage(ui.agenda, widthPx)
+
         if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
         DropPreview(ui, drag, layout)
 
@@ -225,7 +237,7 @@ fun LauncherScreen(
                 ?: run { ui.openFolderId = null }
         }
 
-        DragShadow(ui, HomeIconSize * (layout.appearance.home.sizePercent / 100f))
+        DragShadow(ui, IconSize * (layout.appearance.home.sizePercent / 100f))
 
         ui.menu?.let { ItemMenu(it, ui, actions, drag) }
 
@@ -271,7 +283,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
         val style = layout.appearance.home
-        val iconSize = fittedIconSize(style, cellW, cellH, HomeIconSize)
+        val iconSize = fittedIconSize(style, cellW, cellH)
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {

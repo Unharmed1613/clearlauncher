@@ -96,9 +96,45 @@ class DrawerState(private val scope: CoroutineScope) {
     }
 }
 
+/** The agenda page left of the homescreen: 0 = hidden, 1 = fully shown. */
+class AgendaPanelState(private val scope: CoroutineScope) {
+    var progress by mutableFloatStateOf(0f)
+        private set
+    private var job: Job? = null
+
+    fun dragBy(fraction: Float) {
+        job?.cancel()
+        progress = (progress + fraction).coerceIn(0f, 1f)
+    }
+
+    /** [velocityX] in px/s, positive when the finger moves right (towards the agenda). */
+    fun settle(velocityX: Float) {
+        val target = when {
+            velocityX > 800f -> 1f
+            velocityX < -800f -> 0f
+            progress > 0.4f -> 1f
+            else -> 0f
+        }
+        animateTo(target)
+    }
+
+    fun open() = animateTo(1f)
+    fun close() = animateTo(0f)
+
+    private fun animateTo(target: Float) {
+        job?.cancel()
+        job = scope.launch {
+            animate(progress, target, animationSpec = spring(dampingRatio = 1f, stiffness = 500f)) { value, _ ->
+                progress = value
+            }
+        }
+    }
+}
+
 /** UI state of the launcher activity (not persisted). */
 class LauncherUiState(scope: CoroutineScope) {
     val drawer = DrawerState(scope)
+    val agenda = AgendaPanelState(scope)
     var openFolderId by mutableStateOf<Long?>(null)
     /** Window bounds of the folder icon that was tapped; the folder bubble points at it. */
     var openFolderAnchor by mutableStateOf<Rect?>(null)
@@ -143,6 +179,7 @@ class LauncherUiState(scope: CoroutineScope) {
         widgetPickerOpen = false
         openFolderId = null
         drawer.close()
+        agenda.close()
     }
 }
 

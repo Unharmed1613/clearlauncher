@@ -153,9 +153,14 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         if (!start(forApp)) start(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
-    /** Opens clearlauncher's settings, on [screen] (SettingsActivity.SCREEN_…) if given. */
+    /**
+     * Opens clearlauncher's settings, on [screen] (SettingsActivity.SCREEN_…) if given, always
+     * fresh: settings left with the home button keep their task, and starting into that task
+     * would only bring it back on its last page, without the wanted [screen].
+     */
     fun openSettings(screen: String? = null) {
         val intent = Intent(context, eu.clearlauncher.app.settings.SettingsActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         if (screen != null) intent.putExtra(eu.clearlauncher.app.settings.SettingsActivity.EXTRA_SCREEN, screen)
         start(intent)
     }

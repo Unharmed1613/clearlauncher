@@ -7,6 +7,13 @@ const val MAX_GRID = 8
 const val MIN_ICON_PERCENT = 50
 const val MAX_ICON_PERCENT = 150
 
+/**
+ * Default icon size on the homescreen (and so in the dock, which follows it): 105 %, a little
+ * larger than the 100 % everywhere else. Without labels and with tall rows, icons of the
+ * drawer's size look small on the wallpaper.
+ */
+const val DEFAULT_HOME_ICON_PERCENT = 105
+
 /** Form of app icons and folder previews: one for homescreen, dock and folders, one for the drawer. */
 @Serializable
 enum class IconShape(val label: String) {
@@ -101,7 +108,7 @@ data class Appearance(
     val icons: GlobalIcons = GlobalIcons(),
     val iconShape: IconShape = IconShape.System,
     /** Default without labels, like Timo's Smart Launcher homescreen. */
-    val home: IconStyle = IconStyle(labels = false),
+    val home: IconStyle = IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = false),
     /** The dock has its own label switch. */
     val dockLabels: Boolean = false,
     val pageIndicator: Boolean = false,

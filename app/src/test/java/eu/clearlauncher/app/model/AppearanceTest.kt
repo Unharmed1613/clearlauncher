@@ -22,7 +22,10 @@ class AppearanceTest {
         assertFalse(layout.appearance.home.labels)
         assertFalse(layout.appearance.dockLabels)
         assertFalse(layout.appearance.pageIndicator)
-        assertEquals(100, layout.appearance.home.sizePercent)
+        // The homescreen starts a little larger than everything else.
+        assertEquals(105, layout.appearance.home.sizePercent)
+        assertEquals(100, layout.appearance.icons.sizePercent)
+        assertEquals(100, layout.appearance.drawer.icons.sizePercent)
     }
 
     @Test

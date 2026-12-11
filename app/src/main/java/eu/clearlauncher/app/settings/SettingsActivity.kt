@@ -1,8 +1,32 @@
 package eu.clearlauncher.app.settings
 
+import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.core.graphics.drawable.toBitmap
+import eu.clearlauncher.app.ui.DockSymbol
+import eu.clearlauncher.app.ui.DrawerSymbol
+import eu.clearlauncher.app.ui.FolderSymbol
+import eu.clearlauncher.app.ui.ShapesSymbol
+import eu.clearlauncher.app.ui.WallpaperSymbol
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -55,7 +79,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -74,6 +97,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,6 +141,7 @@ import eu.clearlauncher.app.ui.AppIconImage
 import eu.clearlauncher.app.ui.DrawerPreview
 import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
+import eu.clearlauncher.app.ui.IconsPreview
 import eu.clearlauncher.app.ui.LocalPreviewWallpaper
 import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.rememberWallpaper
@@ -129,12 +154,29 @@ private enum class Screen(val title: String) {
     Main("Einstellungen"),
     Wallpaper("Hintergrund"),
     Look("Darstellung"),
+    Agenda("Agenda"),
     HiddenApps("Apps ausblenden"),
     SecretApps("Apps verstecken"),
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
-private enum class Area(val tab: String) { Icons("Icons"), Home("Home"), Dock("Dock"), Folder("Ordner"), Drawer("Drawer") }
+private enum class Area(val tab: String, val accent: Accent) {
+    Icons("Icons", Accent.Orange),
+    Home("Home", Accent.Blue),
+    Dock("Dock", Accent.Cyan),
+    Folder("Ordner", Accent.Yellow),
+    Drawer("Drawer", Accent.Purple);
+
+    /** The same symbol as the area's entry on the main page. */
+    val symbol: ImageVector
+        get() = when (this) {
+            Icons -> ShapesSymbol
+            Home -> androidx.compose.material.icons.Icons.Outlined.Home
+            Dock -> DockSymbol
+            Folder -> FolderSymbol
+            Drawer -> DrawerSymbol
+        }
+}
 
 /**
  * clearlauncher's settings. "Homescreen" and "App-Drawer" open one page with a live
@@ -145,6 +187,7 @@ class SettingsActivity : ComponentActivity() {
         /** Intent extra naming the page to open, e.g. [SCREEN_WALLPAPER]. */
         const val EXTRA_SCREEN = "screen"
         const val SCREEN_WALLPAPER = "wallpaper"
+        const val SCREEN_AGENDA = "agenda"
         private const val STATE_SCREEN = "state_screen"
         private const val STATE_DIRECT = "state_direct"
     }
@@ -169,6 +212,9 @@ class SettingsActivity : ComponentActivity() {
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
             screen = Screen.Wallpaper
             openedDirectly = true
+        } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_AGENDA) {
+            screen = Screen.Agenda
+            openedDirectly = true
         }
         setContent {
             val context = LocalContext.current
@@ -188,6 +234,7 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         Screen.Look -> LookScreen()
+                        Screen.Agenda -> ListScreen(Screen.Agenda) { AgendaSettings(it, resumed) }
                         Screen.HiddenApps -> ListScreen(Screen.HiddenApps) { HiddenAppsSettings(it) }
                         Screen.SecretApps -> ListScreen(Screen.SecretApps) { SecretAppsSettings(it) }
                     }
@@ -208,6 +255,7 @@ class SettingsActivity : ComponentActivity() {
                 else -> Screen.Main
             }
             Screen.Look -> Screen.Main
+            Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
         }
     }
@@ -242,48 +290,131 @@ class SettingsActivity : ComponentActivity() {
     private fun updateAppearance(change: (Appearance) -> Appearance) =
         model.store.update { it.copy(appearance = change(it.appearance)) }
 
+    /**
+     * Large title that shrinks into the bar on scrolling, like Smart Launcher's settings:
+     * the main page shows the app's icon beside it, the other pages a back arrow above it.
+     */
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun ListScreen(screen: Screen, content: @Composable (PaddingValues) -> Unit) {
+        val colors = MaterialTheme.colorScheme
+        val barColors = TopAppBarDefaults.topAppBarColors(
+            containerColor = colors.surface,
+            scrolledContainerColor = colors.surfaceContainer,
+        )
+        // The main page has no back arrow: one row with the big title right below the status bar.
+        val main = screen == Screen.Main
+        val scroll = if (main) TopAppBarDefaults.pinnedScrollBehavior() else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
         Scaffold(
+            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
             topBar = {
-                TopAppBar(
-                    title = { Text(screen.title) },
-                    navigationIcon = {
-                        IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
-                    },
-                )
+                if (main) {
+                    TopAppBar(
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppLogo()
+                                Spacer(Modifier.width(16.dp))
+                                Text(screen.title, maxLines = 1, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                            }
+                        },
+                        colors = barColors,
+                        expandedHeight = 88.dp,
+                        scrollBehavior = scroll,
+                    )
+                } else {
+                    LargeTopAppBar(
+                        title = { Text(screen.title, maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                        navigationIcon = {
+                            IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                        },
+                        colors = barColors,
+                        expandedHeight = 128.dp,
+                        scrollBehavior = scroll,
+                    )
+                }
             },
             content = content,
         )
     }
 
     @Composable
+    private fun AppLogo() {
+        val logo = remember {
+            packageManager.getApplicationIcon(packageName).toBitmap(144, 144).asImageBitmap()
+        }
+        Image(logo, contentDescription = null, modifier = Modifier.size(36.dp))
+    }
+
+    @Composable
     private fun MainSettings(padding: PaddingValues) {
         val layout by model.store.layout.collectAsState()
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            NavigationRow("Hintergrund", "Vorschläge von Unsplash, eigene Fotos") { screen = Screen.Wallpaper }
-            SectionHeader("Aussehen")
-            NavigationRow("Icons", iconsSummary(layout)) {
+        val isDefault = remember(resumed) {
+            getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
+        }
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            if (!isDefault) {
+                DefaultLauncherCard {
+                    try {
+                        startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        Log.w("SettingsActivity", "No home settings", e)
+                    }
+                }
+            }
+            NavigationRow("Hintergrund", "Vorschläge von Unsplash, eigene Fotos", WallpaperSymbol, Accent.Green) {
+                screen = Screen.Wallpaper
+            }
+            NavigationRow("Icons", iconsSummary(layout), ShapesSymbol, Accent.Orange) {
                 area = Area.Icons
                 screen = Screen.Look
             }
-            NavigationRow("Homescreen", homeSummary(layout)) {
+            NavigationRow("Homescreen", homeSummary(layout), Icons.Outlined.Home, Accent.Blue) {
                 area = Area.Home
                 screen = Screen.Look
             }
-            NavigationRow("Dock", dockSummary(layout)) {
+            NavigationRow("Dock", dockSummary(layout), DockSymbol, Accent.Cyan) {
                 area = Area.Dock
                 screen = Screen.Look
             }
-            NavigationRow("Ordner", folderSummary(layout)) {
+            NavigationRow("Ordner", folderSummary(layout), FolderSymbol, Accent.Yellow) {
                 area = Area.Folder
                 screen = Screen.Look
             }
-            NavigationRow("App-Drawer", drawerSummary(layout)) {
+            NavigationRow("App-Drawer", drawerSummary(layout), DrawerSymbol, Accent.Purple) {
                 area = Area.Drawer
                 screen = Screen.Look
             }
+            NavigationRow("Agenda", "Termine und Aufgaben links vom Homescreen", Icons.Outlined.DateRange, Accent.Red) {
+                screen = Screen.Agenda
+            }
+            SectionDivider()
+            SectionHeader("Über")
+            InfoRow("Version", BuildConfig.VERSION_NAME, Icons.Outlined.Info)
+        }
+    }
+
+    /** Shown while another launcher is the default; opens the system's choice of home app. */
+    @Composable
+    private fun DefaultLauncherCard(onClick: () -> Unit) {
+        val colors = MaterialTheme.colorScheme
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surfaceContainerHigh)
+                .clickable(onClick = onClick)
+                .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "clearlauncher als Standard-Launcher festlegen",
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.onSurface)
         }
     }
 
@@ -353,40 +484,45 @@ class SettingsActivity : ComponentActivity() {
         }
         val wallpaper = rememberWallpaper(resumed)
         val wallpaperAccess = remember(resumed) { hasWallpaperAccess() }
-        Column(Modifier.fillMaxSize()) {
-            Column(
+        // Laid out like Smart Launcher's "Allgemeine Darstellung": back and reset on top, the big
+        // title below, the preview as a rounded card, then the area tabs and the settings.
+        // Padding by value, not statusBarsPadding(): that would use up the insets, and the
+        // previews lay out a whole screen below the status bar themselves.
+        val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        Column(Modifier.fillMaxSize().background(colors.surface).padding(top = statusBar)) {
+            Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = colors.onSurface) }
+                Spacer(Modifier.weight(1f))
+                FilledTonalIconButton(
+                    onClick = { confirmLookReset = true },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.padding(end = 8.dp).size(48.dp),
+                ) { Icon(ResetSymbol, "Aussehen zurücksetzen") }
+            }
+            Text(
+                Screen.Look.title,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
+            )
+            Box(
                 Modifier
                     .fillMaxWidth()
-                    // The preview takes a third of the screen, the settings the other two.
+                    // The preview takes a third of the room below the title, the settings the rest.
                     .weight(1f)
-                    // With the wallpaper inside the frame, the real one around it is dimmed.
-                    .background(if (wallpaper != null) Color.Black.copy(alpha = 0.6f) else Color.Transparent)
-                    .statusBarsPadding(),
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(colors.surfaceContainerHigh),
             ) {
-                Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = ::back) {
-                        Box(
-                            Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.3f)),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = Color.White) }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(Screen.Look.title, style = OnWallpaperTitle, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { confirmLookReset = true }) {
-                        Box(
-                            Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.3f)),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(ResetSymbol, "Aussehen zurücksetzen", tint = Color.White) }
-                    }
-                }
-                val previewModifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp)
+                val previewModifier = Modifier.fillMaxSize()
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
                     when (area) {
-                        // Shows the homescreen as it looks once the global values are applied.
-                        Area.Icons -> HomePreview(layout.copy(appearance = layout.appearance.withGlobalIcons()), previewModifier)
+                        // A grid of apps with the global values, so icons show even under widgets.
+                        Area.Icons -> IconsPreview(layout, previewModifier)
                         Area.Home -> HomePreview(layout, previewModifier)
-                        // The dock's settings zoom in on the lower half of the screen.
-                        Area.Dock -> HomePreview(layout, previewModifier, focus = 0.5f..1f)
+                        // The dock's settings show the bottom of the screen.
+                        Area.Dock -> HomePreview(layout, previewModifier, bottom = true)
                         Area.Folder -> FolderSettingsPreview(layout, previewModifier)
                         Area.Drawer -> DrawerPreview(layout, previewModifier)
                     }
@@ -397,33 +533,17 @@ class SettingsActivity : ComponentActivity() {
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
+                            .align(Alignment.BottomCenter)
                             .padding(bottom = 12.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.Black.copy(alpha = 0.35f))
+                            .background(Color.Black.copy(alpha = 0.45f))
                             .clickable { requestWallpaperAccess() }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
             }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(2f)
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(colors.surface),
-            ) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
-                    Area.entries.forEachIndexed { i, entry ->
-                        SegmentedButton(
-                            selected = area == entry,
-                            onClick = { area = entry },
-                            shape = SegmentedButtonDefaults.itemShape(i, Area.entries.size),
-                            // No check mark: four areas need the room for their names.
-                            icon = {},
-                        ) { Text(entry.tab, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium) }
-                    }
-                }
+            Column(Modifier.fillMaxWidth().weight(2f)) {
+                AreaTabs()
                 Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                     when (area) {
                         Area.Icons -> GlobalIconSettings(layout)
@@ -433,6 +553,45 @@ class SettingsActivity : ComponentActivity() {
                         Area.Drawer -> DrawerSettings(layout)
                     }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                }
+            }
+        }
+    }
+
+    /** The five areas with the symbols and colours of the main page; the chosen one sits on a pill. */
+    @Composable
+    private fun AreaTabs() {
+        val colors = MaterialTheme.colorScheme
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Area.entries.forEach { entry ->
+                val selected = area == entry
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (selected) colors.surfaceContainerHighest else Color.Transparent)
+                        .selectable(selected = selected, role = Role.Tab) { area = entry }
+                        .padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        entry.symbol,
+                        contentDescription = null,
+                        tint = if (selected) entry.accent.color() else colors.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        entry.tab,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
         }
@@ -667,31 +826,89 @@ private fun ConfirmDialog(
     )
 }
 
+/** Colour of a row's symbol, one per entry like in Smart Launcher; lighter on dark, deeper on light. */
+private enum class Accent(private val dark: Long, private val light: Long) {
+    Green(0xFF81C995, 0xFF188038),
+    Orange(0xFFFCAD70, 0xFFB45309),
+    Blue(0xFF8AB4F8, 0xFF1A73E8),
+    Cyan(0xFF78D9EC, 0xFF00838F),
+    Yellow(0xFFFDD663, 0xFF9A6700),
+    Purple(0xFFC58AF9, 0xFF8430CE),
+    Red(0xFFF28B82, 0xFFD93025);
+
+    @Composable
+    fun color() = Color(if (isSystemInDarkTheme()) dark else light)
+}
+
+/** Small capitals with wide spacing, like the section names in Smart Launcher. */
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
     )
 }
 
 @Composable
-private fun NavigationRow(title: String, summary: String, onClick: () -> Unit) {
-    Column(
+internal fun SectionDivider() {
+    HorizontalDivider(
+        Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
+}
+
+/** A row leading to another page; with a [symbol] in its [accent] colour on the main page. */
+@Composable
+private fun NavigationRow(
+    title: String,
+    summary: String,
+    symbol: ImageVector? = null,
+    accent: Accent? = null,
+    onClick: () -> Unit,
+) {
+    Row(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (symbol != null) {
+            Icon(
+                symbol,
+                contentDescription = null,
+                tint = accent?.color() ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(28.dp),
+            )
+            Spacer(Modifier.width(24.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A fact that cannot be changed, laid out like [NavigationRow]. */
+@Composable
+private fun InfoRow(title: String, value: String, symbol: ImageVector) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(symbol, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(24.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -739,12 +956,7 @@ private fun IconSizeRow(percent: Int, onChange: (Int) -> Unit) {
             Text("Icongröße", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             Text("$percent %", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(
-            value = percent.toFloat(),
-            onValueChange = { onChange(Math.round(it / 5f) * 5) },
-            valueRange = MIN_ICON_PERCENT.toFloat()..MAX_ICON_PERCENT.toFloat(),
-            steps = (MAX_ICON_PERCENT - MIN_ICON_PERCENT) / 5 - 1,
-        )
+        StepSlider(percent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, onChange)
     }
 }
 
@@ -773,13 +985,22 @@ private fun SliderRow(title: String, value: Int, range: IntRange, step: Int, uni
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             Text("$value $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(
-            value = value.toFloat(),
-            onValueChange = { onChange((Math.round(it / step) * step).coerceIn(range)) },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = (range.last - range.first) / step - 1,
-        )
+        StepSlider(value, range, step, onChange)
     }
+}
+
+/**
+ * Slider that snaps to multiples of [step] with a plain track. It gets no `steps`: those make
+ * the track draw a dot for every step. Snapping happens here, and the shown value always comes
+ * from the settings, so the thumb still jumps from step to step.
+ */
+@Composable
+private fun StepSlider(value: Int, range: IntRange, step: Int, onChange: (Int) -> Unit) {
+    Slider(
+        value = value.toFloat(),
+        onValueChange = { v -> onChange((Math.round(v / step) * step).coerceIn(range)) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+    )
 }
 
 /** Tiles in each icon shape; the chosen one is highlighted. [scope] says where the shape applies. */

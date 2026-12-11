@@ -58,6 +58,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import eu.clearlauncher.app.ui.WallpaperSymbol
 import coil3.compose.AsyncImage
 import eu.clearlauncher.app.data.Unsplash
 import eu.clearlauncher.app.data.UnsplashClient
@@ -145,26 +150,33 @@ fun WallpaperSettings(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(
+            // A card with symbol and arrow, so it reads as something to tap, not as a caption.
+            val colors = MaterialTheme.colorScheme
+            Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .padding(vertical = 8.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(colors.surfaceContainerHigh)
                     .clickable(onClick = onOtherWallpapers)
-                    .padding(horizontal = 8.dp, vertical = 16.dp),
+                    .padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Andere Hintergründe", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    "Eigene Fotos oder die Auswahl von Android",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Icon(WallpaperSymbol, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Andere Hintergründe", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                    Text("Eigene Fotos oder die Auswahl von Android", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                "Vorschläge von Unsplash",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                "VORSCHLÄGE VON UNSPLASH",
+                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
             )
         }

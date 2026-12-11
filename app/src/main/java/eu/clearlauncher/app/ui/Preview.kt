@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -44,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -64,6 +67,7 @@ import eu.clearlauncher.app.model.AppItem
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.IconStyle
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.drawerStyle
@@ -81,60 +85,74 @@ import kotlin.math.min
  */
 
 /**
- * Lays [content] out at the size of the screen and scales it into the available space, framed
- * like a phone screen. [focus] is the part of the screen's height that is shown (0 = top,
- * 1 = bottom), so a setting can zoom in on its area. Inside the frame lies the wallpaper, if
- * clearlauncher may read it ([LocalPreviewWallpaper]); otherwise the frame is transparent.
+ * Lays [content] out at the size of the screen and shows it as wide as the available space
+ * (on the phone itself: at its real size), without a frame. Only a window as high as the space
+ * is visible: from the top of the screen below the status bar, or with [bottom] the bottom
+ * edge, so each setting zooms in on its area. Behind the content lies the wallpaper, if
+ * clearlauncher may read it ([LocalPreviewWallpaper]); otherwise it is transparent.
  */
 @Composable
 private fun ScaledScreen(
     modifier: Modifier = Modifier,
-    focus: ClosedFloatingPointRange<Float> = 0f..1f,
+    bottom: Boolean = false,
+    /** How far below the status bar the window starts, in screen dp (not with [bottom]). */
+    skip: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val screenW = with(density) { window.width.toDp() }
     val screenH = with(density) { window.height.toDp() }
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val wallpaper = LocalPreviewWallpaper.current
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.clipToBounds(), contentAlignment = Alignment.Center) {
         if (screenW.value <= 0f || screenH.value <= 0f) return@BoxWithConstraints
-        val shownH = screenH * (focus.endInclusive - focus.start)
-        val scale = min(maxWidth / screenW, maxHeight / shownH)
-        val frame = RoundedCornerShape(18.dp)
+        val scale = maxWidth / screenW
+        val shownH = screenH * scale
+        // Scaled about the centre, the screen first sits centred in the window: move the
+        // wanted edge to the window's edge.
+        // Never further than the bottom edge, so the window stays filled.
+        val lowest = (maxHeight - shownH) / 2
+        val shift = if (bottom) lowest else maxOf((shownH - maxHeight) / 2 - (statusBar + skip) * scale, lowest)
         Box(
             Modifier
-                .size(screenW * scale, shownH * scale)
-                .clip(frame)
-                .border(1.dp, Color.White.copy(alpha = 0.6f), frame),
+                .requiredSize(screenW, screenH)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = shift.toPx()
+                },
         ) {
-            Box(
-                Modifier
-                    .requiredSize(screenW, screenH)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        // Scaled about the centre: move the focused part into the frame.
-                        translationY = (screenH * (0.5f - (focus.start + focus.endInclusive) / 2f) * scale).toPx()
-                    },
-            ) {
-                if (wallpaper != null) {
-                    Image(wallpaper, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                }
-                content()
+            if (wallpaper != null) {
+                Image(wallpaper, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
+            content()
         }
     }
 }
 
-/** The first homescreen page with page indicator and dock, as [layout] would show them. */
+/**
+ * The first homescreen page with page indicator and dock, as [layout] would show them.
+ * Shown from the top, it starts at the first row holding an app or folder, so widgets above
+ * do not fill the whole window.
+ */
 @Composable
-fun HomePreview(layout: Layout, modifier: Modifier = Modifier, focus: ClosedFloatingPointRange<Float> = 0f..1f) {
+fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean = false) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     fun label(key: eu.clearlauncher.app.model.AppKey) = apps.firstOrNull { it.key == key }?.label ?: ""
 
-    ScaledScreen(modifier, focus) {
+    val firstIconRow = layout.itemsOnPage(0).filter { it is AppItem || it is FolderItem }.minOfOrNull { it.rect.y } ?: 0
+    val density = LocalDensity.current
+    val screenH = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val bottomInset = WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).asPaddingValues().calculateBottomPadding()
+    // Grid and dock share the height as rows : 1, like the column below.
+    val shares = layout.rows + if (layout.appearance.dock.enabled) 1 else 0
+    val rowHeight = (screenH - statusBar - bottomInset - 8.dp) / shares
+    val skip = if (firstIconRow > 0) rowHeight * firstIconRow else 0.dp
+
+    ScaledScreen(modifier, bottom, skip) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides layout.appearance.folder,
@@ -152,7 +170,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, focus: ClosedFloa
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
-                val iconSize = fittedIconSize(style, cellW, cellH, HomeIconSize)
+                val iconSize = fittedIconSize(style, cellW, cellH)
                 GridLines(layout.columns, layout.rows)
                 for (item in layout.itemsOnPage(0)) {
                     Box(
@@ -194,6 +212,46 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, focus: ClosedFloa
 }
 
 /**
+ * The global icon look on a full grid of the user's apps (dock and homescreen apps first),
+ * so icons show even where the first homescreen page is covered by widgets.
+ */
+@Composable
+fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    val icons = layout.appearance.icons
+    val style = IconStyle(icons.sizePercent, icons.labels).clamped()
+    val sample = remember(apps, layout) {
+        val byKey = apps.associateBy { it.key }
+        val favourites = (layout.dock.filterNotNull() + layout.homeApps()).mapNotNull(byKey::get)
+        val rest = apps.filter { !it.isWork && it.key !in layout.secretApps }
+        (favourites + rest).distinctBy { it.key }.take(layout.columns * layout.rows)
+    }
+    ScaledScreen(modifier) {
+        CompositionLocalProvider(LocalIconShape provides icons.shape) {
+            BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
+                val cellW = maxWidth / layout.columns
+                // Rows as high as on the homescreen, which also leaves room for the dock.
+                val cellH = maxHeight / (layout.rows + 1)
+                val iconSize = fittedIconSize(style, cellW, cellH)
+                Column {
+                    sample.chunked(layout.columns).forEach { row ->
+                        Row(Modifier.fillMaxWidth().height(cellH)) {
+                            row.forEach { app ->
+                                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                                    LabeledIcon(app.label, HomeLabelStyle, showLabel = style.labels) { AppIconImage(app.key, iconSize) }
+                                }
+                            }
+                            repeat(layout.columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * A folder closed (as on the homescreen) and opened, with the user's first folder or, if
  * there is none, the first apps as an example.
  */
@@ -207,19 +265,19 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
     }
     val style = layout.appearance.folder
     val colors = MaterialTheme.colorScheme
-    ScaledScreen(modifier, focus = 0f..0.55f) {
+    ScaledScreen(modifier) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides style,
       ) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 48.dp),
+            Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            LabeledIcon(folder.displayName(), HomeLabelStyle.copy(fontSize = 16.sp), Modifier.width(160.dp)) {
-                FolderIcon(folder, HomeIconSize * 1.6f)
+            LabeledIcon(folder.displayName(), HomeLabelStyle, Modifier.width(120.dp)) {
+                FolderIcon(folder, IconSize * (layout.appearance.home.sizePercent / 100f))
             }
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(24.dp))
             BoxWithConstraints(
                 Modifier
                     .fillMaxWidth(0.88f)

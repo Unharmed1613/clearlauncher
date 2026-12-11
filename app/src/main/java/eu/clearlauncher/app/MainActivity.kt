@@ -103,7 +103,14 @@ class MainActivity : ComponentActivity(), LauncherActions {
             // System bar icons follow the drawer. Collected in an effect, not read in composition:
             // crossing the threshold mid-animation must not recompose the whole launcher.
             LaunchedEffect(ui, dark) {
-                snapshotFlow { if (ui.drawer.progress > 0.5f || onboarding) !dark else wallpaperDarkText }
+                snapshotFlow {
+                    when {
+                        ui.drawer.progress > 0.5f || onboarding -> !dark
+                        // The agenda page is dark glass: light icons.
+                        ui.agenda.progress > 0.5f -> false
+                        else -> wallpaperDarkText
+                    }
+                }
                     .distinctUntilChanged()
                     .collect { lightBars ->
                         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -126,6 +133,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         super.onStart()
         runCatching { model.widgetHost.startListening() }
         model.apps.refreshUsage()
+        model.agenda.startWatching()
     }
 
     override fun onResume() {
@@ -139,6 +147,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         // Leaving the launcher locks the protected folder.
         launcherUi?.lockSecret()
         runCatching { model.widgetHost.stopListening() }
+        model.agenda.stopWatching()
     }
 
     override fun onDestroy() {

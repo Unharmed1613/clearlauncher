@@ -49,14 +49,11 @@ import eu.clearlauncher.app.model.IconStyle
 
 val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("LauncherModel missing") }
 
-/** Icon size at 100 % in the drawer and in folders. */
-val IconSize = 54.dp
-
 /**
- * Icon size at 100 % on the homescreen and in the dock. Larger than [IconSize]: without labels
- * and with tall rows, icons of the same size look smaller on the wallpaper than in the drawer.
+ * Icon size at 100 %, the same everywhere. The homescreen starts larger through its default
+ * size in the settings ([eu.clearlauncher.app.model.DEFAULT_HOME_ICON_PERCENT]).
  */
-val HomeIconSize = 60.dp
+val IconSize = 54.dp
 
 /** Icon size for [style], made smaller if needed so icon (and label) fit into a cell. */
 fun fittedIconSize(style: IconStyle, cellWidth: Dp, cellHeight: Dp = Dp.Infinity, base: Dp = IconSize): Dp {

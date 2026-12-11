@@ -32,7 +32,7 @@ fun DockRow(
     val style = layout.appearance.dock
     val places = layout.dock.size.coerceAtLeast(1)
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 8.dp).then(inner)) {
-        val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight, HomeIconSize)
+        val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight)
         if (style.background) {
             Box(
                 Modifier

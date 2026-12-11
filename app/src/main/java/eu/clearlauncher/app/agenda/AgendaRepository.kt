@@ -1,0 +1,138 @@
+package eu.clearlauncher.app.agenda
+
+import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.CalendarContract
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Days shown on the agenda page, today included. */
+const val AGENDA_DAYS = 14
+
+/** What the agenda page shows. */
+data class AgendaSnapshot(
+    val today: LocalDate,
+    val agenda: Agenda,
+    /** Calendar access granted. */
+    val permitted: Boolean,
+    /** Google Tasks synced at least once, so tasks can show up. */
+    val tasksConnected: Boolean,
+)
+
+/**
+ * Events and tasks for the agenda page left of the homescreen. Events come straight from the
+ * phone's calendar storage, tasks from the cache of the last Google Tasks sync.
+ */
+class AgendaRepository(context: Context, private val scope: CoroutineScope) {
+    private val app = context.applicationContext
+    private val prefs = app.getSharedPreferences("agenda", Context.MODE_PRIVATE)
+    private val events = CalendarEventSource(app)
+    val tasks = GoogleTasksSource(app)
+    val taskSettings = TaskSourceSettings(app)
+    val calendarSelection = CalendarSelection(app)
+
+    private val _pageEnabled = MutableStateFlow(prefs.getBoolean(KEY_PAGE, true))
+    /** Whether the agenda page exists left of the first homescreen page. */
+    val pageEnabled: StateFlow<Boolean> = _pageEnabled.asStateFlow()
+
+    fun setPageEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PAGE, enabled).apply()
+        _pageEnabled.value = enabled
+    }
+
+    private val _snapshot = MutableStateFlow<AgendaSnapshot?>(null)
+    val snapshot: StateFlow<AgendaSnapshot?> = _snapshot.asStateFlow()
+
+    private val _syncing = MutableStateFlow(false)
+    val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
+
+    private var reloadJob: Job? = null
+
+    /** Reads events and cached tasks again. */
+    fun reload() {
+        reloadJob?.cancel()
+        reloadJob = scope.launch {
+            _snapshot.value = withContext(Dispatchers.IO) { load() }
+        }
+    }
+
+    private fun load(): AgendaSnapshot {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = today.plusDays(AGENDA_DAYS.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
+        val cached = tasks.cachedTasks(dueBeforeMillis = to)
+        val now = System.currentTimeMillis()
+        val agenda = AgendaBuilder.build(events.events(from, to), today, zone, AGENDA_DAYS, cached, now)
+        return AgendaSnapshot(today, agenda, events.hasPermission(), taskSettings.lastSync != 0L)
+    }
+
+    /** Fetches tasks from Google if the last sync is older than [maxAgeMillis], then reloads. */
+    fun syncTasks(maxAgeMillis: Long = 0L) {
+        if (_syncing.value) return
+        if (taskSettings.lastSync == 0L && maxAgeMillis > 0L) return // never signed in: only on request
+        if (System.currentTimeMillis() - taskSettings.lastSync < maxAgeMillis) return
+        _syncing.value = true
+        scope.launch {
+            withContext(Dispatchers.IO) { tasks.sync(AGENDA_DAYS) }
+            _syncing.value = false
+            reload()
+        }
+    }
+
+    /** Ticks a task off: gone from the page at once, back if Google refuses. */
+    fun complete(ref: TaskRef) {
+        _snapshot.value = _snapshot.value?.let { s ->
+            s.copy(agenda = Agenda(s.agenda.days.map { day -> day.copy(items = day.items.filterNot { it.task == ref }) }))
+        }
+        scope.launch {
+            withContext(Dispatchers.IO) { tasks.complete(ref.listId, ref.taskId) }
+            reload()
+        }
+    }
+
+    private val calendarObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            // Calendar sync writes in bursts: wait for it to settle.
+            reloadJob?.cancel()
+            reloadJob = scope.launch {
+                delay(500)
+                _snapshot.value = withContext(Dispatchers.IO) { load() }
+            }
+        }
+    }
+    private var observing = false
+
+    /** While the launcher is visible: follow calendar changes. */
+    fun startWatching() {
+        if (!observing && events.hasPermission()) {
+            app.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, calendarObserver)
+            observing = true
+        }
+        reload()
+    }
+
+    fun stopWatching() {
+        if (observing) app.contentResolver.unregisterContentObserver(calendarObserver)
+        observing = false
+    }
+
+    fun calendars(): List<CalendarInfo> = events.calendars()
+
+    fun hasCalendarPermission(): Boolean = events.hasPermission()
+
+    private companion object {
+        const val KEY_PAGE = "page_enabled"
+    }
+}
