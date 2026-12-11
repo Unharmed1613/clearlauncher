@@ -13,6 +13,7 @@ import android.app.WallpaperManager
 import android.os.Build
 import android.app.role.RoleManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.TopAppBar
@@ -442,6 +444,18 @@ class SettingsActivity : ComponentActivity() {
             SectionHeader("Über")
             InfoRow("Version", BuildConfig.VERSION_NAME, Icons.Outlined.Info)
             InfoRow("Wetterdaten", "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
+            InfoRow("Entwickler", "Timo Genzen · timogenzen.de", Icons.Outlined.Person) {
+                openUrl("https://timogenzen.de")
+            }
+            InfoRow("Website", "clearlauncher.eu", Icons.Outlined.Home) { openUrl("https://clearlauncher.eu") }
+        }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Log.w("SettingsActivity", "No browser for $url", e)
         }
     }
 
@@ -1038,11 +1052,14 @@ private fun NavigationRow(
     }
 }
 
-/** A fact that cannot be changed, laid out like [NavigationRow]. */
+/** A fact that cannot be changed, laid out like [NavigationRow]; with [onClick] it opens a link. */
 @Composable
-private fun InfoRow(title: String, value: String, symbol: ImageVector) {
+private fun InfoRow(title: String, value: String, symbol: ImageVector, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(symbol, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
