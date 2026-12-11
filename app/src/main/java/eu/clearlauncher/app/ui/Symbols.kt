@@ -57,3 +57,12 @@ val ShowSymbol: ImageVector by lazy {
 val PlayStoreSymbol: ImageVector by lazy {
     symbol("PlayStore", "M8,5.14v13.72L19,12L8,5.14zM10,8.77L15.22,12L10,15.23V8.77z")
 }
+
+/** "remove from here": a rounded square with a minus, for removing a shortcut or widget (not the app). */
+val RemoveSymbol: ImageVector by lazy {
+    symbol(
+        "Remove",
+        "M19,3H5C3.9,3 3,3.9 3,5v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5C21,3.9 20.1,3 19,3z" +
+            "M19,19H5V5h14V19zM7,11h10v2H7V11z",
+    )
+}
