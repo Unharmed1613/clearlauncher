@@ -252,15 +252,35 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                     }
                     is MenuKind.SecretApp -> {
+                        // Like the drawer's menu, minus pinning and hiding: secret apps show up nowhere else.
+                        val shortcuts by produceState(emptyList<ShortcutInfo>(), kind.key) {
+                            value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
+                        }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
                             HeaderButton(Icons.Outlined.Info, "App-Info") {
                                 dismiss()
                                 model.apps.openAppInfo(kind.key, bounds)
                             }
                         }
+                        shortcuts.forEach { shortcut ->
+                            ShortcutRow(shortcut) {
+                                dismiss()
+                                model.apps.startShortcut(shortcut, bounds)
+                                ui.lockSecret()
+                            }
+                        }
+                        if (shortcuts.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
                         MenuRow(ShowSymbol, "Nicht mehr verstecken") {
                             dismiss()
                             model.store.update { it.revealSecret(kind.key) }
+                        }
+                        if (model.apps.find(kind.key)?.isSystem == false) {
+                            DangerSection {
+                                MenuRow(Icons.Outlined.Delete, "Deinstallieren", danger = true) {
+                                    dismiss()
+                                    model.apps.uninstall(kind.key)
+                                }
+                            }
                         }
                     }
                     is MenuKind.Home -> {
