@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +72,15 @@ import eu.clearlauncher.app.ClearLauncherApp
 import eu.clearlauncher.app.DeviceAuth
 import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.Appearance
+import eu.clearlauncher.app.model.DockStyle
 import eu.clearlauncher.app.model.DrawerStyle
+import eu.clearlauncher.app.model.FolderPreview
+import eu.clearlauncher.app.model.FolderStyle
+import eu.clearlauncher.app.model.MAX_DOCK_RADIUS
+import eu.clearlauncher.app.model.MAX_FOLDER_COLUMNS
+import eu.clearlauncher.app.model.MIN_DOCK_RADIUS
+import eu.clearlauncher.app.model.MIN_FOLDER_COLUMNS
+import eu.clearlauncher.app.model.PanelColor
 import eu.clearlauncher.app.model.IconShape
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.MAX_GRID
@@ -86,6 +95,7 @@ import eu.clearlauncher.app.model.showInDrawer
 import eu.clearlauncher.app.model.withGridFrom
 import eu.clearlauncher.app.ui.AppIconImage
 import eu.clearlauncher.app.ui.DrawerPreview
+import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.rememberIconShape
@@ -97,7 +107,8 @@ private enum class Screen(val title: String) {
     SecretApps("Apps verstecken"),
 }
 
-private enum class Area(val label: String) { Home("Homescreen"), Drawer("App-Drawer") }
+/** [tab] is the short name in the area switch, where four long names do not fit. */
+private enum class Area(val tab: String) { Home("Home"), Dock("Dock"), Folder("Ordner"), Drawer("Drawer") }
 
 /**
  * clearlauncher's settings. "Homescreen" and "App-Drawer" open one page with a live
@@ -170,6 +181,14 @@ class SettingsActivity : ComponentActivity() {
                 area = Area.Home
                 screen = Screen.Look
             }
+            NavigationRow("Dock", dockSummary(layout)) {
+                area = Area.Dock
+                screen = Screen.Look
+            }
+            NavigationRow("Ordner", folderSummary(layout)) {
+                area = Area.Folder
+                screen = Screen.Look
+            }
             NavigationRow("App-Drawer", drawerSummary(layout)) {
                 area = Area.Drawer
                 screen = Screen.Look
@@ -179,6 +198,18 @@ class SettingsActivity : ComponentActivity() {
 
     private fun homeSummary(layout: Layout) =
         "Raster ${layout.columns} × ${layout.rows}, Icons ${layout.appearance.home.sizePercent} %, ${layout.appearance.iconShape.label}"
+
+    private fun dockSummary(layout: Layout): String {
+        val dock = layout.appearance.dock
+        if (!dock.enabled) return "Aus"
+        val background = if (dock.background) ", mit Hintergrund" else ""
+        return "${layout.dock.size} Plätze$background"
+    }
+
+    private fun folderSummary(layout: Layout): String {
+        val folder = layout.appearance.folder
+        return "Vorschau ${folder.preview.label}, ${folder.columns} Spalten geöffnet"
+    }
 
     private fun drawerSummary(layout: Layout): String {
         val a = layout.appearance
@@ -209,7 +240,8 @@ class SettingsActivity : ComponentActivity() {
                 }
                 val previewModifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp)
                 when (area) {
-                    Area.Home -> HomePreview(layout, previewModifier)
+                    Area.Home, Area.Dock -> HomePreview(layout, previewModifier)
+                    Area.Folder -> FolderSettingsPreview(layout, previewModifier)
                     Area.Drawer -> DrawerPreview(layout, previewModifier)
                 }
             }
@@ -220,18 +252,22 @@ class SettingsActivity : ComponentActivity() {
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(colors.surface),
             ) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
                     Area.entries.forEachIndexed { i, entry ->
                         SegmentedButton(
                             selected = area == entry,
                             onClick = { area = entry },
                             shape = SegmentedButtonDefaults.itemShape(i, Area.entries.size),
-                        ) { Text(entry.label) }
+                            // No check mark: four areas need the room for their names.
+                            icon = {},
+                        ) { Text(entry.tab, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium) }
                     }
                 }
                 Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                     when (area) {
                         Area.Home -> HomeSettings(layout, base)
+                        Area.Dock -> DockSettings(layout, base)
+                        Area.Folder -> FolderSettings(layout)
                         Area.Drawer -> DrawerSettings(layout)
                     }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -255,13 +291,75 @@ class SettingsActivity : ComponentActivity() {
         SwitchRow("Beschriftung", "App-Namen unter den Icons auf dem Homescreen", a.home.labels) { on ->
             updateAppearance { it.copy(home = it.home.copy(labels = on)) }
         }
-        SwitchRow("Beschriftung im Dock", "App-Namen unter den Icons im Dock", a.dockLabels) { on ->
-            updateAppearance { it.copy(dockLabels = on) }
-        }
         SectionHeader("Seiten")
         SwitchRow("Seitenanzeige", "Punkte über dem Dock, wenn es mehrere Seiten gibt", a.pageIndicator) { on ->
             updateAppearance { it.copy(pageIndicator = on) }
         }
+    }
+
+    /** Changes that alter the dock's places reflow from [base], like grid changes. */
+    private fun updateDockPlaces(base: Layout, change: (DockStyle) -> DockStyle) = model.store.update {
+        it.copy(appearance = it.appearance.copy(dock = change(it.appearance.dock))).withGridFrom(base, it.columns, it.rows)
+    }
+
+    private fun updateDock(change: (DockStyle) -> DockStyle) = updateAppearance { it.copy(dock = change(it.dock)) }
+
+    @Composable
+    private fun DockSettings(layout: Layout, base: Layout) {
+        val a = layout.appearance
+        val dock = a.dock
+        SwitchRow("Dock anzeigen", "Ausgeschaltet bekommt der Homescreen den Platz; die Apps im Dock bleiben gespeichert", dock.enabled) { on ->
+            updateDock { it.copy(enabled = on) }
+        }
+        if (!dock.enabled) return
+        SectionHeader("Plätze")
+        SwitchRow("Wie Raster", "So viele Plätze, wie der Homescreen Spalten hat", dock.followGrid) { on ->
+            // Switching off starts the own number from the current one, so nothing jumps.
+            updateDockPlaces(base) { it.copy(followGrid = on, places = if (on) it.places else layout.dock.size) }
+        }
+        if (!dock.followGrid) {
+            StepperRow("Plätze", dock.places) { n -> updateDockPlaces(base) { it.copy(places = n) } }
+        }
+        SectionHeader("Icons")
+        SwitchRow("Icongröße wie Homescreen", "Sonst eigene Größe für die Icons im Dock", dock.iconPercent == null) { on ->
+            updateDock { it.copy(iconPercent = if (on) null else a.home.sizePercent) }
+        }
+        dock.iconPercent?.let { percent ->
+            IconSizeRow(percent) { p -> updateDock { it.copy(iconPercent = p) } }
+        }
+        SwitchRow("Beschriftung", "App-Namen unter den Icons im Dock", a.dockLabels) { on ->
+            updateAppearance { it.copy(dockLabels = on) }
+        }
+        SectionHeader("Hintergrund")
+        SwitchRow("Hintergrund", "Fläche hinter den Icons des Docks", dock.background) { on ->
+            updateDock { it.copy(background = on) }
+        }
+        if (dock.background) {
+            ChoiceRow("Farbe", PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
+            SliderRow("Deckkraft", dock.backgroundOpacity, 10..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            SliderRow("Eckenradius", dock.cornerRadius, MIN_DOCK_RADIUS..MAX_DOCK_RADIUS, 2, "dp") { v ->
+                updateDock { it.copy(cornerRadius = v) }
+            }
+        }
+        Text(
+            "Ordner im Dock: eine App auf eine App im Dock ziehen.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+        )
+    }
+
+    private fun updateFolder(change: (FolderStyle) -> FolderStyle) = updateAppearance { it.copy(folder = change(it.folder)) }
+
+    @Composable
+    private fun FolderSettings(layout: Layout) {
+        val folder = layout.appearance.folder
+        SectionHeader("Ordner-Symbol")
+        ChoiceRow("Vorschau", FolderPreview.entries, folder.preview, { it.label }) { p -> updateFolder { it.copy(preview = p) } }
+        ChoiceRow("Hintergrund", PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
+        SliderRow("Deckkraft", folder.opacity, 0..100, 5, "%") { v -> updateFolder { it.copy(opacity = v) } }
+        SectionHeader("Geöffneter Ordner")
+        StepperRow("Spalten", folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
     }
 
     @Composable
@@ -370,15 +468,15 @@ private fun SwitchRow(title: String, summary: String, checked: Boolean, onChange
     }
 }
 
-/** Whole number from [MIN_GRID] to [MAX_GRID] with − and + buttons. */
+/** Whole number from [min] to [max] with − and + buttons. */
 @Composable
-private fun StepperRow(title: String, value: Int, onChange: (Int) -> Unit) {
+private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int = MAX_GRID, onChange: (Int) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        FilledTonalIconButton(onClick = { onChange(value - 1) }, enabled = value > MIN_GRID) {
+        FilledTonalIconButton(onClick = { onChange(value - 1) }, enabled = value > min) {
             Text("−", style = MaterialTheme.typography.titleLarge)
         }
         Text(
@@ -388,7 +486,7 @@ private fun StepperRow(title: String, value: Int, onChange: (Int) -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.width(40.dp),
         )
-        FilledTonalIconButton(onClick = { onChange(value + 1) }, enabled = value < MAX_GRID) {
+        FilledTonalIconButton(onClick = { onChange(value + 1) }, enabled = value < max) {
             Text("+", style = MaterialTheme.typography.titleLarge)
         }
     }
@@ -406,6 +504,40 @@ private fun IconSizeRow(percent: Int, onChange: (Int) -> Unit) {
             onValueChange = { onChange(Math.round(it / 5f) * 5) },
             valueRange = MIN_ICON_PERCENT.toFloat()..MAX_ICON_PERCENT.toFloat(),
             steps = (MAX_ICON_PERCENT - MIN_ICON_PERCENT) / 5 - 1,
+        )
+    }
+}
+
+/** A choice between a few named options, as chips in one row. */
+@Composable
+private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> String, onChoose: (T) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { option ->
+                FilterChip(selected = option == current, onClick = { onChoose(option) }, label = { Text(label(option)) })
+            }
+        }
+    }
+}
+
+/** A value on a slider in steps of [step], shown with its [unit]. */
+@Composable
+private fun SliderRow(title: String, value: Int, range: IntRange, step: Int, unit: String, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text("$value $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange((Math.round(it / step) * step).coerceIn(range)) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = (range.last - range.first) / step - 1,
         )
     }
 }

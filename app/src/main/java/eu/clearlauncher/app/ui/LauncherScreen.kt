@@ -74,6 +74,8 @@ import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.dockFolderAt
+import eu.clearlauncher.app.model.folder
 import eu.clearlauncher.app.model.item
 import eu.clearlauncher.app.model.itemsOnPage
 import eu.clearlauncher.app.model.resize
@@ -144,7 +146,10 @@ fun LauncherScreen(
         }
     }
 
-    CompositionLocalProvider(LocalIconShape provides layout.appearance.iconShape) {
+    CompositionLocalProvider(
+        LocalIconShape provides layout.appearance.iconShape,
+        LocalFolderStyle provides layout.appearance.folder,
+    ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val heightPx = constraints.maxHeight.toFloat()
 
@@ -193,7 +198,11 @@ fun LauncherScreen(
             if (layout.appearance.pageIndicator) {
                 PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
             }
-            Dock(layout, ui, drag, Modifier.weight(1f))
+            if (layout.appearance.dock.enabled) {
+                Dock(layout, ui, drag, Modifier.weight(1f))
+            } else {
+                SideEffect { ui.dockBounds = Rect.Zero }
+            }
         }
 
         if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
@@ -202,7 +211,7 @@ fun LauncherScreen(
         AppDrawer(ui, drag, actions, heightPx)
 
         ui.openFolderId?.let { id ->
-            (layout.item(id) as? FolderItem)?.let { FolderOverlay(it, ui, drag) }
+            layout.folder(id)?.let { FolderOverlay(it, ui, drag) }
                 ?: run { ui.openFolderId = null }
         }
 
@@ -266,7 +275,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                 ) {
                     when (item) {
                         is AppItem -> HomeApp(item, drag, ui, iconSize, style.labels)
-                        is FolderItem -> HomeFolder(item, drag, ui, iconSize, style.labels)
+                        is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, style.labels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                     }
                 }
@@ -303,7 +312,15 @@ private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState, ic
 }
 
 @Composable
-private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiState, iconSize: Dp, labels: Boolean) {
+private fun HomeFolder(
+    item: FolderItem,
+    source: DragSource,
+    drag: DragController,
+    ui: LauncherUiState,
+    iconSize: Dp,
+    labels: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val callbacks = object : ItemGestureCallbacks {
         override fun onTap(bounds: Rect) {
             ui.openFolderAnchor = bounds
@@ -311,7 +328,7 @@ private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiSta
         }
         override fun onLongPress(bounds: Rect) = Unit
         override fun onDragStart(pointer: Offset, bounds: Rect) =
-            drag.start(DragSource.Home(item.id), DragVisual.Folder(item), pointer, bounds)
+            drag.start(source, DragVisual.Folder(item), pointer, bounds)
         override fun onDragMove(pointer: Offset) = drag.move(pointer)
         override fun onDragEnd(pointer: Offset) = drag.end(pointer)
         override fun onDragCancel() = drag.cancel()
@@ -320,7 +337,7 @@ private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiSta
         label = item.displayName(),
         labelStyle = HomeLabelStyle,
         showLabel = labels,
-        modifier = Modifier.itemGestures(item.id, callbacks),
+        modifier = modifier.itemGestures(item.id, callbacks),
     ) { FolderIcon(item, iconSize) }
 }
 
@@ -350,30 +367,22 @@ private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modi
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val labels = layout.appearance.dockLabels
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .onGloballyPositioned { ui.dockBounds = it.boundsInWindow() },
-    ) {
-        val iconSize = fittedIconSize(layout.appearance.home.copy(labels = labels), maxWidth / layout.dock.size, maxHeight, HomeIconSize)
-        Row(Modifier.fillMaxSize()) {
-            layout.dock.forEachIndexed { slot, app ->
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    if (app != null) {
-                        val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
-                        val label = remember(apps, app) { model.apps.find(app)?.label ?: "" }
-                        LabeledIcon(
-                            label = label,
-                            labelStyle = HomeLabelStyle,
-                            showLabel = labels,
-                            modifier = Modifier
-                                .alpha(if (hidden) 0f else 1f)
-                                .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
-                        ) { AppIconImage(app, iconSize) }
-                    }
-                }
-            }
+    DockRow(layout, modifier, Modifier.onGloballyPositioned { ui.dockBounds = it.boundsInWindow() }) { slot, iconSize ->
+        val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
+        val app = layout.dock.getOrNull(slot)
+        val folder = layout.dockFolderAt(slot)
+        if (app != null) {
+            val label = remember(apps, app) { model.apps.find(app)?.label ?: "" }
+            LabeledIcon(
+                label = label,
+                labelStyle = HomeLabelStyle,
+                showLabel = labels,
+                modifier = Modifier
+                    .alpha(if (hidden) 0f else 1f)
+                    .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
+            ) { AppIconImage(app, iconSize) }
+        } else if (folder != null) {
+            HomeFolder(folder, DragSource.Dock(slot), drag, ui, iconSize, labels, Modifier.alpha(if (hidden) 0f else 1f))
         }
     }
 }

@@ -56,9 +56,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import eu.clearlauncher.app.model.AppItem
+import eu.clearlauncher.app.model.CellRect
+import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
@@ -111,7 +115,10 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
     fun label(key: eu.clearlauncher.app.model.AppKey) = apps.firstOrNull { it.key == key }?.label ?: ""
 
     ScaledScreen(modifier) {
-      CompositionLocalProvider(LocalIconShape provides layout.appearance.iconShape) {
+      CompositionLocalProvider(
+          LocalIconShape provides layout.appearance.iconShape,
+          LocalFolderStyle provides layout.appearance.folder,
+      ) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -150,14 +157,77 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
                 PageIndicator(pageCount = layout.pageCount, current = 0, visible = layout.pageCount > 1)
             }
             val dockLabels = layout.appearance.dockLabels
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                val iconSize = fittedIconSize(layout.appearance.home.copy(labels = dockLabels), maxWidth / layout.dock.size, maxHeight, HomeIconSize)
-                Row(Modifier.fillMaxSize()) {
-                    layout.dock.forEach { app ->
-                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                            if (app != null) {
-                                LabeledIcon(label(app), HomeLabelStyle, showLabel = dockLabels) { AppIconImage(app, iconSize) }
+            if (layout.appearance.dock.enabled) {
+                DockRow(layout, Modifier.weight(1f)) { slot, iconSize ->
+                    val app = layout.dock.getOrNull(slot)
+                    val folder = layout.dockFolderAt(slot)
+                    if (app != null) {
+                        LabeledIcon(label(app), HomeLabelStyle, showLabel = dockLabels) { AppIconImage(app, iconSize) }
+                    } else if (folder != null) {
+                        LabeledIcon(folder.displayName(), HomeLabelStyle, showLabel = dockLabels) { FolderIcon(folder, iconSize) }
+                    }
+                }
+            }
+        }
+      }
+    }
+}
+
+/**
+ * A folder closed (as on the homescreen) and opened, with the user's first folder or, if
+ * there is none, the first apps as an example.
+ */
+@Composable
+fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    val folder = remember(apps, layout) {
+        (layout.items.filterIsInstance<FolderItem>() + layout.dockFolders).firstOrNull()
+            ?: FolderItem(0, CellRect(0, 0, 0), "Ordner", apps.filter { !it.isWork }.take(8).map { it.key })
+    }
+    val style = layout.appearance.folder
+    val colors = MaterialTheme.colorScheme
+    ScaledScreen(modifier) {
+      CompositionLocalProvider(
+          LocalIconShape provides layout.appearance.iconShape,
+          LocalFolderStyle provides style,
+      ) {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            LabeledIcon(folder.displayName(), HomeLabelStyle.copy(fontSize = 16.sp), Modifier.width(160.dp)) {
+                FolderIcon(folder, HomeIconSize * 1.6f)
+            }
+            Spacer(Modifier.height(40.dp))
+            BoxWithConstraints(
+                Modifier
+                    .fillMaxWidth(0.88f)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(colors.surfaceContainer)
+                    .padding(horizontal = 12.dp, vertical = 20.dp),
+            ) {
+                val iconSize = minOf(IconSize, maxWidth / style.columns - 10.dp)
+                Column {
+                    Text(
+                        folder.displayName(),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    folder.apps.chunked(style.columns).forEach { row ->
+                        Row(Modifier.fillMaxWidth()) {
+                            row.forEach { app ->
+                                val label = apps.firstOrNull { it.key == app }?.label ?: ""
+                                LabeledIcon(
+                                    label,
+                                    MaterialTheme.typography.bodySmall.copy(color = colors.onSurface),
+                                    Modifier.weight(1f).padding(vertical = 8.dp),
+                                ) { AppIconImage(app, iconSize) }
                             }
+                            repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }

@@ -7,12 +7,19 @@ package eu.clearlauncher.app.model
 
 fun Layout.item(id: Long): HomeItem? = items.firstOrNull { it.id == id }
 
+/** The folder in dock place [slot], if there is one. */
+fun Layout.dockFolderAt(slot: Int): FolderItem? = dockFolders.firstOrNull { it.rect.x == slot }
+
+/** A folder on the homescreen or in the dock. */
+fun Layout.folder(id: Long): FolderItem? =
+    (item(id) as? FolderItem) ?: dockFolders.firstOrNull { it.id == id }
+
 fun Layout.itemsOnPage(page: Int): List<HomeItem> = items.filter { it.rect.page == page }
 
 /** Size of whatever is being dragged from [source], or null if the source no longer exists. */
 fun Layout.dragSize(source: DragSource): Pair<Int, Int>? = when (source) {
     is DragSource.Home -> item(source.itemId)?.let { it.rect.w to it.rect.h }
-    is DragSource.Dock -> dock.getOrNull(source.slot)?.let { 1 to 1 }
+    is DragSource.Dock -> (dock.getOrNull(source.slot) ?: dockFolderAt(source.slot))?.let { 1 to 1 }
     else -> 1 to 1
 }
 
@@ -51,9 +58,18 @@ fun HomeItem.withRect(rect: CellRect): HomeItem = when (this) {
 
 /** Removes [app] from a folder; a folder left with one app turns back into that app, an empty one disappears. */
 private fun Layout.removeFromFolder(folderId: Long, app: AppKey): Layout? {
-    val folder = item(folderId) as? FolderItem ?: return null
+    val folder = folder(folderId) ?: return null
     if (app !in folder.apps) return null
     val remaining = folder.apps - app
+    if (folder.rect.page == DOCK_PAGE) {
+        val slot = folder.rect.x
+        val others = dockFolders.filterNot { it.id == folderId }
+        return when (remaining.size) {
+            0 -> copy(dockFolders = others)
+            1 -> copy(dockFolders = others, dock = dock.toMutableList().also { it[slot] = remaining.single() })
+            else -> copy(dockFolders = others + folder.copy(apps = remaining))
+        }
+    }
     val replacement: HomeItem? = when (remaining.size) {
         0 -> null
         1 -> AppItem(folder.id, folder.rect, remaining.single())
@@ -70,8 +86,13 @@ private fun Layout.lift(source: DragSource): Pair<Layout, Any>? = when (source) 
         copy(items = items - item) to item
     }
     is DragSource.Dock -> {
-        val app = dock.getOrNull(source.slot) ?: return null
-        copy(dock = dock.toMutableList().also { it[source.slot] = null }) to app
+        val app = dock.getOrNull(source.slot)
+        val folder = dockFolderAt(source.slot)
+        when {
+            app != null -> copy(dock = dock.toMutableList().also { it[source.slot] = null }) to app
+            folder != null -> copy(dockFolders = dockFolders - folder) to folder
+            else -> return null
+        }
     }
     is DragSource.Folder -> (removeFromFolder(source.folderId, source.app) ?: return null) to source.app
 }
@@ -93,21 +114,47 @@ fun Layout.drop(source: DragSource, target: DropTarget): Layout? {
     }
 }
 
+/**
+ * Into an empty dock place goes an app or a folder. An app on a dock app makes a folder, an
+ * app on a dock folder joins it, and a folder dragged inside the dock swaps places.
+ */
 private fun Layout.dropOnDock(source: DragSource, payload: Any, slot: Int): Layout? {
     if (slot !in dock.indices) return null
     val app = when (payload) {
         is AppKey -> payload
         is AppItem -> payload.app
-        else -> return null
+        else -> null
     }
+    val occupantApp = dock[slot]
+    val occupantFolder = dockFolderAt(slot)
     val newDock = dock.toMutableList()
-    val occupant = newDock[slot]
-    if (occupant != null) {
-        if (source !is DragSource.Dock) return null
-        newDock[source.slot] = occupant
-    }
-    newDock[slot] = app
-    return copy(dock = newDock).trimPages()
+    return when {
+        occupantApp == null && occupantFolder == null -> when {
+            app != null -> copy(dock = newDock.also { it[slot] = app })
+            payload is FolderItem -> copy(dockFolders = dockFolders + payload.copy(rect = CellRect(DOCK_PAGE, slot, 0)))
+            else -> null
+        }
+        app != null && occupantApp != null -> {
+            if (app == occupantApp) return null
+            val folder = FolderItem(nextId, CellRect(DOCK_PAGE, slot, 0), name = "", apps = listOf(occupantApp, app))
+            copy(nextId = nextId + 1, dock = newDock.also { it[slot] = null }, dockFolders = dockFolders + folder)
+        }
+        app != null && occupantFolder != null -> {
+            val updated = if (app in occupantFolder.apps) occupantFolder else occupantFolder.copy(apps = occupantFolder.apps + app)
+            copy(dockFolders = dockFolders.map { if (it.id == updated.id) updated else it })
+        }
+        payload is FolderItem && source is DragSource.Dock -> {
+            // Swap: the occupant moves to the folder's old place.
+            val from = source.slot
+            val moved = if (occupantApp != null) {
+                copy(dock = newDock.also { it[slot] = null; it[from] = occupantApp })
+            } else {
+                copy(dockFolders = dockFolders.map { if (it.id == occupantFolder!!.id) it.copy(rect = CellRect(DOCK_PAGE, from, 0)) else it })
+            }
+            moved.copy(dockFolders = moved.dockFolders + payload.copy(rect = CellRect(DOCK_PAGE, slot, 0)))
+        }
+        else -> null
+    }?.trimPages()
 }
 
 private fun Layout.dropOnHome(payload: Any, target: DropTarget.HomeCell): Layout? {
@@ -178,8 +225,10 @@ fun Layout.resize(itemId: Long, rect: CellRect): Layout? {
 
 fun Layout.removeItem(itemId: Long): Layout = copy(items = items.filterNot { it.id == itemId }).trimPages()
 
-fun Layout.renameFolder(folderId: Long, name: String): Layout =
-    copy(items = items.map { if (it.id == folderId && it is FolderItem) it.copy(name = name) else it })
+fun Layout.renameFolder(folderId: Long, name: String): Layout = copy(
+    items = items.map { if (it.id == folderId && it is FolderItem) it.copy(name = name) else it },
+    dockFolders = dockFolders.map { if (it.id == folderId) it.copy(name = name) else it },
+)
 
 /** Drops every reference to an uninstalled package of one user. */
 fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
@@ -199,9 +248,9 @@ private fun Layout.removeApps(matches: (AppKey) -> Boolean, widgetMatches: (Widg
         dock = dock.map { if (it?.matches() == true) null else it },
         drawerPinned = drawerPinned.filterNot { it.matches() },
     )
-    for (folder in items.filterIsInstance<FolderItem>()) {
+    for (folder in items.filterIsInstance<FolderItem>() + dockFolders) {
         for (app in folder.apps.filter { it.matches() }) {
-            val current = result.item(folder.id) as? FolderItem ?: break
+            val current = result.folder(folder.id) ?: break
             result = result.removeFromFolder(current.id, app) ?: result
         }
     }
@@ -225,7 +274,7 @@ fun Layout.movePinned(app: AppKey, index: Int): Layout {
     return copy(drawerPinned = rest.toMutableList().apply { add(index.coerceIn(0, rest.size), app) })
 }
 
-/** Apps on the homescreen (also inside its folders) and in the dock. */
+/** Apps on the homescreen (also inside its folders) and in the dock, if it is shown. */
 fun Layout.homeApps(): Set<AppKey> = buildSet {
     items.forEach {
         when (it) {
@@ -234,7 +283,10 @@ fun Layout.homeApps(): Set<AppKey> = buildSet {
             else -> Unit
         }
     }
-    dock.filterNotNullTo(this)
+    if (appearance.dock.enabled) {
+        dock.filterNotNullTo(this)
+        dockFolders.forEach { addAll(it.apps) }
+    }
 }
 
 fun Layout.hideInDrawer(app: AppKey): Layout =

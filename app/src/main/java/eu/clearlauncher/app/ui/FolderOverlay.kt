@@ -41,13 +41,12 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.renameFolder
-
-private const val FOLDER_COLUMNS = 4
 
 @Composable
 fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController) {
@@ -57,6 +56,10 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
     // Hidden, but still composed, while one of its apps is being dragged out.
     val draggingOut = (ui.dragSource as? DragSource.Folder)?.folderId == folder.id
     var name by remember(folder.id) { mutableStateOf(folder.name) }
+    val columns = LocalFolderStyle.current.columns
+    // Narrower columns get smaller icons, so up to six fit next to each other.
+    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val iconSize = minOf(IconSize, (windowWidth * 0.88f - 24.dp) / columns - 10.dp)
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (draggingOut) 0f else 1f }) {
         Box(
@@ -108,7 +111,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                     },
                 )
                 Spacer(Modifier.height(16.dp))
-                folder.apps.chunked(FOLDER_COLUMNS).forEach { row ->
+                folder.apps.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
                         row.forEach { app ->
                             val hidden = (ui.dragSource as? DragSource.Folder)?.app == app
@@ -126,9 +129,9 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                                             ui.openFolderId = null
                                         },
                                     ),
-                            ) { AppIconImage(app, IconSize) }
+                            ) { AppIconImage(app, iconSize) }
                         }
-                        repeat(FOLDER_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

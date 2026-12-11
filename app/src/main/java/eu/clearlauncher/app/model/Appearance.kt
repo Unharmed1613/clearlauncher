@@ -37,6 +37,53 @@ data class DrawerStyle(
     val iconShape: IconShape = IconShape.System,
 )
 
+/** Colour of a panel behind icons (dock background, folder tile). */
+@Serializable
+enum class PanelColor(val label: String) {
+    /** Taken from the wallpaper (Material You). */
+    Wallpaper("Hintergrundbild"),
+    Light("Hell"),
+    Dark("Dunkel"),
+}
+
+const val MIN_DOCK_RADIUS = 0
+const val MAX_DOCK_RADIUS = 32
+
+/** The dock: shown or not, number of places, icon size and background. */
+@Serializable
+data class DockStyle(
+    val enabled: Boolean = true,
+    /** One place per column of the grid; otherwise [places]. */
+    val followGrid: Boolean = true,
+    val places: Int = GRID_COLUMNS,
+    /** Icon size in percent, or null for the homescreen's. */
+    val iconPercent: Int? = null,
+    val background: Boolean = false,
+    val backgroundColor: PanelColor = PanelColor.Wallpaper,
+    /** Opacity of the background in percent. */
+    val backgroundOpacity: Int = 50,
+    /** Corner radius of the background in dp. */
+    val cornerRadius: Int = 24,
+)
+
+/** How a closed folder shows its apps. */
+@Serializable
+enum class FolderPreview(val label: String) { Grid("Raster"), Stack("Stapel"), Line("Linie") }
+
+const val MIN_FOLDER_COLUMNS = 3
+const val MAX_FOLDER_COLUMNS = 6
+
+/** Folder icons and opened folders, on homescreen and dock. */
+@Serializable
+data class FolderStyle(
+    val preview: FolderPreview = FolderPreview.Grid,
+    val color: PanelColor = PanelColor.Wallpaper,
+    /** Opacity of the tile behind the mini icons in percent; 0 = no tile. */
+    val opacity: Int = 92,
+    /** Columns of the opened folder. */
+    val columns: Int = 4,
+)
+
 /** Settings for how homescreen, dock and drawer look. The homescreen grid itself is [Layout.columns] × [Layout.rows]. */
 @Serializable
 data class Appearance(
@@ -51,7 +98,16 @@ data class Appearance(
     val drawer: DrawerStyle = DrawerStyle(),
     /** Opening the drawer puts the cursor into the search field and shows the keyboard. */
     val drawerKeyboard: Boolean = false,
+    val dock: DockStyle = DockStyle(),
+    val folder: FolderStyle = FolderStyle(),
 )
+
+/** Places the dock has with [columns] grid columns. */
+fun Appearance.dockPlaces(columns: Int): Int =
+    if (dock.followGrid) columns else dock.places.coerceIn(MIN_GRID, MAX_GRID)
+
+/** Size and labels of the dock's icons. */
+fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, dockLabels)
 
 /** Columns and icons the drawer actually uses. */
 fun Layout.drawerStyle(): DrawerStyle =
@@ -61,13 +117,14 @@ fun Layout.drawerStyle(): DrawerStyle =
  * Changes the homescreen grid. Items keep their cell where they still fit; the others
  * (outside the new grid or now overlapping) move to the first free cells of their page,
  * then of later pages, and new pages are added when nothing is free. Widgets larger
- * than the grid shrink to fit. The dock gets one place per column: it loses empty places
- * first, and apps that still do not fit move to the homescreen.
+ * than the grid shrink to fit. The dock gets [Appearance.dockPlaces] places: it loses
+ * empty places first, and apps and folders that still do not fit move to the homescreen.
  */
 fun Layout.withGrid(columns: Int, rows: Int): Layout {
     val cols = columns.coerceIn(MIN_GRID, MAX_GRID)
     val rws = rows.coerceIn(MIN_GRID, MAX_GRID)
-    if (cols == this.columns && rws == this.rows && dock.size == cols) return this
+    val places = appearance.dockPlaces(cols)
+    if (cols == this.columns && rws == this.rows && dock.size == places) return this
 
     val ordered = items.sortedWith(compareBy({ it.rect.page }, { it.rect.y }, { it.rect.x }))
         .map { it.withRect(it.rect.copy(w = it.rect.w.coerceAtMost(cols), h = it.rect.h.coerceAtMost(rws))) }
@@ -89,7 +146,7 @@ fun Layout.withGrid(columns: Int, rows: Int): Layout {
         }
         result = result.copy(items = result.items + item.withRect(rect))
     }
-    return result.withDockSize(cols).trimPages()
+    return result.withDockSize(places).trimPages()
 }
 
 /** Free place for a 1 × 1 item: on [page] or later, adding pages as needed. */
@@ -104,37 +161,48 @@ private fun Layout.placeFor(page: Int, w: Int, h: Int): Pair<Layout, CellRect> {
 }
 
 private fun Layout.withDockSize(size: Int): Layout {
-    if (dock.size == size) return this
-    if (dock.size < size) return copy(dock = dock + List(size - dock.size) { null })
-    val slots = dock.toMutableList()
+    // Each place holds an app, a folder or nothing.
+    val slots: MutableList<Any?> = dock.indices.map { dockFolderAt(it) ?: dock[it] }.toMutableList()
+    if (slots.size == size) return this
+    while (slots.size < size) slots += null
     while (slots.size > size) {
         val empty = slots.lastIndexOf(null)
         if (empty < 0) break
         slots.removeAt(empty)
     }
-    var result = copy(dock = slots.take(size))
-    for (app in slots.drop(size).filterNotNull()) {
+    val kept = slots.take(size)
+    var result = copy(
+        dock = kept.map { it as? AppKey },
+        dockFolders = kept.mapIndexedNotNull { i, it -> (it as? FolderItem)?.copy(rect = CellRect(DOCK_PAGE, i, 0)) },
+    )
+    for (entry in slots.drop(size).filterNotNull()) {
         val (grown, rect) = result.placeFor(0, 1, 1)
-        result = grown.copy(nextId = grown.nextId + 1, items = grown.items + AppItem(grown.nextId, rect, app))
+        result = when (entry) {
+            is FolderItem -> grown.copy(items = grown.items + entry.copy(rect = rect))
+            else -> grown.copy(nextId = grown.nextId + 1, items = grown.items + AppItem(grown.nextId, rect, entry as AppKey))
+        }
     }
     return result
 }
 
 /**
- * Grid change while the settings are open: reflows the items of [base] (the layout when
- * the settings were opened), so trying out a smaller grid and going back restores every
- * item's place. Everything else, and items removed in the meantime, comes from this layout.
+ * Grid or dock change while the settings are open: reflows the items of [base] (the layout
+ * when the settings were opened) with this layout's appearance, so trying out a smaller grid
+ * and going back restores every item's place. Everything else, and items removed in the
+ * meantime, comes from this layout.
  */
 fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
-    val reflowed = base.withGrid(columns, rows)
-    val currentIds = items.map { it.id }.toSet()
+    val reflowed = base.copy(appearance = appearance).withGrid(columns, rows)
+    val currentIds = (items + dockFolders).map { it.id }.toSet()
+    fun keep(item: HomeItem) = item.id in currentIds || item.id >= base.nextId
     return copy(
         columns = reflowed.columns,
         rows = reflowed.rows,
         pageCount = reflowed.pageCount,
         dock = reflowed.dock,
+        dockFolders = reflowed.dockFolders.filter(::keep),
         nextId = maxOf(nextId, reflowed.nextId),
         // Items moved out of the dock by the reflow are new (ids from base.nextId on).
-        items = reflowed.items.filter { it.id in currentIds || it.id >= base.nextId },
+        items = reflowed.items.filter(::keep),
     ).trimPages()
 }

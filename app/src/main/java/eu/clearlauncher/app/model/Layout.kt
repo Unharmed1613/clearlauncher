@@ -3,6 +3,9 @@ package eu.clearlauncher.app.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** Page number of folders in the dock; [CellRect.x] is their dock place. */
+const val DOCK_PAGE = -1
+
 /** Default grid 4 × 8; the dock has one place per column. */
 const val GRID_COLUMNS = 4
 const val GRID_ROWS = 8
@@ -75,6 +78,8 @@ data class Layout(
     val items: List<HomeItem> = emptyList(),
     /** One place per column; a saved layout keeps the dock size it was saved with. */
     val dock: List<AppKey?> = List(GRID_COLUMNS) { null },
+    /** Folders in the dock, at the places where [dock] is null (page [DOCK_PAGE], x = place). */
+    val dockFolders: List<FolderItem> = emptyList(),
     val nextId: Long = 1,
     /** False until the dock has been filled with the device's default apps once. */
     val dockInitialized: Boolean = false,

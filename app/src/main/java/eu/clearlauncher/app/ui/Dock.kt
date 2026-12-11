@@ -1,0 +1,53 @@
+package eu.clearlauncher.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.dockIcons
+
+/**
+ * The dock's places in one row, with its background behind them if switched on. Used by
+ * the homescreen and the settings preview; [content] draws what is in one place.
+ */
+@Composable
+fun DockRow(
+    layout: Layout,
+    modifier: Modifier = Modifier,
+    inner: Modifier = Modifier,
+    content: @Composable (slot: Int, iconSize: Dp) -> Unit,
+) {
+    val style = layout.appearance.dock
+    val places = layout.dock.size.coerceAtLeast(1)
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 8.dp).then(inner)) {
+        val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight, HomeIconSize)
+        if (style.background) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(style.cornerRadius.dp))
+                    .background(style.backgroundColor.color(style.backgroundOpacity)),
+            )
+        }
+        Row(Modifier.fillMaxSize()) {
+            repeat(layout.dock.size) { slot ->
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    content(slot, iconSize)
+                }
+            }
+        }
+    }
+}

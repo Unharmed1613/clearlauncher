@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
@@ -40,6 +41,9 @@ import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.data.path
 import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.FolderPreview
+import eu.clearlauncher.app.model.FolderStyle
+import eu.clearlauncher.app.model.PanelColor
 import eu.clearlauncher.app.model.IconShape
 import eu.clearlauncher.app.model.IconStyle
 
@@ -124,22 +128,57 @@ fun LabeledIcon(
     }
 }
 
-/** Folder preview: up to four app icons on a tinted tile in the icon shape. */
+/** Look of folder icons and opened folders in the area being drawn. */
+val LocalFolderStyle = staticCompositionLocalOf { FolderStyle() }
+
+/** Colour of a panel (dock background, folder tile) at [opacityPercent]. */
+@Composable
+fun PanelColor.color(opacityPercent: Int): Color {
+    val base = when (this) {
+        PanelColor.Wallpaper -> MaterialTheme.colorScheme.surfaceContainerHigh
+        PanelColor.Light -> Color.White
+        PanelColor.Dark -> Color.Black
+    }
+    return base.copy(alpha = opacityPercent.coerceIn(0, 100) / 100f)
+}
+
+/** Folder icon: its first apps as a grid, a stack or a line, on a tile in the icon shape. */
 @Composable
 fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
-    val mini = size * 0.36f
+    val style = LocalFolderStyle.current
     Box(
         modifier = modifier
             .size(size)
             .clip(currentIconShape())
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)),
+            .background(style.color.color(style.opacity)),
         contentAlignment = Alignment.Center,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(size * 0.04f)) {
-            folder.apps.take(4).chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(size * 0.04f)) {
-                    row.forEach { AppIconImage(it, mini) }
-                    if (row.size == 1) Spacer(Modifier.size(mini))
+        when (style.preview) {
+            FolderPreview.Grid -> {
+                val mini = size * 0.36f
+                Column(verticalArrangement = Arrangement.spacedBy(size * 0.04f)) {
+                    folder.apps.take(4).chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(size * 0.04f)) {
+                            row.forEach { AppIconImage(it, mini) }
+                            if (row.size == 1) Spacer(Modifier.size(mini))
+                        }
+                    }
+                }
+            }
+            FolderPreview.Stack -> {
+                // First app in front, lower right; the next two behind it, up and to the left.
+                val mini = size * 0.5f
+                val step = size * 0.1f
+                val shown = folder.apps.take(3)
+                shown.indices.reversed().forEach { i ->
+                    val shift = step * (1 - i)
+                    AppIconImage(shown[i], mini, Modifier.offset(shift, shift))
+                }
+            }
+            FolderPreview.Line -> {
+                val mini = size * 0.27f
+                Row(horizontalArrangement = Arrangement.spacedBy(size * 0.03f)) {
+                    folder.apps.take(3).forEach { AppIconImage(it, mini) }
                 }
             }
         }

@@ -85,12 +85,12 @@ class LayoutOpsTest {
     }
 
     @Test
-    fun dockAcceptsAppsOnlyInFreeSlotsAndSwapsWithinDock() {
+    fun dockMovesAppsAndMakesFoldersOnOccupiedSlots() {
         val dock = Layout(columns = 5, rows = 5, dock = List(5) { null }).dropOk(DragSource.Drawer(a), DropTarget.DockSlot(0))
             .dropOk(DragSource.Drawer(b), DropTarget.DockSlot(1))
-        assertNull(dock.drop(DragSource.Drawer(c), DropTarget.DockSlot(0)))
-        val swapped = dock.dropOk(DragSource.Dock(0), DropTarget.DockSlot(1))
-        assertEquals(listOf(b, a, null, null, null), swapped.dock)
+        assertEquals(listOf(a, c), dock.dropOk(DragSource.Drawer(c), DropTarget.DockSlot(0)).dockFolderAt(0)!!.apps)
+        val moved = dock.dropOk(DragSource.Dock(0), DropTarget.DockSlot(3))
+        assertEquals(listOf(null, b, null, a, null), moved.dock)
         val toHome = dock.dropOk(DragSource.Dock(1), DropTarget.HomeCell(0, 0, 0))
         assertEquals(listOf(a, null, null, null, null), toHome.dock)
         assertEquals(b, (toHome.items.single() as AppItem).app)
