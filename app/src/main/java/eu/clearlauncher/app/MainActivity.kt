@@ -2,6 +2,7 @@ package eu.clearlauncher.app
 
 import android.app.WallpaperColors
 import android.app.WallpaperManager
+import android.app.role.RoleManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,9 +31,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import eu.clearlauncher.app.model.addWidget
 import eu.clearlauncher.app.ui.LauncherActions
+import eu.clearlauncher.app.ui.LauncherPermission
 import eu.clearlauncher.app.ui.LauncherScreen
 import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
+import eu.clearlauncher.app.ui.OnboardingScreen
+import eu.clearlauncher.app.ui.hasWallpaperAccess
+import eu.clearlauncher.app.ui.requestWallpaperAccess
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -50,6 +56,25 @@ class MainActivity : ComponentActivity(), LauncherActions {
         if (result.resultCode == RESULT_OK) configureOrPlace(p) else discardPending()
     }
 
+    // --- First start: all rights in one list -----------------------------------------------
+
+    private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
+    private var onboarding by mutableStateOf(false)
+    private var granted by mutableStateOf<Map<LauncherPermission, Boolean>>(emptyMap())
+    /** Widget id allocated only to show the bind dialog with its "Immer erlauben" box. */
+    private var probeWidgetId = -1
+
+    private val requestHome = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        refreshGranted()
+        // Asked too often, Android answers the role request without a dialog: then the system page.
+        if (granted[LauncherPermission.Home] == false) startOrLog(Intent(Settings.ACTION_HOME_SETTINGS))
+    }
+
+    private val requestWidgetBind = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        dropProbeWidget()
+        refreshGranted()
+    }
+
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) wallpaperDarkText = colors.supportsDarkText()
     }
@@ -63,6 +88,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         val wallpaperManager = WallpaperManager.getInstance(this)
         wallpaperDarkText = wallpaperManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM).supportsDarkText()
         wallpaperManager.addOnColorsChangedListener(colorsListener, Handler(Looper.getMainLooper()))
+        onboarding = !prefs.getBoolean(KEY_ONBOARDED, false)
 
         setContent {
             val dark = isSystemInDarkTheme()
@@ -77,7 +103,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             // System bar icons follow the drawer. Collected in an effect, not read in composition:
             // crossing the threshold mid-animation must not recompose the whole launcher.
             LaunchedEffect(ui, dark) {
-                snapshotFlow { if (ui.drawer.progress > 0.5f) !dark else wallpaperDarkText }
+                snapshotFlow { if (ui.drawer.progress > 0.5f || onboarding) !dark else wallpaperDarkText }
                     .distinctUntilChanged()
                     .collect { lightBars ->
                         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -90,6 +116,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             MaterialTheme(colorScheme = scheme) {
                 CompositionLocalProvider(LocalLauncherModel provides model) {
                     LauncherScreen(ui, this, homeEvents)
+                    if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)
                 }
             }
         }
@@ -99,6 +126,12 @@ class MainActivity : ComponentActivity(), LauncherActions {
         super.onStart()
         runCatching { model.widgetHost.startListening() }
         model.apps.refreshUsage()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from a system page: tick what was granted there.
+        if (onboarding) refreshGranted()
     }
 
     override fun onStop() {
@@ -188,6 +221,79 @@ class MainActivity : ComponentActivity(), LauncherActions {
         }
     }
 
+    private fun refreshGranted() {
+        val map = mutableMapOf(
+            LauncherPermission.Home to getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME),
+            LauncherPermission.Usage to model.apps.hasUsageAccess(),
+            LauncherPermission.Files to hasWallpaperAccess(),
+        )
+        // Once allowed, binding stays allowed: no need to probe again on every return.
+        if (granted[LauncherPermission.Widgets] == true) {
+            map[LauncherPermission.Widgets] = true
+        } else {
+            canBindWidgets()?.let { map[LauncherPermission.Widgets] = it }
+        }
+        granted = map
+    }
+
+    /** Whether widgets may be bound without asking; null if no app offers a widget to ask with. */
+    private fun canBindWidgets(): Boolean? {
+        val provider = model.widgetManager.installedProviders.firstOrNull() ?: return null
+        val id = model.widgetHost.allocateAppWidgetId()
+        return try {
+            model.widgetManager.bindAppWidgetIdIfAllowed(id, provider.provider)
+        } finally {
+            model.widgetHost.deleteAppWidgetId(id)
+        }
+    }
+
+    private fun requestPermission(permission: LauncherPermission) {
+        when (permission) {
+            LauncherPermission.Home -> {
+                val roles = getSystemService(RoleManager::class.java)
+                if (roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                    requestHome.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                } else {
+                    startOrLog(Intent(Settings.ACTION_HOME_SETTINGS))
+                }
+            }
+            LauncherPermission.Widgets -> {
+                val provider = model.widgetManager.installedProviders.firstOrNull() ?: return
+                dropProbeWidget()
+                probeWidgetId = model.widgetHost.allocateAppWidgetId()
+                val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, probeWidgetId)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider.provider)
+                try {
+                    requestWidgetBind.launch(intent)
+                } catch (e: ActivityNotFoundException) {
+                    Log.w(TAG, "No bind dialog", e)
+                    dropProbeWidget()
+                }
+            }
+            LauncherPermission.Usage -> model.apps.openUsageAccessSettings()
+            LauncherPermission.Files -> requestWallpaperAccess()
+        }
+    }
+
+    private fun dropProbeWidget() {
+        if (probeWidgetId != -1) model.widgetHost.deleteAppWidgetId(probeWidgetId)
+        probeWidgetId = -1
+    }
+
+    private fun finishOnboarding() {
+        prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+        onboarding = false
+    }
+
+    private fun startOrLog(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Cannot open $intent", e)
+        }
+    }
+
     override fun openSettings() = model.apps.openSettings()
 
     override fun authenticate(title: String, onSuccess: () -> Unit) = DeviceAuth.authenticate(this, title, onSuccess)
@@ -202,6 +308,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     companion object {
         private const val TAG = "MainActivity"
+        private const val PREFS = "launcher"
+        private const val KEY_ONBOARDED = "onboarded"
         private const val REQUEST_CONFIGURE = 11
         private const val REQUEST_RECONFIGURE = 12
     }

@@ -138,7 +138,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         }
     }
 
-    private fun hasUsageAccess(): Boolean {
+    fun hasUsageAccess(): Boolean {
         val ops = context.getSystemService(AppOpsManager::class.java)
         return when (ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName)) {
             AppOpsManager.MODE_ALLOWED -> true
