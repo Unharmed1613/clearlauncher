@@ -125,7 +125,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
-                val iconSize = fittedIconSize(style, cellW, cellH)
+                val iconSize = fittedIconSize(style, cellW, cellH, HomeIconSize)
                 GridLines(layout.columns, layout.rows)
                 for (item in layout.itemsOnPage(0)) {
                     Box(
@@ -151,7 +151,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
             }
             val dockLabels = layout.appearance.dockLabels
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                val iconSize = fittedIconSize(layout.appearance.home.copy(labels = dockLabels), maxWidth / layout.dock.size, maxHeight)
+                val iconSize = fittedIconSize(layout.appearance.home.copy(labels = dockLabels), maxWidth / layout.dock.size, maxHeight, HomeIconSize)
                 Row(Modifier.fillMaxSize()) {
                     layout.dock.forEach { app ->
                         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {

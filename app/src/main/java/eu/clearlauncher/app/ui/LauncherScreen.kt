@@ -206,7 +206,7 @@ fun LauncherScreen(
                 ?: run { ui.openFolderId = null }
         }
 
-        DragShadow(ui, IconSize * (layout.appearance.home.sizePercent / 100f))
+        DragShadow(ui, HomeIconSize * (layout.appearance.home.sizePercent / 100f))
 
         ui.menu?.let { ItemMenu(it, ui, actions, drag) }
 
@@ -249,7 +249,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
         val style = layout.appearance.home
-        val iconSize = fittedIconSize(style, cellW, cellH)
+        val iconSize = fittedIconSize(style, cellW, cellH, HomeIconSize)
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {
@@ -353,7 +353,7 @@ private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modi
             .padding(horizontal = 8.dp)
             .onGloballyPositioned { ui.dockBounds = it.boundsInWindow() },
     ) {
-        val iconSize = fittedIconSize(layout.appearance.home.copy(labels = labels), maxWidth / layout.dock.size, maxHeight)
+        val iconSize = fittedIconSize(layout.appearance.home.copy(labels = labels), maxWidth / layout.dock.size, maxHeight, HomeIconSize)
         Row(Modifier.fillMaxSize()) {
             layout.dock.forEachIndexed { slot, app ->
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
