@@ -148,6 +148,10 @@ class TaskSourceSettings(context: Context) {
         prefs.edit().putStringSet("hidden_google_lists", ids).apply()
     }
 
+    fun setHiddenGoogleLists(ids: Set<String>) {
+        prefs.edit().putStringSet("hidden_google_lists", ids).apply()
+    }
+
     var lastSync: Long
         get() = prefs.getLong("last_sync", 0)
         set(value) = prefs.edit().putLong("last_sync", value).apply()

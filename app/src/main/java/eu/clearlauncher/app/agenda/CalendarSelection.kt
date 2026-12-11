@@ -15,6 +15,10 @@ class CalendarSelection(context: Context) {
         prefs.edit().putStringSet(KEY, ids.map { it.toString() }.toSet()).apply()
     }
 
+    fun setHiddenCalendarIds(ids: Set<Long>) {
+        prefs.edit().putStringSet(KEY, ids.map { it.toString() }.toSet()).apply()
+    }
+
     private companion object {
         const val KEY = "hidden_calendar_ids"
     }

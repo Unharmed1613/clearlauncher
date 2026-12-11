@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -132,20 +133,23 @@ fun WidgetCell(item: WidgetItem, width: Dp, height: Dp, ui: LauncherUiState, dra
             }
         }
     }
-    AndroidView(
-        factory = { context ->
-            (model.widgetHost.createView(context, item.appWidgetId, info) as LauncherWidgetHostView)
-        },
-        update = { view ->
-            view.gestureListener = listener
-            val size = SizeF(width.value, height.value)
-            if (view.tag != size) {
-                view.tag = size
-                view.updateAppWidgetSize(Bundle(), listOf(size))
-            }
-        },
-        modifier = Modifier.fillMaxSize(),
-    )
+    // A restore gives the same item a new widget id: the view must be made again for it.
+    key(item.appWidgetId) {
+        AndroidView(
+            factory = { context ->
+                (model.widgetHost.createView(context, item.appWidgetId, info) as LauncherWidgetHostView)
+            },
+            update = { view ->
+                view.gestureListener = listener
+                val size = SizeF(width.value, height.value)
+                if (view.tag != size) {
+                    view.tag = size
+                    view.updateAppWidgetSize(Bundle(), listOf(size))
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 /** Frame with handles to resize a widget in whole cells. */

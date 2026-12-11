@@ -1,0 +1,179 @@
+package eu.clearlauncher.app.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class BackupTest {
+    private val a = AppKey("com.a", "com.a.Main", 0)
+    private val b = AppKey("com.b", "com.b.Main", 0)
+    private val w = AppKey("com.w", "com.w.Main", 10)
+
+    private fun sample() = Backup(
+        createdAt = 1_765_000_000_000,
+        mainUserSerial = 0,
+        layout = Layout(
+            items = listOf(
+                AppItem(1, CellRect(0, 0, 0), a),
+                FolderItem(2, CellRect(0, 1, 0), "Neu", listOf(a, b)),
+                WidgetItem(3, CellRect(0, 0, 1, 4, 2), 5, "com.g/.Search", 0),
+                BuiltinWidgetItem(4, CellRect(0, 0, 3, 4, 2), place = WeatherPlace.Fixed("Berlin", 52.5, 13.4)),
+            ),
+            dock = listOf(a, null, b, null),
+            drawerPinned = listOf(b),
+            appearance = Appearance().copy(),
+            nextId = 5,
+        ),
+        workUserSerials = listOf(10),
+        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x")),
+    )
+
+    @Test
+    fun roundTripKeepsLayoutAndAgenda() {
+        val backup = sample()
+        assertEquals(backup, decodeBackup(encodeBackup(backup)))
+    }
+
+    @Test
+    fun rejectsGarbageForeignAndNewer() {
+        assertNull(decodeBackup("x"))
+        assertNull(decodeBackup("{}"))
+        assertNull(decodeBackup(encodeBackup(sample().copy(app = "other"))))
+        assertNull(decodeBackup(encodeBackup(sample().copy(version = BACKUP_VERSION + 1))))
+    }
+
+    @Test
+    fun mapUsersRewritesEverySerial() {
+        val layout = Layout(
+            items = listOf(
+                AppItem(1, CellRect(0, 0, 0), w),
+                FolderItem(2, CellRect(0, 1, 0), "F", listOf(w, a)),
+                WidgetItem(3, CellRect(0, 0, 1), 5, "com.w/.W", 10),
+            ),
+            dock = listOf(w, null),
+            dockFolders = listOf(FolderItem(4, CellRect(DOCK_PAGE, 1, 0), "D", listOf(w, a))),
+            drawerPinned = listOf(w),
+            drawerHidden = listOf(w),
+            secretApps = listOf(w),
+        )
+        val mapped = layout.mapUsers { if (it == 10L) 0L else it }
+        val w0 = w.copy(userSerial = 0)
+        assertEquals(AppItem(1, CellRect(0, 0, 0), w0), mapped.items[0])
+        assertEquals(listOf(w0, a), (mapped.items[1] as FolderItem).apps)
+        assertEquals(0L, (mapped.items[2] as WidgetItem).userSerial)
+        assertEquals(listOf(w0, null), mapped.dock)
+        assertEquals(listOf(w0, a), mapped.dockFolders.single().apps)
+        assertEquals(listOf(w0), mapped.drawerPinned)
+        assertEquals(listOf(w0), mapped.drawerHidden)
+        assertEquals(listOf(w0), mapped.secretApps)
+    }
+
+    @Test
+    fun keepInstalledDropsMissingAndCollapsesFolder() {
+        val layout = Layout(
+            items = listOf(FolderItem(2, CellRect(0, 1, 0), "F", listOf(a, b))),
+            dock = listOf(b, a),
+            drawerHidden = listOf(b),
+        )
+        val (kept, missing) = layout.keepInstalled { it.takeIf { it != b } }
+        assertEquals(listOf<HomeItem>(AppItem(2, CellRect(0, 1, 0), a)), kept.items)
+        assertEquals(listOf(null, a), kept.dock)
+        assertEquals(emptyList<AppKey>(), kept.drawerHidden)
+        assertEquals(1, missing)
+    }
+
+    @Test
+    fun rebindWidgetsReplacesIdsAndDropsFailures() {
+        val weather = BuiltinWidgetItem(4, CellRect(0, 0, 3, 4, 2))
+        val layout = Layout(
+            items = listOf(
+                WidgetItem(1, CellRect(0, 0, 0, 2, 2), 5, "com.g/.A", 0),
+                WidgetItem(2, CellRect(0, 2, 0, 2, 2), 6, "com.h/.B", 0),
+                weather,
+            ),
+        )
+        val (rebound, missing) = layout.rebindWidgets { if (it.appWidgetId == 5) 50 else null }
+        assertEquals(listOf(50), rebound.items.filterIsInstance<WidgetItem>().map { it.appWidgetId })
+        assertEquals(weather, rebound.items.filterIsInstance<BuiltinWidgetItem>().single())
+        assertEquals(1, missing)
+    }
+
+    @Test
+    fun restoreMessageWording() {
+        assertEquals("Wiederhergestellt", restoreMessage(0, 0))
+        assertEquals("Wiederhergestellt, 1 Widget fehlt", restoreMessage(1, 0))
+        assertEquals("Wiederhergestellt, 1 App fehlt", restoreMessage(0, 1))
+        assertEquals("Wiederhergestellt, 2 Widgets und 3 Apps fehlen", restoreMessage(2, 3))
+    }
+
+    @Test
+    fun keepInstalledEmptiesDockFolderWhoseAppsAreAllMissing() {
+        val layout = Layout(
+            dock = listOf(a, null),
+            dockFolders = listOf(FolderItem(4, CellRect(DOCK_PAGE, 1, 0), "D", listOf(b, w))),
+        )
+        val (kept, missing) = layout.keepInstalled { it.takeIf { it == a } }
+        assertEquals(listOf(a, null), kept.dock)
+        assertEquals(emptyList<FolderItem>(), kept.dockFolders)
+        assertEquals(2, missing)
+    }
+
+    @Test
+    fun keepInstalledFollowsRenamedLauncherActivity() {
+        val renamed = a.copy(className = "com.a.NewMain")
+        val layout = Layout(items = listOf(AppItem(1, CellRect(0, 0, 0), a)), drawerPinned = listOf(a), secretApps = listOf(a))
+        val (kept, missing) = layout.keepInstalled { if (it.packageName == "com.a") renamed else null }
+        assertEquals(AppItem(1, CellRect(0, 0, 0), renamed), kept.items.single())
+        assertEquals(listOf(renamed), kept.drawerPinned)
+        assertEquals(listOf(renamed), kept.secretApps)
+        assertEquals(0, missing)
+    }
+
+    @Test
+    fun dedupeRemovesDuplicatesAndKeepsSecretAppsHidden() {
+        val layout = Layout(
+            items = listOf(
+                AppItem(1, CellRect(0, 0, 0), a),
+                FolderItem(2, CellRect(0, 1, 0), "F", listOf(b, b)),
+            ),
+            dock = listOf(a, null),
+            drawerPinned = listOf(b, b),
+            drawerHidden = listOf(a, a),
+            secretApps = listOf(a, a),
+        )
+        val clean = layout.dedupe()
+        assertEquals(listOf<HomeItem>(AppItem(2, CellRect(0, 1, 0), b)), clean.items)
+        assertEquals(listOf(null, null), clean.dock)
+        assertEquals(listOf(b), clean.drawerPinned)
+        assertEquals(emptyList<AppKey>(), clean.drawerHidden)
+        assertEquals(listOf(a), clean.secretApps)
+    }
+
+    @Test
+    fun profileMapperSendsWorkToWorkAndEverythingElseToMain() {
+        val withWork = profileMapper(backupMain = 0, backupWork = setOf(10), deviceMain = 0, deviceWork = 11)
+        assertEquals(0L, withWork(0))
+        assertEquals(11L, withWork(10))
+        assertEquals(0L, withWork(12)) // e.g. private space: never into another profile
+        val noWork = profileMapper(backupMain = 5, backupWork = setOf(10), deviceMain = 0, deviceWork = null)
+        assertEquals(0L, noWork(5))
+        assertEquals(0L, noWork(10))
+    }
+
+    @Test
+    fun resolveCalendarsMatchesAccountAndName() {
+        val device = mapOf(7L to CalendarRef("t@g.com", "Feiertage"), 8L to CalendarRef("t@g.com", "Privat"))
+        val refs = listOf(CalendarRef("t@g.com", "Feiertage"), CalendarRef("x@g.com", "Weg"))
+        assertEquals(setOf(7L), resolveCalendars(refs, device))
+    }
+
+    @Test
+    fun clockWidgetKeepsItsSettings() {
+        val clock = BuiltinWidgetItem(9, CellRect(1, 0, 0, 4, 2), kind = BuiltinKind.Clock, onGlass = true, showAlarm = false)
+        val backup = sample().copy(layout = Layout(pageCount = 2, items = listOf(clock)))
+        val restored = decodeBackup(encodeBackup(backup))!!.layout
+        val (rebound, missing) = restored.mapUsers { it }.keepInstalled { it }.first.dedupe().rebindWidgets { null }
+        assertEquals(listOf<HomeItem>(clock), rebound.items)
+        assertEquals(0, missing)
+    }
+}

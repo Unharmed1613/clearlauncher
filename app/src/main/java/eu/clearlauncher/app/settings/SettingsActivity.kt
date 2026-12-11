@@ -39,6 +39,10 @@ import eu.clearlauncher.app.ui.FolderSymbol
 import eu.clearlauncher.app.ui.ShapesSymbol
 import eu.clearlauncher.app.ui.WallpaperSymbol
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import eu.clearlauncher.app.ui.BackupSymbol
+import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -168,6 +172,7 @@ private enum class Screen(val title: String) {
     Agenda("Agenda"),
     HiddenApps("Apps ausblenden"),
     SecretApps("Apps verstecken"),
+    Backup("Sichern & Wiederherstellen"),
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
@@ -212,6 +217,31 @@ class SettingsActivity : ComponentActivity() {
     private var resumed by mutableStateOf(0)
     /** Opened straight on a page from the homescreen menu; back then leaves the settings. */
     private var openedDirectly = false
+    /** A backup read from a file, waiting for the user to confirm the restore. */
+    private var pendingRestore by mutableStateOf<eu.clearlauncher.app.model.Backup?>(null)
+
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val app = applicationContext
+        model.scope.launch {
+            val ok = model.backup.export(uri)
+            Toast.makeText(app, if (ok) "Gesichert" else "Sichern fehlgeschlagen", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val app = applicationContext
+        model.scope.launch {
+            val backup = model.backup.read(uri)
+            if (backup == null) {
+                Toast.makeText(app, "Keine clearlauncher-Sicherung", Toast.LENGTH_LONG).show()
+            } else {
+                pendingRestore = backup
+            }
+        }
+    }
+
     private val wallpapers: WallpaperBrowser by viewModels {
         viewModelFactory { initializer { WallpaperBrowser(UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY, OkHttpClient())) } }
     }
@@ -250,6 +280,7 @@ class SettingsActivity : ComponentActivity() {
                         Screen.Agenda -> ListScreen(Screen.Agenda) { AgendaSettings(it, resumed) }
                         Screen.HiddenApps -> ListScreen(Screen.HiddenApps) { HiddenAppsSettings(it) }
                         Screen.SecretApps -> ListScreen(Screen.SecretApps) { SecretAppsSettings(it) }
+                        Screen.Backup -> ListScreen(Screen.Backup) { BackupSettings(it) }
                     }
                 }
             }
@@ -267,7 +298,7 @@ class SettingsActivity : ComponentActivity() {
                 openedDirectly -> return finish()
                 else -> Screen.Main
             }
-            Screen.Look -> Screen.Main
+            Screen.Look, Screen.Backup -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
         }
@@ -404,10 +435,42 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow("Agenda", "Termine und Aufgaben links vom Homescreen", Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
             }
+            NavigationRow("Sichern & Wiederherstellen", "Einstellungen in einer Datei sichern", BackupSymbol, Accent.Pink) {
+                screen = Screen.Backup
+            }
             SectionDivider()
             SectionHeader("Über")
             InfoRow("Version", BuildConfig.VERSION_NAME, Icons.Outlined.Info)
             InfoRow("Wetterdaten", "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
+        }
+    }
+
+    @Composable
+    private fun BackupSettings(padding: PaddingValues) {
+        val last by model.backup.lastBackup.collectAsState()
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            NavigationRow(
+                "Sichern",
+                if (last == 0L) "Noch keine Sicherung" else "Zuletzt am ${formatBackupTime(last)}",
+            ) { createBackup.launch(model.backup.suggestedFileName()) }
+            NavigationRow("Wiederherstellen", "Ersetzt Homescreen, Aussehen und Agenda-Auswahl") {
+                openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+            }
+        }
+        pendingRestore?.let { backup ->
+            ConfirmDialog(
+                title = "Alles ersetzen?",
+                text = "Die Sicherung vom ${formatBackupTime(backup.createdAt)} ersetzt Homescreen, Dock, Ordner, " +
+                    "Widgets, Aussehen und Agenda-Auswahl.",
+                confirmLabel = "Wiederherstellen",
+                onDismiss = { pendingRestore = null },
+            ) {
+                val app = applicationContext
+                model.scope.launch {
+                    val message = model.backup.restore(backup)
+                    Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
@@ -917,7 +980,8 @@ private enum class Accent(private val dark: Long, private val light: Long) {
     Yellow(0xFFFDD663, 0xFF9A6700),
     Purple(0xFFC58AF9, 0xFF8430CE),
     Teal(0xFF7FD6C2, 0xFF00796B),
-    Red(0xFFF28B82, 0xFFD93025);
+    Red(0xFFF28B82, 0xFFD93025),
+    Pink(0xFFFF8BCB, 0xFFC2185B);
 
     @Composable
     fun color() = Color(if (isSystemInDarkTheme()) dark else light)
@@ -1164,3 +1228,7 @@ private fun AppSwitchList(
         }
     }
 }
+
+private fun formatBackupTime(millis: Long): String =
+    java.time.format.DateTimeFormatter.ofPattern("d.M.yyyy, HH:mm")
+        .format(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
