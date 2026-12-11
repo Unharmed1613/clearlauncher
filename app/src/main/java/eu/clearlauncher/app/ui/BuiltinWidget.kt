@@ -19,8 +19,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,10 +43,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Long press on a built-in widget, for parts of its face that take taps themselves and so keep
- * the press from the frame. Null outside a widget.
+ * True inside a built-in widget's face: parts that take taps there must leave long presses and
+ * drags to the frame (see [BuiltinWidgetFrame]).
  */
-val LocalBuiltinLongPress = staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalInBuiltinWidget = staticCompositionLocalOf { false }
 
 /** Space between a built-in widget's cells and its face. */
 val BuiltinPadding = 6.dp
@@ -70,7 +68,6 @@ fun BuiltinWidgetFrame(
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf<ImageBitmap?>(null) }
-    var bounds by remember { mutableStateOf(Rect.Zero) }
 
     val callbacks = remember(drag, ui) {
         object : ItemGestureCallbacks {
@@ -88,12 +85,9 @@ fun BuiltinWidgetFrame(
         }
     }
 
-    val longPress = remember(callbacks) { { callbacks.onLongPress(bounds) } }
-
     Box(
         Modifier
             .fillMaxSize()
-            .onGloballyPositioned { bounds = it.boundsInWindow() }
             .itemGestures(item.id, callbacks)
             .padding(BuiltinPadding)
             .drawWithContent {
@@ -101,7 +95,7 @@ fun BuiltinWidgetFrame(
                 drawLayer(layer)
             },
     ) {
-        CompositionLocalProvider(LocalBuiltinLongPress provides longPress) { content() }
+        CompositionLocalProvider(LocalInBuiltinWidget provides true) { content() }
     }
 }
 

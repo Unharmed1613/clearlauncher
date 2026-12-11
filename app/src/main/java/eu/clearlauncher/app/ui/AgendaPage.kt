@@ -15,7 +15,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -196,6 +204,7 @@ internal fun AgendaBody(
     compact: Boolean,
     onRequestPermission: () -> Unit,
     modifier: Modifier = Modifier,
+    scrollEnabled: Boolean = true,
 ) {
     val model = LocalLauncherModel.current
     Column(modifier) {
@@ -208,19 +217,45 @@ internal fun AgendaBody(
                 compact,
                 onRequestPermission,
             )
-            else -> AgendaList(snapshot.agenda.days, accent, showConnect = !snapshot.tasksConnected, compact) { ref ->
+            else -> AgendaList(snapshot.agenda.days, accent, showConnect = !snapshot.tasksConnected, compact, scrollEnabled) { ref ->
                 model.agenda.complete(ref)
             }
         }
     }
 }
 
-/** A tap target; in the widget a long press on it opens the widget's menu instead of getting lost. */
+/**
+ * A tap target. In the widget it takes only short taps and leaves the press untouched, so a long
+ * press on it opens the widget's menu and drags the widget like anywhere else on it.
+ */
 @Composable
 private fun Modifier.agendaClick(label: String? = null, onClick: () -> Unit): Modifier {
-    val longPress = LocalBuiltinLongPress.current
-    return if (longPress == null) clickable(onClickLabel = label, onClick = onClick)
-    else combinedClickable(onClickLabel = label, onLongClick = longPress, onClick = onClick)
+    if (!LocalInBuiltinWidget.current) return clickable(onClickLabel = label, onClick = onClick)
+    val current by rememberUpdatedState(onClick)
+    return semantics {
+        role = Role.Button
+        onClick(label) { current(); true }
+    }.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull null
+                    if (change.changedToUp()) return@withTimeoutOrNull change
+                    if (change.isConsumed || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                        return@withTimeoutOrNull null
+                    }
+                }
+                @Suppress("UNREACHABLE_CODE")
+                null
+            }
+            // Consumed: a tap target inside this one (the tick in a pill) already took it.
+            if (up != null && !up.isConsumed) {
+                up.consume()
+                current()
+            }
+        }
+    }
 }
 
 /** The wallpaper, blurred and darkened; without access to it only the darkening. */
@@ -299,7 +334,7 @@ private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: In
 }
 
 @Composable
-private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, onComplete: (TaskRef) -> Unit) {
+private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, scrollEnabled: Boolean, onComplete: (TaskRef) -> Unit) {
     val context = LocalContext.current
     val dim = LocalAgendaInk.current.copy(alpha = 0.72f)
     val lines = remember(days) {
@@ -309,6 +344,7 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
     }
     LazyColumn(
         Modifier.fillMaxSize(),
+        userScrollEnabled = scrollEnabled,
         contentPadding = PaddingValues(bottom = if (compact) 8.dp else 24.dp),
     ) {
         items(lines, key = { "${it.day.date.toEpochDay()}-${it.index}-${it.item?.id}" }) { line ->
