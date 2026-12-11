@@ -202,6 +202,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
                                 when (item.kind) {
                                     BuiltinKind.Weather -> WeatherCard(item, rememberWeather(item), w, h)
                                     BuiltinKind.Clock -> ClockFace(item, w, h)
+                                    BuiltinKind.Agenda -> AgendaWidgetFace()
                                 }
                             }
                         }

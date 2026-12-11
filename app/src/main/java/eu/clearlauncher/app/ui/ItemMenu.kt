@@ -15,7 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.addPathNodes
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Intent
 import android.content.pm.ShortcutInfo
+import eu.clearlauncher.app.settings.SettingsActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -284,9 +286,27 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     is MenuKind.Builtin -> {
                         val layout by model.store.layout.collectAsState()
                         val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
+                        val context = LocalContext.current
                         val clock = builtin?.kind == BuiltinKind.Clock
-                        MenuHeader(if (clock) "Uhr" else "Wetter") {}
-                        if (clock) {
+                        val agenda = builtin?.kind == BuiltinKind.Agenda
+                        MenuHeader(
+                            when {
+                                clock -> "Uhr"
+                                agenda -> "Agenda"
+                                else -> "Wetter"
+                            },
+                        ) {}
+                        if (agenda) {
+                            // Calendars and lists are the same for the page and every agenda widget.
+                            MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                                dismiss()
+                                ui.resizingWidgetId = null
+                                context.startActivity(
+                                    Intent(context, SettingsActivity::class.java)
+                                        .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
+                                )
+                            }
+                        } else if (clock) {
                             // Stays open, so the change shows behind the menu.
                             ToggleRow("Auf Glas", checked = builtin?.onGlass == true) { on ->
                                 model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
@@ -308,7 +328,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 model.store.update { it.removeItem(kind.itemId) }
                             }
                         }
-                        if (!clock) {
+                        if (!clock && !agenda) {
                             Text(
                                 "Daten: MET Norway",
                                 style = MaterialTheme.typography.labelSmall,

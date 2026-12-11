@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -73,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.agenda.AgendaDay
 import eu.clearlauncher.app.agenda.AgendaItem
+import eu.clearlauncher.app.agenda.AgendaSnapshot
 import eu.clearlauncher.app.agenda.ItemKind
 import eu.clearlauncher.app.agenda.TaskRef
 import eu.clearlauncher.app.settings.SettingsActivity
@@ -127,8 +130,8 @@ private val TITLE_SP = 14.sp
 private val DATE_COLUMN = 40.dp
 private val TODAY_BADGE = 39.dp
 private val DAY_LETTERS = arrayOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
-private val OnGlass = Color.White
-private val OnGlassDim = Color.White.copy(alpha = 0.72f)
+/** Text colour on the agenda: white on the page, the glass's own colour in the widget. */
+internal val LocalAgendaInk = staticCompositionLocalOf { Color.White }
 
 @Composable
 fun AgendaPage(panel: AgendaPanelState, widthPx: Float) {
@@ -172,19 +175,52 @@ fun AgendaPage(panel: AgendaPanelState, widthPx: Float) {
             },
     ) {
         FrostedGlass()
-        Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 12.dp)) {
-            Header(snapshot?.today ?: LocalDate.now(), accent)
-            val s = snapshot
-            when {
-                s == null -> Unit
-                !s.permitted -> Hint(
-                    "clearlauncher braucht Zugriff auf deine Kalender, um Termine zu zeigen.",
-                    "Kalender erlauben",
-                ) { permission.launch(Manifest.permission.READ_CALENDAR) }
-                else -> AgendaList(s.agenda.days, accent, showConnect = !s.tasksConnected) { ref -> model.agenda.complete(ref) }
+        AgendaBody(
+            snapshot,
+            accent,
+            compact = false,
+            onRequestPermission = { permission.launch(Manifest.permission.READ_CALENDAR) },
+            modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 12.dp),
+        )
+    }
+}
+
+/**
+ * Month, plus button and the list of days, shared by the page and the widget. [compact] is the
+ * widget: less space around the header and the hints, no room kept for the navigation bar.
+ */
+@Composable
+internal fun AgendaBody(
+    snapshot: AgendaSnapshot?,
+    accent: AgendaAccent,
+    compact: Boolean,
+    onRequestPermission: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val model = LocalLauncherModel.current
+    Column(modifier) {
+        Header(snapshot?.today ?: LocalDate.now(), accent, compact)
+        when {
+            snapshot == null -> Unit
+            !snapshot.permitted -> Hint(
+                "clearlauncher braucht Zugriff auf deine Kalender, um Termine zu zeigen.",
+                "Kalender erlauben",
+                compact,
+                onRequestPermission,
+            )
+            else -> AgendaList(snapshot.agenda.days, accent, showConnect = !snapshot.tasksConnected, compact) { ref ->
+                model.agenda.complete(ref)
             }
         }
     }
+}
+
+/** A tap target; in the widget a long press on it opens the widget's menu instead of getting lost. */
+@Composable
+private fun Modifier.agendaClick(label: String? = null, onClick: () -> Unit): Modifier {
+    val longPress = LocalBuiltinLongPress.current
+    return if (longPress == null) clickable(onClickLabel = label, onClick = onClick)
+    else combinedClickable(onClickLabel = label, onLongClick = longPress, onClick = onClick)
 }
 
 /** The wallpaper, blurred and darkened; without access to it only the darkening. */
@@ -205,20 +241,24 @@ private fun FrostedGlass() {
 }
 
 @Composable
-private fun Header(today: LocalDate, accent: AgendaAccent) {
+private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
     val context = LocalContext.current
+    val ink = LocalAgendaInk.current
     val month = today.month.getDisplayName(JTextStyle.FULL_STANDALONE, Locale.GERMAN)
     Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, top = 16.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().then(
+            if (compact) Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp)
+            else Modifier.padding(start = 8.dp, top = 16.dp, bottom = 16.dp),
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             month,
-            color = OnGlass,
-            style = TextStyle(fontSize = 22.sp),
+            color = ink,
+            style = TextStyle(fontSize = if (compact) 18.sp else 22.sp),
             modifier = Modifier
                 .weight(1f)
-                .clickable { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
+                .agendaClick { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
         )
         Box(
             Modifier
@@ -226,7 +266,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent) {
                 .height(32.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(accent.container))
-                .clickable { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
+                .agendaClick { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Neuer Termin", tint = Color(accent.onContainer), modifier = Modifier.size(20.dp))
@@ -235,18 +275,19 @@ private fun Header(today: LocalDate, accent: AgendaAccent) {
 }
 
 @Composable
-private fun Hint(text: String, action: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 24.dp)) {
-        Text(text, color = OnGlass, style = TextStyle(fontSize = 16.sp))
-        Spacer(Modifier.height(16.dp))
+private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> Unit) {
+    val ink = LocalAgendaInk.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 4.dp else 8.dp, vertical = if (compact) 4.dp else 24.dp)) {
+        Text(text, color = ink, style = TextStyle(fontSize = if (compact) 14.sp else 16.sp))
+        Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
         Box(
             Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color.White.copy(alpha = 0.18f))
-                .clickable(onClick = onClick)
+                .background(ink.copy(alpha = 0.18f))
+                .agendaClick(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
         ) {
-            Text(action, color = OnGlass, style = TextStyle(fontSize = 15.sp))
+            Text(action, color = ink, style = TextStyle(fontSize = 15.sp))
         }
     }
 }
@@ -258,8 +299,9 @@ private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: In
 }
 
 @Composable
-private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, onComplete: (TaskRef) -> Unit) {
+private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, onComplete: (TaskRef) -> Unit) {
     val context = LocalContext.current
+    val dim = LocalAgendaInk.current.copy(alpha = 0.72f)
     val lines = remember(days) {
         days.flatMap { day ->
             if (day.items.isEmpty()) listOf(Line(day, null, 0)) else day.items.mapIndexed { i, item -> Line(day, item, i) }
@@ -267,21 +309,24 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
     }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = if (compact) 8.dp else 24.dp),
     ) {
         items(lines, key = { "${it.day.date.toEpochDay()}-${it.index}-${it.item?.id}" }) { line ->
             AgendaLine(line, accent, onComplete)
         }
         if (showConnect) {
             item(key = "connect") {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                Row(
+                    Modifier.fillMaxWidth().then(if (compact) Modifier else Modifier.navigationBarsPadding()).padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
                     Text(
                         "Aufgaben aus Google Tasks anzeigen",
-                        color = OnGlassDim,
+                        color = dim,
                         style = TextStyle(fontSize = 14.sp),
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable {
+                            .agendaClick {
                                 context.startSafely(
                                     Intent(context, SettingsActivity::class.java)
                                         .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
@@ -298,6 +343,7 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
 @Composable
 private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -> Unit) {
     val day = line.day
+    val dim = LocalAgendaInk.current.copy(alpha = 0.72f)
     val top = when {
         // Today: the first pill (35.5 dp) centred on the circle (39 dp), as at Google.
         line.first -> if (day.isToday) 2.dp else 0.dp
@@ -318,7 +364,7 @@ private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -
             if (item == null) {
                 Text(
                     "Keine Termine",
-                    color = OnGlassDim,
+                    color = dim,
                     style = TextStyle(fontSize = TITLE_SP),
                     modifier = Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
                 )
@@ -333,6 +379,7 @@ private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -
 private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
     val letters = DAY_LETTERS[day.date.dayOfWeek.value - 1]
     val number = day.date.dayOfMonth.toString()
+    val ink = LocalAgendaInk.current.toArgb()
     // Drawn straight on the canvas like in the widget: text views add space above and below
     // the letters, so weekday and number would sit too far apart.
     if (day.isToday) {
@@ -356,8 +403,8 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
         // Measured at Google: weekday 4 dp below the pill's top edge, the number 17 dp below the weekday.
         Canvas(Modifier.width(DATE_COLUMN).height(36.dp)) {
             drawIntoCanvas { canvas ->
-                val small = datePaint(OnGlass.toArgb(), 12.sp.toPx())
-                val big = datePaint(OnGlass.toArgb(), 16.sp.toPx())
+                val small = datePaint(ink, 12.sp.toPx())
+                val big = datePaint(ink, 16.sp.toPx())
                 val weekdayTop = 4.dp.toPx()
                 val dayTop = weekdayTop + 17.dp.toPx()
                 canvas.nativeCanvas.drawText(letters, size.width / 2f, weekdayTop + capHeight(small, letters), small)
@@ -398,7 +445,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
             .then(if (height != null) Modifier.height(height) else Modifier.heightIn(min = 32.dp))
             .clip(RoundedCornerShape(12.dp))
             .background(Color(item.color))
-            .clickable { context.startSafely(openIntent(context, item)) }
+            .agendaClick { context.startSafely(openIntent(context, item)) }
             .padding(horizontal = 9.dp)
             .then(if (height == null) Modifier.padding(vertical = 5.5.dp) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
@@ -409,7 +456,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
                 Modifier
                     .width(24.dp)
                     .fillMaxHeight()
-                    .clickable(onClickLabel = "Erledigt") { onComplete(ref) },
+                    .agendaClick("Erledigt") { onComplete(ref) },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = "Erledigt: ${item.title}", modifier = Modifier.size(17.dp))
@@ -425,7 +472,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
 }
 
 /** Colours of the today circle and the plus button, chosen like Google: accent tone 80, white on a grey scheme. */
-private data class AgendaAccent(val container: Int, val onContainer: Int) {
+internal data class AgendaAccent(val container: Int, val onContainer: Int) {
     companion object {
         fun of(context: Context): AgendaAccent {
             val tone80 = context.getColor(android.R.color.system_accent1_200)
