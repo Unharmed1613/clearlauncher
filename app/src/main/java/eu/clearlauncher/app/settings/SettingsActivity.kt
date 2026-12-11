@@ -1,6 +1,8 @@
 package eu.clearlauncher.app.settings
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -59,6 +61,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,7 +74,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.clearlauncher.app.BuildConfig
 import eu.clearlauncher.app.ClearLauncherApp
+import eu.clearlauncher.app.data.UnsplashClient
+import okhttp3.OkHttpClient
 import eu.clearlauncher.app.DeviceAuth
 import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.Appearance
@@ -118,6 +124,7 @@ import eu.clearlauncher.app.ui.rememberIconShape
 
 private enum class Screen(val title: String) {
     Main("Einstellungen"),
+    Wallpaper("Hintergrund"),
     Look("Darstellung"),
     HiddenApps("Apps ausblenden"),
     SecretApps("Apps verstecken"),
@@ -131,23 +138,45 @@ private enum class Area(val tab: String) { Icons("Icons"), Home("Home"), Dock("D
  * preview on top (the real wallpaper shows through) and the settings of the chosen area below.
  */
 class SettingsActivity : ComponentActivity() {
+    companion object {
+        /** Intent extra naming the page to open, e.g. [SCREEN_WALLPAPER]. */
+        const val EXTRA_SCREEN = "screen"
+        const val SCREEN_WALLPAPER = "wallpaper"
+    }
+
     private val model get() = (application as ClearLauncherApp).model
     private var screen by mutableStateOf(Screen.Main)
     private var area by mutableStateOf(Area.Home)
     /** Changes on every return to the settings, so the wallpaper and its access are checked again. */
     private var resumed by mutableStateOf(0)
+    /** Opened straight on a page from the homescreen menu; back then leaves the settings. */
+    private var openedDirectly = false
+    private val wallpapers by lazy { WallpaperBrowser(UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY, OkHttpClient())) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
+            screen = Screen.Wallpaper
+            openedDirectly = true
+        }
         setContent {
             val context = LocalContext.current
+            val scope = rememberCoroutineScope()
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             MaterialTheme(colorScheme = scheme) {
                 CompositionLocalProvider(LocalLauncherModel provides model) {
                     BackHandler(screen != Screen.Main) { back() }
                     when (screen) {
                         Screen.Main -> ListScreen(Screen.Main) { MainSettings(it) }
+                        Screen.Wallpaper -> {
+                            val photo = wallpapers.selected
+                            if (photo != null) {
+                                WallpaperPhotoView(photo, wallpapers, scope)
+                            } else {
+                                ListScreen(Screen.Wallpaper) { WallpaperSettings(it, wallpapers, scope, ::openOtherWallpapers) }
+                            }
+                        }
                         Screen.Look -> LookScreen()
                         Screen.HiddenApps -> ListScreen(Screen.HiddenApps) { HiddenAppsSettings(it) }
                         Screen.SecretApps -> ListScreen(Screen.SecretApps) { SecretAppsSettings(it) }
@@ -160,8 +189,25 @@ class SettingsActivity : ComponentActivity() {
     private fun back() {
         screen = when (screen) {
             Screen.Main -> return finish()
+            Screen.Wallpaper -> when {
+                wallpapers.selected != null -> {
+                    wallpapers.selected = null
+                    return
+                }
+                openedDirectly -> return finish()
+                else -> Screen.Main
+            }
             Screen.Look -> Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
+        }
+    }
+
+    /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
+    private fun openOtherWallpapers() {
+        try {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Hintergrund"))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Log.w("SettingsActivity", "No wallpaper picker", e)
         }
     }
 
@@ -199,6 +245,7 @@ class SettingsActivity : ComponentActivity() {
     private fun MainSettings(padding: PaddingValues) {
         val layout by model.store.layout.collectAsState()
         Column(Modifier.fillMaxSize().padding(padding)) {
+            NavigationRow("Hintergrund", "Vorschläge von Unsplash, eigene Fotos") { screen = Screen.Wallpaper }
             SectionHeader("Aussehen")
             NavigationRow("Icons", iconsSummary(layout)) {
                 area = Area.Icons

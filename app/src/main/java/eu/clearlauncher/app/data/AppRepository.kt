@@ -153,8 +153,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         if (!start(forApp)) start(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
-    fun openSettings() {
-        start(Intent(context, eu.clearlauncher.app.settings.SettingsActivity::class.java))
+    /** Opens clearlauncher's settings, on [screen] (SettingsActivity.SCREEN_…) if given. */
+    fun openSettings(screen: String? = null) {
+        val intent = Intent(context, eu.clearlauncher.app.settings.SettingsActivity::class.java)
+        if (screen != null) intent.putExtra(eu.clearlauncher.app.settings.SettingsActivity.EXTRA_SCREEN, screen)
+        start(intent)
     }
 
     fun openSystemSettings() {

@@ -1,0 +1,309 @@
+package eu.clearlauncher.app.settings
+
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import eu.clearlauncher.app.data.Unsplash
+import eu.clearlauncher.app.data.UnsplashClient
+import eu.clearlauncher.app.data.UnsplashPhoto
+import eu.clearlauncher.app.data.UnsplashResult
+import eu.clearlauncher.app.data.WallpaperTarget
+import eu.clearlauncher.app.data.setUnsplashWallpaper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * The Unsplash suggestions loaded so far. Lives as long as the settings, so going into a photo
+ * and back does not load again (50 requests an hour in demo mode).
+ */
+class WallpaperBrowser(val client: UnsplashClient) {
+    val photos = mutableStateListOf<UnsplashPhoto>()
+    var problem by mutableStateOf<UnsplashResult?>(null)
+        private set
+    var loading by mutableStateOf(false)
+        private set
+    var end by mutableStateOf(false)
+        private set
+    /** The photo shown full screen, or null for the grid. */
+    var selected by mutableStateOf<UnsplashPhoto?>(null)
+    var setting by mutableStateOf(false)
+    private var nextPage = 1
+
+    suspend fun loadMore() {
+        if (loading || end) return
+        loading = true
+        problem = null
+        when (val result = client.page(nextPage)) {
+            is UnsplashResult.Page -> {
+                val known = photos.mapTo(HashSet()) { it.id }
+                photos += result.photos.filter { it.id !in known }
+                nextPage++
+                if (result.photos.size < Unsplash.PAGE_SIZE) end = true
+            }
+            else -> problem = result
+        }
+        loading = false
+    }
+}
+
+/** Grid of Unsplash suggestions, with the system's own wallpaper choice above. */
+@Composable
+fun WallpaperSettings(
+    padding: PaddingValues,
+    browser: WallpaperBrowser,
+    scope: CoroutineScope,
+    onOtherWallpapers: () -> Unit,
+) {
+    val grid = rememberLazyGridState()
+    LaunchedEffect(browser) { if (browser.photos.isEmpty()) browser.loadMore() }
+    val nearEnd by remember {
+        derivedStateOf {
+            val last = grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            last >= grid.layoutInfo.totalItemsCount - 6
+        }
+    }
+    LaunchedEffect(nearEnd, browser.photos.size) {
+        if (nearEnd && browser.photos.isNotEmpty() && browser.problem == null) browser.loadMore()
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        state = grid,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding(),
+            bottom = padding.calculateBottomPadding() + 16.dp,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onOtherWallpapers)
+                    .padding(horizontal = 8.dp, vertical = 16.dp),
+            ) {
+                Text("Andere Hintergründe", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "Eigene Fotos oder die Auswahl von Android",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                "Vorschläge von Unsplash",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
+            )
+        }
+        items(browser.photos, key = { it.id }) { photo ->
+            PhotoTile(photo) { browser.selected = photo }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                when {
+                    browser.loading -> CircularProgressIndicator(Modifier.size(32.dp))
+                    browser.problem != null -> Problem(browser.problem!!) { scope.launch { browser.loadMore() } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoTile(photo: UnsplashPhoto, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .aspectRatio(9f / 16f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(photo.placeholder())
+            .clickable(onClick = onClick),
+    ) {
+        AsyncImage(
+            model = photo.urls.small,
+            contentDescription = "Foto von ${photo.user.name}",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Text(
+            photo.user.name,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
+    val text = when (problem) {
+        UnsplashResult.NoKey ->
+            "Unsplash-Schlüssel fehlt. Trag ihn in local.properties als unsplash.accessKey ein und bau clearlauncher neu."
+        UnsplashResult.RateLimited -> "Unsplash-Limit erreicht, später noch einmal versuchen."
+        UnsplashResult.Offline -> "Keine Verbindung zu Unsplash."
+        is UnsplashResult.Failed -> "Unsplash antwortet nicht (Fehler ${problem.code})."
+        is UnsplashResult.Page -> return
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (problem != UnsplashResult.NoKey) {
+            Spacer(Modifier.height(8.dp))
+            FilledTonalButton(onClick = onRetry) { Text("Erneut versuchen") }
+        }
+    }
+}
+
+/** One photo full screen, with credit and the button to set it as wallpaper. */
+@Composable
+fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: CoroutineScope) {
+    val context = LocalContext.current
+    var choosing by remember { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxSize().background(photo.placeholder())) {
+        // The small picture from the grid is cached and shows at once; the sharper one covers it.
+        AsyncImage(photo.urls.small, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        AsyncImage(photo.urls.regular, "Foto von ${photo.user.name}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+
+        IconButton(
+            onClick = { browser.selected = null },
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(8.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.35f)),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = Color.White)
+        }
+
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                .navigationBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(credit(photo), style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = { choosing = true }, enabled = !browser.setting, modifier = Modifier.fillMaxWidth()) {
+                if (browser.setting) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Text("Als Hintergrund festlegen")
+                }
+            }
+        }
+    }
+
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("Hintergrund festlegen für") },
+            text = {
+                Column {
+                    WallpaperTarget.entries.forEach { target ->
+                        TextButton(
+                            onClick = {
+                                choosing = false
+                                browser.setting = true
+                                scope.launch {
+                                    val ok = setUnsplashWallpaper(context.applicationContext, browser.client, photo, target)
+                                    browser.setting = false
+                                    val message = if (ok) "Hintergrund festgelegt" else "Hintergrund konnte nicht festgelegt werden"
+                                    Toast.makeText(context.applicationContext, message, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(target.label, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { choosing = false }) { Text("Abbrechen") } },
+        )
+    }
+}
+
+/** "Foto von <Name> auf Unsplash", both linked as Unsplash's guidelines ask. */
+private fun credit(photo: UnsplashPhoto) = buildAnnotatedString {
+    val link = TextLinkStyles(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline))
+    append("Foto von ")
+    withLink(LinkAnnotation.Url(Unsplash.withReferral(photo.user.links.html), link)) { append(photo.user.name) }
+    append(" auf ")
+    withLink(LinkAnnotation.Url(Unsplash.withReferral(Unsplash.HOME), link)) { append("Unsplash") }
+}
+
+private fun UnsplashPhoto.placeholder(): Color =
+    runCatching { Color(android.graphics.Color.parseColor(color)) }.getOrDefault(Color.Gray)

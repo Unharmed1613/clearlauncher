@@ -298,13 +298,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun authenticate(title: String, onSuccess: () -> Unit) = DeviceAuth.authenticate(this, title, onSuccess)
 
-    override fun openWallpaperPicker() {
-        try {
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Hintergrund"))
-        } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "No wallpaper picker", e)
-        }
-    }
+    override fun openWallpaperPicker() =
+        model.apps.openSettings(eu.clearlauncher.app.settings.SettingsActivity.SCREEN_WALLPAPER)
 
     companion object {
         private const val TAG = "MainActivity"
