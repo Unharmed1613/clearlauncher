@@ -51,8 +51,16 @@ class PagesTest {
     }
 
     @Test
-    fun pagesWithItemsOrTheOnlyPageCannotBeRemoved() {
-        assertNull(twoPages.removePage(0))
+    fun removingAFullPageDropsItsItemsAndShiftsLaterPages() {
+        val removed = twoPages.removePage(0)!!
+        assertEquals(1, removed.pageCount)
+        assertEquals(listOf(2L), removed.items.map { it.id })
+        assertEquals(0, removed.items.single().rect.page)
+    }
+
+    @Test
+    fun theOnlyPageCannotBeRemoved() {
+        assertNull(twoPages.removePage(0)!!.removePage(0))
         assertNull(Layout(dock = List(4) { null }).removePage(0))
     }
 }

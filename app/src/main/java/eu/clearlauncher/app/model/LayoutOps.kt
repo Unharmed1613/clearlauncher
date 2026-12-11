@@ -66,10 +66,14 @@ fun Layout.addPage(after: Int): Pair<Layout, Int> {
     return copy(pageCount = pageCount + 1, emptyPage = page, items = shifted) to page
 }
 
-/** Removes an empty [page]; null if it holds something or is the only page. */
+/**
+ * Removes [page] together with everything on it (apps stay installed and in the drawer; the
+ * store frees the widgets); null if it is the only page.
+ */
 fun Layout.removePage(page: Int): Layout? {
-    if (pageCount <= 1 || page !in 0 until pageCount || itemsOnPage(page).isNotEmpty()) return null
-    val shifted = items.map { if (it.rect.page > page) it.withRect(it.rect.copy(page = it.rect.page - 1)) else it }
+    if (pageCount <= 1 || page !in 0 until pageCount) return null
+    val shifted = items.filter { it.rect.page != page }
+        .map { if (it.rect.page > page) it.withRect(it.rect.copy(page = it.rect.page - 1)) else it }
     val empty = emptyPage?.let { if (it == page) null else if (it > page) it - 1 else it }
     return copy(pageCount = pageCount - 1, emptyPage = empty, items = shifted)
 }

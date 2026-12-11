@@ -34,9 +34,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +83,7 @@ import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.folder
 import eu.clearlauncher.app.model.item
 import eu.clearlauncher.app.model.itemsOnPage
+import eu.clearlauncher.app.model.removePage
 import eu.clearlauncher.app.model.resize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -257,6 +260,29 @@ fun LauncherScreen(
                     actions.addBuiltinWidget(kind, pager.currentPage)
                 },
                 onDismiss = { ui.widgetPickerOpen = false },
+            )
+        }
+
+        ui.confirmRemovePage?.let { page ->
+            val count = layout.itemsOnPage(page).size
+            AlertDialog(
+                onDismissRequest = { ui.confirmRemovePage = null },
+                title = { Text("Seite entfernen?") },
+                text = {
+                    Text(
+                        (if (count == 1) "Das Element" else "Die $count Elemente") +
+                            " auf dieser Seite verschwinden vom Startbildschirm. " +
+                            "Apps bleiben installiert und im App-Drawer.",
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        ui.confirmRemovePage = null
+                        model.store.update { it.removePage(page) }
+                        ui.pageRequest = (page - 1).coerceAtLeast(0)
+                    }) { Text("Entfernen", color = MaterialTheme.colorScheme.error) }
+                },
+                dismissButton = { TextButton(onClick = { ui.confirmRemovePage = null }) { Text("Abbrechen") } },
             )
         }
 

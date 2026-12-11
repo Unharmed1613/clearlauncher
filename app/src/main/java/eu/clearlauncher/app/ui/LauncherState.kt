@@ -155,6 +155,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var weatherSettingsFor by mutableStateOf<Long?>(null)
     /** A homescreen page to scroll to (after adding or removing a page). */
     var pageRequest by mutableStateOf<Int?>(null)
+    /** A page with items on it that waits for the user to confirm its removal. */
+    var confirmRemovePage by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
     /** Counts up when the wallpaper (or the access to it) may have changed; glass reloads it. */
     var wallpaperVersion by mutableIntStateOf(0)
@@ -193,6 +195,7 @@ class LauncherUiState(scope: CoroutineScope) {
         menu = null
         resizingWidgetId = null
         widgetPickerOpen = false
+        confirmRemovePage = null
         openFolderId = null
         drawer.close()
         agenda.close()

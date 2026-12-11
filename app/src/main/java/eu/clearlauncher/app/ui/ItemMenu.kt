@@ -239,12 +239,16 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             model.store.update { current -> current.addPage(kind.page).let { (added, at) -> page = at; added } }
                             ui.pageRequest = page
                         }
-                        // Only empty pages can be removed, so nothing disappears by accident.
-                        if (layout.pageCount > 1 && layout.itemsOnPage(kind.page).isEmpty()) {
+                        // An empty page goes at once; one with items on it asks first.
+                        if (layout.pageCount > 1) {
                             MenuRow(RemoveSymbol, "Seite entfernen") {
                                 dismiss()
-                                model.store.update { it.removePage(kind.page) }
-                                ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
+                                if (layout.itemsOnPage(kind.page).isEmpty()) {
+                                    model.store.update { it.removePage(kind.page) }
+                                    ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
+                                } else {
+                                    ui.confirmRemovePage = kind.page
+                                }
                             }
                         }
                         MenuRow(Icons.Outlined.Edit, "Hintergrund") {
