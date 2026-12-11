@@ -319,7 +319,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
 internal fun drawerPanelColor(appearance: Appearance): Color {
     val paint = appearance.drawerPaint(glassActive(appearance.drawerGlass())) ?: return Color.Transparent
     return when (paint.color) {
-        DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = paint.opacity.coerceIn(0, 100) / 100f)
+        // Like the Pixel Launcher's all-apps background (allAppsScrimColor = surfaceDim).
+        DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceDim.copy(alpha = paint.opacity.coerceIn(0, 100) / 100f)
         DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(paint.opacity)
         DrawerColor.Light -> PanelColor.Light.color(paint.opacity)
         DrawerColor.Dark -> PanelColor.Dark.color(paint.opacity)
@@ -372,7 +373,7 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
             expanded = open,
             onDismissRequest = { open = false },
             shape = if (glass) shape else MenuDefaults.shape,
-            containerColor = if (glass) Color.Transparent else MenuDefaults.containerColor,
+            containerColor = if (glass) Color.Transparent else PixelRole.Menu.color(),
             shadowElevation = if (glass) 0.dp else MenuDefaults.ShadowElevation,
             modifier = Modifier.glass(LocalGlass.current, shape, kind),
         ) {

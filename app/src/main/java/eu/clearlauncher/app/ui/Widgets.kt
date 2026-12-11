@@ -267,7 +267,7 @@ fun WidgetPicker(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = sheetShape,
-        containerColor = if (glass) Color.Transparent else BottomSheetDefaults.ContainerColor,
+        containerColor = if (glass) Color.Transparent else PixelRole.Folder.color(),
         tonalElevation = if (glass) 0.dp else BottomSheetDefaults.Elevation,
         dragHandle = if (glass) null else ({ BottomSheetDefaults.DragHandle() }),
         contentWindowInsets = { if (glass) WindowInsets(0) else BottomSheetDefaults.windowInsets },
