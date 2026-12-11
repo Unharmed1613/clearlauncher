@@ -774,7 +774,7 @@ class SettingsActivity : ComponentActivity() {
                 onClick = { requestWallpaperAccess() },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             ) { Text("Hintergrundbild lesen erlauben") }
-        } else if (WallpaperManager.getInstance(this).wallpaperInfo != null) {
+        } else if (remember(resumed) { WallpaperManager.getInstance(this).wallpaperInfo != null }) {
             Hint("Bei einem Live-Hintergrund gibt es kein Glas; die Flächen bleiben farbig.")
         }
         SliderRow("Unschärfe", glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }

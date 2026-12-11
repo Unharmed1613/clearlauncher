@@ -64,6 +64,7 @@ import androidx.compose.runtime.SideEffect
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.PanelColor
 import eu.clearlauncher.app.model.drawerGlass
+import eu.clearlauncher.app.model.drawerPaint
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -315,22 +316,32 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
 
 /** The drawer's colour when it is not glass. */
 @Composable
-internal fun drawerPanelColor(appearance: Appearance): Color = when (appearance.drawerColor) {
-    DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = appearance.drawerOpacity.coerceIn(0, 100) / 100f)
-    DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(appearance.drawerOpacity)
-    DrawerColor.Light -> PanelColor.Light.color(appearance.drawerOpacity)
-    DrawerColor.Dark -> PanelColor.Dark.color(appearance.drawerOpacity)
+internal fun drawerPanelColor(appearance: Appearance): Color {
+    val paint = appearance.drawerPaint(glassActive(appearance.drawerGlass())) ?: return Color.Transparent
+    return when (paint.color) {
+        DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = paint.opacity.coerceIn(0, 100) / 100f)
+        DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(paint.opacity)
+        DrawerColor.Light -> PanelColor.Light.color(paint.opacity)
+        DrawerColor.Dark -> PanelColor.Dark.color(paint.opacity)
+    }
 }
 
-/** Whether the drawer's text is dark, light, or (null) the theme's. */
+/** Whether the drawer's text is dark, light, or (null) the theme's: after what is actually painted. */
 @Composable
-internal fun drawerDarkContent(appearance: Appearance): Boolean? = when {
-    glassActive(appearance.drawerGlass()) -> LocalGlass.current?.darkContent
-    appearance.drawerGlass() != GlassKind.Off -> null
-    appearance.drawerColor == DrawerColor.Light -> true
-    appearance.drawerColor == DrawerColor.Dark -> false
-    else -> null
+internal fun drawerDarkContent(appearance: Appearance): Boolean? {
+    val paint = appearance.drawerPaint(glassActive(appearance.drawerGlass()))
+        ?: return LocalGlass.current?.darkContent
+    return when (paint.color) {
+        DrawerColor.Light -> true
+        DrawerColor.Dark -> false
+        else -> null
+    }
 }
+
+/** Whether the drawer has its own look (glass or an own colour), so the search bar is a faint film. */
+@Composable
+internal fun drawerOwnLook(appearance: Appearance): Boolean =
+    appearance.drawerPaint(glassActive(appearance.drawerGlass()))?.color != DrawerColor.Auto
 
 /** Dark or light text when the drawer's background is not the theme's, otherwise the theme's. */
 @Composable
@@ -360,13 +371,12 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            shape = shape,
+            shape = if (glass) shape else MenuDefaults.shape,
             containerColor = if (glass) Color.Transparent else MenuDefaults.containerColor,
             shadowElevation = if (glass) 0.dp else MenuDefaults.ShadowElevation,
             modifier = Modifier.glass(LocalGlass.current, shape, kind),
         ) {
           GlassContent(kind) {
-          Column {
             DrawerSort.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label) },
@@ -377,7 +387,6 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
                     },
                 )
             }
-          }
           }
         }
     }
@@ -475,9 +484,7 @@ fun DrawerCell(label: String, style: DrawerStyle, modifier: Modifier = Modifier,
 private fun searchBarColor(): Color {
     val colors = MaterialTheme.colorScheme
     val layout by LocalLauncherModel.current.store.layout.collectAsState()
-    val a = layout.appearance
-    val own = glassActive(a.drawerGlass()) || a.drawerColor != DrawerColor.Auto
-    return if (own) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
+    return if (drawerOwnLook(layout.appearance)) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
 }
 
 @Composable

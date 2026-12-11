@@ -410,7 +410,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
       DrawerContentColors(dark) {
         val colors = MaterialTheme.colorScheme
         val glass = glassActive(glassKind)
-        val searchBar = if (glass || appearance.drawerColor != DrawerColor.Auto) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
+        val searchBar = if (drawerOwnLook(appearance)) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
         Box(
             Modifier
                 .fillMaxSize()

@@ -67,4 +67,16 @@ class GlassModelTest {
         assertEquals(97, drawerReset.drawerOpacity)
         assertEquals(GlassKind.Liquid, drawerReset.glass.kind)
     }
+
+    @Test
+    fun drawerWithoutAvailableGlassFallsBackToTheUsualColourNotAHiddenOne() {
+        val a = Appearance(drawerBackground = DrawerBackground.Frosted, drawerColor = DrawerColor.Light, drawerOpacity = 60)
+        // Glass shown: no colour.
+        assertEquals(null, a.drawerPaint(glassShown = true))
+        // Glass wanted but not there (no access, live wallpaper): the drawer as it always was.
+        assertEquals(DrawerPaint(DrawerColor.Auto, 97), a.drawerPaint(glassShown = false))
+        // Colour chosen: that colour.
+        val colour = a.copy(drawerBackground = DrawerBackground.Color)
+        assertEquals(DrawerPaint(DrawerColor.Light, 60), colour.drawerPaint(glassShown = false))
+    }
 }

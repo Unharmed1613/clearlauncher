@@ -67,7 +67,7 @@ class BubblePosition(
 
 /** A rounded rectangle with a small triangular tip on its top or bottom edge. */
 class BubbleShape(
-    private val corner: Dp,
+    val corner: Dp,
     private val tip: Tip,
     private val tipWidth: Dp = BubbleTipWidth,
     private val tipHeight: Dp = BubbleTipHeight,

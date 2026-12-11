@@ -8,7 +8,6 @@ import android.os.Build
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,9 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.layout.registerOnLayoutRectChanged
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -41,7 +43,6 @@ import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import eu.clearlauncher.app.data.GlassImage
 import eu.clearlauncher.app.data.GlassImages
 import eu.clearlauncher.app.data.darkContentOn
@@ -147,8 +148,22 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
     private var bitmapShader: BitmapShader? = null
     private var shaderFor: GlassImage? = null
     private var lens: Any? = null
+    private var outline: Outline? = null
+    private var outlineKey: Any? = null
+    private var rectHandle: DelegatableNode.RegistrationHandle? = null
 
-    // Moved (page swipe, sheet sliding in): the part of the wallpaper behind it changed.
+    override fun onAttach() {
+        // Also moves that change no layout, only a layer above (the homescreen pushed aside by
+        // the agenda, a menu scaling in): the part of the wallpaper behind the panel changed.
+        rectHandle = registerOnLayoutRectChanged(0, 0) { invalidateDraw() }
+    }
+
+    override fun onDetach() {
+        rectHandle?.unregister()
+        rectHandle = null
+    }
+
+    // Moved (page swipe, sheet sliding in, popup window placed): redraw with the new part.
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) = invalidateDraw()
 
     override fun ContentDrawScope.draw() {
@@ -160,8 +175,10 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
     private fun ContentDrawScope.drawGlass(image: GlassImage) {
         val coords = requireLayoutCoordinates()
         if (!coords.isAttached) return
-        // Where the panel lies in the screen (or the preview's frame), and how big that is.
-        val frame = env.frame?.coordinates?.takeIf { it.isAttached && it.findRootCoordinates() == coords.findRootCoordinates() }
+        // Where the panel lies in the screen (or the preview's frame), and how big that is;
+        // scaled layers above it count, so the bounds may be smaller than the panel's own size.
+        val root = coords.findRootCoordinates()
+        val frame = env.frame?.coordinates?.takeIf { it.isAttached && it.findRootCoordinates() == root }
         val rect: Rect
         val frameWidth: Float
         val frameHeight: Float
@@ -170,7 +187,7 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
             frameWidth = frame.size.width.toFloat()
             frameHeight = frame.size.height.toFloat()
         } else {
-            rect = Rect(coords.positionOnScreen(), coords.size.toSize())
+            rect = root.localBoundingBoxOf(coords, clipBounds = false).translate(root.positionOnScreen())
             frameWidth = env.screenWidth.toFloat()
             frameHeight = env.screenHeight.toFloat()
         }
@@ -187,28 +204,40 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
             }
         bitmap.setLocalMatrix(matrix)
 
-        val outline = shape.createOutline(size, layoutDirection, this)
-        if (kind.forSdk(Build.VERSION.SDK_INT) == GlassKind.Liquid && Build.VERSION.SDK_INT >= 33) {
-            val shader = liquidShader(bitmap, outline.bounds, env.tint)
-            drawOutline(outline, ShaderBrush(shader))
+        val key = Triple(shape, size, layoutDirection)
+        val outline = this@GlassNode.outline.takeIf { outlineKey == key }
+            ?: shape.createOutline(size, layoutDirection, this).also {
+                this@GlassNode.outline = it
+                outlineKey = key
+            }
+        val radius = lensRadius(outline)
+        if (radius != null && kind.forSdk(Build.VERSION.SDK_INT) == GlassKind.Liquid && Build.VERSION.SDK_INT >= 33) {
+            drawOutline(outline, ShaderBrush(liquidShader(bitmap, outline.bounds, radius, env.tint)))
         } else {
             drawOutline(outline, ShaderBrush(bitmap))
             drawOutline(outline, env.tint)
         }
     }
 
+    /**
+     * Corner radius of the rounded rectangle the lens follows, or null for shapes it cannot
+     * follow (icon shapes such as the squircle): those get frosted glass.
+     */
+    private fun ContentDrawScope.lensRadius(outline: Outline): Float? = when (outline) {
+        is Outline.Rectangle -> 0f
+        is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+        is Outline.Generic -> (shape as? BubbleShape)?.corner?.toPx()
+    }
+
     @RequiresApi(33)
-    private fun ContentDrawScope.liquidShader(image: Shader, bounds: Rect, tint: Color): Shader {
+    private fun ContentDrawScope.liquidShader(image: Shader, bounds: Rect, radius: Float, tint: Color): Shader {
         val shader = (lens as? RuntimeShader) ?: RuntimeShader(LIQUID_GLASS).also { lens = it }
+        val shortSide = minOf(bounds.width, bounds.height)
         shader.setInputShader("image", image)
         shader.setFloatUniform("origin", bounds.left, bounds.top)
         shader.setFloatUniform("size", bounds.width, bounds.height)
-        // Rounded rectangles: the radius their corners have; other shapes count as a pill.
-        val radius = (shape as? RoundedCornerShape)
-            ?.topStart?.toPx(size, this)
-            ?: minOf(bounds.width, bounds.height) / 2f
-        shader.setFloatUniform("radius", radius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f))
-        shader.setFloatUniform("edge", minOf(LensEdge.toPx(), minOf(bounds.width, bounds.height) / 2f))
+        shader.setFloatUniform("radius", radius.coerceIn(0f, shortSide / 2f))
+        shader.setFloatUniform("edge", minOf(LensEdge.toPx(), shortSide / 2f))
         shader.setFloatUniform("strength", LensStrength.toPx())
         shader.setFloatUniform("tint", tint.red, tint.green, tint.blue, tint.alpha)
         return shader
@@ -246,7 +275,8 @@ half4 main(float2 coord) {
     float2 n = float2(box(p + e.xy, half_, radius) - box(p - e.xy, half_, radius),
                       box(p + e.yx, half_, radius) - box(p - e.yx, half_, radius));
     n = n / max(length(n), 0.0001);
-    float t = clamp(1.0 - inside / edge, 0.0, 1.0);
+    // Outside the rounded body (a bubble's tip): plain glass, no lens.
+    float t = inside < 0.0 ? 0.0 : clamp(1.0 - inside / edge, 0.0, 1.0);
     float bend = t * t * strength;
     half4 color = image.eval(coord + n * bend);
     color.rgb = mix(color.rgb, half3(tint.rgb), half(tint.a));

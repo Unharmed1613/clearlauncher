@@ -178,6 +178,20 @@ fun Appearance.drawerGlass(): GlassKind = when (drawerBackground) {
     DrawerBackground.Liquid -> GlassKind.Liquid
 }
 
+/** Colour and opacity the drawer is painted in. */
+data class DrawerPaint(val color: DrawerColor, val opacity: Int)
+
+/**
+ * The drawer's colour, or null when it shows glass ([glassShown]). Glass that was chosen but
+ * cannot be shown (no access, live wallpaper) falls back to the drawer as it always was, not to
+ * a colour hidden in the settings.
+ */
+fun Appearance.drawerPaint(glassShown: Boolean): DrawerPaint? = when {
+    drawerGlass() == GlassKind.Off -> DrawerPaint(drawerColor, drawerOpacity)
+    glassShown -> null
+    else -> DrawerPaint(DrawerColor.Auto, 97)
+}
+
 /** Whether any panel is glass, so the wallpaper has to be read. */
 fun Appearance.usesGlass(): Boolean = glass.kind != GlassKind.Off || drawerGlass() != GlassKind.Off
 
