@@ -92,8 +92,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                             (info.applicationInfo.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0,
                     )
                 }
-            }.filter { it.component.packageName != context.packageName }
-                .sortedWith(compareBy<AppInfo> { it.isWork }.thenBy(collator) { it.label })
+            }.sortedWith(compareBy<AppInfo> { it.isWork }.thenBy(collator) { it.label })
             _apps.value = list
         }
     }

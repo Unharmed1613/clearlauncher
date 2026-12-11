@@ -104,8 +104,9 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
-            val alreadyOnHome = hasWindowFocus() &&
+        if (intent.action == Intent.ACTION_MAIN) {
+            // Home button, or clearlauncher tapped in its own drawer: back to the homescreen.
+            val alreadyOnHome = intent.hasCategory(Intent.CATEGORY_HOME) && hasWindowFocus() &&
                 (intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0
             homeEvents.tryEmit(alreadyOnHome)
         }
