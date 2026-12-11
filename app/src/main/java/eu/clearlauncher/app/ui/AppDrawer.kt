@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import eu.clearlauncher.app.model.Appearance
+import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -205,18 +207,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val appearance = layout.appearance
     val glassKind = appearance.drawerGlass()
     val glass = glassActive(glassKind)
-    val panelColor = when (appearance.drawerColor) {
-        DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = appearance.drawerOpacity.coerceIn(0, 100) / 100f)
-        DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(appearance.drawerOpacity)
-        DrawerColor.Light -> PanelColor.Light.color(appearance.drawerOpacity)
-        DrawerColor.Dark -> PanelColor.Dark.color(appearance.drawerOpacity)
-    }
-    val darkContent: Boolean? = when {
-        glass -> LocalGlass.current?.darkContent
-        appearance.drawerColor == DrawerColor.Light -> true
-        appearance.drawerColor == DrawerColor.Dark -> false
-        else -> null
-    }
+    val panelColor = drawerPanelColor(appearance)
+    val darkContent = drawerDarkContent(appearance)
     SideEffect { ui.drawerDarkContent = darkContent }
     if (glass) {
         GlassBackdrop(
@@ -321,9 +313,28 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     }
 }
 
+/** The drawer's colour when it is not glass. */
+@Composable
+internal fun drawerPanelColor(appearance: Appearance): Color = when (appearance.drawerColor) {
+    DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = appearance.drawerOpacity.coerceIn(0, 100) / 100f)
+    DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(appearance.drawerOpacity)
+    DrawerColor.Light -> PanelColor.Light.color(appearance.drawerOpacity)
+    DrawerColor.Dark -> PanelColor.Dark.color(appearance.drawerOpacity)
+}
+
+/** Whether the drawer's text is dark, light, or (null) the theme's. */
+@Composable
+internal fun drawerDarkContent(appearance: Appearance): Boolean? = when {
+    glassActive(appearance.drawerGlass()) -> LocalGlass.current?.darkContent
+    appearance.drawerGlass() != GlassKind.Off -> null
+    appearance.drawerColor == DrawerColor.Light -> true
+    appearance.drawerColor == DrawerColor.Dark -> false
+    else -> null
+}
+
 /** Dark or light text when the drawer's background is not the theme's, otherwise the theme's. */
 @Composable
-private fun DrawerContentColors(dark: Boolean?, content: @Composable () -> Unit) {
+internal fun DrawerContentColors(dark: Boolean?, content: @Composable () -> Unit) {
     if (dark == null) content() else OnPanel(dark, content)
 }
 

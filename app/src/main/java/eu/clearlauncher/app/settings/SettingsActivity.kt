@@ -1,5 +1,16 @@
 package eu.clearlauncher.app.settings
 
+import eu.clearlauncher.app.model.GlassKind
+import eu.clearlauncher.app.model.GlassStyle
+import eu.clearlauncher.app.model.DrawerBackground
+import eu.clearlauncher.app.model.DrawerColor
+import eu.clearlauncher.app.model.drawerGlass
+import eu.clearlauncher.app.model.resetGlassLook
+import eu.clearlauncher.app.ui.GlassFrame
+import eu.clearlauncher.app.ui.ProvideGlass
+import eu.clearlauncher.app.ui.GlassSymbol
+import android.app.WallpaperManager
+import android.os.Build
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
@@ -165,7 +176,8 @@ private enum class Area(val tab: String, val accent: Accent) {
     Home("Home", Accent.Blue),
     Dock("Dock", Accent.Cyan),
     Folder("Ordner", Accent.Yellow),
-    Drawer("Drawer", Accent.Purple);
+    Drawer("Drawer", Accent.Purple),
+    Glass("Glas", Accent.Teal);
 
     /** The same symbol as the area's entry on the main page. */
     val symbol: ImageVector
@@ -175,6 +187,7 @@ private enum class Area(val tab: String, val accent: Accent) {
             Dock -> DockSymbol
             Folder -> FolderSymbol
             Drawer -> DrawerSymbol
+            Glass -> GlassSymbol
         }
 }
 
@@ -384,6 +397,10 @@ class SettingsActivity : ComponentActivity() {
                 area = Area.Drawer
                 screen = Screen.Look
             }
+            NavigationRow("Glas", glassSummary(layout), GlassSymbol, Accent.Teal) {
+                area = Area.Glass
+                screen = Screen.Look
+            }
             NavigationRow("Agenda", "Termine und Aufgaben links vom Homescreen", Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
             }
@@ -439,6 +456,11 @@ class SettingsActivity : ComponentActivity() {
         return "Vorschau ${folder.preview.label}, ${folder.columns} Spalten geöffnet"
     }
 
+    private fun glassSummary(layout: Layout): String {
+        val glass = layout.appearance.glass
+        return if (glass.kind == GlassKind.Off) "Aus" else "${glass.kind.label}, Unschärfe ${glass.blurPercent} %"
+    }
+
     private fun drawerSummary(layout: Layout): String {
         val a = layout.appearance
         val grid = if (a.drawerSameAsHome) "Wie Homescreen" else "${a.drawer.columns} Spalten, Icons ${a.drawer.icons.sizePercent} %"
@@ -463,8 +485,9 @@ class SettingsActivity : ComponentActivity() {
                     "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
                 Area.Dock -> "Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks" to "Die Apps im Dock bleiben."
                 Area.Folder -> "Vorschau, Hintergrund, Deckkraft und Spalten der Ordner" to "Die Ordner und ihre Apps bleiben."
-                Area.Drawer -> "Raster, Icons und Tastatur-Einstellung des Drawers" to
+                Area.Drawer -> "Raster, Icons, Hintergrund und Tastatur-Einstellung des Drawers" to
                     "Angepinnte, ausgeblendete und versteckte Apps bleiben."
+                Area.Glass -> "Art, Unschärfe und Tönung des Glases" to "Der eigene Hintergrund des Drawers bleibt."
             }
             ConfirmDialog(
                 title = "${area.tab}: Aussehen zurücksetzen?",
@@ -478,6 +501,7 @@ class SettingsActivity : ComponentActivity() {
                         Area.Dock -> it.resetDockLook(base)
                         Area.Folder -> it.resetFolderLook()
                         Area.Drawer -> it.resetDrawerLook()
+                        Area.Glass -> it.resetGlassLook()
                     }
                 }
             }
@@ -516,7 +540,9 @@ class SettingsActivity : ComponentActivity() {
                     .background(colors.surfaceContainerHigh),
             ) {
                 val previewModifier = Modifier.fillMaxSize()
+                val glassFrame = remember { GlassFrame() }
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
+                  ProvideGlass(layout.appearance, resumed, glassFrame) {
                     when (area) {
                         // A grid of apps with the global values, so icons show even under widgets.
                         Area.Icons -> IconsPreview(layout, previewModifier)
@@ -525,7 +551,10 @@ class SettingsActivity : ComponentActivity() {
                         Area.Dock -> HomePreview(layout, previewModifier, bottom = true)
                         Area.Folder -> FolderSettingsPreview(layout, previewModifier)
                         Area.Drawer -> DrawerPreview(layout, previewModifier)
+                        // Glass shows on a folder: its tile and the opened folder.
+                        Area.Glass -> FolderSettingsPreview(layout, previewModifier)
                     }
+                  }
                 }
                 if (!wallpaperAccess) {
                     Text(
@@ -551,6 +580,7 @@ class SettingsActivity : ComponentActivity() {
                         Area.Dock -> DockSettings(layout, base)
                         Area.Folder -> FolderSettings(layout)
                         Area.Drawer -> DrawerSettings(layout)
+                        Area.Glass -> GlassSettings(layout, wallpaperAccess)
                     }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
@@ -722,9 +752,60 @@ class SettingsActivity : ComponentActivity() {
         StepperRow("Spalten", folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
     }
 
+    private fun updateGlass(change: (GlassStyle) -> GlassStyle) = updateAppearance { it.copy(glass = change(it.glass)) }
+
+    /** Glass for dock, folders, drawer, menus and sheets. */
+    @Composable
+    private fun GlassSettings(layout: Layout, wallpaperAccess: Boolean) {
+        val glass = layout.appearance.glass
+        SectionHeader("Glas")
+        ChoiceRow("Art", GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
+        if (glass.kind == GlassKind.Off) {
+            Hint("Dock-Hintergrund, Ordner, Drawer, Menüs und Sheets liegen wie Glas über dem Hintergrundbild. " +
+                "Milchglas zeichnet es weich, Liquid Glass bricht es zusätzlich am Rand wie eine Linse.")
+            return
+        }
+        if (glass.kind == GlassKind.Liquid && Build.VERSION.SDK_INT < 33) {
+            Hint("Liquid Glass braucht Android 13; hier erscheint es als Milchglas.")
+        }
+        if (!wallpaperAccess) {
+            Hint("Für Glas muss clearlauncher das Hintergrundbild lesen dürfen. Bis dahin bleiben die Flächen farbig.")
+            FilledTonalButton(
+                onClick = { requestWallpaperAccess() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+            ) { Text("Hintergrundbild lesen erlauben") }
+        } else if (WallpaperManager.getInstance(this).wallpaperInfo != null) {
+            Hint("Bei einem Live-Hintergrund gibt es kein Glas; die Flächen bleiben farbig.")
+        }
+        SliderRow("Unschärfe", glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }
+        SectionHeader("Tönung")
+        ChoiceRow("Farbe", PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
+        SliderRow("Deckkraft", glass.tintOpacity, 0..100, 5, "%") { v -> updateGlass { it.copy(tintOpacity = v) } }
+        Hint("Der Dock-Hintergrund wird zu Glas, wenn er unter „Dock“ eingeschaltet ist. Der Drawer hat unter „Drawer“ einen eigenen Hintergrund.")
+    }
+
+    @Composable
+    private fun Hint(text: String) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        )
+    }
+
     @Composable
     private fun DrawerSettings(layout: Layout) {
         val a = layout.appearance
+        SectionHeader("Hintergrund")
+        ChoiceRow("Hintergrund", DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
+            updateAppearance { it.copy(drawerBackground = b) }
+        }
+        // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
+        if (a.drawerGlass() == GlassKind.Off) {
+            ChoiceRow("Farbe", DrawerColor.entries, a.drawerColor, { it.label }) { c -> updateAppearance { it.copy(drawerColor = c) } }
+            SliderRow("Deckkraft", a.drawerOpacity, 10..100, 5, "%") { v -> updateAppearance { it.copy(drawerOpacity = v) } }
+        }
         SectionHeader("Raster und Icons")
         SwitchRow("Wie Homescreen", "Spalten, Icongröße, Icon-Form und Beschriftung vom Homescreen übernehmen", a.drawerSameAsHome) { on ->
             // Switching off starts the drawer's own values from what it shows now, so nothing jumps.
@@ -834,6 +915,7 @@ private enum class Accent(private val dark: Long, private val light: Long) {
     Cyan(0xFF78D9EC, 0xFF00838F),
     Yellow(0xFFFDD663, 0xFF9A6700),
     Purple(0xFFC58AF9, 0xFF8430CE),
+    Teal(0xFF7FD6C2, 0xFF00796B),
     Red(0xFFF28B82, 0xFFD93025);
 
     @Composable

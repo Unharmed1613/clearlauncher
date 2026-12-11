@@ -1,5 +1,8 @@
 package eu.clearlauncher.app.ui
 
+import eu.clearlauncher.app.model.DrawerColor
+import eu.clearlauncher.app.model.drawerGlass
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -114,6 +117,7 @@ private fun ScaledScreen(
         // Never further than the bottom edge, so the window stays filled.
         val lowest = (maxHeight - shownH) / 2
         val shift = if (bottom) lowest else maxOf((shownH - maxHeight) / 2 - (statusBar + skip) * scale, lowest)
+        val glassFrame = LocalGlass.current?.frame
         Box(
             Modifier
                 .requiredSize(screenW, screenH)
@@ -121,7 +125,9 @@ private fun ScaledScreen(
                     scaleX = scale
                     scaleY = scale
                     translationY = shift.toPx()
-                },
+                }
+                // Glass in the preview takes its part of the wallpaper from this screen-sized box.
+                .then(if (glassFrame != null) Modifier.glassFrame(glassFrame) else Modifier),
         ) {
             if (wallpaper != null) {
                 Image(wallpaper, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -156,6 +162,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides layout.appearance.folder,
+          LocalFolderGlass provides layout.appearance.glass.kind,
       ) {
         Column(
             Modifier
@@ -269,6 +276,7 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides style,
+          LocalFolderGlass provides layout.appearance.glass.kind,
       ) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
@@ -278,11 +286,16 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
                 FolderIcon(folder, IconSize * (layout.appearance.home.sizePercent / 100f))
             }
             Spacer(Modifier.height(24.dp))
+            val kind = layout.appearance.glass.kind
+            val folderShape = RoundedCornerShape(28.dp)
+            GlassContent(kind) {
             BoxWithConstraints(
                 Modifier
                     .fillMaxWidth(0.88f)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(colors.surfaceContainer)
+                    .then(
+                        if (glassActive(kind)) Modifier.glass(LocalGlass.current, folderShape, kind)
+                        else Modifier.clip(folderShape).background(colors.surfaceContainer),
+                    )
                     .padding(horizontal = 12.dp, vertical = 20.dp),
             ) {
                 val iconSize = minOf(IconSize, maxWidth / style.columns - 10.dp)
@@ -309,6 +322,7 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
                         }
                     }
                 }
+            }
             }
         }
       }
@@ -387,10 +401,21 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
         val collator = Collator.getInstance()
         pinned + apps.filter { it.key !in leftOut && !it.isWork }.sortedWith(compareBy(collator) { it.label })
     }
-    val colors = MaterialTheme.colorScheme
+    val appearance = layout.appearance
+    val glassKind = appearance.drawerGlass()
+    val panel = drawerPanelColor(appearance)
+    val dark = drawerDarkContent(appearance)
     ScaledScreen(modifier) {
       CompositionLocalProvider(LocalIconShape provides style.iconShape) {
-        Box(Modifier.fillMaxSize().background(colors.surfaceContainer.copy(alpha = 0.97f))) {
+      DrawerContentColors(dark) {
+        val colors = MaterialTheme.colorScheme
+        val glass = glassActive(glassKind)
+        val searchBar = if (glass || appearance.drawerColor != DrawerColor.Auto) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind) else Modifier.background(panel)),
+        ) {
             Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
@@ -401,7 +426,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
                             .weight(1f)
                             .height(52.dp)
                             .clip(RoundedCornerShape(26.dp))
-                            .background(colors.surfaceContainerHighest)
+                            .background(searchBar)
                             .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -431,6 +456,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
             }
             if (layout.appearance.drawerKeyboard) KeyboardPlaceholder(Modifier.align(Alignment.BottomCenter))
         }
+      }
       }
     }
 }

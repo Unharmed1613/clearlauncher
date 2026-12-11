@@ -130,3 +130,14 @@ val ResetSymbol: ImageVector by lazy {
         "M12,5V1L7,6l5,5V7c3.31,0 6,2.69 6,6s-2.69,6 -6,6s-6,-2.69 -6,-6H4c0,4.42 3.58,8 8,8s8,-3.58 8,-8S16.42,5 12,5z",
     )
 }
+
+/** Glass: a rounded pane with two bright streaks. */
+val GlassSymbol: ImageVector by lazy {
+    symbol(
+        "Glass",
+        "M6,3h12a3,3 0 0 1 3,3v12a3,3 0 0 1 -3,3H6a3,3 0 0 1 -3,-3V6a3,3 0 0 1 3,-3z" +
+            "M6,5a1,1 0 0 0 -1,1v12a1,1 0 0 0 1,1h12a1,1 0 0 0 1,-1V6a1,1 0 0 0 -1,-1z" +
+            "M7,12l5,-5h2l-7,7z" +
+            "M7,17l10,-10v2l-8,8z",
+    )
+}
