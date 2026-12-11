@@ -20,7 +20,7 @@ data class UnsplashPhoto(
     val id: String,
     val width: Int,
     val height: Int,
-    val color: String = "#808080",
+    val color: String? = null,
     val urls: Urls,
     val links: Links,
     val user: User,

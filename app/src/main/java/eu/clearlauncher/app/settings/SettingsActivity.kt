@@ -6,6 +6,9 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -142,6 +145,8 @@ class SettingsActivity : ComponentActivity() {
         /** Intent extra naming the page to open, e.g. [SCREEN_WALLPAPER]. */
         const val EXTRA_SCREEN = "screen"
         const val SCREEN_WALLPAPER = "wallpaper"
+        private const val STATE_SCREEN = "state_screen"
+        private const val STATE_DIRECT = "state_direct"
     }
 
     private val model get() = (application as ClearLauncherApp).model
@@ -151,12 +156,17 @@ class SettingsActivity : ComponentActivity() {
     private var resumed by mutableStateOf(0)
     /** Opened straight on a page from the homescreen menu; back then leaves the settings. */
     private var openedDirectly = false
-    private val wallpapers by lazy { WallpaperBrowser(UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY, OkHttpClient())) }
+    private val wallpapers: WallpaperBrowser by viewModels {
+        viewModelFactory { initializer { WallpaperBrowser(UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY, OkHttpClient())) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
+        if (savedInstanceState != null) {
+            screen = savedInstanceState.getString(STATE_SCREEN)?.let { name -> Screen.entries.find { it.name == name } } ?: Screen.Main
+            openedDirectly = savedInstanceState.getBoolean(STATE_DIRECT)
+        } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
             screen = Screen.Wallpaper
             openedDirectly = true
         }
@@ -200,6 +210,13 @@ class SettingsActivity : ComponentActivity() {
             Screen.Look -> Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // The secret apps need the device lock again, so they are not restored.
+        outState.putString(STATE_SCREEN, (if (screen == Screen.SecretApps) Screen.Look else screen).name)
+        outState.putBoolean(STATE_DIRECT, openedDirectly)
     }
 
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */

@@ -33,7 +33,7 @@ class UnsplashTest {
         assertEquals(2, photos.size)
         assertEquals("Anna Berg", photos[0].user.name)
         assertEquals("#405060", photos[0].color)
-        assertEquals("#808080", photos[1].color)
+        assertEquals(null, photos[1].color)
         assertEquals("https://unsplash.com", photos[1].user.links.html)
     }
 

@@ -2,11 +2,13 @@ package eu.clearlauncher.app.data
 
 import android.app.WallpaperManager
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.io.ByteArrayInputStream
 
 /** Where a new wallpaper goes. */
 enum class WallpaperTarget(val label: String, val flags: Int) {
@@ -30,13 +32,16 @@ suspend fun setUnsplashWallpaper(
         val metrics = context.resources.displayMetrics
         val width = maxOf(metrics.widthPixels, metrics.heightPixels * 9 / 16)
         val request = Request.Builder().url(Unsplash.wallpaperUrl(photo, width)).build()
-        client.http.newCall(request).execute().use { response ->
+        // Load the whole picture first: a download cut short must not reach the system wallpaper.
+        val bytes = client.http.newCall(request).execute().use { response ->
             val body = response.body
             if (!response.isSuccessful || body == null) return@withContext false
-            body.byteStream().use { stream ->
-                WallpaperManager.getInstance(context).setStream(stream, null, true, target.flags)
-            }
+            body.bytes()
         }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext false
+        WallpaperManager.getInstance(context).setStream(ByteArrayInputStream(bytes), null, true, target.flags)
         true
     } catch (e: CancellationException) {
         throw e

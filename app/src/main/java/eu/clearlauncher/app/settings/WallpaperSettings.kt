@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -65,14 +65,17 @@ import eu.clearlauncher.app.data.UnsplashPhoto
 import eu.clearlauncher.app.data.UnsplashResult
 import eu.clearlauncher.app.data.WallpaperTarget
 import eu.clearlauncher.app.data.setUnsplashWallpaper
+import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * The Unsplash suggestions loaded so far. Lives as long as the settings, so going into a photo
- * and back does not load again (50 requests an hour in demo mode).
+ * The Unsplash suggestions loaded so far. A ViewModel, so going into a photo and back or turning
+ * the phone does not load again (50 requests an hour in demo mode).
  */
-class WallpaperBrowser(val client: UnsplashClient) {
+class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
+    /** Kept here so the grid is where it was after looking at a photo. */
+    val grid = LazyGridState()
     val photos = mutableStateListOf<UnsplashPhoto>()
     var problem by mutableStateOf<UnsplashResult?>(null)
         private set
@@ -83,22 +86,28 @@ class WallpaperBrowser(val client: UnsplashClient) {
     /** The photo shown full screen, or null for the grid. */
     var selected by mutableStateOf<UnsplashPhoto?>(null)
     var setting by mutableStateOf(false)
-    private var nextPage = 1
+    /** Next page to ask for; a state so the grid asks again even if a page held only known photos. */
+    var nextPage by mutableStateOf(1)
+        private set
 
     suspend fun loadMore() {
         if (loading || end) return
         loading = true
         problem = null
-        when (val result = client.page(nextPage)) {
-            is UnsplashResult.Page -> {
-                val known = photos.mapTo(HashSet()) { it.id }
-                photos += result.photos.filter { it.id !in known }
-                nextPage++
-                if (result.photos.size < Unsplash.PAGE_SIZE) end = true
+        try {
+            when (val result = client.page(nextPage)) {
+                is UnsplashResult.Page -> {
+                    val known = photos.mapTo(HashSet()) { it.id }
+                    photos += result.photos.filter { it.id !in known }
+                    nextPage++
+                    if (result.photos.size < Unsplash.PAGE_SIZE) end = true
+                }
+                else -> problem = result
             }
-            else -> problem = result
+        } finally {
+            // Also when the grid leaves the screen mid-load and cancels this.
+            loading = false
         }
-        loading = false
     }
 }
 
@@ -110,7 +119,7 @@ fun WallpaperSettings(
     scope: CoroutineScope,
     onOtherWallpapers: () -> Unit,
 ) {
-    val grid = rememberLazyGridState()
+    val grid = browser.grid
     LaunchedEffect(browser) { if (browser.photos.isEmpty()) browser.loadMore() }
     val nearEnd by remember {
         derivedStateOf {
@@ -118,7 +127,7 @@ fun WallpaperSettings(
             last >= grid.layoutInfo.totalItemsCount - 6
         }
     }
-    LaunchedEffect(nearEnd, browser.photos.size) {
+    LaunchedEffect(nearEnd, browser.nextPage) {
         if (nearEnd && browser.photos.isNotEmpty() && browser.problem == null) browser.loadMore()
     }
 
@@ -306,4 +315,4 @@ private fun credit(photo: UnsplashPhoto) = buildAnnotatedString {
 }
 
 private fun UnsplashPhoto.placeholder(): Color =
-    runCatching { Color(android.graphics.Color.parseColor(color)) }.getOrDefault(Color.Gray)
+    color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: Color.Gray
