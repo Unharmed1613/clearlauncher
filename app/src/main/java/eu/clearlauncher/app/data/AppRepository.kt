@@ -52,6 +52,8 @@ data class AppInfo(
     val isSystem: Boolean,
     /** When the app was first installed (ms since epoch), for the "zuletzt installiert" sort. */
     val installedAt: Long,
+    /** The app's own name; [label] is the name chosen under "Bearbeiten", if there is one. */
+    val originalLabel: String = label,
 )
 
 /** All launchable apps of all profiles, kept current through [LauncherApps.Callback]. */
@@ -60,6 +62,17 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     private val userManager = context.getSystemService(UserManager::class.java)
     /** Icons by app and shape: homescreen and drawer may use different shapes at the same time. */
     private val iconCache = ConcurrentHashMap<Pair<AppKey, IconShape>, ImageBitmap>()
+
+    val iconPacks = IconPacks(context)
+    val customIcons = CustomIconStore(context.filesDir)
+
+    /** Icon pack and edits of single apps, set from the layout by [setIconSettings]. */
+    @Volatile
+    private var iconSettings = IconSettings(null, true, emptyMap())
+
+    /** Apps with their own names, before the names from [iconSettings] are put in. */
+    @Volatile
+    private var installedApps: List<AppInfo> = emptyList()
 
     private val _apps = MutableStateFlow<List<AppInfo>>(emptyList())
     val apps: StateFlow<List<AppInfo>> = _apps
@@ -89,7 +102,13 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     fun reload(vararg changedPackages: String) {
-        iconCache.keys.removeAll { it.first.packageName in changedPackages }
+        changedPackages.forEach(iconPacks::invalidate)
+        if (changedPackages.any { it in usedPacks() }) {
+            // An icon pack in use changed or went: every icon may look different now.
+            iconCache.clear()
+        } else {
+            iconCache.keys.removeAll { it.first.packageName in changedPackages }
+        }
         if (changedPackages.isNotEmpty()) _iconVersion.value++
         scope.launch(Dispatchers.Default) {
             val collator = Collator.getInstance()
@@ -108,9 +127,38 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                         installedAt = info.firstInstallTime,
                     )
                 }
-            }.sortedWith(compareBy<AppInfo> { it.isWork }.thenBy(collator) { it.label })
-            _apps.value = list
+            }
+            installedApps = list
+            publishApps()
         }
+    }
+
+    /** Puts the chosen names into the installed apps and sorts them. */
+    private fun publishApps() {
+        val edits = iconSettings.edits
+        val collator = Collator.getInstance()
+        _apps.value = installedApps
+            .map { app -> edits[app.key]?.label?.let { app.copy(label = it) } ?: app }
+            .sortedWith(compareBy<AppInfo> { it.isWork }.thenBy(collator) { it.label })
+    }
+
+    private fun usedPacks(): Set<String> = buildSet {
+        iconSettings.pack?.let(::add)
+        iconSettings.edits.values.forEach { (it.icon as? eu.clearlauncher.app.model.CustomIcon.Pack)?.let { p -> add(p.pack) } }
+    }
+
+    /** Takes over icon pack and edits from the layout; icons and names change everywhere. */
+    fun setIconSettings(settings: IconSettings) {
+        val old = iconSettings
+        if (settings == old) return
+        iconSettings = settings
+        val iconsChanged = settings.pack != old.pack || settings.fallback != old.fallback ||
+            settings.edits.mapValues { it.value.icon } != old.edits.mapValues { it.value.icon }
+        if (iconsChanged) {
+            iconCache.clear()
+            _iconVersion.value++
+        }
+        if (settings.edits.mapValues { it.value.label } != old.edits.mapValues { it.value.label }) publishApps()
     }
 
     /** Foreground time per package over the last 30 days; empty without usage access. */
@@ -194,6 +242,8 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     suspend fun icon(key: AppKey, sizePx: Int, shape: IconShape): ImageBitmap? {
         // A cached icon is reused unless it is clearly smaller than asked for.
         iconCache[key to shape]?.let { if (it.width >= sizePx * 0.9f) return it }
+        val version = _iconVersion.value
+        val settings = iconSettings
         return withContext(Dispatchers.Default) {
             val user = userOf(key.userSerial) ?: return@withContext null
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -201,14 +251,45 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             val info = runCatching { launcherApps.resolveActivity(intent, user) }.getOrNull()
                 ?: return@withContext null
             val density = context.resources.displayMetrics.densityDpi
-            val bitmap = if (shape == IconShape.System) {
-                // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
-                info.getBadgedIcon(density).toBitmap(sizePx, sizePx)
-            } else {
-                shapedIcon(info.getIcon(density), shape, sizePx, user)
+            val filter = settings.pack?.takeIf(iconPacks::isInstalled)?.let { iconPacks.filter(it) }
+            val source = iconSource(
+                key, settings,
+                isInstalled = iconPacks::isInstalled,
+                packEntry = { pack, component -> if (pack == settings.pack) filter?.components?.get(component) else null },
+                hasTemplate = { filter?.hasTemplate() == true },
+            )
+            val fromPack = when (source) {
+                is IconSource.Image -> customIcons.load(source.file)?.let { shapedBitmap(it, shape, sizePx) }
+                is IconSource.PackDrawable -> iconPacks.loadDrawable(source.pack, source.drawable, sizePx)
+                is IconSource.Template -> filter?.let {
+                    iconPacks.applyTemplate(info.getIcon(density), it, source.pack, key.packageName, sizePx)
+                }
+                IconSource.Original -> null
             }
-            bitmap.asImageBitmap().also { iconCache[key to shape] = it }
+            val bitmap = when {
+                fromPack != null -> badged(fromPack, user, sizePx)
+                // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
+                shape == IconShape.System -> info.getBadgedIcon(density).toBitmap(sizePx, sizePx)
+                else -> shapedIcon(info.getIcon(density), shape, sizePx, user)
+            }
+            // Settings that changed meanwhile would leave an outdated icon in the cache.
+            bitmap.asImageBitmap().also { if (_iconVersion.value == version) iconCache[key to shape] = it }
         }
+    }
+
+    /** A gallery picture cut to [shape]. */
+    private fun shapedBitmap(source: Bitmap, shape: IconShape, sizePx: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawPath(shape.path(sizePx.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG))
+        val inside = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) }
+        canvas.drawBitmap(source, null, Rect(0, 0, sizePx, sizePx), inside)
+        return bitmap
+    }
+
+    private fun badged(bitmap: Bitmap, user: UserHandle, sizePx: Int): Bitmap {
+        if (user == android.os.Process.myUserHandle()) return bitmap
+        return context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, bitmap), user).toBitmap(sizePx, sizePx)
     }
 
     /** Adaptive icons cut to [shape]; older icons drawn as they are. Work apps get the badge. */
@@ -228,9 +309,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         } else {
             icon.draw(canvas)
         }
-        if (user == android.os.Process.myUserHandle()) return bitmap
-        val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, bitmap), user)
-        return badged.toBitmap(sizePx, sizePx)
+        return badged(bitmap, user, sizePx)
     }
 
     fun launch(key: AppKey, bounds: Rect?) {
