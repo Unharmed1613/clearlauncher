@@ -24,7 +24,8 @@ class WeatherTierTest {
 
     @Test
     fun threeRowsShowDaysAsAList() {
-        assertEquals(WeatherTier.Days(4), weatherTier(4, 3, 360f, 270f))
+        // 270 dp − 96 dp header and gap = 174 dp; rows of at least 34 dp → 5 days.
+        assertEquals(WeatherTier.Days(5), weatherTier(4, 3, 360f, 270f))
     }
 
     @Test
@@ -40,7 +41,20 @@ class WeatherTierTest {
 
     @Test
     fun dayListLeavesAGapBelowTheHeader() {
-        // 84 dp header + 12 dp gap + 5 rows of 40 dp = 296 dp; 324 dp fit 5 days, not 6.
-        assertEquals(WeatherTier.Days(5), weatherTier(4, 4, 360f, 324f))
+        // 84 dp header + 12 dp gap + 6 rows of 34 dp = 300 dp; 324 dp fit 6 days, not 7.
+        assertEquals(WeatherTier.Days(6), weatherTier(4, 4, 360f, 324f))
+    }
+
+    @Test
+    fun aWeekFitsAFourRowCard() {
+        // Measured on the phone: the card is 349 dp tall and must still show Thursday.
+        assertEquals(WeatherTier.Days(7), weatherTier(4, 4, 360f, 349f))
+    }
+
+    @Test
+    fun dayRowsStretchToFillButNotWithoutLimit() {
+        assertEquals(253f / 7, dayRowHeightDp(349f, 7), 0.001f)
+        assertEquals(WeatherSizes.DAY_ROW_MAX_DP, dayRowHeightDp(700f, 7), 0.001f)
+        assertEquals(WeatherSizes.DAY_ROW_DP, dayRowHeightDp(100f, 1), 0.001f)
     }
 }

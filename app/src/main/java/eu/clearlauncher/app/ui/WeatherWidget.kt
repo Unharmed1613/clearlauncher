@@ -56,6 +56,7 @@ import eu.clearlauncher.app.weather.WeatherPolicy
 import eu.clearlauncher.app.weather.WeatherSizes
 import eu.clearlauncher.app.weather.WeatherTier
 import eu.clearlauncher.app.weather.conditionLabel
+import eu.clearlauncher.app.weather.dayRowHeightDp
 import eu.clearlauncher.app.weather.weatherTier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -182,7 +183,7 @@ fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height:
         val content: @Composable () -> Unit = {
             val tier = weatherTier(item.rect.w, item.rect.h, width.value, height.value)
             when (shown) {
-                is WeatherShown.Data -> Forecast(shown, tier)
+                is WeatherShown.Data -> Forecast(shown, tier, height.value)
                 WeatherShown.NeedsPlace -> Message("Ort wählen")
                 WeatherShown.NoData -> Message("Keine Wetterdaten")
                 WeatherShown.Locating -> Message("Standort wird ermittelt")
@@ -205,7 +206,7 @@ private fun Long.local() = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefaul
 private fun Double.degrees() = "${roundToInt()}°"
 
 @Composable
-private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier) {
+private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier, heightDp: Float) {
     val now = rememberMinuteClock()
     val forecast = remember(shown.entry, now) { shown.entry.forecast.at(now, ZoneId.systemDefault()) }
     val color = LocalContentColor.current
@@ -224,7 +225,7 @@ private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier) {
                 is WeatherTier.Hours -> HourStrip(forecast.hours.take(tier.count))
                 is WeatherTier.Days -> {
                     Spacer(Modifier.height(WeatherSizes.DAY_LIST_GAP_DP.dp))
-                    DayList(forecast.days.take(tier.count))
+                    DayList(forecast.days.take(tier.count), dayRowHeightDp(heightDp, tier.count).dp)
                 }
                 else -> Unit
             }
@@ -270,14 +271,14 @@ private fun HourStrip(hours: List<Hour>) {
 }
 
 @Composable
-private fun DayList(days: List<Day>) {
+private fun DayList(days: List<Day>, rowHeight: Dp) {
     val color = LocalContentColor.current
     val today = LocalDate.now()
     Column(Modifier.fillMaxWidth()) {
         for (day in days) {
             val date = LocalDate.parse(day.date)
             val label = if (date == today) "Heute" else date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.GERMAN).removeSuffix(".")
-            Row(Modifier.fillMaxWidth().height(WeatherSizes.DAY_ROW_DP.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.width(56.dp))
                 WeatherIcon(day.sky, false, 24.dp, color)
                 Spacer(Modifier.width(10.dp))
