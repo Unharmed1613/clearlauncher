@@ -291,7 +291,10 @@ private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState) {
 @Composable
 private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiState) {
     val callbacks = object : ItemGestureCallbacks {
-        override fun onTap(bounds: Rect) { ui.openFolderId = item.id }
+        override fun onTap(bounds: Rect) {
+            ui.openFolderAnchor = bounds
+            ui.openFolderId = item.id
+        }
         override fun onLongPress(bounds: Rect) = Unit
         override fun onDragStart(pointer: Offset, bounds: Rect) =
             drag.start(DragSource.Home(item.id), DragVisual.Folder(item), pointer, bounds)

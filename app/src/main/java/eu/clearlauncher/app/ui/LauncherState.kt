@@ -101,6 +101,8 @@ class DrawerState(private val scope: CoroutineScope) {
 class LauncherUiState(scope: CoroutineScope) {
     val drawer = DrawerState(scope)
     var openFolderId by mutableStateOf<Long?>(null)
+    /** Window bounds of the folder icon that was tapped; the folder bubble points at it. */
+    var openFolderAnchor by mutableStateOf<Rect?>(null)
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)

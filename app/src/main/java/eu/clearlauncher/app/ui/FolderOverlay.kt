@@ -35,6 +35,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.renameFolder
@@ -62,15 +70,15 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                     }
                 },
         )
-        Surface(
-            shape = RoundedCornerShape(28.dp),
+        FolderBubbleLayout(ui.openFolderAnchor) { tip ->
+          Surface(
+            shape = BubbleShape(FolderCorner, tip),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth(0.88f)
-                .wrapContentHeight(),
-        ) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 20.dp)) {
+            border = bubbleBorder(),
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth(0.88f).wrapContentHeight(),
+          ) {
+            Column(Modifier.padding(bubblePadding(tip, horizontal = 12.dp, vertical = 20.dp))) {
                 BasicTextField(
                     value = name,
                     onValueChange = { text ->
@@ -124,6 +132,40 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                     }
                 }
             }
+          }
         }
+    }
+}
+
+private val FolderCorner = 28.dp
+
+/**
+ * Lays out the folder bubble so its tip points at [anchor] (window coordinates). Without an
+ * anchor the folder is centred, without a tip.
+ */
+@Composable
+private fun FolderBubbleLayout(anchor: Rect?, content: @Composable (Tip) -> Unit) {
+    val density = LocalDensity.current
+    var tip by remember(anchor) { mutableStateOf(Tip(0f, true)) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val shownTip = if (anchor == null) Tip(-1f, true) else tip
+    Layout(
+        content = { content(shownTip) },
+        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() },
+    ) { measurables, constraints ->
+        val placeable = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val area = IntSize(constraints.maxWidth, constraints.maxHeight)
+        val size = IntSize(placeable.width, placeable.height)
+        val position = if (anchor == null) {
+            IntOffset((area.width - size.width) / 2, (area.height - size.height) / 2)
+        } else {
+            val (offset, newTip) = placeBubble(
+                anchor.translate(-origin.x, -origin.y), size, area,
+                with(density) { BubbleGap.roundToPx() }, with(density) { tipInsetPx(FolderCorner) },
+            )
+            if (newTip != tip) tip = newTip
+            offset
+        }
+        layout(area.width, area.height) { placeable.place(position) }
     }
 }

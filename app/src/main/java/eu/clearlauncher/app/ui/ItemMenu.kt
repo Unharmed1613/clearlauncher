@@ -91,101 +91,29 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 
-/** Where the bubble's tip sits: [x] from the popup's left edge, pointing down (popup above the anchor) or up. */
-private data class Tip(val x: Float, val pointsDown: Boolean)
-
-/**
- * Places the popup above the anchor, or below it if there is no room, and reports where the tip
- * must sit so it points at the anchor's centre. The popup's size already includes the tip.
- */
-private class AnchorPosition(
-    private val anchor: Rect,
-    private val gapPx: Int,
-    private val tipInsetPx: Float,
-    private val onTip: (Tip) -> Unit,
-) : PopupPositionProvider {
-    override fun calculatePosition(
-        anchorBounds: IntRect,
-        windowSize: IntSize,
-        layoutDirection: LayoutDirection,
-        popupContentSize: IntSize,
-    ): IntOffset {
-        val x = (anchor.center.x - popupContentSize.width / 2f).roundToInt()
-            .coerceIn(gapPx, (windowSize.width - popupContentSize.width - gapPx).coerceAtLeast(gapPx))
-        val above = anchor.top.roundToInt() - popupContentSize.height - gapPx
-        val pointsDown = above > gapPx * 4
-        val y = if (pointsDown) above else anchor.bottom.roundToInt() + gapPx
-        val maxTip = (popupContentSize.width - tipInsetPx).coerceAtLeast(tipInsetPx)
-        onTip(Tip((anchor.center.x - x).coerceIn(tipInsetPx, maxTip), pointsDown))
-        return IntOffset(x, y.coerceAtMost(windowSize.height - popupContentSize.height))
-    }
-}
-
-/** A rounded rectangle with a small triangular tip on its top or bottom edge, for a speech-bubble popup. */
-private class BubbleShape(
-    private val corner: Dp,
-    private val tipWidth: Dp,
-    private val tipHeight: Dp,
-    private val tip: Tip,
-) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val r = with(density) { corner.toPx() }
-        val tw = with(density) { tipWidth.toPx() }
-        val th = with(density) { tipHeight.toPx() }
-        val top = if (tip.pointsDown) 0f else th
-        val bottom = if (tip.pointsDown) size.height - th else size.height
-        val body = Path().apply {
-            addRoundRect(RoundRect(0f, top, size.width, bottom, CornerRadius(r)))
-        }
-        val cx = tip.x.coerceIn(r + tw / 2, (size.width - r - tw / 2).coerceAtLeast(r + tw / 2))
-        val triangle = Path().apply {
-            if (tip.pointsDown) {
-                moveTo(cx - tw / 2, bottom - 1f)
-                lineTo(cx, size.height)
-                lineTo(cx + tw / 2, bottom - 1f)
-            } else {
-                moveTo(cx - tw / 2, top + 1f)
-                lineTo(cx, 0f)
-                lineTo(cx + tw / 2, top + 1f)
-            }
-            close()
-        }
-        return Outline.Generic(Path.combine(PathOperation.Union, body, triangle))
-    }
-}
-
-private val TipWidth = 18.dp
-private val TipHeight = 9.dp
 private val BubbleCorner = 22.dp
 
 @Composable
 fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions, drag: DragController) {
     val model = LocalLauncherModel.current
     val density = LocalDensity.current
-    val gap = with(density) { 6.dp.roundToPx() }
-    val tipInset = with(density) { (BubbleCorner + TipWidth / 2).toPx() }
+    val gap = with(density) { BubbleGap.roundToPx() }
+    val tipInset = with(density) { tipInsetPx(BubbleCorner) }
     val dismiss = { ui.menu = null }
     var tip by remember(request) { mutableStateOf(Tip(0f, true)) }
-    val position = remember(request) { AnchorPosition(request.anchor, gap, tipInset) { if (it != tip) tip = it } }
+    val position = remember(request) { BubblePosition(request.anchor, gap, tipInset) { if (it != tip) tip = it } }
     val bounds = request.anchor.toAndroidRect()
-    val shape = BubbleShape(BubbleCorner, TipWidth, TipHeight, tip)
+    val shape = BubbleShape(BubbleCorner, tip)
 
     Popup(popupPositionProvider = position, onDismissRequest = dismiss, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
         Surface(
             shape = shape,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)),
+            border = bubbleBorder(),
             shadowElevation = 6.dp,
             modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 300.dp),
         ) {
-            // The tip is part of the popup; keep its height free on the side it is drawn on.
-            // Both sides together always add up to TipHeight, so the popup's size never changes.
-            Column(
-                Modifier.padding(
-                    top = if (tip.pointsDown) 6.dp else TipHeight + 6.dp,
-                    bottom = if (tip.pointsDown) TipHeight + 6.dp else 6.dp,
-                ),
-            ) {
+            Column(Modifier.padding(bubblePadding(tip, horizontal = 0.dp, vertical = 6.dp))) {
                 when (val kind = request.kind) {
                     is MenuKind.App -> {
                         val shortcuts by produceState(emptyList<ShortcutInfo>(), kind.key) {
