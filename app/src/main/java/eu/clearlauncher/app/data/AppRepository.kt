@@ -209,11 +209,14 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         val canvas = Canvas(bitmap)
         icon.setBounds(0, 0, sizePx, sizePx)
         if (icon is AdaptiveIconDrawable) {
-            // Layers are larger than the bounds; draw them whole, then keep only the shape (anti-aliased).
+            // Fill the shape (anti-aliased), then draw the layers only where the shape is.
+            // The layers are larger than the bounds; whatever lies outside the shape is dropped.
+            canvas.drawPath(shape.path(sizePx.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG))
+            val inside = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) }
+            canvas.saveLayer(null, inside)
             icon.background?.draw(canvas)
             icon.foreground?.draw(canvas)
-            val mask = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
-            canvas.drawPath(shape.path(sizePx.toFloat()), mask)
+            canvas.restore()
         } else {
             icon.draw(canvas)
         }
