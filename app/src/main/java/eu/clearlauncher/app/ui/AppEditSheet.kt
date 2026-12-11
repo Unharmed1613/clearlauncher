@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +85,7 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
     val apps by model.apps.apps.collectAsState()
     val info = apps.firstOrNull { it.key == app }
     val edit = layout.appEdit(app)
-    var name by remember(app) { mutableStateOf(edit?.label ?: "") }
+    var name by rememberSaveable(app) { mutableStateOf(edit?.label ?: "") }
     var pickingFrom by remember(app) { mutableStateOf<IconPackInfo?>(null) }
 
     fun saveName() {
@@ -100,7 +101,11 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            val file = withContext(Dispatchers.IO) { decode(context, uri)?.let(model.apps.customIcons::save) }
+            val file = withContext(Dispatchers.IO) {
+                // A full disk must not take the launcher down.
+                runCatching { decode(context, uri)?.let(model.apps.customIcons::save) }
+                    .onFailure { Log.w("AppEditSheet", "Cannot save picture", it) }.getOrNull()
+            }
             if (file != null) setIcon(CustomIcon.Image(file))
         }
     }
@@ -155,6 +160,8 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
             item { SheetSection("Eigenes Bild") }
             item {
                 SheetRow("Bild aus der Galerie wählen") {
+                    // The launcher may be recreated while the picker is open; the name must not be lost.
+                    saveName()
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }

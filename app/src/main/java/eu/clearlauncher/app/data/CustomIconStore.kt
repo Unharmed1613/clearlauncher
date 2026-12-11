@@ -22,7 +22,24 @@ class CustomIconStore(filesDir: File) {
         return name
     }
 
-    fun load(file: String): Bitmap? = fileOf(file)?.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+    /** The picture, sampled down if it is larger than expected; null if it cannot be read. */
+    fun load(file: String): Bitmap? = runCatching {
+        val path = fileOf(file)?.takeIf { it.exists() }?.path ?: return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, SIZE) }
+        BitmapFactory.decodeFile(path, options)
+    }.onFailure { Log.w(TAG, "Cannot read $file", it) }.getOrNull()
+
+    /** Writes a picture from a backup, if it is a picture of a sensible size; returns whether it was kept. */
+    fun writeChecked(file: String, bytes: ByteArray): Boolean {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds) }
+        if (!acceptableIconSize(bounds.outWidth, bounds.outHeight)) return false
+        write(file, bytes)
+        return exists(file)
+    }
 
     fun exists(file: String): Boolean = fileOf(file)?.exists() == true
 
@@ -51,3 +68,14 @@ class CustomIconStore(filesDir: File) {
         private val NAME = Regex("[A-Za-z0-9-]{1,64}\\.png")
     }
 }
+
+/** Power of two to divide a picture of [width] × [height] by so it stays at least [target] px. */
+fun sampleSizeFor(width: Int, height: Int, target: Int): Int {
+    var sample = 1
+    while (minOf(width, height) / (sample * 2) >= target) sample *= 2
+    return sample
+}
+
+/** Pictures restored from a backup: clearlauncher saves them at [CustomIconStore.SIZE] px. */
+fun acceptableIconSize(width: Int, height: Int): Boolean =
+    width in 1..CustomIconStore.SIZE * 4 && height in 1..CustomIconStore.SIZE * 4

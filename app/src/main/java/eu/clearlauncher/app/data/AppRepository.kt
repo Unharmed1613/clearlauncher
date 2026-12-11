@@ -128,12 +128,17 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                     )
                 }
             }
-            installedApps = list
-            publishApps()
+            synchronized(labelLock) {
+                installedApps = list
+                publishApps()
+            }
         }
     }
 
-    /** Puts the chosen names into the installed apps and sorts them. */
+    /** Guards [installedApps], the names in [iconSettings] and [apps] together, so no update overtakes another. */
+    private val labelLock = Any()
+
+    /** Puts the chosen names into the installed apps and sorts them; call with [labelLock] held. */
     private fun publishApps() {
         val edits = iconSettings.edits
         val collator = Collator.getInstance()
@@ -148,7 +153,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     /** Takes over icon pack and edits from the layout; icons and names change everywhere. */
-    fun setIconSettings(settings: IconSettings) {
+    fun setIconSettings(settings: IconSettings) = synchronized(labelLock) {
         val old = iconSettings
         if (settings == old) return
         iconSettings = settings

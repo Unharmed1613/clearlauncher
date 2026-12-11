@@ -107,7 +107,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         val icons = model.apps.customIcons
         withContext(Dispatchers.IO) {
             backup.customImages.forEach { (file, data) ->
-                runCatching { Base64.getDecoder().decode(data) }.getOrNull()?.let { icons.write(file, it) }
+                runCatching { Base64.getDecoder().decode(data) }.getOrNull()?.let { icons.writeChecked(file, it) }
             }
         }
         val (withIcons, missingIcons) = withApps.keepAvailableIcons(model.apps.iconPacks::isInstalled, icons::exists)

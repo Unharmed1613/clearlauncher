@@ -24,8 +24,10 @@ data class IconPackInfo(val packageName: String, val label: String)
 /** Installed icon packs (ADW/Nova format): which there are, their appfilter.xml and their pictures. */
 class IconPacks(private val context: Context) {
     private val pm = context.packageManager
-    private val filters = ConcurrentHashMap<String, AppFilter>()
-    private val drawableLists = ConcurrentHashMap<String, List<String>>()
+    /** Each pack's files are read once, however many icons ask for them at the same time. */
+    private val filters = LoadOnce<String, AppFilter> { pack -> withContext(Dispatchers.IO) { readFilter(pack) } }
+    private val drawableLists = LoadOnce<String, List<String>> { pack -> withContext(Dispatchers.IO) { readDrawableNames(pack) } }
+    private val resourcesCache = ConcurrentHashMap<String, Resources>()
 
     fun installed(): List<IconPackInfo> {
         val collator = Collator.getInstance()
@@ -42,26 +44,22 @@ class IconPacks(private val context: Context) {
     fun isInstalled(pack: String): Boolean = resources(pack) != null
 
     /** The pack's appfilter.xml, or null if the pack is not installed. Read once per pack. */
-    suspend fun filter(pack: String): AppFilter? {
-        filters[pack]?.let { return it }
-        return withContext(Dispatchers.IO) {
-            val res = resources(pack) ?: return@withContext null
-            val filter = withXml(res, pack, "appfilter") { parseAppFilter(it) }
-                ?: AppFilter(emptyMap(), emptyList(), null, null, 1f)
-            filter.also { filters[pack] = it }
-        }
-    }
+    suspend fun filter(pack: String): AppFilter? = if (isInstalled(pack)) filters.get(pack) else null
 
     /** Names of all pictures of the pack, for choosing one by hand. */
-    suspend fun drawableNames(pack: String): List<String> {
-        drawableLists[pack]?.let { return it }
-        return withContext(Dispatchers.IO) {
-            val res = resources(pack) ?: return@withContext emptyList()
-            val listed = withXml(res, pack, "drawable") { parseDrawableList(it) }.orEmpty()
-            val names = listed.ifEmpty { filter(pack)?.components?.values?.distinct().orEmpty() }
-                .filter { res.getIdentifier(it, "drawable", pack) != 0 }
-            names.also { drawableLists[pack] = it }
-        }
+    suspend fun drawableNames(pack: String): List<String> = if (isInstalled(pack)) drawableLists.get(pack) else emptyList()
+
+    private fun readFilter(pack: String): AppFilter {
+        val empty = AppFilter(emptyMap(), emptyList(), null, null, 1f)
+        val res = resources(pack) ?: return empty
+        return withXml(res, pack, "appfilter") { parseAppFilter(it) } ?: empty
+    }
+
+    private suspend fun readDrawableNames(pack: String): List<String> {
+        val res = resources(pack) ?: return emptyList()
+        val listed = withXml(res, pack, "drawable") { parseDrawableList(it) }.orEmpty()
+        return listed.ifEmpty { filter(pack)?.components?.values?.distinct().orEmpty() }
+            .filter { res.getIdentifier(it, "drawable", pack) != 0 }
     }
 
     /** Picture [name] of [pack] in [sizePx], or null if it does not exist. */
@@ -97,12 +95,13 @@ class IconPacks(private val context: Context) {
 
     /** Forgets what was read from [pack], after it was updated or removed. */
     fun invalidate(pack: String) {
-        filters.remove(pack)
-        drawableLists.remove(pack)
+        resourcesCache.remove(pack)
+        filters.invalidate(pack)
+        drawableLists.invalidate(pack)
     }
 
-    private fun resources(pack: String): Resources? = try {
-        pm.getResourcesForApplication(pack)
+    private fun resources(pack: String): Resources? = resourcesCache[pack] ?: try {
+        pm.getResourcesForApplication(pack).also { resourcesCache[pack] = it }
     } catch (e: PackageManager.NameNotFoundException) {
         null
     }
