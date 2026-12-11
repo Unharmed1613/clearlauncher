@@ -279,7 +279,8 @@ private fun DayList(days: List<Day>) {
                 WeatherIcon(day.sky, false, 24.dp, color)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    day.rainChance?.takeIf { it >= 30 }?.let { "$it %" } ?: "",
+                    // MET has the chance of rain only for the Nordic countries; the amount everywhere.
+                    if (day.rainMm >= 1.0) "${day.rainMm.roundToInt()} mm" else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = color.copy(alpha = 0.8f),
                     modifier = Modifier.weight(1f),

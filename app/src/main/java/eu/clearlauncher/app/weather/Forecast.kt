@@ -11,9 +11,9 @@ enum class Sky { Clear, PartlyCloudy, Cloudy, Fog, Rain, Sleet, Snow, Thunder }
 @Serializable
 data class Hour(val time: Long, val tempC: Double, val sky: Sky, val night: Boolean, val rainChance: Int?)
 
-/** One local day: [date] as yyyy-MM-dd. */
+/** One local day: [date] as yyyy-MM-dd; [rainMm] the expected precipitation of the day. */
 @Serializable
-data class Day(val date: String, val maxC: Double, val minC: Double, val sky: Sky, val rainChance: Int?)
+data class Day(val date: String, val maxC: Double, val minC: Double, val sky: Sky, val rainChance: Int?, val rainMm: Double = 0.0)
 
 /** As fetched: [hours] start at the step of the fetch, [days] at the day of the fetch. */
 @Serializable

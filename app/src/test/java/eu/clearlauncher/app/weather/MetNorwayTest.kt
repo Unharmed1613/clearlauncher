@@ -11,15 +11,18 @@ class MetNorwayTest {
     private val berlin = ZoneId.of("Europe/Berlin")
     private val start = Instant.parse("2026-12-11T13:00:00Z")
 
-    private fun entry(time: Instant, temp: Double, one: String?, oneProb: Double?, six: String?, max: Double?, min: Double?, sixProb: Double?): String {
+    private fun entry(
+        time: Instant, temp: Double, one: String?, oneProb: Double?, six: String?, max: Double?, min: Double?, sixProb: Double?,
+        mm1: Double = 0.0, mm6: Double = 0.0,
+    ): String {
         val parts = mutableListOf("\"instant\":{\"details\":{\"air_temperature\":$temp}}")
         if (one != null) {
             val prob = oneProb?.let { ",\"probability_of_precipitation\":$it" } ?: ""
-            parts += "\"next_1_hours\":{\"summary\":{\"symbol_code\":\"$one\"},\"details\":{\"precipitation_amount\":0.0$prob}}"
+            parts += "\"next_1_hours\":{\"summary\":{\"symbol_code\":\"$one\"},\"details\":{\"precipitation_amount\":$mm1$prob}}"
         }
         if (six != null) {
             val details = listOfNotNull(
-                "\"precipitation_amount\":0.0",
+                "\"precipitation_amount\":$mm6",
                 max?.let { "\"air_temperature_max\":$it" },
                 min?.let { "\"air_temperature_min\":$it" },
                 sixProb?.let { "\"probability_of_precipitation\":$it" },
@@ -152,6 +155,18 @@ class MetNorwayTest {
         )
         val days = MetNorway.parse(body, berlin, now).days
         assertEquals(listOf("2026-12-11", "2026-12-13"), days.map { it.date })
+    }
+
+    @Test
+    fun rainAmountSumsHoursOrSixHourStepsWithoutDoubleCounting() {
+        val body = doc(
+            (0 until 4).map { i ->
+                entry(start.plusSeconds(3600L * i), 5.0, "rain", null, "rain", 6.0, 4.0, null, mm1 = 0.5, mm6 = 9.0)
+            } + entry(Instant.parse("2026-12-13T12:00:00Z"), 5.0, null, null, "rain", 7.0, 1.0, null, mm6 = 3.2),
+        )
+        val days = MetNorway.parse(body, berlin, now).days
+        assertEquals(2.0, days[0].rainMm, 1e-9)
+        assertEquals(3.2, days[1].rainMm, 1e-9)
     }
 
     @Test

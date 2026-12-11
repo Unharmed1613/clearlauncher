@@ -84,6 +84,8 @@ object MetNorway {
                 val noon = date.atTime(LocalTime.NOON).atZone(zone).toInstant().toEpochMilli()
                 val middle = daySteps.minBy { abs(it.time - noon) }
                 val symbol = middle.data.next6?.summary?.symbol ?: middle.data.next1?.summary?.symbol
+                // Hourly steps carry 1-hour amounts; later steps only 6-hour ones. Never both for one step.
+                val rain = daySteps.sumOf { s -> s.data.next1?.details?.amount ?: s.data.next6?.details?.amount ?: 0.0 }
                 val chances = daySteps.flatMap { s ->
                     listOfNotNull(s.data.next1?.details?.chance, s.data.next6?.details?.chance)
                 }
@@ -93,6 +95,7 @@ object MetNorway {
                     minC = temps.min(),
                     sky = symbol?.let { skyOf(it).first } ?: Sky.Cloudy,
                     rainChance = chances.maxOrNull()?.roundToInt(),
+                    rainMm = rain,
                 )
             }
 
@@ -146,5 +149,6 @@ object MetNorway {
         @SerialName("air_temperature_max") val max: Double? = null,
         @SerialName("air_temperature_min") val min: Double? = null,
         @SerialName("probability_of_precipitation") val chance: Double? = null,
+        @SerialName("precipitation_amount") val amount: Double? = null,
     )
 }
