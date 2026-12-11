@@ -166,4 +166,14 @@ class BackupTest {
         val refs = listOf(CalendarRef("t@g.com", "Feiertage"), CalendarRef("x@g.com", "Weg"))
         assertEquals(setOf(7L), resolveCalendars(refs, device))
     }
+
+    @Test
+    fun clockWidgetKeepsItsSettings() {
+        val clock = BuiltinWidgetItem(9, CellRect(1, 0, 0, 4, 2), kind = BuiltinKind.Clock, onGlass = true, showAlarm = false)
+        val backup = sample().copy(layout = Layout(pageCount = 2, items = listOf(clock)))
+        val restored = decodeBackup(encodeBackup(backup))!!.layout
+        val (rebound, missing) = restored.mapUsers { it }.keepInstalled { it }.first.dedupe().rebindWidgets { null }
+        assertEquals(listOf<HomeItem>(clock), rebound.items)
+        assertEquals(0, missing)
+    }
 }
