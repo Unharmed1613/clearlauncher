@@ -357,7 +357,8 @@ class SettingsActivity : ComponentActivity() {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .weight(0.5f)
+                    // The preview takes a third of the screen, the settings the other two.
+                    .weight(1f)
                     // With the wallpaper inside the frame, the real one around it is dimmed.
                     .background(if (wallpaper != null) Color.Black.copy(alpha = 0.6f) else Color.Transparent)
                     .statusBarsPadding(),
@@ -408,7 +409,7 @@ class SettingsActivity : ComponentActivity() {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .weight(0.5f)
+                    .weight(2f)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(colors.surface),
             ) {
