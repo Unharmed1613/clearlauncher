@@ -232,12 +232,15 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         Modifier
             .fillMaxSize()
             .pointerInput(page, layout) {
+                // Apps and folders consume their own touches, so a press that reaches this
+                // detector is beside an icon. Only widgets are excluded by cell: the widget
+                // view handles its own long press and also catches presses on its padding.
                 detectTapGestures(
                     onLongPress = { pos ->
                         val cx = (pos.x / (size.width / layout.columns.toFloat())).toInt()
                         val cy = (pos.y / (size.height / layout.rows.toFloat())).toInt()
-                        val occupied = layout.itemsOnPage(page).any { it.rect.contains(cx, cy) }
-                        if (!occupied) {
+                        val onWidget = layout.itemsOnPage(page).any { it is WidgetItem && it.rect.contains(cx, cy) }
+                        if (!onWidget) {
                             val g = ui.gridBounds
                             val at = Offset(g.left + pos.x, g.top + pos.y)
                             ui.menu = MenuRequest(Rect(at, at), MenuKind.Home(page))
