@@ -1,7 +1,6 @@
 package eu.clearlauncher.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,8 +59,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
@@ -190,50 +187,38 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f)),
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            // Search field; dragging it down closes the drawer.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .pointerInput(heightPx) {
-                        val tracker = VelocityTracker()
-                        detectVerticalDragGestures(
-                            onDragStart = { tracker.resetTracking() },
-                            onDragEnd = { drawer.settle(tracker.calculateVelocity().y) },
-                        ) { change, dy ->
-                            tracker.addPosition(change.uptimeMillis, change.position)
-                            change.consume()
-                            drawer.dragBy(-dy / heightPx)
-                        }
-                    }
-                    .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        SearchField(
-                            query = query,
-                            onQueryChange = { query = it },
-                            onGo = {
-                                filtered.firstOrNull()?.let {
-                                    keyboard?.hide()
-                                    model.apps.launch(it.key, null)
-                                }
-                            },
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    SortButton(sort) { choice -> model.store.update { it.copy(drawerSort = choice) } }
-                    val hasPlayStore = remember { model.apps.hasPlayStore() }
-                    if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
-                    HeaderButton(Icons.Outlined.Settings, "Einstellungen") { model.apps.openSystemSettings() }
-                }
-            }
-
             LazyVerticalGrid(
                 columns = GridCells.Fixed(5),
                 state = gridState,
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(nested),
             ) {
+                // Header scrolls with the list. Pulling down at the top of the list
+                // closes the drawer through the nested scroll connection above.
+                item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            SearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                onGo = {
+                                    filtered.firstOrNull()?.let {
+                                        keyboard?.hide()
+                                        model.apps.launch(it.key, null)
+                                    }
+                                },
+                            )
+                        }
+                        Spacer(Modifier.width(4.dp))
+                        SortButton(sort) { choice -> model.store.update { it.copy(drawerSort = choice) } }
+                        val hasPlayStore = remember { model.apps.hasPlayStore() }
+                        if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
+                        HeaderButton(Icons.Outlined.Settings, "Einstellungen") { model.apps.openSystemSettings() }
+                    }
+                }
                 if (pinned.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag) }
                 }
