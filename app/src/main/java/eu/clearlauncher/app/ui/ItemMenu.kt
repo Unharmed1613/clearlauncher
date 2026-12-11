@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +49,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -227,6 +229,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     }
                     is MenuKind.Widget -> {
                         val info = remember(kind.appWidgetId) { model.widgetInfo(kind.appWidgetId) }
+                        val pm = LocalContext.current.packageManager
+                        val appName = remember(info) {
+                            val pkg = info?.provider?.packageName
+                            pkg?.let { runCatching { pm.getApplicationLabel(pm.getApplicationInfo(it, 0)).toString() }.getOrNull() }
+                                ?: info?.loadLabel(pm)
+                                ?: ""
+                        }
+                        if (appName.isNotEmpty()) MenuHeader(appName) {}
                         val reconfigurable = info?.configure != null &&
                             (info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE) != 0
                         if (reconfigurable) {
@@ -254,7 +264,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
 @Composable
 private fun MenuHeader(title: String, buttons: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 18.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
