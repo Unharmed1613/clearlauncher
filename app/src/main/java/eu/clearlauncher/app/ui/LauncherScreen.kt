@@ -116,6 +116,16 @@ fun LauncherScreen(
         }
     }
 
+    // Pages added or removed in the menu: scroll there once the pager knows the new count.
+    LaunchedEffect(pager) {
+        snapshotFlow { ui.pageRequest to pager.pageCount }.collect { (page, count) ->
+            if (page != null && page < count) {
+                ui.pageRequest = null
+                pager.animateScrollToPage(page)
+            }
+        }
+    }
+
     // Leaving the page ends widget resizing.
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.collect { ui.resizingWidgetId = null }

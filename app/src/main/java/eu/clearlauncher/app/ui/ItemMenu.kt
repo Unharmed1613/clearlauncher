@@ -6,6 +6,9 @@ import eu.clearlauncher.app.model.showInDrawer
 import eu.clearlauncher.app.model.hideInDrawer
 import androidx.compose.material.icons.outlined.Lock
 import eu.clearlauncher.app.model.unpin
+import eu.clearlauncher.app.model.addPage
+import eu.clearlauncher.app.model.itemsOnPage
+import eu.clearlauncher.app.model.removePage
 import eu.clearlauncher.app.model.pin
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Color
@@ -214,9 +217,24 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                     }
                     is MenuKind.Home -> {
+                        val layout by model.store.layout.collectAsState()
                         MenuRow(Icons.Outlined.Add, "Widgets") {
                             dismiss()
                             ui.widgetPickerOpen = true
+                        }
+                        MenuRow(AddPageSymbol, "Seite hinzufügen") {
+                            dismiss()
+                            var page = kind.page + 1
+                            model.store.update { current -> current.addPage(kind.page).let { (added, at) -> page = at; added } }
+                            ui.pageRequest = page
+                        }
+                        // Only empty pages can be removed, so nothing disappears by accident.
+                        if (layout.pageCount > 1 && layout.itemsOnPage(kind.page).isEmpty()) {
+                            MenuRow(RemoveSymbol, "Seite entfernen") {
+                                dismiss()
+                                model.store.update { it.removePage(kind.page) }
+                                ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
+                            }
                         }
                         MenuRow(Icons.Outlined.Edit, "Hintergrund") {
                             dismiss()

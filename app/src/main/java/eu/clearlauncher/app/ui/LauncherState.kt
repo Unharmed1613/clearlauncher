@@ -105,6 +105,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    /** A homescreen page to scroll to (after adding or removing a page). */
+    var pageRequest by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
 
     /** Protected folder: unlocked by the device lock, locked again when the drawer closes. */

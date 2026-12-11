@@ -75,6 +75,8 @@ data class Layout(
     val columns: Int = GRID_COLUMNS,
     val rows: Int = GRID_ROWS,
     val pageCount: Int = 1,
+    /** A page added with "Seite hinzufügen" that is still empty: kept until it is used or removed. */
+    val emptyPage: Int? = null,
     val items: List<HomeItem> = emptyList(),
     /** One place per column; a saved layout keeps the dock size it was saved with. */
     val dock: List<AppKey?> = List(GRID_COLUMNS) { null },

@@ -67,6 +67,15 @@ val RemoveSymbol: ImageVector by lazy {
     )
 }
 
+/** "library_add" (outlined): a page with a plus, for "Seite hinzufügen". */
+val AddPageSymbol: ImageVector by lazy {
+    symbol(
+        "AddPage",
+        "M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4V6zM20,2H8C6.9,2 6,2.9 6,4v12c0,1.1 0.9,2 2,2h12" +
+            "c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2zM20,16H8V4h12V16zM13,15h2v-4h4V9h-4V5h-2v4H9v2h4V15z",
+    )
+}
+
 /** "replay": round arrow turning backwards, for resetting settings (like Smart Launcher). */
 val ResetSymbol: ImageVector by lazy {
     symbol(

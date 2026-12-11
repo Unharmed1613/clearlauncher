@@ -38,16 +38,40 @@ fun Layout.firstFreeRect(page: Int, w: Int, h: Int): CellRect? {
     return null
 }
 
-/** Removes pages without items (page 0 always stays) and renumbers the rest. */
+/**
+ * Removes pages without items and renumbers the rest. Page 0 always stays, and so does a page
+ * added with [addPage] while it is still empty; once it holds something it is an ordinary page.
+ */
 fun Layout.trimPages(): Layout {
     val used = items.map { it.rect.page }.toSortedSet()
+    val kept = emptyPage?.takeIf { it !in used && it < pageCount }
     val keep = (0 until maxOf(pageCount, (used.maxOrNull() ?: 0) + 1))
-        .filter { it == 0 || it in used }
+        .filter { it == 0 || it in used || it == kept }
     val newIndex = keep.withIndex().associate { (index, page) -> page to index }
     return copy(
         pageCount = maxOf(1, keep.size),
+        emptyPage = kept?.let(newIndex::getValue),
         items = items.map { it.withRect(it.rect.copy(page = newIndex.getValue(it.rect.page))) },
     )
+}
+
+/**
+ * Adds an empty page right of [after] and returns it with the layout. While an added page is
+ * still empty, no second one is made: the result points at the existing one.
+ */
+fun Layout.addPage(after: Int): Pair<Layout, Int> {
+    emptyPage?.let { return this to it }
+    val page = (after + 1).coerceIn(1, pageCount)
+    val shifted = items.map { if (it.rect.page >= page) it.withRect(it.rect.copy(page = it.rect.page + 1)) else it }
+    return copy(pageCount = pageCount + 1, emptyPage = page, items = shifted) to page
+}
+
+/** Removes an empty [page]; null if it holds something or is the only page. */
+fun Layout.removePage(page: Int): Layout? {
+    if (pageCount <= 1 || page !in 0 until pageCount || itemsOnPage(page).isNotEmpty()) return null
+    val shifted = items.map { if (it.rect.page > page) it.withRect(it.rect.copy(page = it.rect.page - 1)) else it }
+    val empty = emptyPage?.let { if (it == page) null else if (it > page) it - 1 else it }
+    return copy(pageCount = pageCount - 1, emptyPage = empty, items = shifted)
 }
 
 fun HomeItem.withRect(rect: CellRect): HomeItem = when (this) {
