@@ -82,7 +82,7 @@ fun HomeItem.withRect(rect: CellRect): HomeItem = when (this) {
 }
 
 /** Removes [app] from a folder; a folder left with one app turns back into that app, an empty one disappears. */
-private fun Layout.removeFromFolder(folderId: Long, app: AppKey): Layout? {
+internal fun Layout.removeFromFolder(folderId: Long, app: AppKey): Layout? {
     val folder = folder(folderId) ?: return null
     if (app !in folder.apps) return null
     val remaining = folder.apps - app
@@ -307,6 +307,8 @@ internal fun Layout.removeApps(matches: (AppKey) -> Boolean, widgetMatches: (Wid
         }
     }
     result = result.copy(
+        // Folders that shrank to one app put it into the dock above, so filter the dock again.
+        dock = result.dock.map { if (it?.matches() == true) null else it },
         items = result.items.filterNot {
             (it is AppItem && it.app.matches()) ||
                 (it is WidgetItem && widgetMatches(it))

@@ -24,7 +24,8 @@ class BackupTest {
             appearance = Appearance().copy(),
             nextId = 5,
         ),
-        agenda = AgendaBackup(pageEnabled = false, hiddenCalendarIds = listOf(3), hiddenGoogleLists = listOf("x")),
+        workUserSerials = listOf(10),
+        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x")),
     )
 
     @Test
@@ -74,7 +75,7 @@ class BackupTest {
             dock = listOf(b, a),
             drawerHidden = listOf(b),
         )
-        val (kept, missing) = layout.keepInstalled { it != b }
+        val (kept, missing) = layout.keepInstalled { it.takeIf { it != b } }
         assertEquals(listOf<HomeItem>(AppItem(2, CellRect(0, 1, 0), a)), kept.items)
         assertEquals(listOf(null, a), kept.dock)
         assertEquals(emptyList<AppKey>(), kept.drawerHidden)
@@ -103,5 +104,66 @@ class BackupTest {
         assertEquals("Wiederhergestellt, 1 Widget fehlt", restoreMessage(1, 0))
         assertEquals("Wiederhergestellt, 1 App fehlt", restoreMessage(0, 1))
         assertEquals("Wiederhergestellt, 2 Widgets und 3 Apps fehlen", restoreMessage(2, 3))
+    }
+
+    @Test
+    fun keepInstalledEmptiesDockFolderWhoseAppsAreAllMissing() {
+        val layout = Layout(
+            dock = listOf(a, null),
+            dockFolders = listOf(FolderItem(4, CellRect(DOCK_PAGE, 1, 0), "D", listOf(b, w))),
+        )
+        val (kept, missing) = layout.keepInstalled { it.takeIf { it == a } }
+        assertEquals(listOf(a, null), kept.dock)
+        assertEquals(emptyList<FolderItem>(), kept.dockFolders)
+        assertEquals(2, missing)
+    }
+
+    @Test
+    fun keepInstalledFollowsRenamedLauncherActivity() {
+        val renamed = a.copy(className = "com.a.NewMain")
+        val layout = Layout(items = listOf(AppItem(1, CellRect(0, 0, 0), a)), drawerPinned = listOf(a), secretApps = listOf(a))
+        val (kept, missing) = layout.keepInstalled { if (it.packageName == "com.a") renamed else null }
+        assertEquals(AppItem(1, CellRect(0, 0, 0), renamed), kept.items.single())
+        assertEquals(listOf(renamed), kept.drawerPinned)
+        assertEquals(listOf(renamed), kept.secretApps)
+        assertEquals(0, missing)
+    }
+
+    @Test
+    fun dedupeRemovesDuplicatesAndKeepsSecretAppsHidden() {
+        val layout = Layout(
+            items = listOf(
+                AppItem(1, CellRect(0, 0, 0), a),
+                FolderItem(2, CellRect(0, 1, 0), "F", listOf(b, b)),
+            ),
+            dock = listOf(a, null),
+            drawerPinned = listOf(b, b),
+            drawerHidden = listOf(a, a),
+            secretApps = listOf(a, a),
+        )
+        val clean = layout.dedupe()
+        assertEquals(listOf<HomeItem>(AppItem(2, CellRect(0, 1, 0), b)), clean.items)
+        assertEquals(listOf(null, null), clean.dock)
+        assertEquals(listOf(b), clean.drawerPinned)
+        assertEquals(emptyList<AppKey>(), clean.drawerHidden)
+        assertEquals(listOf(a), clean.secretApps)
+    }
+
+    @Test
+    fun profileMapperSendsWorkToWorkAndEverythingElseToMain() {
+        val withWork = profileMapper(backupMain = 0, backupWork = setOf(10), deviceMain = 0, deviceWork = 11)
+        assertEquals(0L, withWork(0))
+        assertEquals(11L, withWork(10))
+        assertEquals(0L, withWork(12)) // e.g. private space: never into another profile
+        val noWork = profileMapper(backupMain = 5, backupWork = setOf(10), deviceMain = 0, deviceWork = null)
+        assertEquals(0L, noWork(5))
+        assertEquals(0L, noWork(10))
+    }
+
+    @Test
+    fun resolveCalendarsMatchesAccountAndName() {
+        val device = mapOf(7L to CalendarRef("t@g.com", "Feiertage"), 8L to CalendarRef("t@g.com", "Privat"))
+        val refs = listOf(CalendarRef("t@g.com", "Feiertage"), CalendarRef("x@g.com", "Weg"))
+        assertEquals(setOf(7L), resolveCalendars(refs, device))
     }
 }

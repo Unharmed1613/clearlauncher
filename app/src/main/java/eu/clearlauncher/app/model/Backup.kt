@@ -6,11 +6,15 @@ import kotlinx.serialization.json.Json
 /** Format version of backup files; files from a newer version are refused. */
 const val BACKUP_VERSION = 1
 
+/** A calendar by account and name: its id in the calendar storage differs from phone to phone. */
+@Serializable
+data class CalendarRef(val account: String, val name: String)
+
 /** The agenda settings kept in a backup (not the Google sign-in, not cached data). */
 @Serializable
 data class AgendaBackup(
     val pageEnabled: Boolean = true,
-    val hiddenCalendarIds: List<Long> = emptyList(),
+    val hiddenCalendars: List<CalendarRef> = emptyList(),
     val hiddenGoogleLists: List<String> = emptyList(),
 )
 
@@ -22,6 +26,8 @@ data class Backup(
     val createdAt: Long,
     /** Serial number of the main profile on the phone the backup was made on. */
     val mainUserSerial: Long,
+    /** Serial numbers of work profiles on that phone. */
+    val workUserSerials: List<Long> = emptyList(),
     val layout: Layout,
     val agenda: AgendaBackup = AgendaBackup(),
 )
@@ -46,29 +52,49 @@ fun decodeBackup(text: String): Backup? {
     return backup.takeIf { it.app == BACKUP_APP && it.version <= BACKUP_VERSION }
 }
 
+/**
+ * Where a profile of the backed-up phone goes on this one: its main profile to the main
+ * profile, a work profile to the work profile if there is one, anything else (such as a
+ * private space) to the main profile as well.
+ */
+fun profileMapper(backupMain: Long, backupWork: Set<Long>, deviceMain: Long, deviceWork: Long?): (Long) -> Long =
+    { serial -> if (serial != backupMain && serial in backupWork) deviceWork ?: deviceMain else deviceMain }
+
+/** Ids of the calendars on this phone that match [refs]; unknown ones are left out. */
+fun resolveCalendars(refs: List<CalendarRef>, device: Map<Long, CalendarRef>): Set<Long> =
+    device.filterValues { it in refs }.keys
+
 /** Replaces the profile serial of every app and widget with [map] of it. */
 fun Layout.mapUsers(map: (Long) -> Long): Layout {
-    fun AppKey.mapped() = copy(userSerial = map(userSerial))
-    fun FolderItem.mapped() = copy(apps = apps.map { it.mapped() })
+    val mapped = mapApps { it.copy(userSerial = map(it.userSerial)) }
+    return mapped.copy(items = mapped.items.map { if (it is WidgetItem) it.copy(userSerial = map(it.userSerial)) else it })
+}
+
+/** Replaces every app with [map] of it. */
+private fun Layout.mapApps(map: (AppKey) -> AppKey): Layout {
+    fun FolderItem.mapped() = copy(apps = apps.map(map))
     return copy(
         items = items.map {
             when (it) {
-                is AppItem -> it.copy(app = it.app.mapped())
+                is AppItem -> it.copy(app = map(it.app))
                 is FolderItem -> it.mapped()
-                is WidgetItem -> it.copy(userSerial = map(it.userSerial))
-                is BuiltinWidgetItem -> it
+                is WidgetItem, is BuiltinWidgetItem -> it
             }
         },
-        dock = dock.map { it?.mapped() },
+        dock = dock.map { it?.let(map) },
         dockFolders = dockFolders.map { it.mapped() },
-        drawerPinned = drawerPinned.map { it.mapped() },
-        drawerHidden = drawerHidden.map { it.mapped() },
-        secretApps = secretApps.map { it.mapped() },
+        drawerPinned = drawerPinned.map(map),
+        drawerHidden = drawerHidden.map(map),
+        secretApps = secretApps.map(map),
     )
 }
 
-/** Removes apps for which [installed] is false; returns the layout and how many different apps went. */
-fun Layout.keepInstalled(installed: (AppKey) -> Boolean): Pair<Layout, Int> {
+/**
+ * Replaces every app with the installed app [resolve] gives for it (the same one, or the same
+ * package under a renamed launcher activity) and removes apps it gives null for. Returns the
+ * layout and how many different apps went.
+ */
+fun Layout.keepInstalled(resolve: (AppKey) -> AppKey?): Pair<Layout, Int> {
     val placed = buildSet {
         items.forEach {
             when (it) {
@@ -81,12 +107,35 @@ fun Layout.keepInstalled(installed: (AppKey) -> Boolean): Pair<Layout, Int> {
         dockFolders.forEach { addAll(it.apps) }
         addAll(drawerPinned)
     }
-    val missing = placed.filterNot(installed).toSet()
+    val missing = placed.filter { resolve(it) == null }.toSet()
     val kept = removeApps({ it in missing }).copy(
-        drawerHidden = drawerHidden.filter(installed),
-        secretApps = secretApps.filter(installed),
+        drawerHidden = drawerHidden.filter { resolve(it) != null },
+        secretApps = secretApps.filter { resolve(it) != null },
     )
-    return kept to missing.size
+    return kept.mapApps { resolve(it) ?: it } to missing.size
+}
+
+/**
+ * Cleans up after profiles were merged: each app at most once per folder and list, a folder
+ * left with one app turns into that app, and secret apps appear nowhere but in their folder.
+ */
+fun Layout.dedupe(): Layout {
+    var result = copy(
+        drawerPinned = drawerPinned.distinct(),
+        drawerHidden = drawerHidden.distinct(),
+        secretApps = secretApps.distinct(),
+    )
+    for (folder in items.filterIsInstance<FolderItem>() + dockFolders) {
+        // Removing an app from a folder takes out one copy of it; a folder left with one app becomes that app.
+        for ((app, count) in folder.apps.groupingBy { it }.eachCount()) {
+            repeat(count - 1) { result = result.removeFromFolder(folder.id, app) ?: result }
+        }
+    }
+    val secret = result.secretApps.toSet()
+    return result.removeApps({ it in secret }).copy(
+        drawerHidden = result.drawerHidden.filterNot { it in secret },
+        secretApps = result.secretApps,
+    )
 }
 
 /** Gives every system widget the id [bind] returns, or drops it when that is null; returns how many went. */

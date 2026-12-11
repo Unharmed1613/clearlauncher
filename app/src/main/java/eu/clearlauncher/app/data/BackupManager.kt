@@ -2,6 +2,8 @@ package eu.clearlauncher.app.data
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.LauncherApps
+import android.os.Build
 import android.net.Uri
 import android.os.Process
 import android.os.UserManager
@@ -9,7 +11,12 @@ import android.util.Log
 import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.model.AgendaBackup
 import eu.clearlauncher.app.model.Backup
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.model.CalendarRef
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.dedupe
+import eu.clearlauncher.app.model.profileMapper
+import eu.clearlauncher.app.model.resolveCalendars
 import eu.clearlauncher.app.model.decodeBackup
 import eu.clearlauncher.app.model.encodeBackup
 import eu.clearlauncher.app.model.keepInstalled
@@ -29,6 +36,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("backup", Context.MODE_PRIVATE)
     private val userManager = app.getSystemService(UserManager::class.java)
+    private val launcherApps = app.getSystemService(LauncherApps::class.java)
 
     private val _lastBackup = MutableStateFlow(prefs.getLong(KEY_LAST, 0))
     /** Time of the last backup in milliseconds, 0 if there was none. */
@@ -43,10 +51,12 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         val backup = Backup(
             createdAt = now,
             mainUserSerial = mainSerial(),
+            workUserSerials = workSerials(),
             layout = model.store.layout.value,
             agenda = AgendaBackup(
                 pageEnabled = agenda.pageEnabled.value,
-                hiddenCalendarIds = agenda.calendarSelection.hiddenCalendarIds().sorted(),
+                hiddenCalendars = calendarRefs().filterKeys { it in agenda.calendarSelection.hiddenCalendarIds() }
+                    .values.sortedWith(compareBy({ it.account }, { it.name })),
                 hiddenGoogleLists = agenda.taskSettings.hiddenGoogleLists.sorted(),
             ),
         )
@@ -79,23 +89,19 @@ class BackupManager(context: Context, private val model: LauncherModel) {
 
     /** Replaces all settings with [backup]; returns the message for the user. */
     suspend fun restore(backup: Backup): String {
-        val main = mainSerial()
-        val profiles = userManager.userProfiles.map(userManager::getSerialNumberForUser)
-        val otherProfile = profiles.firstOrNull { it != main }
-        val mapped = backup.layout.mapUsers { serial ->
-            when {
-                serial == backup.mainUserSerial -> main
-                serial in profiles -> serial
-                else -> otherProfile ?: main
-            }
-        }
-        val installed = model.apps.apps.first { it.isNotEmpty() }.map { it.key }.toSet()
-        val (withApps, missingApps) = mapped.keepInstalled { it in installed }
-        val (layout, missingWidgets) = withApps.rebindWidgets(::bind)
+        val mapper = profileMapper(backup.mainUserSerial, backup.workUserSerials.toSet(), mainSerial(), workSerials().firstOrNull())
+        val mapped = backup.layout.mapUsers(mapper)
+        val installed = model.apps.apps.first { it.isNotEmpty() }.map { it.key }
+        val exact = installed.toSet()
+        // An app whose launcher activity was renamed is found by its package.
+        val byPackage = installed.groupBy { it.packageName to it.userSerial }
+        val resolve = { key: AppKey -> key.takeIf { it in exact } ?: byPackage[key.packageName to key.userSerial]?.first() }
+        val (withApps, missingApps) = mapped.keepInstalled(resolve)
+        val (layout, missingWidgets) = withApps.dedupe().rebindWidgets(::bind)
         model.store.update { layout }
         val agenda = model.agenda
         agenda.setPageEnabled(backup.agenda.pageEnabled)
-        agenda.calendarSelection.setHiddenCalendarIds(backup.agenda.hiddenCalendarIds.toSet())
+        agenda.calendarSelection.setHiddenCalendarIds(resolveCalendars(backup.agenda.hiddenCalendars, calendarRefs()))
         agenda.taskSettings.setHiddenGoogleLists(backup.agenda.hiddenGoogleLists.toSet())
         agenda.reload()
         return restoreMessage(missingWidgets, missingApps)
@@ -117,6 +123,22 @@ class BackupManager(context: Context, private val model: LauncherModel) {
     }
 
     private fun mainSerial(): Long = userManager.getSerialNumberForUser(Process.myUserHandle())
+
+    /** Serials of the work profiles (not a private space), like the apps list sees them. */
+    private fun workSerials(): List<Long> = launcherApps.profiles
+        .filter { it != Process.myUserHandle() }
+        .filter { user ->
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM ||
+                launcherApps.getLauncherUserInfo(user)?.userType == UserManager.USER_TYPE_PROFILE_MANAGED
+        }
+        .map(userManager::getSerialNumberForUser)
+
+    /** The phone's calendars by id; empty without calendar access. */
+    private fun calendarRefs(): Map<Long, CalendarRef> = try {
+        model.agenda.calendars().associate { it.id to CalendarRef(it.account, it.name) }
+    } catch (e: SecurityException) {
+        emptyMap()
+    }
 
     private companion object {
         const val TAG = "BackupManager"
