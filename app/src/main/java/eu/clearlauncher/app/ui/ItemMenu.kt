@@ -402,6 +402,7 @@ private fun ToggleRow(label: String, checked: Boolean, onToggle: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onToggle)
     }
 }
