@@ -56,6 +56,16 @@ class GlassImageTest {
     }
 
     @Test
+    fun liquidGlassIsHalfAsBlurredButKeepsTextReadable() {
+        assertEquals(0, clearBlurRadiusPx(0, 270))
+        assertEquals(13, clearBlurRadiusPx(100, 270))
+        assertEquals(8, clearBlurRadiusPx(60, 270))
+        // At little blur it keeps 2 px, or the text on it gets hard to read.
+        assertEquals(2, clearBlurRadiusPx(10, 306))
+        assertEquals(1, clearBlurRadiusPx(5, 306))
+    }
+
+    @Test
     fun averageColourOfTwoHalves() {
         val pixels = IntArray(4) { if (it < 2) argb(200, 0, 0) else argb(0, 0, 100) }
         assertEquals(argb(100, 0, 50), averageColor(pixels))

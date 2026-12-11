@@ -147,6 +147,8 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
     private val matrix = Matrix()
     private var bitmapShader: BitmapShader? = null
     private var shaderFor: GlassImage? = null
+    private var clearShader: BitmapShader? = null
+    private var clearFor: GlassImage? = null
     private var lens: Any? = null
     private var outline: Outline? = null
     private var outlineKey: Any? = null
@@ -199,6 +201,7 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
         matrix.postTranslate(-rect.left * size.width / rect.width, -rect.top * size.height / rect.height)
         val bitmap = bitmapShader.takeIf { shaderFor === image }
             ?: BitmapShader(image.bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
+                smooth(it)
                 bitmapShader = it
                 shaderFor = image
             }
@@ -212,7 +215,14 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
             }
         val radius = lensRadius(outline)
         if (radius != null && kind.forSdk(Build.VERSION.SDK_INT) == GlassKind.Liquid && Build.VERSION.SDK_INT >= 33) {
-            drawOutline(outline, ShaderBrush(liquidShader(bitmap, outline.bounds, radius, env.tint)))
+            val clear = clearShader.takeIf { clearFor === image }
+                ?: BitmapShader(image.clear, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
+                    smooth(it)
+                    clearShader = it
+                    clearFor = image
+                }
+            clear.setLocalMatrix(matrix)
+            drawOutline(outline, ShaderBrush(liquidShader(clear, outline.bounds, radius, env.tint)))
         } else {
             drawOutline(outline, ShaderBrush(bitmap))
             drawOutline(outline, env.tint)
@@ -239,19 +249,30 @@ private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind
         shader.setFloatUniform("radius", radius.coerceIn(0f, shortSide / 2f))
         shader.setFloatUniform("edge", minOf(LensEdge.toPx(), shortSide / 2f))
         shader.setFloatUniform("strength", LensStrength.toPx())
+        shader.setFloatUniform("shine", minOf(ShineWidth.toPx(), shortSide / 2f))
         shader.setFloatUniform("tint", tint.red, tint.green, tint.blue, tint.alpha)
         return shader
     }
 }
 
-/** Width of the band at the edge that bends like a lens, and how far it bends at most. */
-private val LensEdge = 16.dp
-private val LensStrength = 18.dp
+/** The small picture is blown up four times: smoothly, not in blocks. */
+private fun smooth(shader: BitmapShader) {
+    if (Build.VERSION.SDK_INT >= 33) shader.filterMode = BitmapShader.FILTER_MODE_LINEAR
+}
+
+/** Width of the band at the edge that bends like a lens, how far it bends at most, and the shine's width. */
+private val LensEdge = 24.dp
+private val LensStrength = 30.dp
+private val ShineWidth = 10.dp
 
 /*
- * Liquid glass: inside a band along the edge the wallpaper is sampled from further out, the more
- * the closer to the edge, like light bent by a thick glass rim. Then the tint, then a thin bright
- * rim that is strongest at the top.
+ * Liquid glass, on a picture half as blurred as frosted glass:
+ * - inside a band along the edge the picture is sampled from further out, steeply near the edge
+ *   like light bent by a thick, round glass rim;
+ * - red bends a little less and blue a little more there, which gives coloured fringes;
+ * - colours are stronger and brighter than the wallpaper's;
+ * - a highlight where light from the upper left meets the rim, a weaker one opposite, and a
+ *   thin bright rim all round.
  */
 private const val LIQUID_GLASS = """
 uniform shader image;
@@ -260,6 +281,7 @@ uniform float2 size;
 uniform float radius;
 uniform float edge;
 uniform float strength;
+uniform float shine;
 uniform float4 tint;
 
 float box(float2 p, float2 b, float r) {
@@ -277,13 +299,26 @@ half4 main(float2 coord) {
     n = n / max(length(n), 0.0001);
     // Outside the rounded body (a bubble's tip): plain glass, no lens.
     float t = inside < 0.0 ? 0.0 : clamp(1.0 - inside / edge, 0.0, 1.0);
-    float bend = t * t * strength;
-    half4 color = image.eval(coord + n * bend);
+    // A round rim: flat inside, ever steeper towards the edge.
+    float bend = (1.0 - sqrt(max(1.0 - t * t, 0.0))) * strength;
+    float2 dir = n * bend;
+    half4 color = image.eval(coord + dir);
+    color.r = image.eval(coord + dir * 0.86).r;
+    color.b = image.eval(coord + dir * 1.14).b;
+
+    // Stronger and brighter colours.
+    half luma = dot(color.rgb, half3(0.2126, 0.7152, 0.0722));
+    color.rgb = mix(half3(luma), color.rgb, 1.35) * 1.06 + 0.03;
     color.rgb = mix(color.rgb, half3(tint.rgb), half(tint.a));
+
+    // Light from the upper left: a highlight on that part of the rim, a weaker one opposite.
+    float2 light = normalize(float2(-0.6, -0.8));
+    float near = inside < 0.0 ? 0.0 : 1.0 - smoothstep(0.0, shine, inside);
+    float facing = dot(n, light);
+    float spec = pow(max(facing, 0.0), 3.0) * 0.55 + pow(max(-facing, 0.0), 3.0) * 0.22;
     float rim = (1.0 - smoothstep(0.0, 1.6, inside)) * step(0.0, inside);
-    float top = clamp(0.5 - n.y * 0.5, 0.0, 1.0);
-    float glow = t * t * 0.10;
-    color.rgb = min(color.rgb + half(rim * (0.18 + 0.42 * top) + glow), half3(1.0));
+    float glow = t * t * 0.06;
+    color.rgb = clamp(color.rgb + half(near * near * spec + rim * 0.25 + glow), half3(0.0), half3(1.0));
     color.a = 1.0;
     return color;
 }

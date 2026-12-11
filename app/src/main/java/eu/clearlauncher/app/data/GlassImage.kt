@@ -20,8 +20,11 @@ import kotlin.math.roundToInt
  * their part of it, which costs next to nothing per frame.
  */
 
-/** The blurred wallpaper, covering exactly one screen, and its average colour. */
-class GlassImage(val bitmap: Bitmap, val average: Int) {
+/**
+ * The blurred wallpaper, covering exactly one screen, and its average colour; [clear] is the same
+ * picture half as blurred, which liquid glass bends at its edge.
+ */
+class GlassImage(val bitmap: Bitmap, val average: Int, val clear: Bitmap = bitmap) {
     val image: ImageBitmap = bitmap.asImageBitmap()
 }
 
@@ -54,7 +57,10 @@ object GlassImages {
                     val pixels = source.copyOf()
                     boxBlur(pixels, w, h, blurRadiusPx(blurPercent, w))
                     val bitmap = Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
-                    GlassImage(bitmap, averageColor(pixels)).also { cached = key to it }
+                    val clearPixels = source.copyOf()
+                    boxBlur(clearPixels, w, h, clearBlurRadiusPx(blurPercent, w))
+                    val clear = Bitmap.createBitmap(clearPixels, w, h, Bitmap.Config.ARGB_8888)
+                    GlassImage(bitmap, averageColor(pixels), clear).also { cached = key to it }
                 }.onFailure { Log.w("GlassImages", "Cannot read the wallpaper", it) }.getOrNull()
             }
         }
@@ -85,6 +91,15 @@ fun coverScale(srcW: Int, srcH: Int, dstW: Int, dstH: Int): Float =
 
 /** Blur radius in pixels of the small picture: at 100 % a tenth of its width. */
 fun blurRadiusPx(percent: Int, width: Int): Int = width * percent.coerceIn(0, 100) / 1000
+
+/**
+ * Blur radius of liquid glass: half of frosted glass's, so the bent picture stays visible, but
+ * at least 2 px (no more than frosted), or the text on it gets hard to read.
+ */
+fun clearBlurRadiusPx(percent: Int, width: Int): Int {
+    val frosted = blurRadiusPx(percent, width)
+    return maxOf(frosted / 2, minOf(frosted, 2))
+}
 
 /** Three box blurs in a row (close to a Gaussian blur), in place; edges repeat their pixels. */
 fun boxBlur(pixels: IntArray, w: Int, h: Int, radius: Int) {
