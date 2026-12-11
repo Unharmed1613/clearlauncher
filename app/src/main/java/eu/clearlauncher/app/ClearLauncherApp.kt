@@ -1,0 +1,49 @@
+package eu.clearlauncher.app
+
+import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import eu.clearlauncher.app.data.AppRepository
+import eu.clearlauncher.app.data.LayoutStore
+import eu.clearlauncher.app.model.removePackage
+import eu.clearlauncher.app.model.widgetIds
+import eu.clearlauncher.app.widget.LauncherWidgetHost
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+class ClearLauncherApp : Application() {
+    lateinit var model: LauncherModel
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        model = LauncherModel(this)
+    }
+}
+
+/** Process-wide launcher state: apps, layout and widget host. */
+class LauncherModel(app: Application) {
+    val scope = MainScope()
+    val apps = AppRepository(app, scope)
+    val widgetHost = LauncherWidgetHost(app)
+    val widgetManager: AppWidgetManager = AppWidgetManager.getInstance(app)
+    val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
+
+    init {
+        scope.launch {
+            apps.removed.collect { (pkg, serial) -> store.update { it.removePackage(pkg, serial) } }
+        }
+        scope.launch {
+            apps.apps.first { it.isNotEmpty() }
+            store.update { layout ->
+                if (layout.dockInitialized) null else layout.copy(dock = apps.defaultDock(), dockInitialized = true)
+            }
+        }
+        // Widget ids that were allocated but never placed (e.g. aborted configuration).
+        val known = store.layout.value.widgetIds()
+        widgetHost.appWidgetIds.filter { it !in known }.forEach(widgetHost::deleteAppWidgetId)
+    }
+
+    fun widgetInfo(appWidgetId: Int): AppWidgetProviderInfo? = widgetManager.getAppWidgetInfo(appWidgetId)
+}

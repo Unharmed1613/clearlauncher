@@ -1,0 +1,220 @@
+package eu.clearlauncher.app.ui
+
+import android.appwidget.AppWidgetProviderInfo
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import eu.clearlauncher.app.LauncherModel
+import eu.clearlauncher.app.model.AppItem
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.model.DragSource
+import eu.clearlauncher.app.model.DropTarget
+import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.drop
+import eu.clearlauncher.app.model.dragSize
+import eu.clearlauncher.app.model.item
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
+/** Things the UI asks the activity to do. */
+interface LauncherActions {
+    fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int)
+    fun reconfigureWidget(appWidgetId: Int)
+    fun openWallpaperPicker()
+}
+
+sealed interface MenuKind {
+    data class App(val key: AppKey, val source: DragSource) : MenuKind
+    data class Home(val page: Int) : MenuKind
+    data class Widget(val itemId: Long, val appWidgetId: Int) : MenuKind
+}
+
+/** A context menu anchored at [anchor] (window coordinates). */
+data class MenuRequest(val anchor: Rect, val kind: MenuKind)
+
+sealed interface DragVisual {
+    data class App(val key: AppKey) : DragVisual
+    data class Folder(val folder: FolderItem) : DragVisual
+    data class Widget(val bitmap: ImageBitmap?) : DragVisual
+}
+
+sealed interface UiTarget {
+    data class Drop(val target: DropTarget) : UiTarget
+    data object Uninstall : UiTarget
+}
+
+class DrawerState(private val scope: CoroutineScope) {
+    /** 0 = closed, 1 = fully open. */
+    var progress by mutableFloatStateOf(0f)
+        private set
+    private var job: Job? = null
+
+    fun dragBy(fraction: Float) {
+        job?.cancel()
+        progress = (progress + fraction).coerceIn(0f, 1f)
+    }
+
+    /** [velocityY] in px/s, positive when the finger moves down. */
+    fun settle(velocityY: Float) {
+        val target = when {
+            velocityY < -800f -> 1f
+            velocityY > 800f -> 0f
+            progress > 0.4f -> 1f
+            else -> 0f
+        }
+        animateTo(target)
+    }
+
+    fun open() = animateTo(1f)
+    fun close() = animateTo(0f)
+
+    private fun animateTo(target: Float) {
+        job?.cancel()
+        job = scope.launch {
+            animate(progress, target, animationSpec = spring(dampingRatio = 1f, stiffness = 500f)) { value, _ ->
+                progress = value
+            }
+        }
+    }
+}
+
+/** UI state of the launcher activity (not persisted). */
+class LauncherUiState(scope: CoroutineScope) {
+    val drawer = DrawerState(scope)
+    var openFolderId by mutableStateOf<Long?>(null)
+    var menu by mutableStateOf<MenuRequest?>(null)
+    var resizingWidgetId by mutableStateOf<Long?>(null)
+    var widgetPickerOpen by mutableStateOf(false)
+
+    var gridBounds by mutableStateOf(Rect.Zero)
+    var dockBounds by mutableStateOf(Rect.Zero)
+    var removeBounds by mutableStateOf(Rect.Zero)
+    var uninstallBounds by mutableStateOf(Rect.Zero)
+
+    // Current drag
+    var dragSource by mutableStateOf<DragSource?>(null)
+    var dragVisual by mutableStateOf<DragVisual?>(null)
+    var dragPointer by mutableStateOf(Offset.Zero)
+    /** Pointer position relative to the dragged visual's top-left corner. */
+    var dragGrab by mutableStateOf(Offset.Zero)
+    var dragSize by mutableStateOf(Size.Zero)
+
+    val dragging: Boolean get() = dragSource != null
+
+    fun closeAll() {
+        menu = null
+        resizingWidgetId = null
+        widgetPickerOpen = false
+        openFolderId = null
+        drawer.close()
+    }
+}
+
+/** Starts, tracks and finishes drags; computes where a drop would land. */
+class DragController(
+    private val ui: LauncherUiState,
+    val model: LauncherModel,
+    private val pager: PagerState,
+) {
+    private val layout: Layout get() = model.store.layout.value
+
+    fun start(source: DragSource, visual: DragVisual, pointer: Offset, bounds: Rect) {
+        ui.menu = null
+        ui.resizingWidgetId = null
+        ui.dragSource = source
+        ui.dragVisual = visual
+        ui.dragPointer = pointer
+        ui.dragGrab = pointer - bounds.topLeft
+        ui.dragSize = bounds.size
+        if (source is DragSource.Drawer) ui.drawer.close()
+    }
+
+    fun move(pointer: Offset) {
+        ui.dragPointer = pointer
+    }
+
+    fun end(pointer: Offset) {
+        val source = ui.dragSource ?: return
+        ui.dragPointer = pointer
+        when (val target = target()) {
+            UiTarget.Uninstall -> appOf(source)?.let(model.apps::uninstall)
+            is UiTarget.Drop -> model.store.update { it.drop(source, target.target) }
+            null -> Unit
+        }
+        clear()
+    }
+
+    fun cancel() = clear()
+
+    private fun clear() {
+        if (ui.dragSource is DragSource.Folder) ui.openFolderId = null
+        ui.dragSource = null
+        ui.dragVisual = null
+    }
+
+    fun appOf(source: DragSource): AppKey? = when (source) {
+        is DragSource.Drawer -> source.app
+        is DragSource.Folder -> source.app
+        is DragSource.Dock -> layout.dock.getOrNull(source.slot)
+        is DragSource.Home -> (layout.item(source.itemId) as? AppItem)?.app
+    }
+
+    /** Where the current drag would land, or null if nowhere. */
+    fun target(): UiTarget? {
+        val source = ui.dragSource ?: return null
+        val p = ui.dragPointer
+        if (source !is DragSource.Drawer && ui.removeBounds.contains(p)) return UiTarget.Drop(DropTarget.Remove)
+        if (ui.uninstallBounds.contains(p) && canUninstall(source)) return UiTarget.Uninstall
+
+        val dock = ui.dockBounds
+        if (dock.contains(p)) {
+            val slot = floor((p.x - dock.left) / (dock.width / layout.dock.size)).toInt()
+            return UiTarget.Drop(DropTarget.DockSlot(slot.coerceIn(0, layout.dock.size - 1)))
+        }
+
+        val grid = ui.gridBounds
+        if (grid.width <= 0f || p.y < grid.top || p.y > grid.bottom) return null
+        val cellW = grid.width / layout.columns
+        val cellH = grid.height / layout.rows
+        val (w, h) = layout.dragSize(source) ?: return null
+        val (x, y) = if (w == 1 && h == 1) {
+            floor((p.x - grid.left) / cellW).toInt() to floor((p.y - grid.top) / cellH).toInt()
+        } else {
+            val topLeft = p - ui.dragGrab
+            ((topLeft.x - grid.left) / cellW).roundToInt() to ((topLeft.y - grid.top) / cellH).roundToInt()
+        }
+        return UiTarget.Drop(
+            DropTarget.HomeCell(
+                page = pager.currentPage,
+                x = x.coerceIn(0, layout.columns - w),
+                y = y.coerceIn(0, layout.rows - h),
+            ),
+        )
+    }
+
+    fun isValid(target: UiTarget?): Boolean {
+        val source = ui.dragSource ?: return false
+        return when (target) {
+            null -> false
+            UiTarget.Uninstall -> true
+            is UiTarget.Drop -> layout.drop(source, target.target) != null
+        }
+    }
+
+    fun canUninstall(source: DragSource): Boolean {
+        val app = appOf(source) ?: return false
+        return model.apps.find(app)?.isSystem == false
+    }
+}

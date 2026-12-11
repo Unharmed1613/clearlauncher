@@ -1,0 +1,495 @@
+package eu.clearlauncher.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.model.AppItem
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.model.CellRect
+import eu.clearlauncher.app.model.DragSource
+import eu.clearlauncher.app.model.DropTarget
+import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.item
+import eu.clearlauncher.app.model.itemsOnPage
+import eu.clearlauncher.app.model.resize
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlin.math.roundToInt
+
+@Composable
+fun LauncherScreen(
+    ui: LauncherUiState,
+    actions: LauncherActions,
+    homeEvents: Flow<Boolean>,
+) {
+    val model = LocalLauncherModel.current
+    val layout by model.store.layout.collectAsState()
+    val pageCount = layout.pageCount + if (ui.dragging) 1 else 0
+    val pager = rememberPagerState { pageCount }
+    val drag = remember(pager) { DragController(ui, model, pager) }
+    val drawer = ui.drawer
+
+    BackHandler {
+        when {
+            ui.menu != null -> ui.menu = null
+            ui.resizingWidgetId != null -> ui.resizingWidgetId = null
+            ui.widgetPickerOpen -> ui.widgetPickerOpen = false
+            ui.openFolderId != null -> ui.openFolderId = null
+            drawer.progress > 0f -> drawer.close()
+        }
+    }
+
+    LaunchedEffect(homeEvents) {
+        homeEvents.collect { alreadyOnHome ->
+            val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen ||
+                ui.resizingWidgetId != null || drawer.progress > 0f
+            ui.closeAll()
+            if (alreadyOnHome && !somethingOpen && pager.currentPage != 0) pager.animateScrollToPage(0)
+        }
+    }
+
+    // Leaving the page ends widget resizing.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.currentPage }.collect { ui.resizingWidgetId = null }
+    }
+
+    // Holding a dragged item at the screen edge flips pages.
+    val edge by remember {
+        derivedStateOf {
+            if (!ui.dragging) 0 else {
+                val p = ui.dragPointer
+                val g = ui.gridBounds
+                val margin = g.width * 0.06f
+                when {
+                    p.y < g.top || p.y > g.bottom -> 0
+                    p.x < g.left + margin -> -1
+                    p.x > g.right - margin -> 1
+                    else -> 0
+                }
+            }
+        }
+    }
+    LaunchedEffect(edge) {
+        while (edge != 0) {
+            delay(550)
+            val target = pager.currentPage + edge
+            if (target !in 0 until pager.pageCount) break
+            pager.animateScrollToPage(target)
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val heightPx = constraints.maxHeight.toFloat()
+
+        // Homescreen: pages, indicator and dock; swipe up opens the drawer.
+        Column(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = 1f - drawer.progress }
+                .pointerInput(Unit) {
+                    val tracker = VelocityTracker()
+                    detectVerticalDragGestures(
+                        onDragStart = { tracker.resetTracking() },
+                        onDragEnd = { drawer.settle(tracker.calculateVelocity().y) },
+                        onDragCancel = { drawer.settle(0f) },
+                    ) { change, dy ->
+                        tracker.addPosition(change.uptimeMillis, change.position)
+                        if (drawer.progress > 0f || dy < 0f) {
+                            change.consume()
+                            drawer.dragBy(-dy / heightPx)
+                        }
+                    }
+                }
+                .statusBarsPadding()
+                // Keep the dock clear of the system's swipe-up gesture area, even when
+                // gesture navigation hides the navigation bar (inset 0).
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars
+                        .union(WindowInsets.mandatorySystemGestures)
+                        .only(WindowInsetsSides.Bottom),
+                ),
+        ) {
+            HorizontalPager(
+                state = pager,
+                beyondViewportPageCount = 4,
+                userScrollEnabled = !ui.dragging,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() },
+            ) { page ->
+                HomePage(page, layout, ui, drag)
+            }
+            PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
+            Dock(layout, ui, drag)
+        }
+
+        if (ui.dragging) DragZones(ui, drag)
+        DropPreview(ui, drag, layout)
+
+        AppDrawer(ui, drag, heightPx)
+
+        ui.openFolderId?.let { id ->
+            (layout.item(id) as? FolderItem)?.let { FolderOverlay(it, ui, drag) }
+                ?: run { ui.openFolderId = null }
+        }
+
+        DragShadow(ui)
+
+        ui.menu?.let { ItemMenu(it, ui, actions, drag) }
+
+        if (ui.widgetPickerOpen) {
+            WidgetPicker(
+                cellWidthPx = ui.gridBounds.width / layout.columns,
+                cellHeightPx = ui.gridBounds.height / layout.rows,
+                onPick = { info, spanX, spanY ->
+                    ui.widgetPickerOpen = false
+                    actions.addWidget(info, spanX, spanY, pager.currentPage)
+                },
+                onDismiss = { ui.widgetPickerOpen = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragController) {
+    val model = LocalLauncherModel.current
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(page, layout) {
+                detectTapGestures(
+                    onLongPress = { pos ->
+                        val cx = (pos.x / (size.width / layout.columns.toFloat())).toInt()
+                        val cy = (pos.y / (size.height / layout.rows.toFloat())).toInt()
+                        val occupied = layout.itemsOnPage(page).any { it.rect.contains(cx, cy) }
+                        if (!occupied) {
+                            val g = ui.gridBounds
+                            val at = Offset(g.left + pos.x, g.top + pos.y)
+                            ui.menu = MenuRequest(Rect(at, at), MenuKind.Home(page))
+                        }
+                    },
+                )
+            },
+    ) {
+        val cellW = maxWidth / layout.columns
+        val cellH = maxHeight / layout.rows
+        val items = layout.itemsOnPage(page)
+        for (item in items) {
+            key(item.id) {
+                val hidden = (ui.dragSource as? DragSource.Home)?.itemId == item.id
+                Box(
+                    Modifier
+                        .offset(cellW * item.rect.x, cellH * item.rect.y)
+                        .size(cellW * item.rect.w, cellH * item.rect.h)
+                        .alpha(if (hidden) 0f else 1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    when (item) {
+                        is AppItem -> HomeApp(item, drag, ui)
+                        is FolderItem -> HomeFolder(item, drag, ui)
+                        is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
+                    }
+                }
+            }
+        }
+
+        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId } as? WidgetItem
+        if (resizing != null) {
+            Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { ui.resizingWidgetId = null } })
+            ResizeFrame(
+                item = resizing,
+                cellW = cellW,
+                cellH = cellH,
+                columns = layout.columns,
+                rows = layout.rows,
+                resizeMode = remember(resizing.appWidgetId) { model.widgetInfo(resizing.appWidgetId)?.resizeMode ?: 0 },
+                onCommit = { rect: CellRect -> model.store.update { it.resize(resizing.id, rect) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    val label = remember(apps, item.app) { model.apps.find(item.app)?.label ?: "" }
+    LabeledIcon(
+        label = label,
+        labelStyle = HomeLabelStyle,
+        modifier = Modifier.itemGestures(item.id, appCallbacks(item.app, DragSource.Home(item.id), ui, drag)),
+    ) { AppIconImage(item.app, IconSize) }
+}
+
+@Composable
+private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiState) {
+    val callbacks = object : ItemGestureCallbacks {
+        override fun onTap(bounds: Rect) { ui.openFolderId = item.id }
+        override fun onLongPress(bounds: Rect) = Unit
+        override fun onDragStart(pointer: Offset, bounds: Rect) =
+            drag.start(DragSource.Home(item.id), DragVisual.Folder(item), pointer, bounds)
+        override fun onDragMove(pointer: Offset) = drag.move(pointer)
+        override fun onDragEnd(pointer: Offset) = drag.end(pointer)
+        override fun onDragCancel() = drag.cancel()
+    }
+    LabeledIcon(
+        label = item.displayName(),
+        labelStyle = HomeLabelStyle,
+        modifier = Modifier.itemGestures(item.id, callbacks),
+    ) { FolderIcon(item, IconSize) }
+}
+
+/** Standard gestures of an app icon: tap launches, long press opens the menu, drag moves it. */
+fun appCallbacks(
+    app: AppKey,
+    source: DragSource,
+    ui: LauncherUiState,
+    drag: DragController,
+    afterLaunch: () -> Unit = {},
+): ItemGestureCallbacks = object : ItemGestureCallbacks {
+    override fun onTap(bounds: Rect) {
+        drag.model.apps.launch(app, bounds.toAndroidRect())
+        afterLaunch()
+    }
+    override fun onLongPress(bounds: Rect) {
+        ui.menu = MenuRequest(bounds, MenuKind.App(app, source))
+    }
+    override fun onDragStart(pointer: Offset, bounds: Rect) = drag.start(source, DragVisual.App(app), pointer, bounds)
+    override fun onDragMove(pointer: Offset) = drag.move(pointer)
+    override fun onDragEnd(pointer: Offset) = drag.end(pointer)
+    override fun onDragCancel() = drag.cancel()
+}
+
+@Composable
+private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(96.dp)
+            .padding(horizontal = 8.dp)
+            .onGloballyPositioned { ui.dockBounds = it.boundsInWindow() },
+    ) {
+        layout.dock.forEachIndexed { slot, app ->
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                if (app != null) {
+                    val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
+                    AppIconImage(
+                        app,
+                        IconSize,
+                        Modifier
+                            .alpha(if (hidden) 0f else 1f)
+                            .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageIndicator(pageCount: Int, current: Int, visible: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().height(16.dp).alpha(if (visible) 1f else 0f),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { page ->
+            Box(
+                Modifier
+                    .padding(horizontal = 4.dp)
+                    .size(if (page == current) 7.dp else 6.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = if (page == current) 0.95f else 0.45f)),
+            )
+        }
+    }
+}
+
+/** "Entfernen" and "Deinstallieren" at the top of the screen while dragging. */
+@Composable
+private fun DragZones(ui: LauncherUiState, drag: DragController) {
+    val source = ui.dragSource ?: return
+    val target = drag.target()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .height(56.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (source !is DragSource.Drawer) {
+            Zone(
+                label = "Entfernen",
+                icon = { Icon(Icons.Outlined.Close, null, tint = Color.White) },
+                active = target == UiTarget.Drop(DropTarget.Remove),
+                modifier = Modifier.onGloballyPositioned { ui.removeBounds = it.boundsInWindow() },
+            )
+        } else {
+            SideEffect { ui.removeBounds = Rect.Zero }
+        }
+        if (drag.canUninstall(source)) {
+            Spacer(Modifier.size(16.dp))
+            Zone(
+                label = "Deinstallieren",
+                icon = { Icon(Icons.Outlined.Delete, null, tint = Color.White) },
+                active = target == UiTarget.Uninstall,
+                modifier = Modifier.onGloballyPositioned { ui.uninstallBounds = it.boundsInWindow() },
+            )
+        } else {
+            SideEffect { ui.uninstallBounds = Rect.Zero }
+        }
+    }
+}
+
+@Composable
+private fun Zone(label: String, icon: @Composable () -> Unit, active: Boolean, modifier: Modifier) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(if (active) MaterialTheme.colorScheme.error.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.25f))
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon()
+        Spacer(Modifier.size(8.dp))
+        Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Outline where the dragged item would land. */
+@Composable
+private fun DropPreview(ui: LauncherUiState, drag: DragController, layout: Layout) {
+    if (!ui.dragging) return
+    val target = drag.target()
+    val valid = drag.isValid(target)
+    val density = LocalDensity.current
+    Canvas(Modifier.fillMaxSize()) {
+        if (!valid || target !is UiTarget.Drop) return@Canvas
+        val rect = when (val t = target.target) {
+            is DropTarget.HomeCell -> {
+                val g = ui.gridBounds
+                val cw = g.width / layout.columns
+                val ch = g.height / layout.rows
+                val (w, h) = when (val s = ui.dragSource) {
+                    is DragSource.Home -> layout.item(s.itemId)?.rect?.let { it.w to it.h } ?: (1 to 1)
+                    else -> 1 to 1
+                }
+                Rect(g.left + t.x * cw, g.top + t.y * ch, g.left + (t.x + w) * cw, g.top + (t.y + h) * ch)
+            }
+            is DropTarget.DockSlot -> {
+                val d = ui.dockBounds
+                val sw = d.width / layout.dock.size
+                Rect(d.left + t.slot * sw, d.top, d.left + (t.slot + 1) * sw, d.bottom)
+            }
+            DropTarget.Remove -> return@Canvas
+        }.deflate(with(density) { 4.dp.toPx() })
+        val radius = CornerRadius(with(density) { 16.dp.toPx() })
+        drawRoundRect(Color.White.copy(alpha = 0.18f), rect.topLeft, rect.size, radius)
+        drawRoundRect(Color.White.copy(alpha = 0.8f), rect.topLeft, rect.size, radius, style = Stroke(with(density) { 2.dp.toPx() }))
+    }
+}
+
+/** The item under the finger while dragging. */
+@Composable
+private fun DragShadow(ui: LauncherUiState) {
+    val visual = ui.dragVisual ?: return
+    val density = LocalDensity.current
+    when (visual) {
+        is DragVisual.Widget -> {
+            val size = with(density) { androidx.compose.ui.unit.DpSize(ui.dragSize.width.toDp(), ui.dragSize.height.toDp()) }
+            Box(
+                Modifier
+                    .offset { (ui.dragPointer - ui.dragGrab).round() }
+                    .size(size)
+                    .graphicsLayer { alpha = 0.85f; scaleX = 1.03f; scaleY = 1.03f }
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.25f)),
+            ) {
+                visual.bitmap?.let { Image(it, null, Modifier.fillMaxSize()) }
+            }
+        }
+        else -> {
+            val half = with(density) { (IconSize / 2).toPx() }
+            Box(
+                Modifier
+                    .offset { (ui.dragPointer - Offset(half, half)).round() }
+                    .graphicsLayer { scaleX = 1.12f; scaleY = 1.12f },
+            ) {
+                when (visual) {
+                    is DragVisual.App -> AppIconImage(visual.key, IconSize)
+                    is DragVisual.Folder -> FolderIcon(visual.folder, IconSize)
+                    else -> Unit
+                }
+            }
+        }
+    }
+}
+
+private fun Offset.round() = IntOffset(x.roundToInt(), y.roundToInt())

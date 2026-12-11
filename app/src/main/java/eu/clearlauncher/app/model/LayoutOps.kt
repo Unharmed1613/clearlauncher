@@ -1,0 +1,196 @@
+package eu.clearlauncher.app.model
+
+/*
+ * Pure operations on [Layout]. Every operation returns a new layout, or null when
+ * the change is not possible (the caller then keeps the old layout).
+ */
+
+fun Layout.item(id: Long): HomeItem? = items.firstOrNull { it.id == id }
+
+fun Layout.itemsOnPage(page: Int): List<HomeItem> = items.filter { it.rect.page == page }
+
+/** Size of whatever is being dragged from [source], or null if the source no longer exists. */
+fun Layout.dragSize(source: DragSource): Pair<Int, Int>? = when (source) {
+    is DragSource.Home -> item(source.itemId)?.let { it.rect.w to it.rect.h }
+    is DragSource.Dock -> dock.getOrNull(source.slot)?.let { 1 to 1 }
+    else -> 1 to 1
+}
+
+fun Layout.fits(rect: CellRect, ignoreId: Long? = null): Boolean {
+    if (rect.x < 0 || rect.y < 0 || rect.w < 1 || rect.h < 1) return false
+    if (rect.x + rect.w > columns || rect.y + rect.h > rows) return false
+    if (rect.page < 0 || rect.page > pageCount) return false
+    return items.none { it.id != ignoreId && it.rect.overlaps(rect) }
+}
+
+fun Layout.firstFreeRect(page: Int, w: Int, h: Int): CellRect? {
+    for (y in 0..rows - h) for (x in 0..columns - w) {
+        val rect = CellRect(page, x, y, w, h)
+        if (fits(rect)) return rect
+    }
+    return null
+}
+
+/** Removes pages without items (page 0 always stays) and renumbers the rest. */
+fun Layout.trimPages(): Layout {
+    val used = items.map { it.rect.page }.toSortedSet()
+    val keep = (0 until maxOf(pageCount, (used.maxOrNull() ?: 0) + 1))
+        .filter { it == 0 || it in used }
+    val newIndex = keep.withIndex().associate { (index, page) -> page to index }
+    return copy(
+        pageCount = maxOf(1, keep.size),
+        items = items.map { it.withRect(it.rect.copy(page = newIndex.getValue(it.rect.page))) },
+    )
+}
+
+fun HomeItem.withRect(rect: CellRect): HomeItem = when (this) {
+    is AppItem -> copy(rect = rect)
+    is FolderItem -> copy(rect = rect)
+    is WidgetItem -> copy(rect = rect)
+}
+
+/** Removes [app] from a folder; a folder left with one app turns back into that app, an empty one disappears. */
+private fun Layout.removeFromFolder(folderId: Long, app: AppKey): Layout? {
+    val folder = item(folderId) as? FolderItem ?: return null
+    if (app !in folder.apps) return null
+    val remaining = folder.apps - app
+    val replacement: HomeItem? = when (remaining.size) {
+        0 -> null
+        1 -> AppItem(folder.id, folder.rect, remaining.single())
+        else -> folder.copy(apps = remaining)
+    }
+    return copy(items = items.mapNotNull { if (it.id == folderId) replacement else it })
+}
+
+/** The layout without the dragged thing, plus the thing itself (as a home item or an app). */
+private fun Layout.lift(source: DragSource): Pair<Layout, Any>? = when (source) {
+    is DragSource.Drawer -> this to source.app
+    is DragSource.Home -> {
+        val item = item(source.itemId) ?: return null
+        copy(items = items - item) to item
+    }
+    is DragSource.Dock -> {
+        val app = dock.getOrNull(source.slot) ?: return null
+        copy(dock = dock.toMutableList().also { it[source.slot] = null }) to app
+    }
+    is DragSource.Folder -> (removeFromFolder(source.folderId, source.app) ?: return null) to source.app
+}
+
+/** Applies a finished drag. Returns null when the drop is not allowed. */
+fun Layout.drop(source: DragSource, target: DropTarget): Layout? {
+    val (base, payload) = lift(source) ?: return null
+    return when (target) {
+        DropTarget.Remove -> if (source is DragSource.Drawer) null else base.trimPages()
+        is DropTarget.DockSlot -> base.dropOnDock(source, payload, target.slot)
+        is DropTarget.HomeCell -> base.dropOnHome(payload, target)?.trimPages()
+    }
+}
+
+private fun Layout.dropOnDock(source: DragSource, payload: Any, slot: Int): Layout? {
+    if (slot !in dock.indices) return null
+    val app = when (payload) {
+        is AppKey -> payload
+        is AppItem -> payload.app
+        else -> return null
+    }
+    val newDock = dock.toMutableList()
+    val occupant = newDock[slot]
+    if (occupant != null) {
+        if (source !is DragSource.Dock) return null
+        newDock[source.slot] = occupant
+    }
+    newDock[slot] = app
+    return copy(dock = newDock).trimPages()
+}
+
+private fun Layout.dropOnHome(payload: Any, target: DropTarget.HomeCell): Layout? {
+    val (w, h) = when (payload) {
+        is HomeItem -> payload.rect.w to payload.rect.h
+        else -> 1 to 1
+    }
+    val rect = CellRect(target.page, target.x, target.y, w, h)
+    val grown = if (rect.page == pageCount) copy(pageCount = pageCount + 1) else this
+    if (grown.fits(rect)) {
+        val (layout, item) = when (payload) {
+            is HomeItem -> grown to payload.withRect(rect)
+            is AppKey -> grown.copy(nextId = nextId + 1) to AppItem(nextId, rect, payload)
+            else -> return null
+        }
+        return layout.copy(items = layout.items + item)
+    }
+
+    // Occupied: only a single app may land on an app (new folder) or a folder (add to it).
+    val app = when (payload) {
+        is AppKey -> payload
+        is AppItem -> payload.app
+        else -> return null
+    }
+    val occupant = items.firstOrNull { it.rect.page == rect.page && it.rect.contains(rect.x, rect.y) }
+    return when (occupant) {
+        is AppItem -> {
+            val folder = FolderItem(nextId, occupant.rect, name = "", apps = listOf(occupant.app, app))
+            copy(nextId = nextId + 1, items = items.map { if (it.id == occupant.id) folder else it })
+        }
+        is FolderItem -> {
+            val updated = if (app in occupant.apps) occupant else occupant.copy(apps = occupant.apps + app)
+            copy(items = items.map { if (it.id == occupant.id) updated else it })
+        }
+        else -> null
+    }
+}
+
+/** Places a new widget on [preferredPage] or the next page with room; adds a page if needed. */
+fun Layout.addWidget(
+    appWidgetId: Int,
+    provider: String,
+    userSerial: Long,
+    w: Int,
+    h: Int,
+    preferredPage: Int,
+): Layout {
+    val width = w.coerceIn(1, columns)
+    val height = h.coerceIn(1, rows)
+    val pages = (preferredPage until pageCount) + (0 until preferredPage) + pageCount
+    val rect = pages.firstNotNullOf { page ->
+        if (page == pageCount) CellRect(page, 0, 0, width, height) else firstFreeRect(page, width, height)
+    }
+    val item = WidgetItem(nextId, rect, appWidgetId, provider, userSerial)
+    return copy(
+        nextId = nextId + 1,
+        pageCount = maxOf(pageCount, rect.page + 1),
+        items = items + item,
+    )
+}
+
+/** Moves/resizes an item on its page, if the new rectangle is free and inside the grid. */
+fun Layout.resize(itemId: Long, rect: CellRect): Layout? {
+    val item = item(itemId) ?: return null
+    if (rect.page != item.rect.page || !fits(rect, ignoreId = itemId)) return null
+    return copy(items = items.map { if (it.id == itemId) it.withRect(rect) else it })
+}
+
+fun Layout.removeItem(itemId: Long): Layout = copy(items = items.filterNot { it.id == itemId }).trimPages()
+
+fun Layout.renameFolder(folderId: Long, name: String): Layout =
+    copy(items = items.map { if (it.id == folderId && it is FolderItem) it.copy(name = name) else it })
+
+/** Drops every reference to an uninstalled package of one user. */
+fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
+    fun AppKey.matches() = this.packageName == packageName && this.userSerial == userSerial
+    var result = copy(dock = dock.map { if (it?.matches() == true) null else it })
+    for (folder in items.filterIsInstance<FolderItem>()) {
+        for (app in folder.apps.filter { it.matches() }) {
+            val current = result.item(folder.id) as? FolderItem ?: break
+            result = result.removeFromFolder(current.id, app) ?: result
+        }
+    }
+    result = result.copy(
+        items = result.items.filterNot {
+            (it is AppItem && it.app.matches()) ||
+                (it is WidgetItem && it.userSerial == userSerial && it.provider.substringBefore('/') == packageName)
+        },
+    )
+    return result.trimPages()
+}
+
+fun Layout.widgetIds(): Set<Int> = items.filterIsInstance<WidgetItem>().map { it.appWidgetId }.toSet()
