@@ -16,8 +16,10 @@ fun LauncherModel.refreshWeather(places: Set<WeatherPlace>, force: Boolean = fal
             val found = location.current()
             val coord = if (found == null || (known != null && known.isNear(found))) known else found
             coord ?: return@launch
-            weather.setDevice(coord)
-            weather.refresh(coord, location.nameOf(coord), force)
+            // The name only when the place is new to us: the Geocoder is a network lookup too.
+            val cachedName = weather.entries.value[coord.key()]?.placeName
+            val name = cachedName ?: location.nameOf(coord)
+            weather.refresh(coord, name, force, asDevice = true)
         }
     }
 }

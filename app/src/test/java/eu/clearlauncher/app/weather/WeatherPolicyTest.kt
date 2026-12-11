@@ -52,4 +52,18 @@ class WeatherPolicyTest {
         assertFalse(home.isNear(Coord(52.55, 13.405))) // about 3.3 km
         assertFalse(home.isNear(Coord(48.137, 11.575)))
     }
+
+    @Test
+    fun failedFetchWaitsBeforeTheNextTry() {
+        assertEquals(now + 30 * minute, WeatherPolicy.retryAt(500, now))
+        assertEquals(now + 30 * minute, WeatherPolicy.retryAt(null, now)) // offline
+        assertEquals(now + 120 * minute, WeatherPolicy.retryAt(429, now))
+        assertEquals(now + 120 * minute, WeatherPolicy.retryAt(403, now))
+    }
+
+    @Test
+    fun noFetchBeforeRetryTimeEvenWithoutCache() {
+        assertFalse(WeatherPolicy.shouldFetch(null, now, retryAt = now + minute))
+        assertTrue(WeatherPolicy.shouldFetch(null, now, retryAt = now - minute))
+    }
 }

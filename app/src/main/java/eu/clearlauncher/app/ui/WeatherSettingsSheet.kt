@@ -75,10 +75,10 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
                         else -> deviceName ?: "Ungefährer Standort des Handys"
                     },
                     action = if (permitted) null else ({
-                        TextButton(onClick = { actions.requestLocation { permitted = it; if (it) choose(WeatherPlace.Device) } }) { Text("Erlauben") }
+                        TextButton(onClick = { actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) } }) { Text("Erlauben") }
                     }),
                 ) {
-                    if (permitted) choose(WeatherPlace.Device) else actions.requestLocation { permitted = it; if (it) choose(WeatherPlace.Device) }
+                    if (permitted) choose(WeatherPlace.Device) else actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) }
                 }
             }
             item {

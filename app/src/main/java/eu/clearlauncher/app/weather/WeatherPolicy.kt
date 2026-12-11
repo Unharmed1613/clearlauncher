@@ -31,9 +31,17 @@ object WeatherPolicy {
     const val MIN_AGE_MS = 30 * 60_000L
     const val STALE_MS = 2 * 60 * 60_000L
 
-    /** At most every 30 minutes, and never before MET's Expires time. */
-    fun shouldFetch(entry: WeatherEntry?, now: Long): Boolean =
-        entry == null || (now - entry.fetchedAt >= MIN_AGE_MS && now >= entry.expiresAt)
+    const val BACKOFF_MS = 30 * 60_000L
+    const val THROTTLED_BACKOFF_MS = 2 * 60 * 60_000L
+
+    /** At most every 30 minutes, never before MET's Expires time, never before [retryAt] after a failure. */
+    fun shouldFetch(entry: WeatherEntry?, now: Long, retryAt: Long? = null): Boolean =
+        (retryAt == null || now >= retryAt) &&
+            (entry == null || (now - entry.fetchedAt >= MIN_AGE_MS && now >= entry.expiresAt))
+
+    /** When to try again after a failed fetch; [code] is null when there was no answer. MET asks to back off on 429. */
+    fun retryAt(code: Int?, now: Long): Long =
+        now + if (code == 429 || code == 403) THROTTLED_BACKOFF_MS else BACKOFF_MS
 
     /** When the shown data is older than two hours: its time, for "Stand 14:05". */
     fun staleSince(entry: WeatherEntry, now: Long): Long? =

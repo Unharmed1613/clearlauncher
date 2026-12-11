@@ -38,27 +38,35 @@ class LocationSource(private val context: Context) {
         if (!hasPermission()) return null
         val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
-        val recent = providers
+        val lastKnown = providers
             .mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
-            .filter { it.ageMillis() < MAX_AGE_MS }
             .maxByOrNull { it.elapsedRealtimeNanos }
-        val location = recent ?: providers.firstOrNull()?.let { provider ->
-            withTimeoutOrNull(10_000) {
-                suspendCancellableCoroutine { cont ->
-                    val signal = android.os.CancellationSignal()
-                    cont.invokeOnCancellation { signal.cancel() }
-                    manager.getCurrentLocation(provider, signal, context.mainExecutor) { cont.resume(it) }
-                }
-            }
-        }
+        val location = lastKnown?.takeIf { it.ageMillis() < MAX_AGE_MS }
+            ?: providers.firstNotNullOfOrNull { fresh(it) }
+            // Indoors or offline a fresh fix may fail: an older one is still the right town.
+            ?: lastKnown
         return location?.let { Coord(it.latitude, it.longitude) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun fresh(provider: String): Location? = withTimeoutOrNull(5_000) {
+        suspendCancellableCoroutine { cont ->
+            val signal = android.os.CancellationSignal()
+            cont.invokeOnCancellation { signal.cancel() }
+            runCatching {
+                manager.getCurrentLocation(provider, signal, context.mainExecutor) { if (cont.isActive) cont.resume(it) }
+            }.onFailure { if (cont.isActive) cont.resume(null) }
+        }
     }
 
     /** Town or district of [coord], for the widget's heading. */
     suspend fun nameOf(coord: Coord): String? =
         geocode { geocoder, done ->
             if (Build.VERSION.SDK_INT >= 33) {
-                geocoder.getFromLocation(coord.lat, coord.lon, 1) { done(it) }
+                geocoder.getFromLocation(coord.lat, coord.lon, 1, object : Geocoder.GeocodeListener {
+                    override fun onGeocode(addresses: MutableList<Address>) = done(addresses)
+                    override fun onError(errorMessage: String?) = done(emptyList())
+                })
             } else {
                 @Suppress("DEPRECATION")
                 done(geocoder.getFromLocation(coord.lat, coord.lon, 1).orEmpty())
@@ -82,7 +90,7 @@ class LocationSource(private val context: Context) {
             val name = address.locality ?: address.featureName ?: address.subAdminArea ?: query
             val detail = listOfNotNull(address.adminArea, address.countryName).distinct().joinToString(", ")
             PlaceHit(WeatherPlace.Fixed(name, address.latitude, address.longitude), detail)
-        }.distinctBy { it.place.name to it.detail }
+        }.distinctBy { MetNorway.coordinate(it.place.lat) + "," + MetNorway.coordinate(it.place.lon) }
     }
 
     private suspend fun geocode(call: (Geocoder, (List<Address>) -> Unit) -> Unit): List<Address>? {

@@ -65,7 +65,16 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private var pending: PendingWidget? = null
 
     private var onLocationResult: ((Boolean) -> Unit)? = null
+    private var openSettingsIfLocationBlocked = false
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        // Denied without a dialog: Android stopped asking. Only the app's settings can grant it now.
+        if (!granted && openSettingsIfLocationBlocked &&
+            !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        ) {
+            runCatching {
+                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+            }
+        }
         onLocationResult?.invoke(granted)
         onLocationResult = null
     }
@@ -214,9 +223,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
         }
     }
 
-    override fun requestLocation(onResult: (Boolean) -> Unit) {
+    override fun requestLocation(openSettingsIfBlocked: Boolean, onResult: (Boolean) -> Unit) {
         if (model.location.hasPermission()) return onResult(true)
         onLocationResult = onResult
+        openSettingsIfLocationBlocked = openSettingsIfBlocked
         locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 

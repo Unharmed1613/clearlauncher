@@ -21,6 +21,10 @@ object MetNorway {
     private const val BASE = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
     const val MAX_HOURS = 8
     const val MAX_DAYS = 7
+    /** Kept beyond what is shown, so the widget can move on while the next fetch is not due. */
+    private const val STORED_HOURS = 30
+    private const val STORED_DAYS = MAX_DAYS + 2
+    private const val SIX_HOURS = 6 * 3600_000L
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -55,8 +59,8 @@ object MetNorway {
 
         val current = steps.lastOrNull { it.time <= nowMillis } ?: steps.first()
         val hours = steps
-            .filter { it.time > nowMillis && it.data.next1 != null }
-            .take(MAX_HOURS)
+            .filter { it.time >= current.time && it.data.next1 != null }
+            .take(STORED_HOURS)
             .map { it.toHour() }
 
         val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
@@ -65,13 +69,16 @@ object MetNorway {
             .filterKeys { !it.isBefore(today) }
             .toSortedMap()
             .entries
-            .take(MAX_DAYS)
+            .take(STORED_DAYS)
             .map { (date, daySteps) ->
+                val nextDay = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 val temps = daySteps.flatMap { s ->
+                    // A 6-hour window that runs past midnight belongs partly to tomorrow.
+                    val sixInDay = s.time + SIX_HOURS <= nextDay
                     listOfNotNull(
                         s.data.instant.details.temperature,
-                        s.data.next6?.details?.max,
-                        s.data.next6?.details?.min,
+                        s.data.next6?.details?.max?.takeIf { sixInDay },
+                        s.data.next6?.details?.min?.takeIf { sixInDay },
                     )
                 }
                 val noon = date.atTime(LocalTime.NOON).atZone(zone).toInstant().toEpochMilli()

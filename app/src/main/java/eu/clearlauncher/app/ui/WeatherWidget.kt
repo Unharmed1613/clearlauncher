@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -56,6 +57,7 @@ import eu.clearlauncher.app.weather.WeatherSizes
 import eu.clearlauncher.app.weather.WeatherTier
 import eu.clearlauncher.app.weather.conditionLabel
 import eu.clearlauncher.app.weather.weatherTier
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -68,8 +70,10 @@ import kotlin.math.roundToInt
 /** The forecast a weather widget shows, or why it shows none. */
 sealed interface WeatherShown {
     data class Data(val entry: WeatherEntry, val name: String?) : WeatherShown
-    /** Set to the location, but none known yet (or no permission): ask for a place. */
+    /** Set to the location without permission to it: ask for a place. */
     data object NeedsPlace : WeatherShown
+    /** Set to the location, permission given, but no fix yet. */
+    data object Locating : WeatherShown
     data object NoData : WeatherShown
 }
 
@@ -84,7 +88,8 @@ fun rememberWeather(item: BuiltinWidgetItem): WeatherShown {
     val model = LocalLauncherModel.current
     val entries by model.weather.entries.collectAsState()
     val device by model.weather.device.collectAsState()
-    val coord = item.place.coord(device) ?: return WeatherShown.NeedsPlace
+    val coord = item.place.coord(device)
+        ?: return if (model.location.hasPermission()) WeatherShown.Locating else WeatherShown.NeedsPlace
     val entry = entries[coord.key()] ?: return WeatherShown.NoData
     val name = (item.place as? WeatherPlace.Fixed)?.name ?: entry.placeName
     return WeatherShown.Data(entry, name)
@@ -145,6 +150,18 @@ fun WeatherWidget(item: BuiltinWidgetItem, width: Dp, height: Dp, ui: LauncherUi
     }
 }
 
+/** The current time, updated every minute while shown: past hours drop out without a new fetch. */
+@Composable
+private fun rememberMinuteClock(): Long {
+    val time by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(60_000L - System.currentTimeMillis() % 60_000L)
+            value = System.currentTimeMillis()
+        }
+    }
+    return time
+}
+
 /** The widget's face, also used for its preview in the settings. */
 @Composable
 fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height: Dp) {
@@ -168,6 +185,7 @@ fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height:
                 is WeatherShown.Data -> Forecast(shown, tier)
                 WeatherShown.NeedsPlace -> Message("Ort wählen")
                 WeatherShown.NoData -> Message("Keine Wetterdaten")
+                WeatherShown.Locating -> Message("Standort wird ermittelt")
             }
         }
         if (glass) GlassContent(kind, content)
@@ -188,8 +206,8 @@ private fun Double.degrees() = "${roundToInt()}°"
 
 @Composable
 private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier) {
-    val forecast = shown.entry.forecast
-    val now = System.currentTimeMillis()
+    val now = rememberMinuteClock()
+    val forecast = remember(shown.entry, now) { shown.entry.forecast.at(now, ZoneId.systemDefault()) }
     val color = LocalContentColor.current
     when (tier) {
         WeatherTier.Compact -> Row(verticalAlignment = Alignment.CenterVertically) {

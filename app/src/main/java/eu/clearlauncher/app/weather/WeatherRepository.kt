@@ -35,6 +35,8 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
     private val http = OkHttpClient()
     private val writeLock = Mutex()
     private val running = mutableSetOf<String>()
+    /** Per place: no new try before this time after a failure (kept in memory only). */
+    private val retryAt = mutableMapOf<String, Long>()
 
     private val cache = MutableStateFlow(load())
     val entries: StateFlow<Map<String, WeatherEntry>> = cache.map { it.entries }.stateIn(scope, SharingStarted.Eagerly, cache.value.entries)
@@ -54,25 +56,36 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
         save()
     }
 
-    /** Fetches [coord] if its forecast is due; [placeName] is stored for the widget's heading. */
-    fun refresh(coord: Coord, placeName: String?, force: Boolean = false) {
+    /**
+     * Fetches [coord] if its forecast is due; [placeName] is stored for the widget's heading.
+     * With [asDevice] the coordinate becomes the device location once a forecast for it exists,
+     * so a move never replaces shown weather by an empty widget.
+     */
+    fun refresh(coord: Coord, placeName: String?, force: Boolean = false, asDevice: Boolean = false) {
         val key = coord.key()
         val old = cache.value.entries[key]
         if (old != null && placeName != null && old.placeName != placeName) {
             put(key, old.copy(placeName = placeName))
         }
-        if (!force && !WeatherPolicy.shouldFetch(old, System.currentTimeMillis())) return
+        if (asDevice && (old != null || cache.value.device == null)) setDevice(coord)
+        val retry = synchronized(retryAt) { retryAt[key] }
+        if (!force && !WeatherPolicy.shouldFetch(old, System.currentTimeMillis(), retry)) return
         synchronized(running) { if (!running.add(key)) return }
         scope.launch(Dispatchers.IO) {
             try {
-                fetch(coord, key, placeName)
+                if (fetch(coord, key, placeName)) {
+                    synchronized(retryAt) { retryAt.remove(key) }
+                    if (asDevice) setDevice(coord)
+                }
             } finally {
                 synchronized(running) { running.remove(key) }
             }
         }
     }
 
-    private fun fetch(coord: Coord, key: String, placeName: String?) {
+    /** Returns whether a forecast for [key] is now stored; on failure sets the retry time. */
+    private fun fetch(coord: Coord, key: String, placeName: String?): Boolean {
+        var code: Int? = null
         val old = cache.value.entries[key]
         val request = Request.Builder()
             .url(MetNorway.url(coord.lat, coord.lon))
@@ -81,16 +94,22 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
             .build()
         try {
             http.newCall(request).execute().use { response ->
+                code = response.code
                 val now = System.currentTimeMillis()
                 val expires = response.header("Expires")?.let(::parseHttpDate) ?: (now + WeatherPolicy.MIN_AGE_MS)
                 val name = placeName ?: old?.placeName
                 when {
-                    response.code == 304 && old != null ->
+                    response.code == 304 && old != null -> {
                         put(key, old.copy(fetchedAt = now, expiresAt = expires, placeName = name))
+                        return true
+                    }
                     response.isSuccessful -> {
-                        val body = response.body?.string() ?: return
-                        val forecast = MetNorway.parse(body, ZoneId.systemDefault(), now)
-                        put(key, WeatherEntry(forecast, now, expires, response.header("Last-Modified"), name))
+                        val body = response.body?.string()
+                        if (body != null) {
+                            val forecast = MetNorway.parse(body, ZoneId.systemDefault(), now)
+                            put(key, WeatherEntry(forecast, now, expires, response.header("Last-Modified"), name))
+                            return true
+                        }
                     }
                     else -> Log.w(TAG, "MET answered ${response.code}")
                 }
@@ -99,6 +118,8 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
             // Offline or a broken answer: keep showing what we had.
             Log.w(TAG, "Weather fetch failed", e)
         }
+        synchronized(retryAt) { retryAt[key] = WeatherPolicy.retryAt(code, System.currentTimeMillis()) }
+        return false
     }
 
     private fun put(key: String, entry: WeatherEntry) {

@@ -72,9 +72,9 @@ class MetNorwayTest {
 
     @Test
     fun hoursStartAtTheNextFullHour() {
-        val forecast = MetNorway.parse(sample, berlin, now)
+        val forecast = MetNorway.parse(sample, berlin, now).at(now, berlin)
         assertEquals(Instant.parse("2026-12-11T14:00:00Z").toEpochMilli(), forecast.hours.first().time)
-        assertEquals(MetNorway.MAX_HOURS, forecast.hours.size)
+        assertTrue(forecast.hours.size >= MetNorway.MAX_HOURS)
         assertTrue(forecast.hours.all { it.time > now })
     }
 
@@ -87,8 +87,38 @@ class MetNorwayTest {
     }
 
     @Test
+    fun laterLookDropsPastHoursAndMovesNow() {
+        val later = now + 3 * 3600_000L // 16:30 UTC
+        val forecast = MetNorway.parse(sample, berlin, now).at(later, berlin)
+        assertEquals(Instant.parse("2026-12-11T16:00:00Z").toEpochMilli(), forecast.now.time)
+        assertEquals(Instant.parse("2026-12-11T17:00:00Z").toEpochMilli(), forecast.hours.first().time)
+    }
+
+    @Test
+    fun afterMidnightYesterdayIsGone() {
+        val nextDay = Instant.parse("2026-12-12T00:10:00Z").toEpochMilli() // 01:10 in Berlin
+        val forecast = MetNorway.parse(sample, berlin, now).at(nextDay, berlin)
+        assertEquals("2026-12-12", forecast.days.first().date)
+        assertEquals(MetNorway.MAX_DAYS, forecast.days.size)
+    }
+
+    @Test
+    fun sixHourWindowReachingIntoTomorrowDoesNotSetTodaysLow() {
+        val body = doc(
+            listOf(
+                entry(start, 5.0, "cloudy", 0.0, "cloudy", 6.0, 4.0, 0.0),
+                // 23:00 in Berlin: its 6 hours end at 05:00 tomorrow, with a cold night.
+                entry(Instant.parse("2026-12-11T22:00:00Z"), 4.0, "cloudy", 0.0, "cloudy", 4.5, -6.0, 0.0),
+            ),
+        )
+        val today = MetNorway.parse(body, berlin, now).days.first()
+        assertEquals(4.0, today.minC, 0.0)
+        assertEquals(6.0, today.maxC, 0.0)
+    }
+
+    @Test
     fun sevenDaysFromTodayInTheLocalZone() {
-        val forecast = MetNorway.parse(sample, berlin, now)
+        val forecast = MetNorway.parse(sample, berlin, now).at(now, berlin)
         assertEquals(7, forecast.days.size)
         assertEquals("2026-12-11", forecast.days[0].date)
         assertEquals("2026-12-17", forecast.days[6].date)
@@ -96,7 +126,7 @@ class MetNorwayTest {
 
     @Test
     fun laterDaysTakeMaxAndMinFromSixHourSteps() {
-        val day = MetNorway.parse(sample, berlin, now).days[4]
+        val day = MetNorway.parse(sample, berlin, now).at(now, berlin).days[4]
         assertEquals("2026-12-15", day.date)
         assertEquals(12.5, day.maxC, 0.0)
         assertEquals(-2.0, day.minC, 0.0)
@@ -106,7 +136,7 @@ class MetNorwayTest {
 
     @Test
     fun missingProbabilityIsNull() {
-        val forecast = MetNorway.parse(sample, berlin, now)
+        val forecast = MetNorway.parse(sample, berlin, now).at(now, berlin)
         val third = forecast.hours.first { it.time == start.plusSeconds(2 * 3600L).toEpochMilli() }
         assertNull(third.rainChance)
         assertEquals(10, forecast.hours.first().rainChance)
@@ -135,10 +165,10 @@ class MetNorwayTest {
     fun parsesARealAnswer() {
         val body = javaClass.getResource("/met-complete-berlin.json")!!.readText()
         val now = Instant.parse("2026-12-11T20:10:00Z").toEpochMilli()
-        val forecast = MetNorway.parse(body, berlin, now)
+        val forecast = MetNorway.parse(body, berlin, now).at(now, berlin)
         assertEquals(Instant.parse("2026-12-11T20:00:00Z").toEpochMilli(), forecast.now.time)
         assertEquals(Sky.Rain, forecast.now.sky)
-        assertEquals(MetNorway.MAX_HOURS, forecast.hours.size)
+        assertTrue(forecast.hours.size >= MetNorway.MAX_HOURS)
         assertEquals(MetNorway.MAX_DAYS, forecast.days.size)
         assertEquals("2026-12-11", forecast.days.first().date)
         assertTrue(forecast.days.all { it.maxC >= it.minC })

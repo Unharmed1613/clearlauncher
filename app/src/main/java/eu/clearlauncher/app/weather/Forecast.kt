@@ -1,6 +1,8 @@
 package eu.clearlauncher.app.weather
 
 import kotlinx.serialization.Serializable
+import java.time.Instant
+import java.time.ZoneId
 
 /** Kinds of weather the widget draws a symbol for. */
 enum class Sky { Clear, PartlyCloudy, Cloudy, Fog, Rain, Sleet, Snow, Thunder }
@@ -13,8 +15,20 @@ data class Hour(val time: Long, val tempC: Double, val sky: Sky, val night: Bool
 @Serializable
 data class Day(val date: String, val maxC: Double, val minC: Double, val sky: Sky, val rainChance: Int?)
 
+/** As fetched: [hours] start at the step of the fetch, [days] at the day of the fetch. */
 @Serializable
-data class Forecast(val now: Hour, val hours: List<Hour>, val days: List<Day>)
+data class Forecast(val now: Hour, val hours: List<Hour>, val days: List<Day>) {
+    /** The forecast as seen at [nowMillis]: past hours and days dropped, the current hour as "now". */
+    fun at(nowMillis: Long, zone: ZoneId): Forecast {
+        val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate().toString()
+        val current = (listOf(now) + hours).filter { it.time <= nowMillis }.maxByOrNull { it.time } ?: now
+        return Forecast(
+            now = current,
+            hours = hours.filter { it.time > nowMillis },
+            days = days.filter { it.date >= today }.take(MetNorway.MAX_DAYS),
+        )
+    }
+}
 
 fun conditionLabel(sky: Sky): String = when (sky) {
     Sky.Clear -> "Klar"
