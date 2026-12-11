@@ -84,9 +84,21 @@ data class FolderStyle(
     val columns: Int = 4,
 )
 
+/**
+ * Icon look set once for all areas. It changes nothing by itself: [withGlobalIcons]
+ * copies it into homescreen, dock and drawer, which can then be adjusted one by one.
+ */
+@Serializable
+data class GlobalIcons(
+    val sizePercent: Int = 100,
+    val shape: IconShape = IconShape.System,
+    val labels: Boolean = false,
+)
+
 /** Settings for how homescreen, dock and drawer look. The homescreen grid itself is [Layout.columns] × [Layout.rows]. */
 @Serializable
 data class Appearance(
+    val icons: GlobalIcons = GlobalIcons(),
     val iconShape: IconShape = IconShape.System,
     /** Default without labels, like Timo's Smart Launcher homescreen. */
     val home: IconStyle = IconStyle(labels = false),
@@ -108,6 +120,25 @@ fun Appearance.dockPlaces(columns: Int): Int =
 
 /** Size and labels of the dock's icons. */
 fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, dockLabels)
+
+/**
+ * [icons] copied into every area: homescreen size, shape and labels, the dock (its icon size
+ * follows the homescreen again, its labels are set) and the drawer's own icons when it does
+ * not follow the homescreen anyway. Folders use the homescreen's shape. Grid, columns and
+ * backgrounds stay.
+ */
+fun Appearance.withGlobalIcons(): Appearance {
+    val style = IconStyle(icons.sizePercent, icons.labels).clamped()
+    return copy(
+        iconShape = icons.shape,
+        home = style,
+        dockLabels = icons.labels,
+        dock = dock.copy(iconPercent = null),
+        drawer = if (drawerSameAsHome) drawer else drawer.copy(icons = style, iconShape = icons.shape),
+    )
+}
+
+fun Layout.resetGlobalIcons(): Layout = copy(appearance = appearance.copy(icons = GlobalIcons()))
 
 /** Columns and icons the drawer actually uses. */
 fun Layout.drawerStyle(): DrawerStyle =

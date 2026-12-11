@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -78,6 +79,7 @@ import eu.clearlauncher.app.model.DockStyle
 import eu.clearlauncher.app.model.DrawerStyle
 import eu.clearlauncher.app.model.FolderPreview
 import eu.clearlauncher.app.model.FolderStyle
+import eu.clearlauncher.app.model.GlobalIcons
 import eu.clearlauncher.app.model.MAX_DOCK_RADIUS
 import eu.clearlauncher.app.model.MAX_FOLDER_COLUMNS
 import eu.clearlauncher.app.model.MIN_DOCK_RADIUS
@@ -96,9 +98,11 @@ import eu.clearlauncher.app.model.resetDockLook
 import eu.clearlauncher.app.model.resetDrawer
 import eu.clearlauncher.app.model.resetDrawerLook
 import eu.clearlauncher.app.model.resetFolderLook
+import eu.clearlauncher.app.model.resetGlobalIcons
 import eu.clearlauncher.app.model.resetHomeLook
 import eu.clearlauncher.app.model.revealSecret
 import eu.clearlauncher.app.model.showInDrawer
+import eu.clearlauncher.app.model.withGlobalIcons
 import eu.clearlauncher.app.model.withGridFrom
 import eu.clearlauncher.app.ui.AppIconImage
 import eu.clearlauncher.app.ui.DrawerPreview
@@ -120,7 +124,7 @@ private enum class Screen(val title: String) {
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
-private enum class Area(val tab: String) { Home("Home"), Dock("Dock"), Folder("Ordner"), Drawer("Drawer") }
+private enum class Area(val tab: String) { Icons("Icons"), Home("Home"), Dock("Dock"), Folder("Ordner"), Drawer("Drawer") }
 
 /**
  * clearlauncher's settings. "Homescreen" and "App-Drawer" open one page with a live
@@ -196,6 +200,10 @@ class SettingsActivity : ComponentActivity() {
         val layout by model.store.layout.collectAsState()
         Column(Modifier.fillMaxSize().padding(padding)) {
             SectionHeader("Aussehen")
+            NavigationRow("Icons", iconsSummary(layout)) {
+                area = Area.Icons
+                screen = Screen.Look
+            }
             NavigationRow("Homescreen", homeSummary(layout)) {
                 area = Area.Home
                 screen = Screen.Look
@@ -213,6 +221,12 @@ class SettingsActivity : ComponentActivity() {
                 screen = Screen.Look
             }
         }
+    }
+
+    private fun iconsSummary(layout: Layout): String {
+        val icons = layout.appearance.icons
+        val labels = if (icons.labels) "mit Beschriftung" else "ohne Beschriftung"
+        return "Für alle Bereiche: ${icons.sizePercent} %, ${icons.shape.label}, $labels"
     }
 
     private fun homeSummary(layout: Layout) =
@@ -248,6 +262,8 @@ class SettingsActivity : ComponentActivity() {
         var confirmLookReset by remember { mutableStateOf(false) }
         if (confirmLookReset) {
             val (what, keeps) = when (area) {
+                Area.Icons -> "Icongröße, Icon-Form und Beschriftung dieser Seite" to
+                    "Homescreen, Dock und Drawer behalten ihre Einstellungen."
                 Area.Home -> "Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige" to
                     "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
                 Area.Dock -> "Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks" to "Die Apps im Dock bleiben."
@@ -262,6 +278,7 @@ class SettingsActivity : ComponentActivity() {
             ) {
                 model.store.update {
                     when (area) {
+                        Area.Icons -> it.resetGlobalIcons()
                         Area.Home -> it.resetHomeLook(base)
                         Area.Dock -> it.resetDockLook(base)
                         Area.Folder -> it.resetFolderLook()
@@ -300,6 +317,8 @@ class SettingsActivity : ComponentActivity() {
                 val previewModifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp)
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
                     when (area) {
+                        // Shows the homescreen as it looks once the global values are applied.
+                        Area.Icons -> HomePreview(layout.copy(appearance = layout.appearance.withGlobalIcons()), previewModifier)
                         Area.Home -> HomePreview(layout, previewModifier)
                         // The dock's settings zoom in on the lower half of the screen.
                         Area.Dock -> HomePreview(layout, previewModifier, focus = 0.5f..1f)
@@ -342,6 +361,7 @@ class SettingsActivity : ComponentActivity() {
                 }
                 Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                     when (area) {
+                        Area.Icons -> GlobalIconSettings(layout)
                         Area.Home -> HomeSettings(layout, base)
                         Area.Dock -> DockSettings(layout, base)
                         Area.Folder -> FolderSettings(layout)
@@ -350,6 +370,45 @@ class SettingsActivity : ComponentActivity() {
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
             }
+        }
+    }
+
+    private fun updateIcons(change: (GlobalIcons) -> GlobalIcons) = updateAppearance { it.copy(icons = change(it.icons)) }
+
+    /** Icon look for all areas at once; the button copies it into homescreen, dock and drawer. */
+    @Composable
+    private fun GlobalIconSettings(layout: Layout) {
+        val a = layout.appearance
+        val icons = a.icons
+        SectionHeader("Icons für alle Bereiche")
+        IconSizeRow(icons.sizePercent) { p -> updateIcons { it.copy(sizePercent = p) } }
+        ShapePicker(icons.shape, "Wird mit dem Knopf unten für Homescreen, Dock, Ordner und Drawer übernommen") { s ->
+            updateIcons { it.copy(shape = s) }
+        }
+        SwitchRow("Beschriftung", "App-Namen unter den Icons", icons.labels) { on -> updateIcons { it.copy(labels = on) } }
+        val applied = a.withGlobalIcons() == a
+        var confirmApply by remember { mutableStateOf(false) }
+        FilledTonalButton(
+            onClick = { confirmApply = true },
+            enabled = !applied,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+        ) { Text(if (applied) "Überall übernommen" else "In alle Bereiche übernehmen") }
+        Text(
+            if (applied) "Homescreen, Dock und Drawer zeigen die Icons so wie hier eingestellt."
+            else "Homescreen, Dock oder Drawer weichen davon ab. Danach lässt sich jeder Bereich wieder einzeln anpassen.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+        if (confirmApply) {
+            val drawer = if (a.drawerSameAsHome) "" else " und Drawer"
+            ConfirmDialog(
+                title = "In alle Bereiche übernehmen?",
+                text = "Homescreen, Dock$drawer bekommen Icongröße ${icons.sizePercent} %, Form „${icons.shape.label}“ " +
+                    "und ${if (icons.labels) "Beschriftung" else "keine Beschriftung"}. Raster, Plätze und Hintergründe bleiben.",
+                confirmLabel = "Übernehmen",
+                onDismiss = { confirmApply = false },
+            ) { updateAppearance { it.withGlobalIcons() } }
         }
     }
 
@@ -522,7 +581,13 @@ private val OnWallpaperTitle = TextStyle(
 )
 
 @Composable
-private fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+private fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirmLabel: String = "Zurücksetzen",
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -531,7 +596,7 @@ private fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, on
             TextButton(onClick = {
                 onDismiss()
                 onConfirm()
-            }) { Text("Zurücksetzen") }
+            }) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
