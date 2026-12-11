@@ -3,9 +3,9 @@ package eu.clearlauncher.app.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val DOCK_SIZE = 5
-const val GRID_COLUMNS = 5
-const val GRID_ROWS = 5
+/** Default grid 4 × 8; the dock has one place per column. */
+const val GRID_COLUMNS = 4
+const val GRID_ROWS = 8
 
 /** Identifies a launchable activity of one user profile. [userSerial] comes from UserManager. */
 @Serializable
@@ -73,7 +73,8 @@ data class Layout(
     val rows: Int = GRID_ROWS,
     val pageCount: Int = 1,
     val items: List<HomeItem> = emptyList(),
-    val dock: List<AppKey?> = List(DOCK_SIZE) { null },
+    /** One place per column; a saved layout keeps the dock size it was saved with. */
+    val dock: List<AppKey?> = List(GRID_COLUMNS) { null },
     val nextId: Long = 1,
     /** False until the dock has been filled with the device's default apps once. */
     val dockInitialized: Boolean = false,
@@ -87,6 +88,8 @@ data class Layout(
     val hideHomeApps: Boolean = true,
     /** Apps shown only in the drawer's protected folder, nowhere else. */
     val secretApps: List<AppKey> = emptyList(),
+    /** Look of homescreen, dock and drawer (settings "Homescreen" and "App-Drawer"). */
+    val appearance: Appearance = Appearance(),
 )
 
 /** Where a drag started. */

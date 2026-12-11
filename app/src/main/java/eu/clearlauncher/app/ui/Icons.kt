@@ -11,13 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -35,11 +38,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.data.path
 import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.IconShape
+import eu.clearlauncher.app.model.IconStyle
 
 val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("LauncherModel missing") }
 
+/** Icon size at 100 %. */
 val IconSize = 54.dp
+
+/** Icon size for [style], made smaller if needed so icon (and label) fit into a cell. */
+fun fittedIconSize(style: IconStyle, cellWidth: Dp, cellHeight: Dp = Dp.Infinity): Dp {
+    val wanted = IconSize * (style.sizePercent / 100f)
+    val labelRoom = if (style.labels) 26.dp else 6.dp
+    return minOf(wanted, cellWidth - 6.dp, cellHeight - labelRoom).coerceAtLeast(16.dp)
+}
+
+/** Compose outline of [IconShape], for folder previews and other icon-like tiles. */
+@Composable
+fun rememberIconShape(shape: IconShape): Shape = remember(shape) {
+    GenericShape { size, _ -> addPath(shape.path(size.minDimension).asComposePath()) }
+}
+
+/** Shape of icons in the area being drawn: the homescreen's, or the drawer's inside the drawer. */
+val LocalIconShape = staticCompositionLocalOf { IconShape.System }
+
+/** Compose outline of the icon shape of the area being drawn. */
+@Composable
+fun currentIconShape(): Shape = rememberIconShape(LocalIconShape.current)
 
 /** Label style on the wallpaper: white with a soft shadow, like the Pixel launcher. */
 val HomeLabelStyle = TextStyle(
@@ -53,7 +80,8 @@ fun AppIconImage(key: AppKey, size: Dp, modifier: Modifier = Modifier) {
     val repo = LocalLauncherModel.current.apps
     val px = with(LocalDensity.current) { size.roundToPx() }
     val version by repo.iconVersion.collectAsState()
-    val bitmap by produceState(repo.cachedIcon(key), key, px, version) { value = repo.icon(key, px) }
+    val shape = LocalIconShape.current
+    val bitmap by produceState(repo.cachedIcon(key, shape), key, px, version, shape) { value = repo.icon(key, px, shape) }
     val image = bitmap
     if (image != null) {
         Image(image, contentDescription = null, modifier = modifier.size(size))
@@ -68,6 +96,7 @@ fun LabeledIcon(
     label: String,
     labelStyle: TextStyle,
     modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
     icon: @Composable () -> Unit,
 ) {
     Column(
@@ -76,6 +105,7 @@ fun LabeledIcon(
         verticalArrangement = Arrangement.Center,
     ) {
         icon()
+        if (!showLabel) return@Column
         Spacer(Modifier.height(6.dp))
         Text(
             text = label,
@@ -88,14 +118,14 @@ fun LabeledIcon(
     }
 }
 
-/** Folder preview: up to four app icons on a tinted circle. */
+/** Folder preview: up to four app icons on a tinted tile in the icon shape. */
 @Composable
 fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
     val mini = size * 0.36f
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(currentIconShape())
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)),
         contentAlignment = Alignment.Center,
     ) {

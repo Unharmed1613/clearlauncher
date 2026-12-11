@@ -40,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -74,6 +75,12 @@ import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DrawerSort
+import eu.clearlauncher.app.model.DrawerStyle
+import eu.clearlauncher.app.model.drawerStyle
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.homeApps
 import eu.clearlauncher.app.model.sortForDrawer
@@ -97,6 +104,9 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gridState = rememberLazyGridState()
+    val searchFocus = remember { FocusRequester() }
+    val style = layout.drawerStyle()
+    val keyboardOnOpen = layout.appearance.drawerKeyboard
 
     LaunchedEffect(drawer) {
         snapshotFlow { drawer.progress == 0f }.distinctUntilChanged().filter { it }.collect {
@@ -104,6 +114,15 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             focus.clearFocus()
             ui.lockSecret()
             gridState.scrollToItem(0)
+        }
+    }
+
+    // Setting "Tastatur sofort öffnen": once the drawer is fully open, go to the search field.
+    LaunchedEffect(drawer, keyboardOnOpen) {
+        if (!keyboardOnOpen) return@LaunchedEffect
+        snapshotFlow { drawer.progress == 1f }.distinctUntilChanged().filter { it }.collect {
+            runCatching { searchFocus.requestFocus() }
+            keyboard?.show()
         }
     }
 
@@ -176,6 +195,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         }
     }
 
+    CompositionLocalProvider(LocalIconShape provides style.iconShape) {
     Box(
         Modifier
             .fillMaxSize()
@@ -188,7 +208,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(5),
+                columns = GridCells.Fixed(style.columns),
                 state = gridState,
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(nested),
@@ -202,6 +222,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                     ) {
                         Box(Modifier.weight(1f)) {
                             SearchField(
+                                focus = searchFocus,
                                 query = query,
                                 onQueryChange = { query = it },
                                 onGo = {
@@ -220,14 +241,14 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                     }
                 }
                 if (pinned.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag) }
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style) }
                 }
                 if (needsUsageAccess) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
                         UsageAccessHint { model.apps.openUsageAccessSettings() }
                     }
                 }
-                items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag) }
+                items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
                 if (work.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
                         Text(
@@ -237,7 +258,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                             modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
                         )
                     }
-                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag) }
+                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
                 }
                 if (query.isBlank() && secret.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") {
@@ -247,7 +268,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         )
                     }
                     item(key = "secret") {
-                        SecretFolderTile {
+                        SecretFolderTile(style) {
                             if (ui.secretUnlocked) ui.secretOpen = true
                             else actions.authenticate("Versteckte Apps") {
                                 ui.secretUnlocked = true
@@ -261,7 +282,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 }
             }
         }
-        if (ui.secretOpen && ui.secretUnlocked) SecretFolderOverlay(secret, ui)
+        if (ui.secretOpen && ui.secretUnlocked) SecretFolderOverlay(secret, ui, style)
+    }
     }
 }
 
@@ -319,12 +341,13 @@ private fun UsageAccessHint(onAllow: () -> Unit) {
 }
 
 /**
- * Pinned apps in rows of [PINNED_COLUMNS]. While a pinned app is dragged inside this
+ * Pinned apps in rows as wide as the drawer grid. While a pinned app is dragged inside this
  * section the others make room at the drop position. Children keep their composition
  * when they move, so the dragged app's gesture is never interrupted.
  */
 @Composable
-private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: DragController) {
+private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: DragController, style: DrawerStyle) {
+    val columns = style.columns
     val dragged = (ui.dragSource as? DragSource.Drawer)?.app?.takeIf { ui.reorderingPinned }
     val dropIndex by remember(drag) {
         derivedStateOf { ((drag.target() as? UiTarget.Drop)?.target as? DropTarget.PinnedSlot)?.index }
@@ -339,19 +362,19 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
         Layout(
             content = {
                 pinned.forEach { app ->
-                    key(app.key) { DrawerApp(app, ui, drag, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
+                    key(app.key) { DrawerApp(app, ui, drag, style, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
                 }
             },
             modifier = Modifier.fillMaxWidth().onGloballyPositioned { ui.pinnedBounds = it.boundsInWindow() },
         ) { measurables, constraints ->
-            val cellWidth = constraints.maxWidth / PINNED_COLUMNS
+            val cellWidth = constraints.maxWidth / columns
             val placeables = measurables.map { it.measure(Constraints.fixedWidth(cellWidth)) }
             val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
-            val rows = (placeables.size + PINNED_COLUMNS - 1) / PINNED_COLUMNS
+            val rows = (placeables.size + columns - 1) / columns
             layout(constraints.maxWidth, rowHeight * rows) {
                 placeables.forEachIndexed { i, placeable ->
                     val slot = order.indexOf(pinned[i].key).coerceAtLeast(0)
-                    placeable.place((slot % PINNED_COLUMNS) * cellWidth, (slot / PINNED_COLUMNS) * rowHeight)
+                    placeable.place((slot % columns) * cellWidth, (slot / columns) * rowHeight)
                 }
             }
         }
@@ -363,18 +386,27 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
 }
 
 @Composable
-private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController, modifier: Modifier = Modifier) {
+private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController, style: DrawerStyle, modifier: Modifier = Modifier) {
+    DrawerCell(app.label, style, modifier.itemGestures(app.key, appCallbacks(app.key, DragSource.Drawer(app.key), ui, drag))) {
+        AppIconImage(app.key, it)
+    }
+}
+
+/** One cell of the drawer grid, also used by the settings preview. */
+@Composable
+fun DrawerCell(label: String, style: DrawerStyle, modifier: Modifier = Modifier, icon: @Composable (Dp) -> Unit) {
+    val width = LocalConfiguration.current.screenWidthDp.dp
+    val size = fittedIconSize(style.icons, (width - 16.dp) / style.columns)
     LabeledIcon(
-        label = app.label,
+        label = label,
         labelStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
-        modifier = modifier
-            .padding(vertical = 10.dp)
-            .itemGestures(app.key, appCallbacks(app.key, DragSource.Drawer(app.key), ui, drag)),
-    ) { AppIconImage(app.key, IconSize) }
+        showLabel = style.icons.labels,
+        modifier = modifier.padding(vertical = 10.dp),
+    ) { icon(size) }
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onGo: () -> Unit) {
+private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (String) -> Unit, onGo: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
         value = query,
@@ -384,7 +416,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onGo: ()
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { onGo() }),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
         decorationBox = { inner ->
             Row(
                 Modifier

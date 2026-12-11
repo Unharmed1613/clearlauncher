@@ -21,7 +21,7 @@ class LayoutOpsTest {
 
     @Test
     fun dragFromDrawerPlacesAppOnFreeCell() {
-        val layout = Layout().dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 2, 3))
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null }).dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 2, 3))
         val item = layout.items.single() as AppItem
         assertEquals(a, item.app)
         assertEquals(CellRect(0, 2, 3), item.rect)
@@ -30,7 +30,7 @@ class LayoutOpsTest {
 
     @Test
     fun dropOnAppCreatesFolderAndOnFolderAddsApp() {
-        val withA = Layout().dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
+        val withA = Layout(columns = 5, rows = 5, dock = List(5) { null }).dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
         val folderLayout = withA.dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0))
         val folder = folderLayout.items.single() as FolderItem
         assertEquals(listOf(a, b), folder.apps)
@@ -42,7 +42,7 @@ class LayoutOpsTest {
 
     @Test
     fun draggingLastButOneAppOutOfFolderDissolvesIt() {
-        val folder = Layout()
+        val folder = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0))
         val folderId = folder.items.single().id
@@ -53,7 +53,7 @@ class LayoutOpsTest {
 
     @Test
     fun widgetCannotBeDroppedOverOtherItems() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 1, 1))
             .addWidget(7, "w/.P", 0, 2, 2, preferredPage = 0)
         val widget = layout.items.filterIsInstance<WidgetItem>().single()
@@ -65,17 +65,17 @@ class LayoutOpsTest {
 
     @Test
     fun dropOnNewPageAddsPageAndEmptyPagesAreTrimmed() {
-        val twoPages = Layout().dropOk(DragSource.Drawer(a), DropTarget.HomeCell(1, 0, 0))
+        val twoPages = Layout(columns = 5, rows = 5, dock = List(5) { null }).dropOk(DragSource.Drawer(a), DropTarget.HomeCell(1, 0, 0))
         assertEquals(2, twoPages.pageCount)
         val id = twoPages.items.single().id
         val back = twoPages.dropOk(DragSource.Home(id), DropTarget.HomeCell(0, 0, 0))
         assertEquals(1, back.pageCount)
-        assertNull(Layout().drop(DragSource.Drawer(a), DropTarget.HomeCell(2, 0, 0)))
+        assertNull(Layout(columns = 5, rows = 5, dock = List(5) { null }).drop(DragSource.Drawer(a), DropTarget.HomeCell(2, 0, 0)))
     }
 
     @Test
     fun middlePageIsRemovedWhenEmptied() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(1, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(2, 0, 0))
         val idA = layout.items.first { (it as AppItem).app == a }.id
@@ -86,7 +86,7 @@ class LayoutOpsTest {
 
     @Test
     fun dockAcceptsAppsOnlyInFreeSlotsAndSwapsWithinDock() {
-        val dock = Layout().dropOk(DragSource.Drawer(a), DropTarget.DockSlot(0))
+        val dock = Layout(columns = 5, rows = 5, dock = List(5) { null }).dropOk(DragSource.Drawer(a), DropTarget.DockSlot(0))
             .dropOk(DragSource.Drawer(b), DropTarget.DockSlot(1))
         assertNull(dock.drop(DragSource.Drawer(c), DropTarget.DockSlot(0)))
         val swapped = dock.dropOk(DragSource.Dock(0), DropTarget.DockSlot(1))
@@ -98,12 +98,12 @@ class LayoutOpsTest {
 
     @Test
     fun removeFromDrawerIsRejected() {
-        assertNull(Layout().drop(DragSource.Drawer(a), DropTarget.Remove))
+        assertNull(Layout(columns = 5, rows = 5, dock = List(5) { null }).drop(DragSource.Drawer(a), DropTarget.Remove))
     }
 
     @Test
     fun resizeRespectsBoundsAndNeighbours() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .addWidget(1, "w/.P", 0, 2, 1, preferredPage = 0)
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 2))
         val id = layout.items.first { it is WidgetItem }.id
@@ -114,7 +114,7 @@ class LayoutOpsTest {
 
     @Test
     fun widgetGoesToNextPageWhenFull() {
-        var layout = Layout()
+        var layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
         repeat(25) { i -> layout = layout.dropOk(DragSource.Drawer(AppKey("p$i", "c", 0)), DropTarget.HomeCell(0, i % 5, i / 5)) }
         val withWidget = layout.addWidget(3, "w/.P", 0, 4, 2, preferredPage = 0)
         assertEquals(2, withWidget.pageCount)
@@ -123,7 +123,7 @@ class LayoutOpsTest {
 
     @Test
     fun uninstallRemovesAppEverywhereButOnlyForThatUser() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.DockSlot(0))
             .dropOk(DragSource.Drawer(work), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 1, 0))
@@ -139,7 +139,7 @@ class LayoutOpsTest {
 
     @Test
     fun pinnedAppsKeepUserOrderAndCanBeReordered() {
-        val pinned = Layout().pin(a).pin(b).pin(c).pin(a)
+        val pinned = Layout(columns = 5, rows = 5, dock = List(5) { null }).pin(a).pin(b).pin(c).pin(a)
         assertEquals(listOf(a, b, c), pinned.drawerPinned)
         assertEquals(listOf(b, c, a), pinned.movePinned(a, 5).drawerPinned)
         assertEquals(listOf(c, a, b), pinned.movePinned(c, 0).drawerPinned)
@@ -149,37 +149,37 @@ class LayoutOpsTest {
 
     @Test
     fun onlyPinnedDrawerAppsCanBeReordered() {
-        val pinned = Layout().pin(a)
+        val pinned = Layout(columns = 5, rows = 5, dock = List(5) { null }).pin(a)
         assertNull(pinned.drop(DragSource.Drawer(b), DropTarget.PinnedSlot(0)))
         assertNull(pinned.drop(DragSource.Dock(0), DropTarget.PinnedSlot(0)))
     }
 
     @Test
     fun uninstallUnpinsApp() {
-        val pinned = Layout().pin(a).pin(work).pin(b)
+        val pinned = Layout(columns = 5, rows = 5, dock = List(5) { null }).pin(a).pin(work).pin(b)
         assertEquals(listOf(work, b), pinned.removePackage("com.a", 0).drawerPinned)
     }
 
     @Test
     fun homeAppsIncludeFoldersAndDock() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0)) // folder a+b
             .dropOk(DragSource.Drawer(c), DropTarget.DockSlot(2))
         assertEquals(setOf(a, b, c), layout.homeApps())
-        assertEquals(emptySet<AppKey>(), Layout().homeApps())
+        assertEquals(emptySet<AppKey>(), Layout(columns = 5, rows = 5, dock = List(5) { null }).homeApps())
     }
 
     @Test
     fun hideAndShowInDrawer() {
-        val hidden = Layout().hideInDrawer(a).hideInDrawer(a).hideInDrawer(b)
+        val hidden = Layout(columns = 5, rows = 5, dock = List(5) { null }).hideInDrawer(a).hideInDrawer(a).hideInDrawer(b)
         assertEquals(listOf(a, b), hidden.drawerHidden)
         assertEquals(listOf(b), hidden.showInDrawer(a).drawerHidden)
     }
 
     @Test
     fun makingAppSecretRemovesItEverywhereElse() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0)) // folder a+b
             .dropOk(DragSource.Drawer(a), DropTarget.DockSlot(1))
@@ -196,7 +196,7 @@ class LayoutOpsTest {
 
     @Test
     fun uninstallForgetsHiddenAndSecretApps() {
-        val layout = Layout().hideInDrawer(a).makeSecret(b)
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null }).hideInDrawer(a).makeSecret(b)
         val cleaned = layout.removePackage("com.a", 0).removePackage(b.packageName, b.userSerial)
         assertEquals(emptyList<AppKey>(), cleaned.drawerHidden)
         assertEquals(emptyList<AppKey>(), cleaned.secretApps)
@@ -214,7 +214,7 @@ class LayoutOpsTest {
 
     @Test
     fun layoutSurvivesJsonRoundTrip() {
-        val layout = Layout()
+        val layout = Layout(columns = 5, rows = 5, dock = List(5) { null })
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0))
             .addWidget(5, "w/.P", 0, 2, 2, preferredPage = 0)

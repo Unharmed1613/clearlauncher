@@ -1,5 +1,14 @@
 package eu.clearlauncher.app.data
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import eu.clearlauncher.app.model.IconShape
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
 import android.content.ActivityNotFoundException
@@ -49,7 +58,8 @@ data class AppInfo(
 class AppRepository(private val context: Context, private val scope: CoroutineScope) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val userManager = context.getSystemService(UserManager::class.java)
-    private val iconCache = ConcurrentHashMap<AppKey, ImageBitmap>()
+    /** Icons by app and shape: homescreen and drawer may use different shapes at the same time. */
+    private val iconCache = ConcurrentHashMap<Pair<AppKey, IconShape>, ImageBitmap>()
 
     private val _apps = MutableStateFlow<List<AppInfo>>(emptyList())
     val apps: StateFlow<List<AppInfo>> = _apps
@@ -79,7 +89,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     fun reload(vararg changedPackages: String) {
-        iconCache.keys.removeAll { it.packageName in changedPackages }
+        iconCache.keys.removeAll { it.first.packageName in changedPackages }
         if (changedPackages.isNotEmpty()) _iconVersion.value++
         scope.launch(Dispatchers.Default) {
             val collator = Collator.getInstance()
@@ -171,20 +181,45 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     fun find(key: AppKey): AppInfo? = _apps.value.firstOrNull { it.key == key }
 
     /** Already loaded icon, without waiting; lets the UI skip a blank first frame. */
-    fun cachedIcon(key: AppKey): ImageBitmap? = iconCache[key]
+    fun cachedIcon(key: AppKey, shape: IconShape): ImageBitmap? = iconCache[key to shape]
 
-    suspend fun icon(key: AppKey, sizePx: Int): ImageBitmap? {
-        iconCache[key]?.let { return it }
+    suspend fun icon(key: AppKey, sizePx: Int, shape: IconShape): ImageBitmap? {
+        // A cached icon is reused unless it is clearly smaller than asked for.
+        iconCache[key to shape]?.let { if (it.width >= sizePx * 0.9f) return it }
         return withContext(Dispatchers.Default) {
             val user = userOf(key.userSerial) ?: return@withContext null
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(ComponentName(key.packageName, key.className))
             val info = runCatching { launcherApps.resolveActivity(intent, user) }.getOrNull()
                 ?: return@withContext null
-            // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
-            val drawable = info.getBadgedIcon(context.resources.displayMetrics.densityDpi)
-            drawable.toBitmap(sizePx, sizePx).asImageBitmap().also { iconCache[key] = it }
+            val density = context.resources.displayMetrics.densityDpi
+            val bitmap = if (shape == IconShape.System) {
+                // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
+                info.getBadgedIcon(density).toBitmap(sizePx, sizePx)
+            } else {
+                shapedIcon(info.getIcon(density), shape, sizePx, user)
+            }
+            bitmap.asImageBitmap().also { iconCache[key to shape] = it }
         }
+    }
+
+    /** Adaptive icons cut to [shape]; older icons drawn as they are. Work apps get the badge. */
+    private fun shapedIcon(icon: Drawable, shape: IconShape, sizePx: Int, user: UserHandle): Bitmap {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        icon.setBounds(0, 0, sizePx, sizePx)
+        if (icon is AdaptiveIconDrawable) {
+            // Layers are larger than the bounds; draw them whole, then keep only the shape (anti-aliased).
+            icon.background?.draw(canvas)
+            icon.foreground?.draw(canvas)
+            val mask = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
+            canvas.drawPath(shape.path(sizePx.toFloat()), mask)
+        } else {
+            icon.draw(canvas)
+        }
+        if (user == android.os.Process.myUserHandle()) return bitmap
+        val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, bitmap), user)
+        return badged.toBitmap(sizePx, sizePx)
     }
 
     fun launch(key: AppKey, bounds: Rect?) {
@@ -251,7 +286,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     /** Default dock on first start: phone, SMS, Play Store, browser, camera. */
-    fun defaultDock(): List<AppKey?> {
+    /**
+     * The device's default apps for a dock of [size] places: phone, messages, browser and
+     * camera; the Play Store only from five places on (it is also next to the drawer's search).
+     */
+    fun defaultDock(size: Int): List<AppKey?> {
         val pm = context.packageManager
         val personal = _apps.value.filter { !it.isWork }
         fun appFor(packageName: String?): AppKey? =
@@ -263,14 +302,13 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             return pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
                 .firstNotNullOfOrNull { appFor(it.activityInfo.packageName) }
         }
-        return listOf(
-            defaultFor(Intent(Intent.ACTION_DIAL)),
-            appFor(Telephony.Sms.getDefaultSmsPackage(context))
-                ?: defaultFor(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))),
-            appFor(PLAY_STORE),
-            defaultFor(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE)),
-            defaultFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)),
-        )
+        val phone = defaultFor(Intent(Intent.ACTION_DIAL))
+        val sms = appFor(Telephony.Sms.getDefaultSmsPackage(context))
+            ?: defaultFor(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
+        val browser = defaultFor(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE))
+        val camera = defaultFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
+        val apps = if (size >= 5) listOf(phone, sms, appFor(PLAY_STORE), browser, camera) else listOf(phone, sms, browser, camera)
+        return (apps + List(size) { null }).take(size)
     }
 
     companion object {

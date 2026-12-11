@@ -20,6 +20,7 @@ import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.drop
+import eu.clearlauncher.app.model.drawerStyle
 import eu.clearlauncher.app.model.dragSize
 import eu.clearlauncher.app.model.item
 import kotlinx.coroutines.CoroutineScope
@@ -27,8 +28,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.floor
 import kotlin.math.roundToInt
-
-const val PINNED_COLUMNS = 5
 
 /** Things the UI asks the activity to do. */
 interface LauncherActions {
@@ -241,11 +240,12 @@ class DragController(
 
     private fun pinnedTarget(p: Offset): UiTarget {
         val count = layout.drawerPinned.size
+        val columns = layout.drawerStyle().columns
         val b = ui.pinnedBounds
-        val rows = ((count + PINNED_COLUMNS - 1) / PINNED_COLUMNS).coerceAtLeast(1)
-        val col = floor((p.x - b.left) / (b.width / PINNED_COLUMNS)).toInt().coerceIn(0, PINNED_COLUMNS - 1)
+        val rows = ((count + columns - 1) / columns).coerceAtLeast(1)
+        val col = floor((p.x - b.left) / (b.width / columns)).toInt().coerceIn(0, columns - 1)
         val row = floor((p.y - b.top) / (b.height / rows)).toInt().coerceIn(0, rows - 1)
-        return UiTarget.Drop(DropTarget.PinnedSlot((row * PINNED_COLUMNS + col).coerceIn(0, count - 1)))
+        return UiTarget.Drop(DropTarget.PinnedSlot((row * columns + col).coerceIn(0, count - 1)))
     }
 
     fun isValid(target: UiTarget?): Boolean {

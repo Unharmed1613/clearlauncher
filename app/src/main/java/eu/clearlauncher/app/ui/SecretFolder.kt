@@ -39,22 +39,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.data.AppInfo
-
-private const val SECRET_COLUMNS = 5  // as in the drawer
+import eu.clearlauncher.app.model.DrawerStyle
 
 /** The protected folder's tile at the bottom of the drawer. */
 @Composable
-fun SecretFolderTile(onOpen: () -> Unit) {
+fun SecretFolderTile(style: DrawerStyle, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    LabeledIcon(
-        label = "Versteckt",
-        labelStyle = MaterialTheme.typography.bodySmall.copy(color = colors.onSurface),
-        modifier = Modifier
-            .padding(vertical = 10.dp)
-            .pointerInput(Unit) { detectTapGestures { onOpen() } },
-    ) {
+    val shape = currentIconShape()
+    DrawerCell("Versteckt", style, Modifier.pointerInput(Unit) { detectTapGestures { onOpen() } }) { size ->
         Box(
-            Modifier.size(IconSize).clip(CircleShape).background(colors.surfaceContainerHighest),
+            Modifier.size(size).clip(shape).background(colors.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Outlined.Lock, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(26.dp))
@@ -67,7 +61,7 @@ fun SecretFolderTile(onOpen: () -> Unit) {
  * revealed, but not dragged anywhere: secret apps live only here. Starting one locks the folder again.
  */
 @Composable
-fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState) {
+fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState, style: DrawerStyle) {
     val model = LocalLauncherModel.current
     val colors = MaterialTheme.colorScheme
     Column(
@@ -103,16 +97,15 @@ fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState) {
             )
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(SECRET_COLUMNS),
+            columns = GridCells.Fixed(style.columns),
             contentPadding = PaddingValues(horizontal = 8.dp),
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
             items(apps, key = { it.key.toString() }) { app ->
-                LabeledIcon(
+                DrawerCell(
                     label = app.label,
-                    labelStyle = MaterialTheme.typography.bodySmall.copy(color = colors.onSurface),
+                    style = style,
                     modifier = Modifier
-                        .padding(vertical = 10.dp)
                         .itemGestures(app.key, object : ItemGestureCallbacks {
                             override fun onTap(bounds: Rect) {
                                 model.apps.launch(app.key, bounds.toAndroidRect())
@@ -126,7 +119,7 @@ fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState) {
                             override fun onDragEnd(pointer: Offset) = Unit
                             override fun onDragCancel() = Unit
                         }),
-                ) { AppIconImage(app.key, IconSize) }
+                ) { AppIconImage(app.key, it) }
             }
             item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

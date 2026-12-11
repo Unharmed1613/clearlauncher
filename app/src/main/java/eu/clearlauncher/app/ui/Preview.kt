@@ -1,0 +1,316 @@
+package eu.clearlauncher.app.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import eu.clearlauncher.app.model.AppItem
+import eu.clearlauncher.app.model.FolderItem
+import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.drawerStyle
+import eu.clearlauncher.app.model.homeApps
+import eu.clearlauncher.app.model.itemsOnPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.Collator
+import kotlin.math.min
+
+/*
+ * Live preview for the settings: the homescreen and the drawer laid out at full screen
+ * size with the same building blocks as the real ones, then scaled down. Nothing in it
+ * reacts to touches.
+ */
+
+/** Lays [content] out at the size of the screen and scales it into the available space, framed like a phone screen. */
+@Composable
+private fun ScaledScreen(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val screenW = with(density) { window.width.toDp() }
+    val screenH = with(density) { window.height.toDp() }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        if (screenW.value <= 0f || screenH.value <= 0f) return@BoxWithConstraints
+        val scale = min(maxWidth / screenW, maxHeight / screenH)
+        val frame = RoundedCornerShape(18.dp)
+        Box(
+            Modifier
+                .size(screenW * scale, screenH * scale)
+                .clip(frame)
+                .border(1.dp, Color.White.copy(alpha = 0.6f), frame),
+        ) {
+            Box(
+                Modifier
+                    .requiredSize(screenW, screenH)
+                    .graphicsLayer { scaleX = scale; scaleY = scale },
+                content = content,
+            )
+        }
+    }
+}
+
+/** The first homescreen page with page indicator and dock, as [layout] would show them. */
+@Composable
+fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    fun label(key: eu.clearlauncher.app.model.AppKey) = apps.firstOrNull { it.key == key }?.label ?: ""
+
+    ScaledScreen(modifier) {
+      CompositionLocalProvider(LocalIconShape provides layout.appearance.iconShape) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).only(WindowInsetsSides.Bottom),
+                )
+                .padding(top = 8.dp),
+        ) {
+            BoxWithConstraints(Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = 8.dp)) {
+                val cellW = maxWidth / layout.columns
+                val cellH = maxHeight / layout.rows
+                val style = layout.appearance.home
+                val iconSize = fittedIconSize(style, cellW, cellH)
+                GridLines(layout.columns, layout.rows)
+                for (item in layout.itemsOnPage(0)) {
+                    Box(
+                        Modifier
+                            .offset(cellW * item.rect.x, cellH * item.rect.y)
+                            .size(cellW * item.rect.w, cellH * item.rect.h),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        when (item) {
+                            is AppItem -> LabeledIcon(label(item.app), HomeLabelStyle, showLabel = style.labels) {
+                                AppIconImage(item.app, iconSize)
+                            }
+                            is FolderItem -> LabeledIcon(item.displayName(), HomeLabelStyle, showLabel = style.labels) {
+                                FolderIcon(item, iconSize)
+                            }
+                            is WidgetItem -> WidgetPreview(item)
+                        }
+                    }
+                }
+            }
+            if (layout.appearance.pageIndicator) {
+                PageIndicator(pageCount = layout.pageCount, current = 0, visible = layout.pageCount > 1)
+            }
+            val dockLabels = layout.appearance.dockLabels
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
+                val iconSize = fittedIconSize(layout.appearance.home.copy(labels = dockLabels), maxWidth / layout.dock.size, maxHeight)
+                Row(Modifier.fillMaxSize()) {
+                    layout.dock.forEach { app ->
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            if (app != null) {
+                                LabeledIcon(label(app), HomeLabelStyle, showLabel = dockLabels) { AppIconImage(app, iconSize) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+      }
+    }
+}
+
+/** Faint cell outlines, so the grid is visible even on an empty page. */
+@Composable
+private fun GridLines(columns: Int, rows: Int) {
+    val density = LocalDensity.current
+    Canvas(Modifier.fillMaxSize()) {
+        val cw = size.width / columns
+        val ch = size.height / rows
+        val inset = with(density) { 4.dp.toPx() }
+        val radius = CornerRadius(with(density) { 12.dp.toPx() })
+        for (x in 0 until columns) for (y in 0 until rows) {
+            drawRoundRect(
+                Color.White.copy(alpha = 0.22f),
+                topLeft = Offset(x * cw + inset, y * ch + inset),
+                size = Size(cw - 2 * inset, ch - 2 * inset),
+                cornerRadius = radius,
+                style = Stroke(with(density) { 1.dp.toPx() }),
+            )
+        }
+    }
+}
+
+/** A widget as its provider's preview picture (live widget views belong to the homescreen). */
+@Composable
+private fun WidgetPreview(item: WidgetItem) {
+    val model = LocalLauncherModel.current
+    val context = LocalContext.current
+    // The provider's preview picture; widgets without one (they describe their preview as a
+    // layout) show their app icon small in the middle instead.
+    val image by produceState<Pair<ImageBitmap, Boolean>?>(null, item.appWidgetId) {
+        value = withContext(Dispatchers.Default) {
+            val info = model.widgetInfo(item.appWidgetId) ?: return@withContext null
+            val dpi = context.resources.displayMetrics.densityDpi
+            val preview = runCatching { info.loadPreviewImage(context, dpi) }.getOrNull()
+            val drawable = preview ?: runCatching { info.loadIcon(context, dpi) }.getOrNull() ?: return@withContext null
+            val w = drawable.intrinsicWidth.takeIf { it > 0 } ?: 256
+            val h = drawable.intrinsicHeight.takeIf { it > 0 } ?: 256
+            drawable.toBitmap(w, h).asImageBitmap() to (preview != null)
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(4.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.18f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        image?.let { (bitmap, isPreview) ->
+            val size = if (isPreview) Modifier.fillMaxSize().padding(8.dp) else Modifier.size(IconSize)
+            Image(bitmap, null, size, contentScale = ContentScale.Fit)
+        }
+    }
+}
+
+/** The top of the opened drawer: search bar and the first rows of apps. */
+@Composable
+fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    val style = layout.drawerStyle()
+    val shown = remember(apps, layout) {
+        val byKey = apps.associateBy { it.key }
+        val pinned = layout.drawerPinned.mapNotNull(byKey::get)
+        val leftOut = buildSet {
+            addAll(layout.secretApps)
+            addAll(layout.drawerHidden)
+            addAll(layout.drawerPinned)
+            if (layout.hideHomeApps) addAll(layout.homeApps())
+        }
+        val collator = Collator.getInstance()
+        pinned + apps.filter { it.key !in leftOut && !it.isWork }.sortedWith(compareBy(collator) { it.label })
+    }
+    val colors = MaterialTheme.colorScheme
+    ScaledScreen(modifier) {
+      CompositionLocalProvider(LocalIconShape provides style.iconShape) {
+        Box(Modifier.fillMaxSize().background(colors.surfaceContainer.copy(alpha = 0.97f))) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(colors.surfaceContainerHighest)
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        if (layout.appearance.drawerKeyboard) {
+                            Box(Modifier.width(2.dp).height(22.dp).background(colors.primary))
+                        } else {
+                            Text("Suchen", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        }
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    listOf(SortSymbol, PlayStoreSymbol, Icons.Outlined.Settings).forEach {
+                        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                            Icon(it, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                }
+                shown.take(style.columns * 10).chunked(style.columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { app ->
+                            DrawerCell(app.label, style, Modifier.weight(1f)) { AppIconImage(app.key, it) }
+                        }
+                        repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            if (layout.appearance.drawerKeyboard) KeyboardPlaceholder(Modifier.align(Alignment.BottomCenter))
+        }
+      }
+    }
+}
+
+/** Stands for the on-screen keyboard when the drawer opens with it. */
+@Composable
+private fun KeyboardPlaceholder(modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(colors.surfaceContainerHighest)
+            .padding(horizontal = 6.dp, vertical = 10.dp)
+            .windowInsetsPadding(WindowInsets.navigationBars),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        listOf(10, 9, 9, 5).forEach { keys ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+                repeat(keys) {
+                    Box(
+                        Modifier
+                            .width(if (keys == 5) 52.dp else 32.dp)
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(colors.surfaceBright),
+                    )
+                }
+            }
+        }
+    }
+}

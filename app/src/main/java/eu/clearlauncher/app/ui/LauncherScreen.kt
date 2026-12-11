@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -62,6 +63,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.model.AppItem
@@ -142,6 +144,7 @@ fun LauncherScreen(
         }
     }
 
+    CompositionLocalProvider(LocalIconShape provides layout.appearance.iconShape) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val heightPx = constraints.maxHeight.toFloat()
 
@@ -171,22 +174,26 @@ fun LauncherScreen(
                     WindowInsets.navigationBars
                         .union(WindowInsets.mandatorySystemGestures)
                         .only(WindowInsetsSides.Bottom),
-                ),
+                )
+                .padding(top = 8.dp),
         ) {
+            // The dock is one more row of the grid: every row, the dock's included, is equally tall.
             HorizontalPager(
                 state = pager,
                 beyondViewportPageCount = 4,
                 userScrollEnabled = !ui.dragging,
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(layout.rows.toFloat())
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .padding(horizontal = 8.dp)
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() },
             ) { page ->
                 HomePage(page, layout, ui, drag)
             }
-            PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
-            Dock(layout, ui, drag)
+            if (layout.appearance.pageIndicator) {
+                PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
+            }
+            Dock(layout, ui, drag, Modifier.weight(1f))
         }
 
         if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
@@ -199,7 +206,7 @@ fun LauncherScreen(
                 ?: run { ui.openFolderId = null }
         }
 
-        DragShadow(ui)
+        DragShadow(ui, IconSize * (layout.appearance.home.sizePercent / 100f))
 
         ui.menu?.let { ItemMenu(it, ui, actions, drag) }
 
@@ -214,6 +221,7 @@ fun LauncherScreen(
                 onDismiss = { ui.widgetPickerOpen = false },
             )
         }
+    }
     }
 }
 
@@ -240,6 +248,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
     ) {
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
+        val style = layout.appearance.home
+        val iconSize = fittedIconSize(style, cellW, cellH)
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {
@@ -252,8 +262,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     contentAlignment = Alignment.Center,
                 ) {
                     when (item) {
-                        is AppItem -> HomeApp(item, drag, ui)
-                        is FolderItem -> HomeFolder(item, drag, ui)
+                        is AppItem -> HomeApp(item, drag, ui, iconSize, style.labels)
+                        is FolderItem -> HomeFolder(item, drag, ui, iconSize, style.labels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                     }
                 }
@@ -277,19 +287,20 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
 }
 
 @Composable
-private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState) {
+private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState, iconSize: Dp, labels: Boolean) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val label = remember(apps, item.app) { model.apps.find(item.app)?.label ?: "" }
     LabeledIcon(
         label = label,
         labelStyle = HomeLabelStyle,
+        showLabel = labels,
         modifier = Modifier.itemGestures(item.id, appCallbacks(item.app, DragSource.Home(item.id), ui, drag)),
-    ) { AppIconImage(item.app, IconSize) }
+    ) { AppIconImage(item.app, iconSize) }
 }
 
 @Composable
-private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiState) {
+private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiState, iconSize: Dp, labels: Boolean) {
     val callbacks = object : ItemGestureCallbacks {
         override fun onTap(bounds: Rect) {
             ui.openFolderAnchor = bounds
@@ -305,8 +316,9 @@ private fun HomeFolder(item: FolderItem, drag: DragController, ui: LauncherUiSta
     LabeledIcon(
         label = item.displayName(),
         labelStyle = HomeLabelStyle,
+        showLabel = labels,
         modifier = Modifier.itemGestures(item.id, callbacks),
-    ) { FolderIcon(item, IconSize) }
+    ) { FolderIcon(item, iconSize) }
 }
 
 /** Standard gestures of an app icon: tap launches, long press opens the menu, drag moves it. */
@@ -331,25 +343,32 @@ fun appCallbacks(
 }
 
 @Composable
-private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController) {
-    Row(
-        Modifier
+private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modifier: Modifier) {
+    val model = LocalLauncherModel.current
+    val apps by model.apps.apps.collectAsState()
+    val labels = layout.appearance.dockLabels
+    BoxWithConstraints(
+        modifier
             .fillMaxWidth()
-            .height(96.dp)
             .padding(horizontal = 8.dp)
             .onGloballyPositioned { ui.dockBounds = it.boundsInWindow() },
     ) {
-        layout.dock.forEachIndexed { slot, app ->
-            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                if (app != null) {
-                    val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
-                    AppIconImage(
-                        app,
-                        IconSize,
-                        Modifier
-                            .alpha(if (hidden) 0f else 1f)
-                            .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
-                    )
+        val iconSize = fittedIconSize(layout.appearance.home.copy(labels = labels), maxWidth / layout.dock.size, maxHeight)
+        Row(Modifier.fillMaxSize()) {
+            layout.dock.forEachIndexed { slot, app ->
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    if (app != null) {
+                        val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
+                        val label = remember(apps, app) { model.apps.find(app)?.label ?: "" }
+                        LabeledIcon(
+                            label = label,
+                            labelStyle = HomeLabelStyle,
+                            showLabel = labels,
+                            modifier = Modifier
+                                .alpha(if (hidden) 0f else 1f)
+                                .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
+                        ) { AppIconImage(app, iconSize) }
+                    }
                 }
             }
         }
@@ -357,7 +376,7 @@ private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController) {
 }
 
 @Composable
-private fun PageIndicator(pageCount: Int, current: Int, visible: Boolean) {
+fun PageIndicator(pageCount: Int, current: Int, visible: Boolean) {
     Row(
         Modifier.fillMaxWidth().height(16.dp).alpha(if (visible) 1f else 0f),
         horizontalArrangement = Arrangement.Center,
@@ -462,7 +481,7 @@ private fun DropPreview(ui: LauncherUiState, drag: DragController, layout: Layou
 
 /** The item under the finger while dragging. */
 @Composable
-private fun DragShadow(ui: LauncherUiState) {
+private fun DragShadow(ui: LauncherUiState, iconSize: Dp) {
     val visual = ui.dragVisual ?: return
     val density = LocalDensity.current
     when (visual) {
@@ -480,15 +499,15 @@ private fun DragShadow(ui: LauncherUiState) {
             }
         }
         else -> {
-            val half = with(density) { (IconSize / 2).toPx() }
+            val half = with(density) { (iconSize / 2).toPx() }
             Box(
                 Modifier
                     .offset { (ui.dragPointer - Offset(half, half)).round() }
                     .graphicsLayer { scaleX = 1.12f; scaleY = 1.12f },
             ) {
                 when (visual) {
-                    is DragVisual.App -> AppIconImage(visual.key, IconSize)
-                    is DragVisual.Folder -> FolderIcon(visual.folder, IconSize)
+                    is DragVisual.App -> AppIconImage(visual.key, iconSize)
+                    is DragVisual.Folder -> FolderIcon(visual.folder, iconSize)
                     else -> Unit
                 }
             }
