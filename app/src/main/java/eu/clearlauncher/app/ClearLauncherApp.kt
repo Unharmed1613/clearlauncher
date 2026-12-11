@@ -32,6 +32,7 @@ class LauncherModel(app: Application) {
     val weather = eu.clearlauncher.app.weather.WeatherRepository(app, scope)
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
+    val backup = eu.clearlauncher.app.data.BackupManager(app, this)
 
     init {
         scope.launch {
