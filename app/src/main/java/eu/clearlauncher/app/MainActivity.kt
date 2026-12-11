@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
     private val homeEvents = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
     private var wallpaperDarkText by mutableStateOf(false)
+    private var launcherUi: LauncherUiState? = null
 
     private data class PendingWidget(val id: Int, val info: AppWidgetProviderInfo, val spanX: Int, val spanY: Int, val page: Int)
 
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             val context = LocalContext.current
             val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             val scope = rememberCoroutineScope()
-            val ui = remember { LauncherUiState(scope) }
+            val ui = remember { LauncherUiState(scope).also { launcherUi = it } }
 
             // derivedStateOf: recompose only when the threshold is crossed, not every frame.
             val drawerShown by remember { derivedStateOf { ui.drawer.progress > 0.5f } }
@@ -90,10 +91,13 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun onStart() {
         super.onStart()
         runCatching { model.widgetHost.startListening() }
+        model.apps.refreshUsage()
     }
 
     override fun onStop() {
         super.onStop()
+        // Leaving the launcher locks the protected folder.
+        launcherUi?.lockSecret()
         runCatching { model.widgetHost.stopListening() }
     }
 
@@ -176,6 +180,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
             if (resultCode == RESULT_OK) place(p) else discardPending()
         }
     }
+
+    override fun openSettings() = model.apps.openSettings()
+
+    override fun authenticate(title: String, onSuccess: () -> Unit) = DeviceAuth.authenticate(this, title, onSuccess)
 
     override fun openWallpaperPicker() {
         try {

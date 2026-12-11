@@ -77,6 +77,16 @@ data class Layout(
     val nextId: Long = 1,
     /** False until the dock has been filled with the device's default apps once. */
     val dockInitialized: Boolean = false,
+    /** Apps pinned to the top of the drawer, in the user's order. */
+    val drawerPinned: List<AppKey> = emptyList(),
+    /** Order of the drawer's app list. */
+    val drawerSort: DrawerSort = DrawerSort.Alphabetical,
+    /** Apps left out of the drawer list (search still finds them). */
+    val drawerHidden: List<AppKey> = emptyList(),
+    /** Leave apps that are on the homescreen, in its folders or in the dock out of the drawer list. */
+    val hideHomeApps: Boolean = true,
+    /** Apps shown only in the drawer's protected folder, nowhere else. */
+    val secretApps: List<AppKey> = emptyList(),
 )
 
 /** Where a drag started. */
@@ -92,5 +102,7 @@ sealed interface DropTarget {
     /** Top-left cell of the dropped item. [page] may equal pageCount to create a new page. */
     data class HomeCell(val page: Int, val x: Int, val y: Int) : DropTarget
     data class DockSlot(val slot: Int) : DropTarget
+    /** Position in the drawer's pinned section (reordering a pinned app). */
+    data class PinnedSlot(val index: Int) : DropTarget
     data object Remove : DropTarget
 }

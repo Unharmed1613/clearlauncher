@@ -28,17 +28,24 @@ import kotlinx.coroutines.launch
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
+const val PINNED_COLUMNS = 5
+
 /** Things the UI asks the activity to do. */
 interface LauncherActions {
     fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int)
     fun reconfigureWidget(appWidgetId: Int)
     fun openWallpaperPicker()
+    fun openSettings()
+    /** Asks for the device lock (biometrics or PIN); runs [onSuccess] only when it passes. */
+    fun authenticate(title: String, onSuccess: () -> Unit)
 }
 
 sealed interface MenuKind {
     data class App(val key: AppKey, val source: DragSource) : MenuKind
     data class Home(val page: Int) : MenuKind
     data class Widget(val itemId: Long, val appWidgetId: Int) : MenuKind
+    /** An app inside the drawer's protected folder. */
+    data class SecretApp(val key: AppKey) : MenuKind
 }
 
 /** A context menu anchored at [anchor] (window coordinates). */
@@ -97,6 +104,20 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    var drawerQuery by mutableStateOf("")
+
+    /** Protected folder: unlocked by the device lock, locked again when the drawer closes. */
+    var secretUnlocked by mutableStateOf(false)
+    var secretOpen by mutableStateOf(false)
+
+    fun lockSecret() {
+        secretOpen = false
+        secretUnlocked = false
+    }
+
+    /** Bounds of the drawer's pinned section and whether a pinned app is being reordered in it. */
+    var pinnedBounds by mutableStateOf(Rect.Zero)
+    var reorderingPinned by mutableStateOf(false)
 
     var gridBounds by mutableStateOf(Rect.Zero)
     var dockBounds by mutableStateOf(Rect.Zero)
@@ -138,11 +159,21 @@ class DragController(
         ui.dragPointer = pointer
         ui.dragGrab = pointer - bounds.topLeft
         ui.dragSize = bounds.size
-        if (source is DragSource.Drawer) ui.drawer.close()
+        if (source is DragSource.Drawer) {
+            // A pinned app is first reordered inside the drawer; other apps go to the homescreen.
+            val pinnedVisible = ui.drawerQuery.isBlank() && source.app in layout.drawerPinned
+            ui.reorderingPinned = pinnedVisible
+            if (!pinnedVisible) ui.drawer.close()
+        }
     }
 
     fun move(pointer: Offset) {
         ui.dragPointer = pointer
+        if (ui.reorderingPinned && !ui.pinnedBounds.contains(pointer)) {
+            // Dragged out of the pinned section: continue as a drag onto the homescreen.
+            ui.reorderingPinned = false
+            ui.drawer.close()
+        }
     }
 
     fun end(pointer: Offset) {
@@ -160,6 +191,7 @@ class DragController(
 
     private fun clear() {
         if (ui.dragSource is DragSource.Folder) ui.openFolderId = null
+        ui.reorderingPinned = false
         ui.dragSource = null
         ui.dragVisual = null
     }
@@ -175,6 +207,7 @@ class DragController(
     fun target(): UiTarget? {
         val source = ui.dragSource ?: return null
         val p = ui.dragPointer
+        if (ui.reorderingPinned) return pinnedTarget(p)
         if (source !is DragSource.Drawer && ui.removeBounds.contains(p)) return UiTarget.Drop(DropTarget.Remove)
         if (ui.uninstallBounds.contains(p) && canUninstall(source)) return UiTarget.Uninstall
 
@@ -202,6 +235,15 @@ class DragController(
                 y = y.coerceIn(0, layout.rows - h),
             ),
         )
+    }
+
+    private fun pinnedTarget(p: Offset): UiTarget {
+        val count = layout.drawerPinned.size
+        val b = ui.pinnedBounds
+        val rows = ((count + PINNED_COLUMNS - 1) / PINNED_COLUMNS).coerceAtLeast(1)
+        val col = floor((p.x - b.left) / (b.width / PINNED_COLUMNS)).toInt().coerceIn(0, PINNED_COLUMNS - 1)
+        val row = floor((p.y - b.top) / (b.height / rows)).toInt().coerceIn(0, rows - 1)
+        return UiTarget.Drop(DropTarget.PinnedSlot((row * PINNED_COLUMNS + col).coerceIn(0, count - 1)))
     }
 
     fun isValid(target: UiTarget?): Boolean {

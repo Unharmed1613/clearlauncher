@@ -1,5 +1,16 @@
 package eu.clearlauncher.app.ui
 
+import eu.clearlauncher.app.model.revealSecret
+import eu.clearlauncher.app.model.makeSecret
+import eu.clearlauncher.app.model.showInDrawer
+import eu.clearlauncher.app.model.hideInDrawer
+import androidx.compose.material.icons.outlined.Lock
+import eu.clearlauncher.app.model.unpin
+import eu.clearlauncher.app.model.pin
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.addPathNodes
 import android.appwidget.AppWidgetProviderInfo
 import android.content.pm.ShortcutInfo
 import androidx.compose.foundation.Image
@@ -109,11 +120,50 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 model.apps.uninstall(kind.key)
                             }
                         }
+                        if (kind.source is DragSource.Drawer) {
+                            val layout by model.store.layout.collectAsState()
+                            if (kind.key in layout.drawerPinned) {
+                                MenuRow(PushPinSymbol, "Lösen") {
+                                    dismiss()
+                                    model.store.update { it.unpin(kind.key) }
+                                }
+                            } else {
+                                MenuRow(PushPinSymbol, "Oben anheften") {
+                                    dismiss()
+                                    model.store.update { it.pin(kind.key) }
+                                }
+                            }
+                            if (kind.key in layout.drawerHidden) {
+                                MenuRow(ShowSymbol, "Einblenden") {
+                                    dismiss()
+                                    model.store.update { it.showInDrawer(kind.key) }
+                                }
+                            } else {
+                                MenuRow(HideSymbol, "Ausblenden") {
+                                    dismiss()
+                                    model.store.update { it.hideInDrawer(kind.key) }
+                                }
+                            }
+                            MenuRow(Icons.Outlined.Lock, "Verstecken") {
+                                dismiss()
+                                model.store.update { it.makeSecret(kind.key) }
+                            }
+                        }
                         if (kind.source !is DragSource.Drawer) {
                             MenuRow(Icons.Outlined.Close, "Entfernen") {
                                 dismiss()
                                 model.store.update { it.drop(kind.source, DropTarget.Remove) }
                             }
+                        }
+                    }
+                    is MenuKind.SecretApp -> {
+                        MenuRow(Icons.Outlined.Info, "App-Info") {
+                            dismiss()
+                            model.apps.openAppInfo(kind.key, bounds)
+                        }
+                        MenuRow(ShowSymbol, "Nicht mehr verstecken") {
+                            dismiss()
+                            model.store.update { it.revealSecret(kind.key) }
                         }
                     }
                     is MenuKind.Home -> {
@@ -124,6 +174,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         MenuRow(Icons.Outlined.Edit, "Hintergrund") {
                             dismiss()
                             actions.openWallpaperPicker()
+                        }
+                        MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                            dismiss()
+                            actions.openSettings()
                         }
                     }
                     is MenuKind.Widget -> {

@@ -98,6 +98,7 @@ fun LauncherScreen(
             ui.resizingWidgetId != null -> ui.resizingWidgetId = null
             ui.widgetPickerOpen -> ui.widgetPickerOpen = false
             ui.openFolderId != null -> ui.openFolderId = null
+            ui.secretOpen -> ui.lockSecret()
             drawer.progress > 0f -> drawer.close()
         }
     }
@@ -188,10 +189,10 @@ fun LauncherScreen(
             Dock(layout, ui, drag)
         }
 
-        if (ui.dragging) DragZones(ui, drag)
+        if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
         DropPreview(ui, drag, layout)
 
-        AppDrawer(ui, drag, heightPx)
+        AppDrawer(ui, drag, actions, heightPx)
 
         ui.openFolderId?.let { id ->
             (layout.item(id) as? FolderItem)?.let { FolderOverlay(it, ui, drag) }
@@ -448,7 +449,7 @@ private fun DropPreview(ui: LauncherUiState, drag: DragController, layout: Layou
                 val sw = d.width / layout.dock.size
                 Rect(d.left + t.slot * sw, d.top, d.left + (t.slot + 1) * sw, d.bottom)
             }
-            DropTarget.Remove -> return@Canvas
+            DropTarget.Remove, is DropTarget.PinnedSlot -> return@Canvas
         }.deflate(with(density) { 4.dp.toPx() })
         val radius = CornerRadius(with(density) { 16.dp.toPx() })
         drawRoundRect(Color.White.copy(alpha = 0.18f), rect.topLeft, rect.size, radius)

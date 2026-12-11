@@ -28,16 +28,25 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,20 +62,32 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.data.AppInfo
+import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.DragSource
+import eu.clearlauncher.app.model.DrawerSort
+import eu.clearlauncher.app.model.DropTarget
+import eu.clearlauncher.app.model.homeApps
+import eu.clearlauncher.app.model.sortForDrawer
+import java.text.Collator
 import java.text.Normalizer
 
 private fun String.searchable(): String =
     Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
 @Composable
-fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
+fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherActions, heightPx: Float) {
     // The drawer stays composed even when closed (moved off-screen), so opening it
     // costs no composition. drawer.progress is only read in graphicsLayer and effects:
     // reading it here would recompose the whole grid on every animation frame.
@@ -74,7 +95,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
 
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
-    var query by rememberSaveable { mutableStateOf("") }
+    val layout by model.store.layout.collectAsState()
+    var query by ui::drawerQuery
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gridState = rememberLazyGridState()
@@ -83,19 +105,50 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
         snapshotFlow { drawer.progress == 0f }.distinctUntilChanged().filter { it }.collect {
             query = ""
             focus.clearFocus()
+            ui.lockSecret()
             gridState.scrollToItem(0)
         }
     }
 
-    val filtered = remember(apps, query) {
-        if (query.isBlank()) apps else {
+    val usage by model.apps.usage.collectAsState()
+    val usageAccess by model.apps.usageAccess.collectAsState()
+    val sort = layout.drawerSort
+    val sorted = remember(apps, sort, usage) {
+        sortForDrawer(apps, sort, { it.label }, { it.installedAt }, { usage[it.key.packageName] ?: 0L }, Collator.getInstance())
+    }
+    val needsUsageAccess = sort == DrawerSort.MostUsed && !usageAccess && query.isBlank()
+
+    // Secret apps appear only in the protected folder, never in the list or the search.
+    val secretKeys = remember(layout.secretApps) { layout.secretApps.toHashSet() }
+    // Apps left out of the list (not of the search): hidden ones and, if enabled, those on the homescreen.
+    val leftOut = remember(layout) {
+        buildSet {
+            addAll(layout.drawerHidden)
+            if (layout.hideHomeApps) addAll(layout.homeApps())
+        }
+    }
+    val secret = remember(apps, layout.secretApps) {
+        val byKey = apps.associateBy { it.key }
+        layout.secretApps.mapNotNull(byKey::get).sortedWith(compareBy(Collator.getInstance()) { it.label })
+    }
+
+    val filtered = remember(sorted, query, secretKeys, leftOut) {
+        if (query.isBlank()) sorted.filter { it.key !in secretKeys && it.key !in leftOut } else {
             val q = query.trim().searchable()
-            apps.filter { it.label.searchable().contains(q) }
+            apps.filter { it.key !in secretKeys && it.label.searchable().contains(q) }
                 .sortedBy { if (it.label.searchable().startsWith(q)) 0 else 1 }
         }
     }
-    val personal = filtered.filter { !it.isWork }
-    val work = filtered.filter { it.isWork }
+    // Pinned apps sit above the A-Z list and only there; a search shows every match.
+    val pinned = remember(apps, layout.drawerPinned, query) {
+        if (query.isNotBlank()) emptyList() else {
+            val byKey = apps.associateBy { it.key }
+            layout.drawerPinned.mapNotNull(byKey::get)
+        }
+    }
+    val pinnedKeys = remember(pinned) { pinned.mapTo(HashSet()) { it.key } }
+    val personal = filtered.filter { !it.isWork && it.key !in pinnedKeys }
+    val work = filtered.filter { it.isWork && it.key !in pinnedKeys }
 
     val nested = remember(heightPx) {
         object : NestedScrollConnection {
@@ -152,18 +205,27 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
                             drawer.dragBy(-dy / heightPx)
                         }
                     }
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
             ) {
-                SearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    onGo = {
-                        filtered.firstOrNull()?.let {
-                            keyboard?.hide()
-                            model.apps.launch(it.key, null)
-                        }
-                    },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        SearchField(
+                            query = query,
+                            onQueryChange = { query = it },
+                            onGo = {
+                                filtered.firstOrNull()?.let {
+                                    keyboard?.hide()
+                                    model.apps.launch(it.key, null)
+                                }
+                            },
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    SortButton(sort) { choice -> model.store.update { it.copy(drawerSort = choice) } }
+                    val hasPlayStore = remember { model.apps.hasPlayStore() }
+                    if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
+                    HeaderButton(Icons.Outlined.Settings, "Einstellungen") { model.apps.openSystemSettings() }
+                }
             }
 
             LazyVerticalGrid(
@@ -172,6 +234,14 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(nested),
             ) {
+                if (pinned.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag) }
+                }
+                if (needsUsageAccess) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
+                        UsageAccessHint { model.apps.openUsageAccessSettings() }
+                    }
+                }
                 items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag) }
                 if (work.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
@@ -184,20 +254,135 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, heightPx: Float) {
                     }
                     items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag) }
                 }
+                if (query.isBlank() && secret.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                    item(key = "secret") {
+                        SecretFolderTile {
+                            if (ui.secretUnlocked) ui.secretOpen = true
+                            else actions.authenticate("Versteckte Apps") {
+                                ui.secretUnlocked = true
+                                ui.secretOpen = true
+                            }
+                        }
+                    }
+                }
                 item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
+            }
+        }
+        if (ui.secretOpen && ui.secretUnlocked) SecretFolderOverlay(secret, ui)
+    }
+}
+
+/** Round icon button, as tall as the search field. */
+@Composable
+private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(52.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+    }
+}
+
+@Composable
+private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        HeaderButton(SortSymbol, "Sortieren") { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DrawerSort.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label) },
+                    trailingIcon = { if (option == current) Icon(Icons.Outlined.Check, null) },
+                    onClick = {
+                        open = false
+                        onChoose(option)
+                    },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController) {
+private fun UsageAccessHint(onAllow: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceContainerHighest)
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "Für diese Sortierung braucht clearlauncher Zugriff auf die Nutzungsdaten",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAllow) { Text("Erlauben") }
+    }
+}
+
+/**
+ * Pinned apps in rows of [PINNED_COLUMNS]. While a pinned app is dragged inside this
+ * section the others make room at the drop position. Children keep their composition
+ * when they move, so the dragged app's gesture is never interrupted.
+ */
+@Composable
+private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: DragController) {
+    val dragged = (ui.dragSource as? DragSource.Drawer)?.app?.takeIf { ui.reorderingPinned }
+    val dropIndex by remember(drag) {
+        derivedStateOf { ((drag.target() as? UiTarget.Drop)?.target as? DropTarget.PinnedSlot)?.index }
+    }
+    val order: List<AppKey> = pinned.map { it.key }.let { keys ->
+        val index = dropIndex
+        if (dragged == null || index == null || dragged !in keys) keys
+        else (keys - dragged).toMutableList().apply { add(index.coerceIn(0, size), dragged) }
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        Layout(
+            content = {
+                pinned.forEach { app ->
+                    key(app.key) { DrawerApp(app, ui, drag, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
+                }
+            },
+            modifier = Modifier.fillMaxWidth().onGloballyPositioned { ui.pinnedBounds = it.boundsInWindow() },
+        ) { measurables, constraints ->
+            val cellWidth = constraints.maxWidth / PINNED_COLUMNS
+            val placeables = measurables.map { it.measure(Constraints.fixedWidth(cellWidth)) }
+            val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
+            val rows = (placeables.size + PINNED_COLUMNS - 1) / PINNED_COLUMNS
+            layout(constraints.maxWidth, rowHeight * rows) {
+                placeables.forEachIndexed { i, placeable ->
+                    val slot = order.indexOf(pinned[i].key).coerceAtLeast(0)
+                    placeable.place((slot % PINNED_COLUMNS) * cellWidth, (slot / PINNED_COLUMNS) * rowHeight)
+                }
+            }
+        }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController, modifier: Modifier = Modifier) {
     LabeledIcon(
         label = app.label,
         labelStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier
+        modifier = modifier
             .padding(vertical = 10.dp)
             .itemGestures(app.key, appCallbacks(app.key, DragSource.Drawer(app.key), ui, drag)),
     ) { AppIconImage(app.key, IconSize) }
@@ -229,7 +414,12 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onGo: ()
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
-                        Text("Apps durchsuchen", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        Text(
+                            "Suchen",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                        )
                     }
                     inner()
                 }

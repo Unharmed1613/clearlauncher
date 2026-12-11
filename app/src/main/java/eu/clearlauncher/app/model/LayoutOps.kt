@@ -78,8 +78,15 @@ private fun Layout.lift(source: DragSource): Pair<Layout, Any>? = when (source) 
 
 /** Applies a finished drag. Returns null when the drop is not allowed. */
 fun Layout.drop(source: DragSource, target: DropTarget): Layout? {
+    if (target is DropTarget.PinnedSlot) {
+        val app = (source as? DragSource.Drawer)?.app ?: return null
+        return if (app in drawerPinned) movePinned(app, target.index) else null
+    }
+    // Secret apps live only in the protected folder.
+    if (source is DragSource.Drawer && source.app in secretApps) return null
     val (base, payload) = lift(source) ?: return null
     return when (target) {
+        is DropTarget.PinnedSlot -> null
         DropTarget.Remove -> if (source is DragSource.Drawer) null else base.trimPages()
         is DropTarget.DockSlot -> base.dropOnDock(source, payload, target.slot)
         is DropTarget.HomeCell -> base.dropOnHome(payload, target)?.trimPages()
@@ -177,7 +184,21 @@ fun Layout.renameFolder(folderId: Long, name: String): Layout =
 /** Drops every reference to an uninstalled package of one user. */
 fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
     fun AppKey.matches() = this.packageName == packageName && this.userSerial == userSerial
-    var result = copy(dock = dock.map { if (it?.matches() == true) null else it })
+    return removeApps({ it.matches() }) {
+        it.userSerial == userSerial && it.provider.substringBefore('/') == packageName
+    }.copy(
+        drawerHidden = drawerHidden.filterNot { it.matches() },
+        secretApps = secretApps.filterNot { it.matches() },
+    )
+}
+
+/** Removes matching apps (and widgets) from homescreen, folders, dock and pinned apps. */
+private fun Layout.removeApps(matches: (AppKey) -> Boolean, widgetMatches: (WidgetItem) -> Boolean = { false }): Layout {
+    fun AppKey.matches() = matches(this)
+    var result = copy(
+        dock = dock.map { if (it?.matches() == true) null else it },
+        drawerPinned = drawerPinned.filterNot { it.matches() },
+    )
     for (folder in items.filterIsInstance<FolderItem>()) {
         for (app in folder.apps.filter { it.matches() }) {
             val current = result.item(folder.id) as? FolderItem ?: break
@@ -187,10 +208,49 @@ fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
     result = result.copy(
         items = result.items.filterNot {
             (it is AppItem && it.app.matches()) ||
-                (it is WidgetItem && it.userSerial == userSerial && it.provider.substringBefore('/') == packageName)
+                (it is WidgetItem && widgetMatches(it))
         },
     )
     return result.trimPages()
 }
+
+fun Layout.pin(app: AppKey): Layout = if (app in drawerPinned) this else copy(drawerPinned = drawerPinned + app)
+
+fun Layout.unpin(app: AppKey): Layout = copy(drawerPinned = drawerPinned - app)
+
+/** Moves a pinned app to [index] (counted in the list without the app itself). */
+fun Layout.movePinned(app: AppKey, index: Int): Layout {
+    if (app !in drawerPinned) return this
+    val rest = drawerPinned - app
+    return copy(drawerPinned = rest.toMutableList().apply { add(index.coerceIn(0, rest.size), app) })
+}
+
+/** Apps on the homescreen (also inside its folders) and in the dock. */
+fun Layout.homeApps(): Set<AppKey> = buildSet {
+    items.forEach {
+        when (it) {
+            is AppItem -> add(it.app)
+            is FolderItem -> addAll(it.apps)
+            else -> Unit
+        }
+    }
+    dock.filterNotNullTo(this)
+}
+
+fun Layout.hideInDrawer(app: AppKey): Layout =
+    if (app in drawerHidden) this else copy(drawerHidden = drawerHidden + app)
+
+fun Layout.showInDrawer(app: AppKey): Layout = copy(drawerHidden = drawerHidden - app)
+
+/** Moves an app into the protected folder: it leaves homescreen, dock, pinned and hidden apps. */
+fun Layout.makeSecret(app: AppKey): Layout {
+    if (app in secretApps) return this
+    return removeApps({ it == app }).copy(
+        drawerHidden = drawerHidden - app,
+        secretApps = secretApps + app,
+    )
+}
+
+fun Layout.revealSecret(app: AppKey): Layout = copy(secretApps = secretApps - app)
 
 fun Layout.widgetIds(): Set<Int> = items.filterIsInstance<WidgetItem>().map { it.appWidgetId }.toSet()

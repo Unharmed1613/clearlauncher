@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.data
 
+import android.app.AppOpsManager
+import android.app.usage.UsageStatsManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -14,6 +16,7 @@ import android.os.Bundle
 import android.os.UserHandle
 import android.os.UserManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.provider.Telephony
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
@@ -38,6 +41,8 @@ data class AppInfo(
     val user: UserHandle,
     val isWork: Boolean,
     val isSystem: Boolean,
+    /** When the app was first installed (ms since epoch), for the "zuletzt installiert" sort. */
+    val installedAt: Long,
 )
 
 /** All launchable apps of all profiles, kept current through [LauncherApps.Callback]. */
@@ -90,11 +95,73 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                         isWork = isWork,
                         isSystem = (info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                             (info.applicationInfo.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0,
+                        installedAt = info.firstInstallTime,
                     )
                 }
             }.sortedWith(compareBy<AppInfo> { it.isWork }.thenBy(collator) { it.label })
             _apps.value = list
         }
+    }
+
+    /** Foreground time per package over the last 30 days; empty without usage access. */
+    private val _usage = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val usage: StateFlow<Map<String, Long>> = _usage
+
+    private val _usageAccess = MutableStateFlow(false)
+    val usageAccess: StateFlow<Boolean> = _usageAccess
+
+    /** Re-reads usage access and statistics; called whenever the launcher comes back to the front. */
+    fun refreshUsage() {
+        scope.launch(Dispatchers.IO) {
+            val allowed = hasUsageAccess()
+            _usageAccess.value = allowed
+            if (!allowed) {
+                _usage.value = emptyMap()
+                return@launch
+            }
+            val stats = context.getSystemService(UsageStatsManager::class.java)
+            val end = System.currentTimeMillis()
+            _usage.value = runCatching {
+                stats.queryAndAggregateUsageStats(end - USAGE_WINDOW_MS, end)
+                    .mapValues { it.value.totalTimeInForeground }
+            }.getOrDefault(emptyMap())
+        }
+    }
+
+    private fun hasUsageAccess(): Boolean {
+        val ops = context.getSystemService(AppOpsManager::class.java)
+        return when (ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName)) {
+            AppOpsManager.MODE_ALLOWED -> true
+            AppOpsManager.MODE_DEFAULT ->
+                context.checkSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED
+            else -> false
+        }
+    }
+
+    fun openUsageAccessSettings() {
+        val forApp = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:${context.packageName}"))
+        if (!start(forApp)) start(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+    }
+
+    fun openSettings() {
+        start(Intent(context, eu.clearlauncher.app.settings.SettingsActivity::class.java))
+    }
+
+    fun openSystemSettings() {
+        start(Intent(Settings.ACTION_SETTINGS))
+    }
+
+    fun openPlayStore(): Boolean =
+        context.packageManager.getLaunchIntentForPackage(PLAY_STORE)?.let(::start) ?: false
+
+    fun hasPlayStore(): Boolean = context.packageManager.getLaunchIntentForPackage(PLAY_STORE) != null
+
+    private fun start(intent: Intent): Boolean = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: ActivityNotFoundException) {
+        Log.w(TAG, "Cannot open $intent", e)
+        false
     }
 
     fun serialOf(user: UserHandle): Long = userManager.getSerialNumberForUser(user)
@@ -121,6 +188,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     fun launch(key: AppKey, bounds: Rect?) {
+        if (key.packageName == context.packageName) {
+            // clearlauncher in its own drawer opens its settings.
+            openSettings()
+            return
+        }
         val user = userOf(key.userSerial) ?: return
         try {
             launcherApps.startMainActivity(ComponentName(key.packageName, key.className), user, bounds, null)
@@ -195,7 +267,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             defaultFor(Intent(Intent.ACTION_DIAL)),
             appFor(Telephony.Sms.getDefaultSmsPackage(context))
                 ?: defaultFor(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))),
-            appFor("com.android.vending"),
+            appFor(PLAY_STORE),
             defaultFor(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE)),
             defaultFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)),
         )
@@ -203,5 +275,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
 
     companion object {
         private const val TAG = "AppRepository"
+        private const val PLAY_STORE = "com.android.vending"
+        private const val USAGE_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
     }
 }

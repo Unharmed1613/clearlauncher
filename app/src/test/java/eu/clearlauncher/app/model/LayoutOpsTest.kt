@@ -138,12 +138,88 @@ class LayoutOpsTest {
     }
 
     @Test
+    fun pinnedAppsKeepUserOrderAndCanBeReordered() {
+        val pinned = Layout().pin(a).pin(b).pin(c).pin(a)
+        assertEquals(listOf(a, b, c), pinned.drawerPinned)
+        assertEquals(listOf(b, c, a), pinned.movePinned(a, 5).drawerPinned)
+        assertEquals(listOf(c, a, b), pinned.movePinned(c, 0).drawerPinned)
+        assertEquals(listOf(a, c, b), pinned.dropOk(DragSource.Drawer(c), DropTarget.PinnedSlot(1)).drawerPinned)
+        assertEquals(listOf(a, c), pinned.unpin(b).drawerPinned)
+    }
+
+    @Test
+    fun onlyPinnedDrawerAppsCanBeReordered() {
+        val pinned = Layout().pin(a)
+        assertNull(pinned.drop(DragSource.Drawer(b), DropTarget.PinnedSlot(0)))
+        assertNull(pinned.drop(DragSource.Dock(0), DropTarget.PinnedSlot(0)))
+    }
+
+    @Test
+    fun uninstallUnpinsApp() {
+        val pinned = Layout().pin(a).pin(work).pin(b)
+        assertEquals(listOf(work, b), pinned.removePackage("com.a", 0).drawerPinned)
+    }
+
+    @Test
+    fun homeAppsIncludeFoldersAndDock() {
+        val layout = Layout()
+            .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
+            .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0)) // folder a+b
+            .dropOk(DragSource.Drawer(c), DropTarget.DockSlot(2))
+        assertEquals(setOf(a, b, c), layout.homeApps())
+        assertEquals(emptySet<AppKey>(), Layout().homeApps())
+    }
+
+    @Test
+    fun hideAndShowInDrawer() {
+        val hidden = Layout().hideInDrawer(a).hideInDrawer(a).hideInDrawer(b)
+        assertEquals(listOf(a, b), hidden.drawerHidden)
+        assertEquals(listOf(b), hidden.showInDrawer(a).drawerHidden)
+    }
+
+    @Test
+    fun makingAppSecretRemovesItEverywhereElse() {
+        val layout = Layout()
+            .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
+            .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0)) // folder a+b
+            .dropOk(DragSource.Drawer(a), DropTarget.DockSlot(1))
+            .pin(a)
+            .hideInDrawer(a)
+        val secret = layout.makeSecret(a)
+        assertEquals(listOf(a), secret.secretApps)
+        assertEquals(setOf(b), secret.homeApps()) // folder dissolved into b, dock slot cleared
+        assertEquals(emptyList<AppKey>(), secret.drawerPinned)
+        assertEquals(emptyList<AppKey>(), secret.drawerHidden)
+        assertNull(secret.drop(DragSource.Drawer(a), DropTarget.HomeCell(0, 3, 3)))
+        assertEquals(emptyList<AppKey>(), secret.revealSecret(a).secretApps)
+    }
+
+    @Test
+    fun uninstallForgetsHiddenAndSecretApps() {
+        val layout = Layout().hideInDrawer(a).makeSecret(b)
+        val cleaned = layout.removePackage("com.a", 0).removePackage(b.packageName, b.userSerial)
+        assertEquals(emptyList<AppKey>(), cleaned.drawerHidden)
+        assertEquals(emptyList<AppKey>(), cleaned.secretApps)
+    }
+
+    @Test
+    fun layoutWithoutPinnedFieldStillLoads() {
+        val old = """{"pageCount":1,"items":[],"dock":[null,null,null,null,null],"nextId":1}"""
+        val json = Json { ignoreUnknownKeys = true }
+        val loaded = json.decodeFromString(Layout.serializer(), old)
+        assertEquals(emptyList<AppKey>(), loaded.drawerPinned)
+        assertEquals(true, loaded.hideHomeApps)
+        assertEquals(emptyList<AppKey>(), loaded.secretApps)
+    }
+
+    @Test
     fun layoutSurvivesJsonRoundTrip() {
         val layout = Layout()
             .dropOk(DragSource.Drawer(a), DropTarget.HomeCell(0, 0, 0))
             .dropOk(DragSource.Drawer(b), DropTarget.HomeCell(0, 0, 0))
             .addWidget(5, "w/.P", 0, 2, 2, preferredPage = 0)
             .dropOk(DragSource.Drawer(c), DropTarget.DockSlot(4))
+            .pin(b)
         val json = Json { ignoreUnknownKeys = true }
         val text = json.encodeToString(Layout.serializer(), layout)
         assertEquals(layout, json.decodeFromString(Layout.serializer(), text))
