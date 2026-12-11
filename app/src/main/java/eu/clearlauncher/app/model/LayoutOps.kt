@@ -294,7 +294,7 @@ fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
 }
 
 /** Removes matching apps (and widgets) from homescreen, folders, dock and pinned apps. */
-private fun Layout.removeApps(matches: (AppKey) -> Boolean, widgetMatches: (WidgetItem) -> Boolean = { false }): Layout {
+internal fun Layout.removeApps(matches: (AppKey) -> Boolean, widgetMatches: (WidgetItem) -> Boolean = { false }): Layout {
     fun AppKey.matches() = matches(this)
     var result = copy(
         dock = dock.map { if (it?.matches() == true) null else it },
