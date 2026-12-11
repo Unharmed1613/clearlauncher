@@ -12,17 +12,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app" / "src" / "main" / "res" / "drawable"
 
-# Four app tiles and a bar, as in the design draft (without its device frame).
-# Content is centred and stays inside the 66-unit safe circle (centre 54,54).
-TILE = 16.0
-TILE_R = 4.2
-TILES = [  # x, y, colour
-    (36.0, 30.5, "#4F7DB8"),
-    (56.0, 30.5, "#3D6584"),
-    (36.0, 50.5, "#7DA9D6"),
-    (56.0, 50.5, "#1D3F60"),
+# Four app tiles and a wide bar, as in the design draft. Measured on the 1024 px
+# draft and mapped into the viewport so the whole shape (including the visible
+# edge below each face) fits the 66-unit safe circle around (54,54).
+_S = 0.0785                      # viewport units per draft pixel
+_CX, _CY = 513.0, 523.5          # centre of the drawing in the draft
+
+
+def _v(px, py):
+    return 54 + (px - _CX) * _S, 54 + (py - _CY) * _S
+
+
+EDGE = 1.1                       # visible thickness below each face
+TILE = 232 * _S
+TILE_R = 58 * _S
+TILES = [  # x, y, colour (top-left, top-right, bottom-left, bottom-right)
+    (*_v(258, 182), "#4A78B4"),
+    (*_v(536, 182), "#1D3F60"),
+    (*_v(258, 455), "#7AA8D8"),
+    (*_v(536, 455), "#3A5F80"),
 ]
-BAR = (36.0, 70.5, 36.0, 7.0, 3.5, "#A9C5E2")
+BAR = (*_v(258, 725), 510 * _S, 140 * _S - EDGE, 62 * _S, "#A9C3E0")
 
 
 def rr(x, y, w, h, r):
@@ -139,7 +149,7 @@ def linear(y1, y2, stops, x1=54, x2=54):
 
 def background():
     d = Doc()
-    d.add("M0,0 h108 v108 h-108 z", linear(0, 108, [(0, "#F8FBFE"), (1, "#DCE6F1")]))
+    d.add("M0,0 h108 v108 h-108 z", linear(0, 108, [(0, "#FFFFFF"), (1, "#EDF1F5")]))
     return d
 
 
@@ -147,24 +157,40 @@ def foreground():
     d = Doc()
 
     def tile(x, y, w, h, r, color):
-        d.add(rr(x + 0.3, y + 1.2, w, h, r), argb("#1A3350", 0.25))          # drop shadow
-        d.add(rr(x, y, w, h, r), linear(y, y + h, [(0, shade(color, 1.18)), (0.55, color), (1, shade(color, 0.82))]))
+        d.add(rr(x + 0.2, y + EDGE + 1.0, w, h, r), argb("#1A3350", 0.12))   # soft shadow
+        d.add(rr(x, y + EDGE, w, h, r), shade(color, 0.72))                   # edge (thickness)
+        d.add(rr(x, y, w, h, r), linear(y, y + h, [(0, shade(color, 1.12)), (0.5, color), (1, shade(color, 0.9))]))
         d.add(rr(x + 0.35, y + 0.35, w - 0.7, h - 0.7, r - 0.35), None,     # bevel highlight
-              stroke=(0.8, linear(y, y + h, [(0, "#73FFFFFF"), (0.4, "#14FFFFFF"), (1, "#00FFFFFF")])))
+              stroke=(0.7, linear(y, y + h, [(0, "#66FFFFFF"), (0.35, "#10FFFFFF"), (1, "#00FFFFFF")])))
 
     for x, y, color in TILES:
         tile(x, y, TILE, TILE, TILE_R, color)
     bx, by, bw, bh, br, bc = BAR
     tile(bx, by, bw, bh, br, bc)
+    _check_safe_zone()
 
     return d
+
+
+def _check_safe_zone():
+    """Every rounded corner (incl. edge and shadow) must stay inside radius 33."""
+    bx, by, bw, bh, br, _ = BAR
+    shapes = [(x, y, TILE, TILE, TILE_R) for x, y, _ in TILES] + [(bx, by, bw, bh, br)]
+    worst = 0.0
+    for x, y, w, h, r in shapes:
+        bottom = y + h + EDGE + 1.0
+        for cx in (x + r, x + w - r):
+            for cy in (y + r, bottom - r):
+                worst = max(worst, ((cx - 54) ** 2 + (cy - 54) ** 2) ** 0.5 + r)
+    print(f"outermost point {worst:.1f} (safe radius 33)")
+    assert worst <= 33.0
 
 
 def monochrome():
     """Single-colour silhouette for themed icons: the four tiles and the bar."""
     d = Doc()
     bx, by, bw, bh, br, _ = BAR
-    path = " ".join(rr(x, y, TILE, TILE, TILE_R) for x, y, _ in TILES) + " " + rr(bx, by, bw, bh, br)
+    path = " ".join(rr(x, y, TILE, TILE + EDGE, TILE_R) for x, y, _ in TILES) + " " + rr(bx, by, bw, bh + EDGE, br)
     d.add(path, "#FF000000")
     return d.android()
 
