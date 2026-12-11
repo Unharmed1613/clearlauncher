@@ -176,4 +176,31 @@ class BackupTest {
         assertEquals(listOf<HomeItem>(clock), rebound.items)
         assertEquals(0, missing)
     }
+
+    @Test
+    fun keepAvailableIconsDropsMissingPackAndImages() {
+        val layout = Layout(appearance = Appearance(iconPack = "gone"))
+            .setAppLabel(a, "Post").setAppIcon(a, CustomIcon.Pack("gone", "x"))
+            .setAppIcon(b, CustomIcon.Image("lost.png"))
+            .setAppIcon(w, CustomIcon.Pack("here", "y"))
+        val (kept, missing) = layout.keepAvailableIcons(isInstalled = { it == "here" }, hasImage = { false })
+        assertNull(kept.appearance.iconPack)
+        assertEquals(listOf(AppEdit(a, "Post"), AppEdit(w, icon = CustomIcon.Pack("here", "y"))), kept.appEdits)
+        assertEquals(2, missing)
+    }
+
+    @Test
+    fun restoreMessageCountsIcons() {
+        assertEquals("Wiederhergestellt, 1 Icon fehlt", restoreMessage(0, 0, 1))
+        assertEquals("Wiederhergestellt, 1 App und 2 Icons fehlen", restoreMessage(0, 1, 2))
+    }
+
+    @Test
+    fun backupRoundTripKeepsCustomImages() {
+        val backup = sample().copy(
+            layout = sample().layout.setAppIcon(a, CustomIcon.Image("x.png")),
+            customImages = mapOf("x.png" to "iVBORw0KGgo="),
+        )
+        assertEquals(backup, decodeBackup(encodeBackup(backup)))
+    }
 }

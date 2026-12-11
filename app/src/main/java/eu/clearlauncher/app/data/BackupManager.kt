@@ -13,7 +13,10 @@ import eu.clearlauncher.app.model.AgendaBackup
 import eu.clearlauncher.app.model.Backup
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.CalendarRef
+import eu.clearlauncher.app.model.CustomIcon
+import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.keepAvailableIcons
 import eu.clearlauncher.app.model.dedupe
 import eu.clearlauncher.app.model.profileMapper
 import eu.clearlauncher.app.model.resolveCalendars
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.util.Base64
 
 /** Writes all clearlauncher settings to a file the user picked, and brings them back from one. */
 class BackupManager(context: Context, private val model: LauncherModel) {
@@ -59,6 +63,9 @@ class BackupManager(context: Context, private val model: LauncherModel) {
                     .values.sortedWith(compareBy({ it.account }, { it.name })),
                 hiddenGoogleLists = agenda.taskSettings.hiddenGoogleLists.sorted(),
             ),
+            customImages = customImageFiles(model.store.layout.value).mapNotNull { file ->
+                model.apps.customIcons.read(file)?.let { file to Base64.getEncoder().encodeToString(it) }
+            }.toMap(),
         )
         val ok = withContext(Dispatchers.IO) {
             try {
@@ -97,15 +104,28 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         val byPackage = installed.groupBy { it.packageName to it.userSerial }
         val resolve = { key: AppKey -> key.takeIf { it in exact } ?: byPackage[key.packageName to key.userSerial]?.first() }
         val (withApps, missingApps) = mapped.keepInstalled(resolve)
-        val (layout, missingWidgets) = withApps.dedupe().rebindWidgets(::bind)
+        val icons = model.apps.customIcons
+        withContext(Dispatchers.IO) {
+            backup.customImages.forEach { (file, data) ->
+                runCatching { Base64.getDecoder().decode(data) }.getOrNull()?.let { icons.write(file, it) }
+            }
+        }
+        val (withIcons, missingIcons) = withApps.keepAvailableIcons(model.apps.iconPacks::isInstalled, icons::exists)
+        val (layout, missingWidgets) = withIcons.dedupe().rebindWidgets(::bind)
         model.store.update { layout }
+        // Pictures no app uses any more (from the replaced settings).
+        val used = customImageFiles(layout)
+        withContext(Dispatchers.IO) { icons.all().filterNot { it in used }.forEach(icons::delete) }
         val agenda = model.agenda
         agenda.setPageEnabled(backup.agenda.pageEnabled)
         agenda.calendarSelection.setHiddenCalendarIds(resolveCalendars(backup.agenda.hiddenCalendars, calendarRefs()))
         agenda.taskSettings.setHiddenGoogleLists(backup.agenda.hiddenGoogleLists.toSet())
         agenda.reload()
-        return restoreMessage(missingWidgets, missingApps)
+        return restoreMessage(missingWidgets, missingApps, missingIcons)
     }
+
+    private fun customImageFiles(layout: Layout): Set<String> =
+        layout.appEdits.mapNotNull { (it.icon as? CustomIcon.Image)?.file }.toSet()
 
     /** A new widget id bound to [widget]'s provider, or null if Android does not allow it. */
     private fun bind(widget: WidgetItem): Int? {
