@@ -195,7 +195,9 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
                                 FolderIcon(item, iconSize)
                             }
                             is WidgetItem -> WidgetPreview(item)
-                            is BuiltinWidgetItem -> Unit
+                            is BuiltinWidgetItem -> Box(Modifier.padding(6.dp)) {
+                                WeatherCard(item, rememberWeather(item), cellW * item.rect.w - 12.dp, cellH * item.rect.h - 12.dp)
+                            }
                         }
                     }
                 }

@@ -62,7 +62,9 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.drawToBitmap
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.DragSource
+import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.weather.Sky
 import eu.clearlauncher.app.widget.LauncherWidgetHostView
 import eu.clearlauncher.app.widget.WidgetGestureListener
 import kotlinx.coroutines.Dispatchers
@@ -148,7 +150,7 @@ fun WidgetCell(item: WidgetItem, width: Dp, height: Dp, ui: LauncherUiState, dra
 /** Frame with handles to resize a widget in whole cells. */
 @Composable
 fun ResizeFrame(
-    item: WidgetItem,
+    rect: CellRect,
     cellW: Dp,
     cellH: Dp,
     columns: Int,
@@ -159,7 +161,7 @@ fun ResizeFrame(
     val density = LocalDensity.current
     val cw = with(density) { cellW.toPx() }
     val ch = with(density) { cellH.toPx() }
-    val r = item.rect
+    val r = rect
     var dl by remember(r) { mutableFloatStateOf(0f) }
     var dr by remember(r) { mutableFloatStateOf(0f) }
     var dt by remember(r) { mutableFloatStateOf(0f) }
@@ -239,6 +241,7 @@ fun WidgetPicker(
     cellWidthPx: Float,
     cellHeightPx: Float,
     onPick: (AppWidgetProviderInfo, Int, Int) -> Unit,
+    onPickBuiltin: (BuiltinKind) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val model = LocalLauncherModel.current
@@ -284,6 +287,23 @@ fun WidgetPicker(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
+            // clearlauncher's own widgets first.
+            item(key = "h-clearlauncher") {
+                Text(
+                    "clearlauncher",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
+                )
+            }
+            item(key = "builtin-weather") {
+                PickerRow(
+                    label = "Wetter",
+                    size = "${BUILTIN_WEATHER_SIZE.first} × ${BUILTIN_WEATHER_SIZE.second}",
+                    preview = {
+                        WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
+                    },
+                ) { onPickBuiltin(BuiltinKind.Weather) }
+            }
             groups.forEach { group ->
                 item(key = "h-" + group.appLabel + group.providers.first().profile) {
                     Text(
@@ -321,6 +341,16 @@ private fun WidgetRow(info: AppWidgetProviderInfo, size: String, onClick: () -> 
             }
         }
     }
+    PickerRow(label.toString(), size, preview = {
+        preview?.let { Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.padding(6.dp).heightIn(max = 80.dp)) }
+    }, onClick = onClick)
+}
+
+/** Default size of a new weather widget: hours side by side. */
+val BUILTIN_WEATHER_SIZE = 4 to 2
+
+@Composable
+private fun PickerRow(label: String, size: String, preview: @Composable () -> Unit, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -334,9 +364,7 @@ private fun WidgetRow(info: AppWidgetProviderInfo, size: String, onClick: () -> 
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
-        ) {
-            preview?.let { Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.padding(6.dp).heightIn(max = 80.dp)) }
-        }
+        ) { preview() }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

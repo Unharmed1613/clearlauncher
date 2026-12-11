@@ -38,6 +38,16 @@ import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.OnboardingScreen
 import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.requestWallpaperAccess
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import eu.clearlauncher.app.model.BuiltinKind
+import eu.clearlauncher.app.model.BuiltinWidgetItem
+import eu.clearlauncher.app.model.WeatherPlace
+import eu.clearlauncher.app.model.addBuiltinWidget
+import eu.clearlauncher.app.ui.BUILTIN_WEATHER_SIZE
+import eu.clearlauncher.app.weather.Coord
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -95,6 +105,15 @@ class MainActivity : ComponentActivity(), LauncherActions {
         wallpaperDarkText = wallpaperManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM).supportsDarkText()
         wallpaperManager.addOnColorsChangedListener(colorsListener, Handler(Looper.getMainLooper()))
         onboarding = !prefs.getBoolean(KEY_ONBOARDED, false)
+        // Weather: on every return to the launcher and whenever a weather widget's place changes.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                model.store.layout
+                    .map { layout -> layout.items.filterIsInstance<BuiltinWidgetItem>().map { it.place }.toSet() }
+                    .distinctUntilChanged()
+                    .collect(::refreshWeather)
+            }
+        }
 
         setContent {
             val dark = isSystemInDarkTheme()
@@ -179,6 +198,18 @@ class MainActivity : ComponentActivity(), LauncherActions {
     }
 
     // --- Widgets ---------------------------------------------------------------------------
+
+    override fun addBuiltinWidget(kind: BuiltinKind, page: Int) {
+        val (w, h) = BUILTIN_WEATHER_SIZE
+        model.store.update { it.addBuiltinWidget(kind, w, h, page).first }
+    }
+
+    private fun refreshWeather(places: Set<WeatherPlace>) {
+        for (place in places) when (place) {
+            is WeatherPlace.Fixed -> model.weather.refresh(Coord(place.lat, place.lon), place.name)
+            WeatherPlace.Device -> model.weather.device.value?.let { model.weather.refresh(it, null) }
+        }
+    }
 
     override fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int) {
         val id = model.widgetHost.allocateAppWidgetId()

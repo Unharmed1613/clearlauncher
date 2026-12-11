@@ -251,6 +251,10 @@ fun LauncherScreen(
                     ui.widgetPickerOpen = false
                     actions.addWidget(info, spanX, spanY, pager.currentPage)
                 },
+                onPickBuiltin = { kind ->
+                    ui.widgetPickerOpen = false
+                    actions.addBuiltinWidget(kind, pager.currentPage)
+                },
                 onDismiss = { ui.widgetPickerOpen = false },
             )
         }
@@ -272,7 +276,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     onLongPress = { pos ->
                         val cx = (pos.x / (size.width / layout.columns.toFloat())).toInt()
                         val cy = (pos.y / (size.height / layout.rows.toFloat())).toInt()
-                        val onWidget = layout.itemsOnPage(page).any { it is WidgetItem && it.rect.contains(cx, cy) }
+                        val onWidget = layout.itemsOnPage(page).any { (it is WidgetItem || it is BuiltinWidgetItem) && it.rect.contains(cx, cy) }
                         if (!onWidget) {
                             val g = ui.gridBounds
                             val at = Offset(g.left + pos.x, g.top + pos.y)
@@ -301,22 +305,25 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                         is AppItem -> HomeApp(item, drag, ui, iconSize, style.labels)
                         is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, style.labels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
-                        is BuiltinWidgetItem -> Unit
+                        is BuiltinWidgetItem -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                     }
                 }
             }
         }
 
-        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId } as? WidgetItem
+        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId }?.takeIf { it is WidgetItem || it is BuiltinWidgetItem }
         if (resizing != null) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { ui.resizingWidgetId = null } })
             ResizeFrame(
-                item = resizing,
+                rect = resizing.rect,
                 cellW = cellW,
                 cellH = cellH,
                 columns = layout.columns,
                 rows = layout.rows,
-                resizeMode = remember(resizing.appWidgetId) { model.widgetInfo(resizing.appWidgetId)?.resizeMode ?: 0 },
+                resizeMode = when (resizing) {
+                    is WidgetItem -> remember(resizing.appWidgetId) { model.widgetInfo(resizing.appWidgetId)?.resizeMode ?: 0 }
+                    else -> android.appwidget.AppWidgetProviderInfo.RESIZE_BOTH
+                },
                 onCommit = { rect: CellRect -> model.store.update { it.resize(resizing.id, rect) } },
             )
         }

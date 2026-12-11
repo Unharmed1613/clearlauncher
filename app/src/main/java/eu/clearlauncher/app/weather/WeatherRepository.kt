@@ -8,12 +8,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -30,25 +32,32 @@ import java.time.format.DateTimeFormatter
 class WeatherRepository(context: Context, private val scope: CoroutineScope) {
     private val file = AtomicFile(File(context.filesDir, "weather.json"))
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private val serializer = MapSerializer(String.serializer(), WeatherEntry.serializer())
     private val http = OkHttpClient()
     private val writeLock = Mutex()
     private val running = mutableSetOf<String>()
 
-    private val _entries = MutableStateFlow(load())
-    val entries: StateFlow<Map<String, WeatherEntry>> = _entries
+    private val cache = MutableStateFlow(load())
+    val entries: StateFlow<Map<String, WeatherEntry>> = cache.map { it.entries }.stateIn(scope, SharingStarted.Eagerly, cache.value.entries)
+    /** The phone's last known location, for widgets set to "Aktueller Standort". */
+    val device: StateFlow<Coord?> = cache.map { it.device }.stateIn(scope, SharingStarted.Eagerly, cache.value.device)
 
-    private fun load(): Map<String, WeatherEntry> = try {
-        if (file.baseFile.exists()) json.decodeFromString(serializer, file.readFully().decodeToString()) else emptyMap()
+    private fun load(): WeatherCache = try {
+        if (file.baseFile.exists()) json.decodeFromString(WeatherCache.serializer(), file.readFully().decodeToString()) else WeatherCache()
     } catch (e: Exception) {
         Log.w(TAG, "weather.json unreadable", e)
-        emptyMap()
+        WeatherCache()
+    }
+
+    fun setDevice(coord: Coord) {
+        if (cache.value.device == coord) return
+        cache.update { it.copy(device = coord) }
+        save()
     }
 
     /** Fetches [coord] if its forecast is due; [placeName] is stored for the widget's heading. */
     fun refresh(coord: Coord, placeName: String?, force: Boolean = false) {
         val key = coord.key()
-        val old = _entries.value[key]
+        val old = cache.value.entries[key]
         if (old != null && placeName != null && old.placeName != placeName) {
             put(key, old.copy(placeName = placeName))
         }
@@ -64,7 +73,7 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun fetch(coord: Coord, key: String, placeName: String?) {
-        val old = _entries.value[key]
+        val old = cache.value.entries[key]
         val request = Request.Builder()
             .url(MetNorway.url(coord.lat, coord.lon))
             .header("User-Agent", USER_AGENT)
@@ -93,17 +102,17 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun put(key: String, entry: WeatherEntry) {
-        _entries.update { it + (key to entry) }
+        cache.update { it.copy(entries = it.entries + (key to entry)) }
         save()
     }
 
     private fun save() {
         scope.launch(Dispatchers.IO) {
             writeLock.withLock {
-                val snapshot = _entries.value
+                val snapshot = cache.value
                 val stream = file.startWrite()
                 try {
-                    stream.write(json.encodeToString(serializer, snapshot).encodeToByteArray())
+                    stream.write(json.encodeToString(WeatherCache.serializer(), snapshot).encodeToByteArray())
                     file.finishWrite(stream)
                 } catch (e: Exception) {
                     file.failWrite(stream)
@@ -121,3 +130,10 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
             runCatching { ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrNull()
     }
 }
+
+/** Contents of weather.json. */
+@Serializable
+private data class WeatherCache(
+    val entries: Map<String, WeatherEntry> = emptyMap(),
+    val device: Coord? = null,
+)

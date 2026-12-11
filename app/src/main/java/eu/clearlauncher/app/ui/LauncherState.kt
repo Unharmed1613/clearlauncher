@@ -33,6 +33,8 @@ import kotlin.math.roundToInt
 /** Things the UI asks the activity to do. */
 interface LauncherActions {
     fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int)
+    /** Places one of clearlauncher's own widgets. */
+    fun addBuiltinWidget(kind: eu.clearlauncher.app.model.BuiltinKind, page: Int)
     fun reconfigureWidget(appWidgetId: Int)
     fun openWallpaperPicker()
     fun openSettings()
@@ -44,6 +46,8 @@ sealed interface MenuKind {
     data class App(val key: AppKey, val source: DragSource) : MenuKind
     data class Home(val page: Int) : MenuKind
     data class Widget(val itemId: Long, val appWidgetId: Int) : MenuKind
+    /** One of clearlauncher's own widgets. */
+    data class Builtin(val itemId: Long) : MenuKind
     /** An app inside the drawer's protected folder. */
     data class SecretApp(val key: AppKey) : MenuKind
 }
@@ -142,6 +146,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    /** Id of the weather widget whose settings sheet is open. */
+    var weatherSettingsFor by mutableStateOf<Long?>(null)
     /** A homescreen page to scroll to (after adding or removing a page). */
     var pageRequest by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
