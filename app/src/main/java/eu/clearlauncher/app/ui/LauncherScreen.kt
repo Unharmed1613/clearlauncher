@@ -258,6 +258,11 @@ fun LauncherScreen(
                 onDismiss = { ui.widgetPickerOpen = false },
             )
         }
+
+        ui.weatherSettingsFor?.let { id ->
+            (layout.item(id) as? BuiltinWidgetItem)?.let { WeatherSettingsSheet(it, actions) { ui.weatherSettingsFor = null } }
+                ?: SideEffect { ui.weatherSettingsFor = null }
+        }
     }
     }
 }

@@ -35,6 +35,8 @@ interface LauncherActions {
     fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int)
     /** Places one of clearlauncher's own widgets. */
     fun addBuiltinWidget(kind: eu.clearlauncher.app.model.BuiltinKind, page: Int)
+    /** Asks for the approximate location; [onResult] gets whether it is granted. */
+    fun requestLocation(onResult: (Boolean) -> Unit)
     fun reconfigureWidget(appWidgetId: Int)
     fun openWallpaperPicker()
     fun openSettings()

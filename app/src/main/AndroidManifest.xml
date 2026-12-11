@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Agenda page left of the homescreen: events of the calendars on the phone. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Weather widget: approximate location only. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Only to read the wallpaper for the settings preview (Android 13+ allows it no other way). -->
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"

@@ -1,11 +1,20 @@
 package eu.clearlauncher.app.weather
 
 import kotlinx.serialization.Serializable
+import kotlin.math.cos
+import kotlin.math.sqrt
 
 /** A place to fetch weather for. Forecasts are cached per [key], rounded like MET asks. */
 @Serializable
 data class Coord(val lat: Double, val lon: Double) {
     fun key(): String = MetNorway.coordinate(lat) + "," + MetNorway.coordinate(lon)
+
+    /** Within [km] of [other]. The coarse location wobbles; a near one keeps the cached forecast. */
+    fun isNear(other: Coord, km: Double = 2.0): Boolean {
+        val dLat = Math.toRadians(other.lat - lat)
+        val dLon = Math.toRadians(other.lon - lon) * cos(Math.toRadians((lat + other.lat) / 2))
+        return 6371.0 * sqrt(dLat * dLat + dLon * dLon) < km
+    }
 }
 
 /** A cached forecast. [expiresAt] comes from MET's Expires header; [lastModified] is sent back as If-Modified-Since. */

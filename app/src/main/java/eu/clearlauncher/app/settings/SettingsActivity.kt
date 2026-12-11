@@ -407,6 +407,7 @@ class SettingsActivity : ComponentActivity() {
             SectionDivider()
             SectionHeader("Über")
             InfoRow("Version", BuildConfig.VERSION_NAME, Icons.Outlined.Info)
+            InfoRow("Wetterdaten", "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
         }
     }
 

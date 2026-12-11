@@ -44,4 +44,12 @@ class WeatherPolicyTest {
     fun coordKeyRoundsToFourDecimals() {
         assertEquals("52.52,13.405", Coord(52.520008, 13.404954).key())
     }
+
+    @Test
+    fun nearbyDeviceLocationKeepsTheOldOne() {
+        val home = Coord(52.52, 13.405)
+        assertTrue(home.isNear(Coord(52.53, 13.41)))   // about 1.2 km
+        assertFalse(home.isNear(Coord(52.55, 13.405))) // about 3.3 km
+        assertFalse(home.isNear(Coord(48.137, 11.575)))
+    }
 }

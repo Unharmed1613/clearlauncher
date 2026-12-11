@@ -46,7 +46,7 @@ import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.WeatherPlace
 import eu.clearlauncher.app.model.addBuiltinWidget
 import eu.clearlauncher.app.ui.BUILTIN_WEATHER_SIZE
-import eu.clearlauncher.app.weather.Coord
+import eu.clearlauncher.app.weather.refreshWeather
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,6 +63,12 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private data class PendingWidget(val id: Int, val info: AppWidgetProviderInfo, val spanX: Int, val spanY: Int, val page: Int)
 
     private var pending: PendingWidget? = null
+
+    private var onLocationResult: ((Boolean) -> Unit)? = null
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        onLocationResult?.invoke(granted)
+        onLocationResult = null
+    }
 
     private val bindWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val p = pending ?: return@registerForActivityResult
@@ -111,7 +117,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 model.store.layout
                     .map { layout -> layout.items.filterIsInstance<BuiltinWidgetItem>().map { it.place }.toSet() }
                     .distinctUntilChanged()
-                    .collect(::refreshWeather)
+                    .collect { model.refreshWeather(it) }
             }
         }
 
@@ -202,13 +208,16 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun addBuiltinWidget(kind: BuiltinKind, page: Int) {
         val (w, h) = BUILTIN_WEATHER_SIZE
         model.store.update { it.addBuiltinWidget(kind, w, h, page).first }
+        // A new weather widget follows the location: ask once; without it the widget asks for a place.
+        if (!model.location.hasPermission()) {
+            requestLocation { granted -> if (granted) model.refreshWeather(setOf(WeatherPlace.Device)) }
+        }
     }
 
-    private fun refreshWeather(places: Set<WeatherPlace>) {
-        for (place in places) when (place) {
-            is WeatherPlace.Fixed -> model.weather.refresh(Coord(place.lat, place.lon), place.name)
-            WeatherPlace.Device -> model.weather.device.value?.let { model.weather.refresh(it, null) }
-        }
+    override fun requestLocation(onResult: (Boolean) -> Unit) {
+        if (model.location.hasPermission()) return onResult(true)
+        onLocationResult = onResult
+        locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
     override fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int) {
