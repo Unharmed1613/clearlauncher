@@ -29,6 +29,8 @@ class LauncherModel(app: Application) {
     val widgetHost = LauncherWidgetHost(app)
     val widgetManager: AppWidgetManager = AppWidgetManager.getInstance(app)
     val agenda = eu.clearlauncher.app.agenda.AgendaRepository(app, scope)
+    val weather = eu.clearlauncher.app.weather.WeatherRepository(app, scope)
+    val location = eu.clearlauncher.app.weather.LocationSource(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
 
     init {

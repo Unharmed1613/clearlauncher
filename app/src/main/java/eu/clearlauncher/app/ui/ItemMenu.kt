@@ -275,6 +275,27 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         }
                     }
+                    is MenuKind.Builtin -> {
+                        MenuHeader("Wetter") {}
+                        MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                            dismiss()
+                            ui.resizingWidgetId = null
+                            ui.weatherSettingsFor = kind.itemId
+                        }
+                        DangerSection(divider = true) {
+                            MenuRow(RemoveSymbol, "Entfernen", danger = true) {
+                                dismiss()
+                                ui.resizingWidgetId = null
+                                model.store.update { it.removeItem(kind.itemId) }
+                            }
+                        }
+                        Text(
+                            "Daten: MET Norway",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 8.dp),
+                        )
+                    }
                 }
             }
           }

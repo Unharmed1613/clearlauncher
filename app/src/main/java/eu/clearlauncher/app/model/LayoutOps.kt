@@ -78,6 +78,7 @@ fun HomeItem.withRect(rect: CellRect): HomeItem = when (this) {
     is AppItem -> copy(rect = rect)
     is FolderItem -> copy(rect = rect)
     is WidgetItem -> copy(rect = rect)
+    is BuiltinWidgetItem -> copy(rect = rect)
 }
 
 /** Removes [app] from a folder; a folder left with one app turns back into that app, an empty one disappears. */
@@ -225,20 +226,29 @@ fun Layout.addWidget(
     w: Int,
     h: Int,
     preferredPage: Int,
-): Layout {
+): Layout = placeWidget(w, h, preferredPage) { id, rect -> WidgetItem(id, rect, appWidgetId, provider, userSerial) }
+
+/** Places a new built-in widget like [addWidget]; returns the layout and the new item's id. */
+fun Layout.addBuiltinWidget(kind: BuiltinKind, w: Int, h: Int, preferredPage: Int): Pair<Layout, Long> =
+    placeWidget(w, h, preferredPage) { id, rect -> BuiltinWidgetItem(id, rect, kind) } to nextId
+
+private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long, CellRect) -> HomeItem): Layout {
     val width = w.coerceIn(1, columns)
     val height = h.coerceIn(1, rows)
     val pages = (preferredPage until pageCount) + (0 until preferredPage) + pageCount
     val rect = pages.firstNotNullOf { page ->
         if (page == pageCount) CellRect(page, 0, 0, width, height) else firstFreeRect(page, width, height)
     }
-    val item = WidgetItem(nextId, rect, appWidgetId, provider, userSerial)
     return copy(
         nextId = nextId + 1,
         pageCount = maxOf(pageCount, rect.page + 1),
-        items = items + item,
+        items = items + create(nextId, rect),
     )
 }
+
+fun Layout.setWeatherPlace(itemId: Long, place: WeatherPlace): Layout = copy(
+    items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(place = place) else it },
+)
 
 /** Moves/resizes an item on its page, if the new rectangle is free and inside the grid. */
 fun Layout.resize(itemId: Long, rect: CellRect): Layout? {
