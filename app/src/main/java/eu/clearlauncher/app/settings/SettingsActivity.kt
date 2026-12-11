@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -47,6 +48,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -90,6 +92,11 @@ import eu.clearlauncher.app.model.MIN_ICON_PERCENT
 import eu.clearlauncher.app.model.drawerStyle
 import eu.clearlauncher.app.model.hideInDrawer
 import eu.clearlauncher.app.model.makeSecret
+import eu.clearlauncher.app.model.resetDockLook
+import eu.clearlauncher.app.model.resetDrawer
+import eu.clearlauncher.app.model.resetDrawerLook
+import eu.clearlauncher.app.model.resetFolderLook
+import eu.clearlauncher.app.model.resetHomeLook
 import eu.clearlauncher.app.model.revealSecret
 import eu.clearlauncher.app.model.showInDrawer
 import eu.clearlauncher.app.model.withGridFrom
@@ -98,6 +105,7 @@ import eu.clearlauncher.app.ui.DrawerPreview
 import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.LocalLauncherModel
+import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
 
 private enum class Screen(val title: String) {
@@ -226,6 +234,31 @@ class SettingsActivity : ComponentActivity() {
         // so trying a smaller grid and going back puts every item back in its place.
         val base = remember { model.store.layout.value }
         val colors = MaterialTheme.colorScheme
+        var confirmLookReset by remember { mutableStateOf(false) }
+        if (confirmLookReset) {
+            val (what, keeps) = when (area) {
+                Area.Home -> "Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige" to
+                    "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
+                Area.Dock -> "Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks" to "Die Apps im Dock bleiben."
+                Area.Folder -> "Vorschau, Hintergrund, Deckkraft und Spalten der Ordner" to "Die Ordner und ihre Apps bleiben."
+                Area.Drawer -> "Raster, Icons und Tastatur-Einstellung des Drawers" to
+                    "Angepinnte, ausgeblendete und versteckte Apps bleiben."
+            }
+            ConfirmDialog(
+                title = "${area.tab}: Aussehen zurücksetzen?",
+                text = "$what gehen auf den Standard zurück. $keeps",
+                onDismiss = { confirmLookReset = false },
+            ) {
+                model.store.update {
+                    when (area) {
+                        Area.Home -> it.resetHomeLook(base)
+                        Area.Dock -> it.resetDockLook(base)
+                        Area.Folder -> it.resetFolderLook()
+                        Area.Drawer -> it.resetDrawerLook()
+                    }
+                }
+            }
+        }
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().weight(0.47f).statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -236,7 +269,13 @@ class SettingsActivity : ComponentActivity() {
                         ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = Color.White) }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text(Screen.Look.title, style = OnWallpaperTitle)
+                    Text(Screen.Look.title, style = OnWallpaperTitle, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { confirmLookReset = true }) {
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.3f)),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(ResetSymbol, "Aussehen zurücksetzen", tint = Color.White) }
+                    }
                 }
                 val previewModifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp)
                 when (area) {
@@ -397,6 +436,23 @@ class SettingsActivity : ComponentActivity() {
         NavigationRow("Apps verstecken", "Nur im geschützten Ordner ganz unten im Drawer sichtbar") {
             DeviceAuth.authenticate(this@SettingsActivity, "Versteckte Apps") { screen = Screen.SecretApps }
         }
+        var confirmReset by remember { mutableStateOf(false) }
+        NavigationRow("Apps zurücksetzen", "Anpinnen, Ausblenden und Verstecken aufheben, Sortierung A–Z") {
+            confirmReset = true
+        }
+        if (confirmReset) {
+            ConfirmDialog(
+                title = "Apps im Drawer zurücksetzen?",
+                text = "Angepinnte, ausgeblendete und versteckte Apps werden wieder normal in der Liste angezeigt, " +
+                    "sortiert von A bis Z. Das Aussehen bleibt, wie es ist.",
+                onDismiss = { confirmReset = false },
+            ) {
+                val reset = { model.store.update { it.resetDrawer() } }
+                // Resetting shows the secret apps again, so that needs the device lock.
+                if (layout.secretApps.isEmpty()) reset()
+                else DeviceAuth.authenticate(this@SettingsActivity, "Apps zurücksetzen") { reset() }
+            }
+        }
     }
 
     @Composable
@@ -426,6 +482,22 @@ private val OnWallpaperTitle = TextStyle(
     fontSize = 22.sp,
     shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1f), 6f),
 )
+
+@Composable
+private fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                onConfirm()
+            }) { Text("Zurücksetzen") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    )
+}
 
 @Composable
 private fun SectionHeader(text: String) {

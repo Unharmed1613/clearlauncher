@@ -66,3 +66,11 @@ val RemoveSymbol: ImageVector by lazy {
             "M19,19H5V5h14V19zM7,11h10v2H7V11z",
     )
 }
+
+/** "replay": round arrow turning backwards, for resetting settings (like Smart Launcher). */
+val ResetSymbol: ImageVector by lazy {
+    symbol(
+        "Reset",
+        "M12,5V1L7,6l5,5V7c3.31,0 6,2.69 6,6s-2.69,6 -6,6s-6,-2.69 -6,-6H4c0,4.42 3.58,8 8,8s8,-3.58 8,-8S16.42,5 12,5z",
+    )
+}

@@ -306,3 +306,11 @@ fun Layout.makeSecret(app: AppKey): Layout {
 fun Layout.revealSecret(app: AppKey): Layout = copy(secretApps = secretApps - app)
 
 fun Layout.widgetIds(): Set<Int> = items.filterIsInstance<WidgetItem>().map { it.appWidgetId }.toSet()
+
+/** Drawer back to its defaults: no pinned, hidden or secret apps, sorted A-Z. Homescreen and look stay. */
+fun Layout.resetDrawer(): Layout = copy(
+    drawerPinned = emptyList(),
+    drawerHidden = emptyList(),
+    secretApps = emptyList(),
+    drawerSort = DrawerSort.Alphabetical,
+)

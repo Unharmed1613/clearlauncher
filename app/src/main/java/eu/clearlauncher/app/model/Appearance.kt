@@ -206,3 +206,30 @@ fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
         items = reflowed.items.filter(::keep),
     ).trimPages()
 }
+
+private val DEFAULT_APPEARANCE = Appearance()
+
+/** Homescreen look back to the defaults: grid, icon size, shape, labels and page indicator. Items reflow from [base]. */
+fun Layout.resetHomeLook(base: Layout): Layout = copy(
+    appearance = appearance.copy(
+        iconShape = DEFAULT_APPEARANCE.iconShape,
+        home = DEFAULT_APPEARANCE.home,
+        pageIndicator = DEFAULT_APPEARANCE.pageIndicator,
+    ),
+).withGridFrom(base, GRID_COLUMNS, GRID_ROWS)
+
+/** Dock look back to the defaults; its places follow the grid again (reflowed from [base]). */
+fun Layout.resetDockLook(base: Layout): Layout = copy(
+    appearance = appearance.copy(dock = DEFAULT_APPEARANCE.dock, dockLabels = DEFAULT_APPEARANCE.dockLabels),
+).withGridFrom(base, columns, rows)
+
+fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DEFAULT_APPEARANCE.folder))
+
+/** Drawer look back to the defaults; pinned, hidden and secret apps stay. */
+fun Layout.resetDrawerLook(): Layout = copy(
+    appearance = appearance.copy(
+        drawerSameAsHome = DEFAULT_APPEARANCE.drawerSameAsHome,
+        drawer = DEFAULT_APPEARANCE.drawer,
+        drawerKeyboard = DEFAULT_APPEARANCE.drawerKeyboard,
+    ),
+)
