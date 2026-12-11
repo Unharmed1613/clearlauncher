@@ -129,4 +129,19 @@ class MetNorwayTest {
         assertEquals("Teils bewölkt", conditionLabel(Sky.PartlyCloudy))
         assertEquals("Schneeregen", conditionLabel(Sky.Sleet))
     }
+
+    /** A real answer for Berlin (MET Norway, CC BY 4.0), fetched on 2026-12-11 at 21:00 local time. */
+    @Test
+    fun parsesARealAnswer() {
+        val body = javaClass.getResource("/met-complete-berlin.json")!!.readText()
+        val now = Instant.parse("2026-12-11T20:10:00Z").toEpochMilli()
+        val forecast = MetNorway.parse(body, berlin, now)
+        assertEquals(Instant.parse("2026-12-11T20:00:00Z").toEpochMilli(), forecast.now.time)
+        assertEquals(Sky.Rain, forecast.now.sky)
+        assertEquals(MetNorway.MAX_HOURS, forecast.hours.size)
+        assertEquals(MetNorway.MAX_DAYS, forecast.days.size)
+        assertEquals("2026-12-11", forecast.days.first().date)
+        assertTrue(forecast.days.all { it.maxC >= it.minC })
+        assertEquals(Sky.Sleet to false, MetNorway.skyOf("lightsleet"))
+    }
 }
