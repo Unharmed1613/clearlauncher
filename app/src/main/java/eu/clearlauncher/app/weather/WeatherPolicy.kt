@@ -1,0 +1,32 @@
+package eu.clearlauncher.app.weather
+
+import kotlinx.serialization.Serializable
+
+/** A place to fetch weather for. Forecasts are cached per [key], rounded like MET asks. */
+@Serializable
+data class Coord(val lat: Double, val lon: Double) {
+    fun key(): String = MetNorway.coordinate(lat) + "," + MetNorway.coordinate(lon)
+}
+
+/** A cached forecast. [expiresAt] comes from MET's Expires header; [lastModified] is sent back as If-Modified-Since. */
+@Serializable
+data class WeatherEntry(
+    val forecast: Forecast,
+    val fetchedAt: Long,
+    val expiresAt: Long,
+    val lastModified: String?,
+    val placeName: String?,
+)
+
+object WeatherPolicy {
+    const val MIN_AGE_MS = 30 * 60_000L
+    const val STALE_MS = 2 * 60 * 60_000L
+
+    /** At most every 30 minutes, and never before MET's Expires time. */
+    fun shouldFetch(entry: WeatherEntry?, now: Long): Boolean =
+        entry == null || (now - entry.fetchedAt >= MIN_AGE_MS && now >= entry.expiresAt)
+
+    /** When the shown data is older than two hours: its time, for "Stand 14:05". */
+    fun staleSince(entry: WeatherEntry, now: Long): Long? =
+        entry.fetchedAt.takeIf { now - it > STALE_MS }
+}
