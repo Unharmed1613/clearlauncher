@@ -50,6 +50,32 @@ data class AppItem(
     val app: AppKey,
 ) : HomeItem
 
+/** Widgets clearlauncher draws itself. */
+enum class BuiltinKind { Weather }
+
+/** Where a weather widget takes its forecast from. */
+@Serializable
+sealed interface WeatherPlace {
+    /** The phone's approximate location. */
+    @Serializable
+    @SerialName("device")
+    data object Device : WeatherPlace
+
+    /** A place picked in the widget's settings. */
+    @Serializable
+    @SerialName("fixed")
+    data class Fixed(val name: String, val lat: Double, val lon: Double) : WeatherPlace
+}
+
+@Serializable
+@SerialName("builtin")
+data class BuiltinWidgetItem(
+    override val id: Long,
+    override val rect: CellRect,
+    val kind: BuiltinKind = BuiltinKind.Weather,
+    val place: WeatherPlace = WeatherPlace.Device,
+) : HomeItem
+
 @Serializable
 @SerialName("folder")
 data class FolderItem(

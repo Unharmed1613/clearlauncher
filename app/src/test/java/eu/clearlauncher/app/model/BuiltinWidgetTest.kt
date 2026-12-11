@@ -1,0 +1,71 @@
+package eu.clearlauncher.app.model
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+
+class BuiltinWidgetTest {
+    /** Same settings as LayoutStore. */
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val a = AppKey("com.a", "com.a.Main", 0)
+
+    private fun roundTrip(layout: Layout): Layout =
+        json.decodeFromString(Layout.serializer(), json.encodeToString(Layout.serializer(), layout))
+
+    @Test
+    fun layoutFromBeforeBuiltinWidgetsStillLoads() {
+        val old = """
+            {"columns":4,"rows":8,"pageCount":1,"items":[
+              {"type":"app","id":1,"rect":{"page":0,"x":0,"y":0},"app":{"packageName":"com.a","className":"com.a.Main","userSerial":0}},
+              {"type":"folder","id":2,"rect":{"page":0,"x":1,"y":0},"name":"","apps":[]},
+              {"type":"widget","id":3,"rect":{"page":0,"x":0,"y":1,"w":4,"h":2},"appWidgetId":7,"provider":"p/q","userSerial":0}
+            ],"nextId":4}
+        """.trimIndent()
+        val layout = json.decodeFromString(Layout.serializer(), old)
+        assertEquals(listOf(AppItem::class, FolderItem::class, WidgetItem::class), layout.items.map { it::class })
+    }
+
+    @Test
+    fun addBuiltinWidgetGoesToNextPageWithRoom() {
+        val full = Layout(columns = 4, rows = 2, items = listOf(WidgetItem(1, CellRect(0, 0, 0, 4, 2), 5, "p/q", 0)), nextId = 2)
+        val (layout, id) = full.addBuiltinWidget(BuiltinKind.Weather, 4, 2, 0)
+        val item = layout.item(id) as BuiltinWidgetItem
+        assertEquals(CellRect(1, 0, 0, 4, 2), item.rect)
+        assertEquals(2, layout.pageCount)
+        assertEquals(WeatherPlace.Device, item.place)
+    }
+
+    @Test
+    fun weatherPlaceSurvivesSaving() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Weather, 4, 2, 0)
+        val fixed = WeatherPlace.Fixed("Berlin", 52.52, 13.405)
+        val saved = roundTrip(layout.setWeatherPlace(id, fixed))
+        assertEquals(fixed, (saved.item(id) as BuiltinWidgetItem).place)
+    }
+
+    @Test
+    fun builtinWidgetMovesAndResizesLikeAWidget() {
+        val (layout, id) = Layout(dock = List(4) { null }).addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
+        val moved = layout.drop(DragSource.Home(id), DropTarget.HomeCell(0, 1, 3))
+        assertNotNull(moved)
+        assertEquals(CellRect(0, 1, 3, 2, 1), moved!!.item(id)!!.rect)
+        val resized = moved.resize(id, CellRect(0, 0, 3, 4, 3))
+        assertEquals(CellRect(0, 0, 3, 4, 3), resized!!.item(id)!!.rect)
+    }
+
+    @Test
+    fun setWeatherPlaceChangesOnlyThatItem() {
+        val (one, first) = Layout().addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
+        val (two, second) = one.addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
+        val changed = two.setWeatherPlace(second, WeatherPlace.Fixed("Hamburg", 53.55, 9.99))
+        assertEquals(WeatherPlace.Device, (changed.item(first) as BuiltinWidgetItem).place)
+        assertEquals("Hamburg", ((changed.item(second) as BuiltinWidgetItem).place as WeatherPlace.Fixed).name)
+    }
+
+    @Test
+    fun appCannotDropOntoBuiltinWidget() {
+        val (layout, _) = Layout(dock = List(4) { null }).addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
+        assertEquals(null, layout.drop(DragSource.Drawer(a), DropTarget.HomeCell(0, 1, 0)))
+    }
+}

@@ -73,6 +73,7 @@ import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.IconStyle
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.drawerStyle
 import eu.clearlauncher.app.model.homeApps
 import eu.clearlauncher.app.model.itemsOnPage
@@ -194,6 +195,7 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
                                 FolderIcon(item, iconSize)
                             }
                             is WidgetItem -> WidgetPreview(item)
+                            is BuiltinWidgetItem -> Unit
                         }
                     }
                 }
