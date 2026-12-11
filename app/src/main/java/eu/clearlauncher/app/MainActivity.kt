@@ -18,13 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import eu.clearlauncher.app.model.addWidget
@@ -33,6 +33,7 @@ import eu.clearlauncher.app.ui.LauncherScreen
 import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
@@ -66,18 +67,24 @@ class MainActivity : ComponentActivity(), LauncherActions {
         setContent {
             val dark = isSystemInDarkTheme()
             val context = LocalContext.current
-            val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            // Remembered: a new scheme object would recompose everything that reads a colour.
+            val scheme = remember(dark, context) {
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
             val scope = rememberCoroutineScope()
             val ui = remember { LauncherUiState(scope).also { launcherUi = it } }
 
-            // derivedStateOf: recompose only when the threshold is crossed, not every frame.
-            val drawerShown by remember { derivedStateOf { ui.drawer.progress > 0.5f } }
-            val lightBars = if (drawerShown) !dark else wallpaperDarkText
-            SideEffect {
-                WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = lightBars
-                    isAppearanceLightNavigationBars = lightBars
-                }
+            // System bar icons follow the drawer. Collected in an effect, not read in composition:
+            // crossing the threshold mid-animation must not recompose the whole launcher.
+            LaunchedEffect(ui, dark) {
+                snapshotFlow { if (ui.drawer.progress > 0.5f) !dark else wallpaperDarkText }
+                    .distinctUntilChanged()
+                    .collect { lightBars ->
+                        WindowCompat.getInsetsController(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = lightBars
+                            isAppearanceLightNavigationBars = lightBars
+                        }
+                    }
             }
 
             MaterialTheme(colorScheme = scheme) {
