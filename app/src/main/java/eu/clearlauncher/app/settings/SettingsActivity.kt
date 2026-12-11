@@ -104,6 +104,10 @@ import eu.clearlauncher.app.ui.AppIconImage
 import eu.clearlauncher.app.ui.DrawerPreview
 import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
+import eu.clearlauncher.app.ui.LocalPreviewWallpaper
+import eu.clearlauncher.app.ui.hasWallpaperAccess
+import eu.clearlauncher.app.ui.rememberWallpaper
+import eu.clearlauncher.app.ui.requestWallpaperAccess
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
@@ -126,6 +130,8 @@ class SettingsActivity : ComponentActivity() {
     private val model get() = (application as ClearLauncherApp).model
     private var screen by mutableStateOf(Screen.Main)
     private var area by mutableStateOf(Area.Home)
+    /** Changes on every return to the settings, so the wallpaper and its access are checked again. */
+    private var resumed by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -153,6 +159,11 @@ class SettingsActivity : ComponentActivity() {
             Screen.Look -> Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed++
     }
 
     override fun onStop() {
@@ -259,8 +270,17 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
         }
+        val wallpaper = rememberWallpaper(resumed)
+        val wallpaperAccess = remember(resumed) { hasWallpaperAccess() }
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth().weight(0.47f).statusBarsPadding()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(0.5f)
+                    // With the wallpaper inside the frame, the real one around it is dimmed.
+                    .background(if (wallpaper != null) Color.Black.copy(alpha = 0.6f) else Color.Transparent)
+                    .statusBarsPadding(),
+            ) {
                 Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = ::back) {
                         Box(
@@ -278,16 +298,34 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
                 val previewModifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp)
-                when (area) {
-                    Area.Home, Area.Dock -> HomePreview(layout, previewModifier)
-                    Area.Folder -> FolderSettingsPreview(layout, previewModifier)
-                    Area.Drawer -> DrawerPreview(layout, previewModifier)
+                CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
+                    when (area) {
+                        Area.Home -> HomePreview(layout, previewModifier)
+                        // The dock's settings zoom in on the lower half of the screen.
+                        Area.Dock -> HomePreview(layout, previewModifier, focus = 0.5f..1f)
+                        Area.Folder -> FolderSettingsPreview(layout, previewModifier)
+                        Area.Drawer -> DrawerPreview(layout, previewModifier)
+                    }
+                }
+                if (!wallpaperAccess) {
+                    Text(
+                        "Hintergrundbild in der Vorschau zeigen",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(bottom = 12.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color.Black.copy(alpha = 0.35f))
+                            .clickable { requestWallpaperAccess() }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
                 }
             }
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .weight(0.53f)
+                    .weight(0.5f)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(colors.surface),
             ) {

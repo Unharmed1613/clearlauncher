@@ -80,41 +80,61 @@ import kotlin.math.min
  * reacts to touches.
  */
 
-/** Lays [content] out at the size of the screen and scales it into the available space, framed like a phone screen. */
+/**
+ * Lays [content] out at the size of the screen and scales it into the available space, framed
+ * like a phone screen. [focus] is the part of the screen's height that is shown (0 = top,
+ * 1 = bottom), so a setting can zoom in on its area. Inside the frame lies the wallpaper, if
+ * clearlauncher may read it ([LocalPreviewWallpaper]); otherwise the frame is transparent.
+ */
 @Composable
-private fun ScaledScreen(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+private fun ScaledScreen(
+    modifier: Modifier = Modifier,
+    focus: ClosedFloatingPointRange<Float> = 0f..1f,
+    content: @Composable BoxScope.() -> Unit,
+) {
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val screenW = with(density) { window.width.toDp() }
     val screenH = with(density) { window.height.toDp() }
+    val wallpaper = LocalPreviewWallpaper.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         if (screenW.value <= 0f || screenH.value <= 0f) return@BoxWithConstraints
-        val scale = min(maxWidth / screenW, maxHeight / screenH)
+        val shownH = screenH * (focus.endInclusive - focus.start)
+        val scale = min(maxWidth / screenW, maxHeight / shownH)
         val frame = RoundedCornerShape(18.dp)
         Box(
             Modifier
-                .size(screenW * scale, screenH * scale)
+                .size(screenW * scale, shownH * scale)
                 .clip(frame)
                 .border(1.dp, Color.White.copy(alpha = 0.6f), frame),
         ) {
             Box(
                 Modifier
                     .requiredSize(screenW, screenH)
-                    .graphicsLayer { scaleX = scale; scaleY = scale },
-                content = content,
-            )
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        // Scaled about the centre: move the focused part into the frame.
+                        translationY = (screenH * (0.5f - (focus.start + focus.endInclusive) / 2f) * scale).toPx()
+                    },
+            ) {
+                if (wallpaper != null) {
+                    Image(wallpaper, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+                content()
+            }
         }
     }
 }
 
 /** The first homescreen page with page indicator and dock, as [layout] would show them. */
 @Composable
-fun HomePreview(layout: Layout, modifier: Modifier = Modifier) {
+fun HomePreview(layout: Layout, modifier: Modifier = Modifier, focus: ClosedFloatingPointRange<Float> = 0f..1f) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     fun label(key: eu.clearlauncher.app.model.AppKey) = apps.firstOrNull { it.key == key }?.label ?: ""
 
-    ScaledScreen(modifier) {
+    ScaledScreen(modifier, focus) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides layout.appearance.folder,
@@ -187,7 +207,7 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
     }
     val style = layout.appearance.folder
     val colors = MaterialTheme.colorScheme
-    ScaledScreen(modifier) {
+    ScaledScreen(modifier, focus = 0f..0.55f) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides style,
