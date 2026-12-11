@@ -67,6 +67,12 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.drop
 import eu.clearlauncher.app.model.removeItem
+import eu.clearlauncher.app.model.item
+import eu.clearlauncher.app.model.BuiltinKind
+import eu.clearlauncher.app.model.BuiltinWidgetItem
+import eu.clearlauncher.app.model.setBuiltinOnGlass
+import eu.clearlauncher.app.model.setClockShowsAlarm
+import androidx.compose.material3.Switch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -276,11 +282,24 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                     }
                     is MenuKind.Builtin -> {
-                        MenuHeader("Wetter") {}
-                        MenuRow(Icons.Outlined.Settings, "Einstellungen") {
-                            dismiss()
-                            ui.resizingWidgetId = null
-                            ui.weatherSettingsFor = kind.itemId
+                        val layout by model.store.layout.collectAsState()
+                        val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
+                        val clock = builtin?.kind == BuiltinKind.Clock
+                        MenuHeader(if (clock) "Uhr" else "Wetter") {}
+                        if (clock) {
+                            // Stays open, so the change shows behind the menu.
+                            ToggleRow("Auf Glas", checked = builtin?.onGlass == true) { on ->
+                                model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
+                            }
+                            ToggleRow("Wecker anzeigen", checked = builtin?.showAlarm != false) { on ->
+                                model.store.update { it.setClockShowsAlarm(kind.itemId, on) }
+                            }
+                        } else {
+                            MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                                dismiss()
+                                ui.resizingWidgetId = null
+                                ui.weatherSettingsFor = kind.itemId
+                            }
                         }
                         DangerSection(divider = true) {
                             MenuRow(RemoveSymbol, "Entfernen", danger = true) {
@@ -289,12 +308,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 model.store.update { it.removeItem(kind.itemId) }
                             }
                         }
-                        Text(
-                            "Daten: MET Norway",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 8.dp),
-                        )
+                        if (!clock) {
+                            Text(
+                                "Daten: MET Norway",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 8.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -367,6 +388,22 @@ private fun MenuRow(icon: ImageVector, label: String, danger: Boolean = false, o
         Icon(icon, null, tint = iconTint, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(16.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge, color = textColor)
+    }
+}
+
+/** A menu row with a switch on the right; the whole row toggles it. */
+@Composable
+private fun ToggleRow(label: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onToggle(!checked) }
+            .padding(start = 18.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onToggle)
     }
 }
 

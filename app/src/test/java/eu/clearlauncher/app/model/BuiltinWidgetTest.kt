@@ -64,6 +64,58 @@ class BuiltinWidgetTest {
     }
 
     @Test
+    fun clockOnGlassSurvivesSaving() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        val saved = roundTrip(layout.setBuiltinOnGlass(id, true))
+        val item = saved.item(id) as BuiltinWidgetItem
+        assertEquals(BuiltinKind.Clock, item.kind)
+        assertEquals(true, item.onGlass)
+    }
+
+    @Test
+    fun builtinFromBeforeTheClockLoadsOffGlass() {
+        val old = """
+            {"columns":4,"rows":8,"pageCount":1,"items":[
+              {"type":"builtin","id":1,"rect":{"page":0,"x":0,"y":0,"w":4,"h":2},"kind":"Weather","place":{"type":"device"}}
+            ],"nextId":2}
+        """.trimIndent()
+        val item = json.decodeFromString(Layout.serializer(), old).item(1) as BuiltinWidgetItem
+        assertEquals(BuiltinKind.Weather, item.kind)
+        assertEquals(false, item.onGlass)
+    }
+
+    @Test
+    fun clockShowsTheAlarmUntilSwitchedOff() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        assertEquals(true, (layout.item(id) as BuiltinWidgetItem).showAlarm)
+        val saved = roundTrip(layout.setClockShowsAlarm(id, false))
+        assertEquals(false, (saved.item(id) as BuiltinWidgetItem).showAlarm)
+    }
+
+    @Test
+    fun setBuiltinOnGlassChangesOnlyThatItem() {
+        val (one, first) = Layout().addBuiltinWidget(BuiltinKind.Clock, 2, 1, 0)
+        val (two, second) = one.addBuiltinWidget(BuiltinKind.Clock, 2, 1, 0)
+        val changed = two.setBuiltinOnGlass(second, true)
+        assertEquals(false, (changed.item(first) as BuiltinWidgetItem).onGlass)
+        assertEquals(true, (changed.item(second) as BuiltinWidgetItem).onGlass)
+    }
+
+    @Test
+    fun weatherPlacesIgnoreClocks() {
+        val fixed = WeatherPlace.Fixed("Berlin", 52.52, 13.405)
+        val (one, weather) = Layout().addBuiltinWidget(BuiltinKind.Weather, 4, 2, 0)
+        val (two, _) = one.setWeatherPlace(weather, fixed).addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        assertEquals(setOf<WeatherPlace>(fixed), two.weatherPlaces())
+    }
+
+    @Test
+    fun builtinWidgetsStartAtFourByTwo() {
+        assertEquals(4 to 2, BuiltinKind.Weather.defaultSize())
+        assertEquals(4 to 2, BuiltinKind.Clock.defaultSize())
+    }
+
+    @Test
     fun appCannotDropOntoBuiltinWidget() {
         val (layout, _) = Layout(dock = List(4) { null }).addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
         assertEquals(null, layout.drop(DragSource.Drawer(a), DropTarget.HomeCell(0, 1, 0)))

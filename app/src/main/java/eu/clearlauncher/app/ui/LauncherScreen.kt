@@ -75,6 +75,7 @@ import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
+import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.folder
@@ -310,7 +311,10 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                         is AppItem -> HomeApp(item, drag, ui, iconSize, style.labels)
                         is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, style.labels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
-                        is BuiltinWidgetItem -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
+                        is BuiltinWidgetItem -> when (item.kind) {
+                            BuiltinKind.Weather -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
+                            BuiltinKind.Clock -> ClockWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
+                        }
                     }
                 }
             }

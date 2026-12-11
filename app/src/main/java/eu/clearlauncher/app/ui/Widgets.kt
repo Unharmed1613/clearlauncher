@@ -63,6 +63,7 @@ import androidx.core.view.drawToBitmap
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.BuiltinKind
+import eu.clearlauncher.app.model.defaultSize
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.weather.Sky
 import eu.clearlauncher.app.widget.LauncherWidgetHostView
@@ -298,11 +299,20 @@ fun WidgetPicker(
             item(key = "builtin-weather") {
                 PickerRow(
                     label = "Wetter",
-                    size = "${BUILTIN_WEATHER_SIZE.first} × ${BUILTIN_WEATHER_SIZE.second}",
+                    size = BuiltinKind.Weather.defaultSize().let { (w, h) -> "$w × $h" },
                     preview = {
                         WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
                     },
                 ) { onPickBuiltin(BuiltinKind.Weather) }
+            }
+            item(key = "builtin-clock") {
+                PickerRow(
+                    label = "Uhr",
+                    size = BuiltinKind.Clock.defaultSize().let { (w, h) -> "$w × $h" },
+                    preview = {
+                        Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                    },
+                ) { onPickBuiltin(BuiltinKind.Clock) }
             }
             groups.forEach { group ->
                 item(key = "h-" + group.appLabel + group.providers.first().profile) {
@@ -345,9 +355,6 @@ private fun WidgetRow(info: AppWidgetProviderInfo, size: String, onClick: () -> 
         preview?.let { Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.padding(6.dp).heightIn(max = 80.dp)) }
     }, onClick = onClick)
 }
-
-/** Default size of a new weather widget: hours side by side. */
-val BUILTIN_WEATHER_SIZE = 4 to 2
 
 @Composable
 private fun PickerRow(label: String, size: String, preview: @Composable () -> Unit, onClick: () -> Unit) {
