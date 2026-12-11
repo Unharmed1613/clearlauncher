@@ -91,6 +91,50 @@ data class FolderStyle(
     val columns: Int = 4,
 )
 
+/** How panels lie over the wallpaper. */
+@Serializable
+enum class GlassKind(val label: String) {
+    Off("Aus"),
+    /** The wallpaper blurred and tinted. */
+    Frosted("Milchglas"),
+    /** Blurred, bent like a lens at the edge, with a bright rim. Android 13 and later. */
+    Liquid("Liquid Glass");
+
+    /** Liquid glass needs shaders (Android 13); before that it is frosted glass. */
+    fun forSdk(sdk: Int): GlassKind = if (this == Liquid && sdk < 33) Frosted else this
+}
+
+/** Glass for dock, folders, menus and sheets (and the drawer, unless it has its own background). */
+@Serializable
+data class GlassStyle(
+    val kind: GlassKind = GlassKind.Off,
+    /** Strength of the blur in percent. */
+    val blurPercent: Int = 60,
+    val tint: PanelColor = PanelColor.Wallpaper,
+    /** Opacity of the tint in percent. */
+    val tintOpacity: Int = 30,
+)
+
+/** Background of the opened drawer. */
+@Serializable
+enum class DrawerBackground(val label: String) {
+    /** Whatever the glass setting says; with glass off, [Appearance.drawerColor]. */
+    Glass("Wie Glas-Einstellung"),
+    Color("Farbe"),
+    Frosted("Milchglas"),
+    Liquid("Liquid Glass"),
+}
+
+/** Colour of the drawer when it is not glass. */
+@Serializable
+enum class DrawerColor(val label: String) {
+    /** The theme's surface, light or dark with the system: the drawer as it always was. */
+    Auto("Automatisch"),
+    Wallpaper("Hintergrundbild"),
+    Light("Hell"),
+    Dark("Dunkel"),
+}
+
 /**
  * Icon look set once for all areas. It changes nothing by itself: [withGlobalIcons]
  * copies it into homescreen, dock and drawer, which can then be adjusted one by one.
@@ -119,7 +163,23 @@ data class Appearance(
     val drawerKeyboard: Boolean = false,
     val dock: DockStyle = DockStyle(),
     val folder: FolderStyle = FolderStyle(),
+    val glass: GlassStyle = GlassStyle(),
+    val drawerBackground: DrawerBackground = DrawerBackground.Glass,
+    val drawerColor: DrawerColor = DrawerColor.Auto,
+    /** Opacity of [drawerColor] in percent. */
+    val drawerOpacity: Int = 97,
 )
+
+/** The glass the drawer shows; [GlassKind.Off] means its colour. */
+fun Appearance.drawerGlass(): GlassKind = when (drawerBackground) {
+    DrawerBackground.Glass -> glass.kind
+    DrawerBackground.Color -> GlassKind.Off
+    DrawerBackground.Frosted -> GlassKind.Frosted
+    DrawerBackground.Liquid -> GlassKind.Liquid
+}
+
+/** Whether any panel is glass, so the wallpaper has to be read. */
+fun Appearance.usesGlass(): Boolean = glass.kind != GlassKind.Off || drawerGlass() != GlassKind.Off
 
 /** Places the dock has with [columns] grid columns. */
 fun Appearance.dockPlaces(columns: Int): Int =
@@ -269,5 +329,11 @@ fun Layout.resetDrawerLook(): Layout = copy(
         drawerSameAsHome = DEFAULT_APPEARANCE.drawerSameAsHome,
         drawer = DEFAULT_APPEARANCE.drawer,
         drawerKeyboard = DEFAULT_APPEARANCE.drawerKeyboard,
+        drawerBackground = DEFAULT_APPEARANCE.drawerBackground,
+        drawerColor = DEFAULT_APPEARANCE.drawerColor,
+        drawerOpacity = DEFAULT_APPEARANCE.drawerOpacity,
     ),
 )
+
+/** Glass back to off with the default blur and tint; the drawer's own background stays. */
+fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DEFAULT_APPEARANCE.glass))
