@@ -290,6 +290,7 @@ fun LauncherScreen(
             (layout.item(id) as? BuiltinWidgetItem)?.let { WeatherSettingsSheet(it, actions) { ui.weatherSettingsFor = null } }
                 ?: SideEffect { ui.weatherSettingsFor = null }
         }
+        ui.editAppFor?.let { app -> AppEditSheet(app) { ui.editAppFor = null } }
     }
     }
 }

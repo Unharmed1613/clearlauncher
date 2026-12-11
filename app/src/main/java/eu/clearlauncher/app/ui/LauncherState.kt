@@ -153,6 +153,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var widgetPickerOpen by mutableStateOf(false)
     /** Id of the weather widget whose settings sheet is open. */
     var weatherSettingsFor by mutableStateOf<Long?>(null)
+    /** App whose "Bearbeiten" sheet is open. */
+    var editAppFor by mutableStateOf<eu.clearlauncher.app.model.AppKey?>(null)
     /** A homescreen page to scroll to (after adding or removing a page). */
     var pageRequest by mutableStateOf<Int?>(null)
     /** A page with items on it that waits for the user to confirm its removal. */

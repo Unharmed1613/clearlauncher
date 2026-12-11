@@ -136,6 +136,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
+                            HeaderButton(Icons.Outlined.Edit, "Bearbeiten") {
+                                dismiss()
+                                ui.editAppFor = kind.key
+                            }
                             HeaderButton(Icons.Outlined.Info, "App-Info") {
                                 dismiss()
                                 model.apps.openAppInfo(kind.key, bounds)
@@ -201,6 +205,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
+                            HeaderButton(Icons.Outlined.Edit, "Bearbeiten") {
+                                dismiss()
+                                ui.editAppFor = kind.key
+                            }
                             HeaderButton(Icons.Outlined.Info, "App-Info") {
                                 dismiss()
                                 model.apps.openAppInfo(kind.key, bounds)
