@@ -77,7 +77,7 @@ fun resultFor(code: Int, remaining: String?, body: String?): UnsplashResult = wh
     else -> UnsplashResult.Failed(code)
 }
 
-class UnsplashClient(private val key: String, private val http: OkHttpClient) {
+class UnsplashClient(private val key: String, val http: OkHttpClient) {
     val hasKey: Boolean get() = key.isNotBlank()
 
     suspend fun page(page: Int): UnsplashResult {
