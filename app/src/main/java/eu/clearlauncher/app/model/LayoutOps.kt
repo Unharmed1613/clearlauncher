@@ -246,6 +246,20 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long
     )
 }
 
+/** The size a newly placed built-in widget starts with, in cells. */
+fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
+    BuiltinKind.Weather -> 4 to 2
+    BuiltinKind.Clock -> 4 to 2
+}
+
+/** The places the weather widgets need forecasts for; clocks need none. */
+fun Layout.weatherPlaces(): Set<WeatherPlace> =
+    items.filterIsInstance<BuiltinWidgetItem>().filter { it.kind == BuiltinKind.Weather }.map { it.place }.toSet()
+
+fun Layout.setBuiltinOnGlass(itemId: Long, onGlass: Boolean): Layout = copy(
+    items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(onGlass = onGlass) else it },
+)
+
 fun Layout.setWeatherPlace(itemId: Long, place: WeatherPlace): Layout = copy(
     items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(place = place) else it },
 )

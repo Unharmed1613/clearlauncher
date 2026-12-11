@@ -51,7 +51,7 @@ data class AppItem(
 ) : HomeItem
 
 /** Widgets clearlauncher draws itself. */
-enum class BuiltinKind { Weather }
+enum class BuiltinKind { Weather, Clock }
 
 /** Where a weather widget takes its forecast from. */
 @Serializable
@@ -74,6 +74,8 @@ data class BuiltinWidgetItem(
     override val rect: CellRect,
     val kind: BuiltinKind = BuiltinKind.Weather,
     val place: WeatherPlace = WeatherPlace.Device,
+    /** Clock only: drawn on a glass card instead of straight on the wallpaper. */
+    val onGlass: Boolean = false,
 ) : HomeItem
 
 @Serializable
