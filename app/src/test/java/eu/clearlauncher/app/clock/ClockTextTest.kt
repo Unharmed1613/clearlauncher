@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.clock
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -34,16 +35,45 @@ class ClockTextTest {
     @Test
     fun alarmShowsShortWeekdayAndTime() {
         assertEquals("Sa 07:00", alarmText(at(12, 7, 0), berlin, is24h = true))
-        assertEquals("Sa 7:00", alarmText(at(12, 7, 0), berlin, is24h = false))
+    }
+
+    @Test
+    fun alarmIn12HoursSaysMorningOrEvening() {
+        assertEquals("Sa 7:00 AM", alarmText(at(12, 7, 0), berlin, is24h = false))
+        assertEquals("Sa 7:00 PM", alarmText(at(12, 19, 0), berlin, is24h = false))
+    }
+
+/**
+     * What the face needs: the time line is 1.4 × its size (measured), the date 1.3 ×; the alarm
+     * pill its line plus 6 dp padding and 8 dp gap above.
+     */
+    private fun neededHeight(s: ClockSizes) =
+        s.timeSp * 1.4f + (if (s.showDate) s.dateSp * 1.3f else 0f) +
+            (if (s.showAlarm) s.alarmSp * 1.3f + 14f else 0f) + 16f
+
+    @Test
+    fun theAlarmIsSmallerThanTheDate() {
+        val sizes = clockSizes(349f, 170f, hasAlarm = true)
+        assertTrue(sizes.alarmSp < sizes.dateSp)
+        assertTrue(sizes.alarmSp >= 10f)
     }
 
     @Test
     fun timeFillsAWideShortCardByHeight() {
         // 4 × 2 card on the phone: about 349 × 170 dp; height is the limit.
         val sizes = clockSizes(349f, 170f, hasAlarm = true)
+        assertTrue(sizes.showDate && sizes.showAlarm)
         assertTrue(sizes.timeSp * 3.1f + 24f <= 349f)
-        assertTrue(sizes.timeSp * 1.4f + sizes.dateSp * 1.3f * 2 + 16f <= 170f) // measured: the time line is 1.4 × its size
+        assertTrue(neededHeight(sizes) <= 170f)
         assertTrue(sizes.timeSp >= 60f)
+    }
+
+    @Test
+    fun timeAndDateLeaveSomeAir() {
+        // Timo: time a bit smaller, date a good deal smaller than the first version (72 and 20 sp).
+        val sizes = clockSizes(349f, 170f, hasAlarm = true)
+        assertTrue(sizes.timeSp <= 68f)
+        assertTrue(sizes.dateSp <= 15f)
     }
 
     @Test
@@ -53,16 +83,47 @@ class ClockTextTest {
     }
 
     @Test
-    fun tinyCardsStayReadable() {
-        val sizes = clockSizes(60f, 40f, hasAlarm = true)
-        assertEquals(18f, sizes.timeSp, 0f)
-        assertEquals(11f, sizes.dateSp, 0f)
+    fun theLongestDateFitsTheWidth() {
+        // "Donnerstag, 30. September": 25 characters, about 12.5 × the date size.
+        val sizes = clockSizes(164f, 400f, hasAlarm = false)
+        assertTrue(sizes.showDate)
+        assertTrue(sizes.dateSp * 12.5f + 24f <= 164f)
+    }
+
+    @Test
+    fun aOneRowCardShowsOnlyTheTime() {
+        val sizes = clockSizes(330f, 52f, hasAlarm = true)
+        assertFalse(sizes.showDate)
+        assertFalse(sizes.showAlarm)
+        assertTrue(neededHeight(sizes) <= 52f)
+    }
+
+    @Test
+    fun theAlarmGoesBeforeTheDate() {
+        // Room for time and date, but not for the alarm as well.
+        val sizes = clockSizes(330f, 66f, hasAlarm = true)
+        assertTrue(sizes.showDate)
+        assertFalse(sizes.showAlarm)
+    }
+
+    @Test
+    fun noAlarmLineWithoutAnAlarm() {
+        assertFalse(clockSizes(349f, 400f, hasAlarm = false).showAlarm)
+    }
+
+    @Test
+    fun everySizeFitsItsCard() {
+        for (w in 80..420 step 10) for (h in 30..420 step 10) {
+            val sizes = clockSizes(w.toFloat(), h.toFloat(), hasAlarm = true)
+            assertTrue("height ${w}×${h}: $sizes", neededHeight(sizes) <= h)
+            if (sizes.showDate) assertTrue("date width ${w}×${h}: $sizes", sizes.dateSp * 12.5f + 24f <= w)
+        }
     }
 
     @Test
     fun dateGrowsWithTheTimeButNotWithoutLimit() {
         val sizes = clockSizes(2000f, 2000f, hasAlarm = false)
         assertEquals(140f, sizes.timeSp, 0f)
-        assertEquals(24f, sizes.dateSp, 0f)
+        assertEquals(20f, sizes.dateSp, 0f)
     }
 }

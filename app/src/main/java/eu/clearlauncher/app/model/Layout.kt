@@ -76,6 +76,8 @@ data class BuiltinWidgetItem(
     val place: WeatherPlace = WeatherPlace.Device,
     /** Clock only: drawn on a glass card instead of straight on the wallpaper. */
     val onGlass: Boolean = false,
+    /** Clock only: the next alarm below the date. */
+    val showAlarm: Boolean = true,
 ) : HomeItem
 
 @Serializable

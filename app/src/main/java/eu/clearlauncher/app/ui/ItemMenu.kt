@@ -71,6 +71,7 @@ import eu.clearlauncher.app.model.item
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.setBuiltinOnGlass
+import eu.clearlauncher.app.model.setClockShowsAlarm
 import androidx.compose.material3.Switch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -289,6 +290,9 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             // Stays open, so the change shows behind the menu.
                             ToggleRow("Auf Glas", checked = builtin?.onGlass == true) { on ->
                                 model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
+                            }
+                            ToggleRow("Wecker anzeigen", checked = builtin?.showAlarm != false) { on ->
+                                model.store.update { it.setClockShowsAlarm(kind.itemId, on) }
                             }
                         } else {
                             MenuRow(Icons.Outlined.Settings, "Einstellungen") {

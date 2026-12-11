@@ -85,6 +85,14 @@ class BuiltinWidgetTest {
     }
 
     @Test
+    fun clockShowsTheAlarmUntilSwitchedOff() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        assertEquals(true, (layout.item(id) as BuiltinWidgetItem).showAlarm)
+        val saved = roundTrip(layout.setClockShowsAlarm(id, false))
+        assertEquals(false, (saved.item(id) as BuiltinWidgetItem).showAlarm)
+    }
+
+    @Test
     fun setBuiltinOnGlassChangesOnlyThatItem() {
         val (one, first) = Layout().addBuiltinWidget(BuiltinKind.Clock, 2, 1, 0)
         val (two, second) = one.addBuiltinWidget(BuiltinKind.Clock, 2, 1, 0)

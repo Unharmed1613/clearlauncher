@@ -11,7 +11,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,7 +28,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.DragSource
 import kotlinx.coroutines.delay
@@ -105,14 +114,38 @@ fun BuiltinSurface(content: @Composable () -> Unit) {
     }
 }
 
-/** The current time, updated at every full minute while shown. */
+/**
+ * The current time, updated at every full minute while shown, at once when the launcher comes
+ * back (a timer stands still while the phone sleeps), and when the time, zone or date change.
+ */
 @Composable
 fun rememberMinuteClock(): Long {
-    val time by produceState(System.currentTimeMillis()) {
+    val context = LocalContext.current
+    var time by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
         while (true) {
             delay(60_000L - System.currentTimeMillis() % 60_000L)
-            value = System.currentTimeMillis()
+            time = System.currentTimeMillis()
         }
+    }
+    LifecycleResumeEffect(Unit) {
+        time = System.currentTimeMillis()
+        onPauseOrDispose {}
+    }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                time = System.currentTimeMillis()
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED) // also when 24/12 hours is switched
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(Intent.ACTION_DATE_CHANGED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
     }
     return time
 }

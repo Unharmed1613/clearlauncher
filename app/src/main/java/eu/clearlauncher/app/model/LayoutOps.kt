@@ -260,6 +260,10 @@ fun Layout.setBuiltinOnGlass(itemId: Long, onGlass: Boolean): Layout = copy(
     items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(onGlass = onGlass) else it },
 )
 
+fun Layout.setClockShowsAlarm(itemId: Long, show: Boolean): Layout = copy(
+    items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(showAlarm = show) else it },
+)
+
 fun Layout.setWeatherPlace(itemId: Long, place: WeatherPlace): Layout = copy(
     items = items.map { if (it.id == itemId && it is BuiltinWidgetItem) it.copy(place = place) else it },
 )

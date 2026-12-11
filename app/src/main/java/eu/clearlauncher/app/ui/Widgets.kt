@@ -356,8 +356,6 @@ private fun WidgetRow(info: AppWidgetProviderInfo, size: String, onClick: () -> 
     }, onClick = onClick)
 }
 
-/** Default size of a new weather widget: hours side by side. */
-
 @Composable
 private fun PickerRow(label: String, size: String, preview: @Composable () -> Unit, onClick: () -> Unit) {
     Row(

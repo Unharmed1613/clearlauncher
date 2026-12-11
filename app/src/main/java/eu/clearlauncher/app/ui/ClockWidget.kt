@@ -27,6 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -68,20 +74,23 @@ fun Context.openAlarms() {
 fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
     val context = LocalContext.current
     val now = rememberMinuteClock()
-    val alarm = rememberNextAlarm()
+    val alarm = rememberNextAlarm().takeIf { item.showAlarm }
     val is24h = DateFormat.is24HourFormat(context)
     val zone = ZoneId.systemDefault()
-    val sizes = clockSizes(width.value, height.value, alarm != null)
+    val sizes = clockSizes(width.value, height.value, hasAlarm = alarm != null)
     val density = LocalDensity.current
     // Sized to the widget, so the system font scale must not grow it past the edge.
     fun fixed(sp: Float): TextUnit = with(density) { sp.dp.toSp() }
-    val shadow = if (item.onGlass) null else Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 2f), 16f)
+    val shadow = if (item.onGlass) null else with(density) {
+        Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1.dp.toPx()), 6.dp.toPx())
+    }
 
     val content: @Composable () -> Unit = {
         val color = LocalContentColor.current
         val small = TextStyle(fontSize = fixed(sizes.dateSp), lineHeight = fixed(sizes.dateSp * 1.3f), shadow = shadow)
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            // Clipped, so nothing can spill over the icons around it.
+            Modifier.fillMaxSize().clipToBounds().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -97,18 +106,36 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
                 maxLines = 1,
                 softWrap = false,
             )
-            Text(
-                dateText(Instant.ofEpochMilli(now).atZone(zone).toLocalDate()),
-                style = small.copy(fontWeight = FontWeight.Medium),
-                color = color,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (alarm != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AlarmSymbol(with(density) { (sizes.dateSp * 0.95f).dp }, color.copy(alpha = 0.85f))
+            if (sizes.showDate) {
+                Text(
+                    dateText(Instant.ofEpochMilli(now).atZone(zone).toLocalDate()),
+                    style = small.copy(fontWeight = FontWeight.Medium),
+                    color = color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (alarm != null && sizes.showAlarm) {
+                // A small pill of its own, so it does not read as a second date line.
+                Spacer(Modifier.height(8.dp))
+                val pill = if (item.onGlass) color.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.28f)
+                Row(
+                    Modifier.clip(CircleShape).background(pill).padding(horizontal = 10.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AlarmSymbol(sizes.alarmSp.dp, color)
                     Spacer(Modifier.width(5.dp))
-                    Text(alarmText(alarm, zone, is24h), style = small, color = color.copy(alpha = 0.85f), maxLines = 1)
+                    Text(
+                        alarmText(alarm, zone, is24h),
+                        style = TextStyle(
+                            fontSize = fixed(sizes.alarmSp),
+                            lineHeight = fixed(sizes.alarmSp * 1.3f),
+                            fontWeight = FontWeight.Medium,
+                            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+                        ),
+                        color = color,
+                        maxLines = 1,
+                    )
                 }
             }
         }
