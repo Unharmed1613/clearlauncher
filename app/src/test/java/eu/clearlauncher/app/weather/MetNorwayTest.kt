@@ -1,0 +1,132 @@
+package eu.clearlauncher.app.weather
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import java.time.ZoneId
+
+class MetNorwayTest {
+    private val berlin = ZoneId.of("Europe/Berlin")
+    private val start = Instant.parse("2026-12-11T13:00:00Z")
+
+    private fun entry(time: Instant, temp: Double, one: String?, oneProb: Double?, six: String?, max: Double?, min: Double?, sixProb: Double?): String {
+        val parts = mutableListOf("\"instant\":{\"details\":{\"air_temperature\":$temp}}")
+        if (one != null) {
+            val prob = oneProb?.let { ",\"probability_of_precipitation\":$it" } ?: ""
+            parts += "\"next_1_hours\":{\"summary\":{\"symbol_code\":\"$one\"},\"details\":{\"precipitation_amount\":0.0$prob}}"
+        }
+        if (six != null) {
+            val details = listOfNotNull(
+                "\"precipitation_amount\":0.0",
+                max?.let { "\"air_temperature_max\":$it" },
+                min?.let { "\"air_temperature_min\":$it" },
+                sixProb?.let { "\"probability_of_precipitation\":$it" },
+            ).joinToString(",")
+            parts += "\"next_6_hours\":{\"summary\":{\"symbol_code\":\"$six\"},\"details\":{$details}}"
+        }
+        return "{\"time\":\"$time\",\"data\":{${parts.joinToString(",")}}}"
+    }
+
+    private fun doc(entries: List<String>) =
+        "{\"type\":\"Feature\",\"properties\":{\"meta\":{\"updated_at\":\"2026-12-11T12:00:00Z\"},\"timeseries\":[${entries.joinToString(",")}]}}"
+
+    /** Like a "complete" answer: 48 hourly steps, then 6-hourly steps up to 2026-12-19. */
+    private val sample: String = run {
+        val list = mutableListOf<String>()
+        for (i in 0 until 48) {
+            val symbol = if (i == 0) "partlycloudy_day" else "cloudy"
+            val prob = if (i == 2) null else 10.0 * (i % 4)
+            list += entry(start.plusSeconds(3600L * i), 5.0 + i % 5, symbol, prob, "cloudy", 9.0, 3.0, 20.0)
+        }
+        var t = Instant.parse("2026-12-13T18:00:00Z")
+        while (t <= Instant.parse("2026-12-19T18:00:00Z")) {
+            val onFifteenth = t.atZone(berlin).toLocalDate().toString() == "2026-12-15"
+            val max = if (onFifteenth) 12.5 else 8.0
+            val min = if (onFifteenth) -2.0 else 1.0
+            list += entry(t, 4.0, null, null, "rain", max, min, 80.0)
+            t = t.plusSeconds(6 * 3600L)
+        }
+        doc(list)
+    }
+
+    private val now = start.plusSeconds(30 * 60L).toEpochMilli()
+
+    @Test
+    fun skyOfReadsSymbolCodes() {
+        assertEquals(Sky.PartlyCloudy to true, MetNorway.skyOf("partlycloudy_night"))
+        assertEquals(Sky.Thunder to false, MetNorway.skyOf("heavyrainshowersandthunder_day"))
+        assertEquals(Sky.Sleet to false, MetNorway.skyOf("lightsleet"))
+        assertEquals(Sky.PartlyCloudy to false, MetNorway.skyOf("fair_day"))
+        assertEquals(Sky.Clear to false, MetNorway.skyOf("clearsky_polartwilight"))
+        assertEquals(Sky.Fog to false, MetNorway.skyOf("fog"))
+        assertEquals(Sky.Snow to false, MetNorway.skyOf("heavysnowshowers_day"))
+    }
+
+    @Test
+    fun urlRoundsCoordinatesToFourDecimals() {
+        assertTrue(MetNorway.url(52.520008, 13.404954).endsWith("lat=52.52&lon=13.405"))
+        assertTrue(MetNorway.url(52.520008, 13.404954).startsWith("https://api.met.no/weatherapi/locationforecast/2.0/complete?"))
+    }
+
+    @Test
+    fun hoursStartAtTheNextFullHour() {
+        val forecast = MetNorway.parse(sample, berlin, now)
+        assertEquals(Instant.parse("2026-12-11T14:00:00Z").toEpochMilli(), forecast.hours.first().time)
+        assertEquals(MetNorway.MAX_HOURS, forecast.hours.size)
+        assertTrue(forecast.hours.all { it.time > now })
+    }
+
+    @Test
+    fun nowIsTheLatestStepNotAfterNow() {
+        val forecast = MetNorway.parse(sample, berlin, now)
+        assertEquals(start.toEpochMilli(), forecast.now.time)
+        assertEquals(Sky.PartlyCloudy, forecast.now.sky)
+        assertEquals(5.0, forecast.now.tempC, 0.0)
+    }
+
+    @Test
+    fun sevenDaysFromTodayInTheLocalZone() {
+        val forecast = MetNorway.parse(sample, berlin, now)
+        assertEquals(7, forecast.days.size)
+        assertEquals("2026-12-11", forecast.days[0].date)
+        assertEquals("2026-12-17", forecast.days[6].date)
+    }
+
+    @Test
+    fun laterDaysTakeMaxAndMinFromSixHourSteps() {
+        val day = MetNorway.parse(sample, berlin, now).days[4]
+        assertEquals("2026-12-15", day.date)
+        assertEquals(12.5, day.maxC, 0.0)
+        assertEquals(-2.0, day.minC, 0.0)
+        assertEquals(Sky.Rain, day.sky)
+        assertEquals(80, day.rainChance)
+    }
+
+    @Test
+    fun missingProbabilityIsNull() {
+        val forecast = MetNorway.parse(sample, berlin, now)
+        val third = forecast.hours.first { it.time == start.plusSeconds(2 * 3600L).toEpochMilli() }
+        assertNull(third.rainChance)
+        assertEquals(10, forecast.hours.first().rainChance)
+    }
+
+    @Test
+    fun dayWithoutStepsIsLeftOut() {
+        val body = doc(
+            listOf(
+                entry(start, 5.0, "cloudy", 0.0, "cloudy", 6.0, 2.0, 0.0),
+                entry(Instant.parse("2026-12-13T12:00:00Z"), 5.0, null, null, "rain", 7.0, 1.0, 60.0),
+            ),
+        )
+        val days = MetNorway.parse(body, berlin, now).days
+        assertEquals(listOf("2026-12-11", "2026-12-13"), days.map { it.date })
+    }
+
+    @Test
+    fun conditionLabelsAreGerman() {
+        assertEquals("Teils bewölkt", conditionLabel(Sky.PartlyCloudy))
+        assertEquals("Schneeregen", conditionLabel(Sky.Sleet))
+    }
+}
