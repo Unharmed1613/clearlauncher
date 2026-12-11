@@ -3,6 +3,7 @@ package eu.clearlauncher.app.model
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BuiltinWidgetTest {
@@ -119,5 +120,31 @@ class BuiltinWidgetTest {
     fun appCannotDropOntoBuiltinWidget() {
         val (layout, _) = Layout(dock = List(4) { null }).addBuiltinWidget(BuiltinKind.Weather, 2, 1, 0)
         assertEquals(null, layout.drop(DragSource.Drawer(a), DropTarget.HomeCell(0, 1, 0)))
+    }
+
+    @Test
+    fun agendaStartsAtFourByThree() {
+        assertEquals(4 to 3, BuiltinKind.Agenda.defaultSize())
+    }
+
+    @Test
+    fun agendaCannotShrinkBelowThreeByTwo() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Agenda, 4, 3, 0)
+        val r = layout.item(id)!!.rect
+        assertNull(layout.resize(id, r.copy(w = 2)))
+        assertNull(layout.resize(id, r.copy(h = 1)))
+        assertNotNull(layout.resize(id, r.copy(w = 3, h = 2)))
+    }
+
+    @Test
+    fun clockStillShrinksToOneByOne() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        assertNotNull(layout.resize(id, layout.item(id)!!.rect.copy(w = 1, h = 1)))
+    }
+
+    @Test
+    fun agendaWidgetSurvivesRoundTrip() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Agenda, 4, 3, 0)
+        assertEquals(BuiltinKind.Agenda, (roundTrip(layout).item(id) as BuiltinWidgetItem).kind)
     }
 }

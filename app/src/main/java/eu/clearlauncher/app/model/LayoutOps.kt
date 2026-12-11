@@ -250,6 +250,13 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long
 fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Weather -> 4 to 2
     BuiltinKind.Clock -> 4 to 2
+    BuiltinKind.Agenda -> 4 to 3
+}
+
+/** The smallest size a built-in widget can be resized to. */
+fun BuiltinKind.minSize(): Pair<Int, Int> = when (this) {
+    BuiltinKind.Agenda -> 3 to 2
+    else -> 1 to 1
 }
 
 /** The places the weather widgets need forecasts for; clocks need none. */
@@ -272,6 +279,10 @@ fun Layout.setWeatherPlace(itemId: Long, place: WeatherPlace): Layout = copy(
 fun Layout.resize(itemId: Long, rect: CellRect): Layout? {
     val item = item(itemId) ?: return null
     if (rect.page != item.rect.page || !fits(rect, ignoreId = itemId)) return null
+    if (item is BuiltinWidgetItem) {
+        val (minW, minH) = item.kind.minSize()
+        if (rect.w < minW || rect.h < minH) return null
+    }
     return copy(items = items.map { if (it.id == itemId) it.withRect(rect) else it })
 }
 

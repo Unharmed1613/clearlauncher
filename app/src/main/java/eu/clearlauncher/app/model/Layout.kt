@@ -51,7 +51,7 @@ data class AppItem(
 ) : HomeItem
 
 /** Widgets clearlauncher draws itself. */
-enum class BuiltinKind { Weather, Clock }
+enum class BuiltinKind { Weather, Clock, Agenda }
 
 /** Where a weather widget takes its forecast from. */
 @Serializable

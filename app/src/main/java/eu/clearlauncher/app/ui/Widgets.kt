@@ -1,6 +1,9 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.collectAsState
@@ -317,6 +320,15 @@ fun WidgetPicker(
                         Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                     },
                 ) { onPickBuiltin(BuiltinKind.Clock) }
+            }
+            item(key = "builtin-agenda") {
+                PickerRow(
+                    label = "Agenda",
+                    size = BuiltinKind.Agenda.defaultSize().let { (w, h) -> "$w × $h" },
+                    preview = {
+                        Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
+                    },
+                ) { onPickBuiltin(BuiltinKind.Agenda) }
             }
             groups.forEach { group ->
                 item(key = "h-" + group.appLabel + group.providers.first().profile) {
