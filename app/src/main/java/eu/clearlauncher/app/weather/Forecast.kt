@@ -2,7 +2,11 @@ package eu.clearlauncher.app.weather
 
 import kotlinx.serialization.Serializable
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /** Kinds of weather the widget draws a symbol for. */
 enum class Sky { Clear, PartlyCloudy, Cloudy, Fog, Rain, Sleet, Snow, Thunder }
@@ -29,6 +33,17 @@ data class Forecast(val now: Hour, val hours: List<Hour>, val days: List<Day>) {
         )
     }
 }
+
+/** "Heute" for [today], otherwise the weekday written out ("Samstag"). */
+fun dayLabel(date: LocalDate, today: LocalDate): String =
+    if (date == today) "Heute" else date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, Locale.GERMAN)
+
+/**
+ * The day's weather in words, plus the rain amount from 1 mm on
+ * (MET has the chance of rain only for the Nordic countries; the amount everywhere).
+ */
+fun dayDetail(day: Day): String =
+    conditionLabel(day.sky) + if (day.rainMm >= 1.0) " · ${day.rainMm.roundToInt()} mm" else ""
 
 fun conditionLabel(sky: Sky): String = when (sky) {
     Sky.Clear -> "Klar"

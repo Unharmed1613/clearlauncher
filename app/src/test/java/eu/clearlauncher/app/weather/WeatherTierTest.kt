@@ -24,8 +24,8 @@ class WeatherTierTest {
 
     @Test
     fun threeRowsShowDaysAsAList() {
-        // 270 dp − 96 dp header and gap = 174 dp; rows of at least 34 dp → 5 days.
-        assertEquals(WeatherTier.Days(5), weatherTier(4, 3, 360f, 270f))
+        // 270 dp − 108 dp large header and gap = 162 dp; rows of at least 34 dp → 4 days.
+        assertEquals(WeatherTier.Days(4), weatherTier(4, 3, 360f, 270f))
     }
 
     @Test
@@ -41,7 +41,7 @@ class WeatherTierTest {
 
     @Test
     fun dayListLeavesAGapBelowTheHeader() {
-        // 84 dp header + 12 dp gap + 6 rows of 34 dp = 300 dp; 324 dp fit 6 days, not 7.
+        // 96 dp large header + 12 dp gap + 6 rows of 34 dp = 312 dp; 324 dp fit 6 days, not 7.
         assertEquals(WeatherTier.Days(6), weatherTier(4, 4, 360f, 324f))
     }
 
@@ -53,8 +53,13 @@ class WeatherTierTest {
 
     @Test
     fun dayRowsStretchToFillButNotWithoutLimit() {
-        assertEquals(253f / 7, dayRowHeightDp(349f, 7), 0.001f)
+        assertEquals(241f / 7, dayRowHeightDp(349f, 7), 0.001f)
         assertEquals(WeatherSizes.DAY_ROW_MAX_DP, dayRowHeightDp(700f, 7), 0.001f)
         assertEquals(WeatherSizes.DAY_ROW_DP, dayRowHeightDp(100f, 1), 0.001f)
+    }
+
+    @Test
+    fun theDayListHasTheLargeHeader() {
+        assertEquals(96f, WeatherSizes.DAYS_HEADER_DP, 0f)
     }
 }

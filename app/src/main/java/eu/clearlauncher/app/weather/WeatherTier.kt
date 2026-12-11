@@ -15,6 +15,8 @@ sealed interface WeatherTier {
 object WeatherSizes {
     const val PADDING_DP = 32f
     const val HEADER_DP = 84f
+    /** The larger header above the day list: big symbol and temperature. */
+    const val DAYS_HEADER_DP = 96f
     /** Space between the header and the day list. */
     const val DAY_LIST_GAP_DP = 12f
     /** Smallest day row; the rows stretch up to [DAY_ROW_MAX_DP] to fill the card. */
@@ -25,7 +27,7 @@ object WeatherSizes {
 
 fun weatherTier(cellsW: Int, cellsH: Int, widthDp: Float, heightDp: Float): WeatherTier = when {
     cellsH >= 3 -> WeatherTier.Days(
-        ((heightDp - WeatherSizes.HEADER_DP - WeatherSizes.DAY_LIST_GAP_DP) / WeatherSizes.DAY_ROW_DP).toInt().coerceIn(1, MetNorway.MAX_DAYS),
+        ((heightDp - WeatherSizes.DAYS_HEADER_DP - WeatherSizes.DAY_LIST_GAP_DP) / WeatherSizes.DAY_ROW_DP).toInt().coerceIn(1, MetNorway.MAX_DAYS),
     )
     cellsH == 2 -> WeatherTier.Hours(
         ((widthDp - WeatherSizes.PADDING_DP) / WeatherSizes.HOUR_COLUMN_DP).toInt().coerceIn(1, MetNorway.MAX_HOURS),
@@ -36,5 +38,5 @@ fun weatherTier(cellsW: Int, cellsH: Int, widthDp: Float, heightDp: Float): Weat
 
 /** Height of each of [count] day rows in a card [heightDp] tall: they share the space below the header. */
 fun dayRowHeightDp(heightDp: Float, count: Int): Float =
-    ((heightDp - WeatherSizes.HEADER_DP - WeatherSizes.DAY_LIST_GAP_DP) / count.coerceAtLeast(1))
+    ((heightDp - WeatherSizes.DAYS_HEADER_DP - WeatherSizes.DAY_LIST_GAP_DP) / count.coerceAtLeast(1))
         .coerceIn(WeatherSizes.DAY_ROW_DP, WeatherSizes.DAY_ROW_MAX_DP)

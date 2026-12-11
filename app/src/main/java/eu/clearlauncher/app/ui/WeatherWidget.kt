@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,6 +58,8 @@ import eu.clearlauncher.app.weather.WeatherPolicy
 import eu.clearlauncher.app.weather.WeatherSizes
 import eu.clearlauncher.app.weather.WeatherTier
 import eu.clearlauncher.app.weather.conditionLabel
+import eu.clearlauncher.app.weather.dayDetail
+import eu.clearlauncher.app.weather.dayLabel
 import eu.clearlauncher.app.weather.dayRowHeightDp
 import eu.clearlauncher.app.weather.weatherTier
 import kotlinx.coroutines.delay
@@ -220,14 +224,56 @@ private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier, heightDp: Floa
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = if (tier == WeatherTier.Wide) Arrangement.Center else Arrangement.Top,
         ) {
-            Header(shown, forecast, now)
+            when (tier) {
+                is WeatherTier.Days -> LargeHeader(shown, forecast, now)
+                else -> Header(shown, forecast, now)
+            }
             when (tier) {
                 is WeatherTier.Hours -> HourStrip(forecast.hours.take(tier.count))
                 is WeatherTier.Days -> {
-                    Spacer(Modifier.height(WeatherSizes.DAY_LIST_GAP_DP.dp))
+                    // The gap holds a thin line between the header and the days.
+                    Box(Modifier.fillMaxWidth().height(WeatherSizes.DAY_LIST_GAP_DP.dp), contentAlignment = Alignment.Center) {
+                        HorizontalDivider(thickness = 1.dp, color = color.copy(alpha = 0.25f))
+                    }
                     DayList(forecast.days.take(tier.count), dayRowHeightDp(heightDp, tier.count).dp)
                 }
                 else -> Unit
+            }
+        }
+    }
+}
+
+/** Above the day list: big symbol and temperature, the condition in bold, high and low on the right. */
+@Composable
+private fun LargeHeader(shown: WeatherShown.Data, forecast: Forecast, now: Long) {
+    val color = LocalContentColor.current
+    val today = forecast.days.firstOrNull { it.date == LocalDate.now().toString() }
+    val place = listOfNotNull(
+        shown.name,
+        WeatherPolicy.staleSince(shown.entry, now)?.let { "Stand " + it.local().format(timeFormat) },
+    ).joinToString(" · ")
+    Row(Modifier.fillMaxWidth().height(WeatherSizes.DAYS_HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        WeatherIcon(forecast.now.sky, forecast.now.night, 52.dp, color)
+        Spacer(Modifier.width(12.dp))
+        Text(forecast.now.tempC.degrees(), fontSize = 46.sp, color = color, maxLines = 1)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                conditionLabel(forecast.now.sky),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (place.isNotEmpty()) {
+                Text(place, style = MaterialTheme.typography.bodySmall, color = color.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (today != null) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text("↑ " + today.maxC.degrees(), style = MaterialTheme.typography.bodyMedium, color = color)
+                Text("↓ " + today.minC.degrees(), style = MaterialTheme.typography.bodyMedium, color = color.copy(alpha = 0.8f))
             }
         }
     }
@@ -276,19 +322,25 @@ private fun DayList(days: List<Day>, rowHeight: Dp) {
     val today = LocalDate.now()
     Column(Modifier.fillMaxWidth()) {
         for (day in days) {
-            val date = LocalDate.parse(day.date)
-            val label = if (date == today) "Heute" else date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.GERMAN).removeSuffix(".")
             Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.width(56.dp))
+                Text(
+                    dayLabel(LocalDate.parse(day.date), today),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color,
+                    maxLines = 1,
+                    modifier = Modifier.width(100.dp),
+                )
                 WeatherIcon(day.sky, false, 24.dp, color)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    // MET has the chance of rain only for the Nordic countries; the amount everywhere.
-                    if (day.rainMm >= 1.0) "${day.rainMm.roundToInt()} mm" else "",
+                    dayDetail(day),
                     style = MaterialTheme.typography.bodySmall,
                     color = color.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.width(8.dp))
                 Text("${day.maxC.degrees()} / ${day.minC.degrees()}", style = MaterialTheme.typography.bodyMedium, color = color)
             }
         }
