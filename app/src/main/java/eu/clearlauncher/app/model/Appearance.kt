@@ -168,6 +168,10 @@ data class Appearance(
     val drawerColor: DrawerColor = DrawerColor.Auto,
     /** Opacity of [drawerColor] in percent. */
     val drawerOpacity: Int = 97,
+    /** Package of the icon pack for all areas, or null for the system's icons. Kept while the pack is not installed. */
+    val iconPack: String? = null,
+    /** Apps the pack has no icon for are put onto the pack's template (if it has one). */
+    val iconPackFallback: Boolean = true,
 )
 
 /** The glass the drawer shows; [GlassKind.Off] means its colour. */
@@ -219,7 +223,13 @@ fun Appearance.withGlobalIcons(): Appearance {
     )
 }
 
-fun Layout.resetGlobalIcons(): Layout = copy(appearance = appearance.copy(icons = GlobalIcons()))
+fun Layout.resetGlobalIcons(): Layout = copy(
+    appearance = appearance.copy(
+        icons = GlobalIcons(),
+        iconPack = DEFAULT_APPEARANCE.iconPack,
+        iconPackFallback = DEFAULT_APPEARANCE.iconPackFallback,
+    ),
+)
 
 /** Columns and icons the drawer actually uses. */
 fun Layout.drawerStyle(): DrawerStyle =

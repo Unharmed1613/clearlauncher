@@ -127,6 +127,30 @@ data class Layout(
     val secretApps: List<AppKey> = emptyList(),
     /** Look of homescreen, dock and drawer (settings "Homescreen" and "App-Drawer"). */
     val appearance: Appearance = Appearance(),
+    /** Own names and icons of single apps ("Bearbeiten"); they apply everywhere. */
+    val appEdits: List<AppEdit> = emptyList(),
+)
+
+/** An icon chosen for one app. */
+@Serializable
+sealed interface CustomIcon {
+    /** A picture of an icon pack. */
+    @Serializable
+    @SerialName("pack")
+    data class Pack(val pack: String, val drawable: String) : CustomIcon
+
+    /** A picture from the gallery, saved as [file] in the app's icons folder. */
+    @Serializable
+    @SerialName("image")
+    data class Image(val file: String) : CustomIcon
+}
+
+/** Own name and icon of one app; null keeps the app's own. */
+@Serializable
+data class AppEdit(
+    val app: AppKey,
+    val label: String? = null,
+    val icon: CustomIcon? = null,
 )
 
 /** Where a drag started. */

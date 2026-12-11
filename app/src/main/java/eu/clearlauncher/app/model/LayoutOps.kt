@@ -305,6 +305,7 @@ fun Layout.removePackage(packageName: String, userSerial: Long): Layout {
     }.copy(
         drawerHidden = drawerHidden.filterNot { it.matches() },
         secretApps = secretApps.filterNot { it.matches() },
+        appEdits = appEdits.filterNot { it.app.matches() },
     )
 }
 
@@ -383,3 +384,20 @@ fun Layout.resetDrawer(): Layout = copy(
     secretApps = emptyList(),
     drawerSort = DrawerSort.Alphabetical,
 )
+
+fun Layout.appEdit(app: AppKey): AppEdit? = appEdits.firstOrNull { it.app == app }
+
+/** Replaces the edit of [app] with [change] of it; an edit without name and icon is dropped. */
+private fun Layout.editApp(app: AppKey, change: (AppEdit) -> AppEdit): Layout {
+    val edit = change(appEdit(app) ?: AppEdit(app))
+    val rest = appEdits.filterNot { it.app == app }
+    return copy(appEdits = if (edit.label == null && edit.icon == null) rest else rest + edit)
+}
+
+/** Own name of [app]; blank means the app's own name. */
+fun Layout.setAppLabel(app: AppKey, label: String?): Layout =
+    editApp(app) { it.copy(label = label?.trim()?.takeIf { l -> l.isNotEmpty() }) }
+
+fun Layout.setAppIcon(app: AppKey, icon: CustomIcon?): Layout = editApp(app) { it.copy(icon = icon) }
+
+fun Layout.resetAppEdit(app: AppKey): Layout = copy(appEdits = appEdits.filterNot { it.app == app })

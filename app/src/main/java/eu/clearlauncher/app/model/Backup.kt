@@ -86,6 +86,7 @@ private fun Layout.mapApps(map: (AppKey) -> AppKey): Layout {
         drawerPinned = drawerPinned.map(map),
         drawerHidden = drawerHidden.map(map),
         secretApps = secretApps.map(map),
+        appEdits = appEdits.map { it.copy(app = map(it.app)) }.distinctBy { it.app },
     )
 }
 
@@ -111,6 +112,7 @@ fun Layout.keepInstalled(resolve: (AppKey) -> AppKey?): Pair<Layout, Int> {
     val kept = removeApps({ it in missing }).copy(
         drawerHidden = drawerHidden.filter { resolve(it) != null },
         secretApps = secretApps.filter { resolve(it) != null },
+        appEdits = appEdits.filter { resolve(it.app) != null },
     )
     return kept.mapApps { resolve(it) ?: it } to missing.size
 }
