@@ -161,6 +161,7 @@ fun LauncherScreen(
     CompositionLocalProvider(
         LocalIconShape provides layout.appearance.iconShape,
         LocalFolderStyle provides layout.appearance.folder,
+        LocalFolderGlass provides layout.appearance.glass.kind,
     ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val heightPx = constraints.maxHeight.toFloat()

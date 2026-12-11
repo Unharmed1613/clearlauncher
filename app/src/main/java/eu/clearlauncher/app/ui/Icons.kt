@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.ui
 
+import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -128,6 +129,9 @@ fun LabeledIcon(
 /** Look of folder icons and opened folders in the area being drawn. */
 val LocalFolderStyle = staticCompositionLocalOf { FolderStyle() }
 
+/** Glass of folder tiles and opened folders in the area being drawn. */
+val LocalFolderGlass = staticCompositionLocalOf { GlassKind.Off }
+
 /** Colour of a panel (dock background, folder tile) at [opacityPercent]. */
 @Composable
 fun PanelColor.color(opacityPercent: Int): Color {
@@ -143,11 +147,19 @@ fun PanelColor.color(opacityPercent: Int): Color {
 @Composable
 fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
     val style = LocalFolderStyle.current
+    val shape = currentIconShape()
+    val glass = LocalFolderGlass.current
+    // Opacity 0 means no tile, glass or not.
+    val tile = when {
+        style.opacity <= 0 -> Modifier
+        glassActive(glass) -> Modifier.glass(LocalGlass.current, shape, glass)
+        else -> Modifier.background(style.color.color(style.opacity))
+    }
     Box(
         modifier = modifier
             .size(size)
-            .clip(currentIconShape())
-            .background(style.color.color(style.opacity)),
+            .clip(shape)
+            .then(tile),
         contentAlignment = Alignment.Center,
     ) {
         when (style.preview) {

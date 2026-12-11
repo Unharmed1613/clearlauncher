@@ -34,12 +34,17 @@ fun DockRow(
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 8.dp).then(inner)) {
         val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight)
         if (style.background) {
+            // Glass instead of the colour when glass is on.
+            val kind = layout.appearance.glass.kind
+            val shape = RoundedCornerShape(style.cornerRadius.dp)
             Box(
                 Modifier
                     .fillMaxSize()
                     .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(style.cornerRadius.dp))
-                    .background(style.backgroundColor.color(style.backgroundOpacity)),
+                    .then(
+                        if (glassActive(kind)) Modifier.glass(LocalGlass.current, shape, kind)
+                        else Modifier.clip(shape).background(style.backgroundColor.color(style.backgroundOpacity)),
+                    ),
             )
         }
         Row(Modifier.fillMaxSize()) {

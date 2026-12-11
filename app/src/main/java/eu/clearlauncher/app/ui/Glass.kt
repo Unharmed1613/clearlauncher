@@ -1,0 +1,275 @@
+package eu.clearlauncher.app.ui
+
+import android.graphics.BitmapShader
+import android.graphics.Matrix
+import android.graphics.RuntimeShader
+import android.graphics.Shader
+import android.os.Build
+import android.view.WindowManager
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import eu.clearlauncher.app.data.GlassImage
+import eu.clearlauncher.app.data.GlassImages
+import eu.clearlauncher.app.data.darkContentOn
+import eu.clearlauncher.app.model.Appearance
+import eu.clearlauncher.app.model.GlassKind
+import eu.clearlauncher.app.model.usesGlass
+
+/*
+ * Glass panels. Android draws the wallpaper behind clearlauncher's window, so a panel cannot blur
+ * it: instead each panel draws its own part of the blurred wallpaper ([GlassImage]) behind itself.
+ * The part follows from where the panel is on the screen, or, in the settings preview, where it is
+ * inside the screen-sized frame the preview scales down ([GlassFrame]).
+ */
+
+/** The screen-sized box a preview draws the wallpaper into; glass inside it maps to that box. */
+class GlassFrame {
+    var coordinates: LayoutCoordinates? = null
+}
+
+fun Modifier.glassFrame(frame: GlassFrame): Modifier = onPlaced { frame.coordinates = it }
+
+/** What glass panels need: the blurred wallpaper (null: fall back to colours), tint and text colour. */
+class GlassEnv(
+    val image: GlassImage?,
+    val tint: Color,
+    /** Whether text on the glass is dark. */
+    val darkContent: Boolean,
+    val frame: GlassFrame?,
+    val screenWidth: Int,
+    val screenHeight: Int,
+)
+
+val LocalGlass = staticCompositionLocalOf<GlassEnv?> { null }
+
+/**
+ * Loads the blurred wallpaper when [appearance] uses glass and provides it to [content].
+ * [reloadKey] changes when the wallpaper or the access to it may have changed.
+ */
+@Composable
+fun ProvideGlass(appearance: Appearance, reloadKey: Any?, frame: GlassFrame? = null, content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val screen = remember(context) { context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds }
+    val uses = appearance.usesGlass()
+    val blur = appearance.glass.blurPercent
+    val image by produceState<GlassImage?>(null, uses, blur, reloadKey, screen) {
+        value = if (uses) GlassImages.load(context, screen.width(), screen.height(), blur) else null
+    }
+    val tint = appearance.glass.tint.color(appearance.glass.tintOpacity)
+    val shown = image.takeIf { uses }
+    val dark = shown?.let { darkContentOn(tint.toArgb(), tint.alpha, it.average) } ?: false
+    val env = remember(shown, tint, dark, frame, screen) { GlassEnv(shown, tint, dark, frame, screen.width(), screen.height()) }
+    CompositionLocalProvider(LocalGlass provides env) { content() }
+}
+
+/** Whether panels of [kind] are drawn as glass right now (not without the wallpaper). */
+@Composable
+fun glassActive(kind: GlassKind): Boolean = kind != GlassKind.Off && LocalGlass.current?.image != null
+
+/** Text and icon colours for content on glass of [kind]; without glass the theme's. */
+@Composable
+fun GlassContent(kind: GlassKind, content: @Composable () -> Unit) {
+    val env = LocalGlass.current
+    if (!glassActive(kind) || env == null) return content()
+    OnPanel(env.darkContent, content)
+}
+
+/** Text in dark or light on a panel whose colour is not the theme's. */
+@Composable
+fun OnPanel(dark: Boolean, content: @Composable () -> Unit) {
+    val on = if (dark) Color(0xFF1B1B1F) else Color.White
+    val variant = if (dark) Color(0xFF46464F) else Color.White.copy(alpha = 0.78f)
+    val scheme = MaterialTheme.colorScheme.copy(onSurface = on, onSurfaceVariant = variant)
+    MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(LocalContentColor provides on) { content() }
+    }
+}
+
+/**
+ * Draws glass of [kind] in [shape] behind the content: the blurred wallpaper and the tint,
+ * for liquid glass also the lens at the edge and the bright rim. Draws nothing without the
+ * wallpaper; callers then keep their colour.
+ */
+fun Modifier.glass(env: GlassEnv?, shape: Shape, kind: GlassKind): Modifier =
+    if (env?.image == null || kind == GlassKind.Off) this else this then GlassElement(env, shape, kind)
+
+private data class GlassElement(val env: GlassEnv, val shape: Shape, val kind: GlassKind) : ModifierNodeElement<GlassNode>() {
+    override fun create() = GlassNode(env, shape, kind)
+    override fun update(node: GlassNode) {
+        node.env = env
+        node.shape = shape
+        node.kind = kind
+        node.invalidateDraw()
+    }
+    override fun InspectorInfo.inspectableProperties() {
+        name = "glass"
+    }
+}
+
+private class GlassNode(var env: GlassEnv, var shape: Shape, var kind: GlassKind) :
+    Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+
+    private val matrix = Matrix()
+    private var bitmapShader: BitmapShader? = null
+    private var shaderFor: GlassImage? = null
+    private var lens: Any? = null
+
+    // Moved (page swipe, sheet sliding in): the part of the wallpaper behind it changed.
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) = invalidateDraw()
+
+    override fun ContentDrawScope.draw() {
+        val image = env.image
+        if (image != null && size.width > 0f && size.height > 0f) drawGlass(image)
+        drawContent()
+    }
+
+    private fun ContentDrawScope.drawGlass(image: GlassImage) {
+        val coords = requireLayoutCoordinates()
+        if (!coords.isAttached) return
+        // Where the panel lies in the screen (or the preview's frame), and how big that is.
+        val frame = env.frame?.coordinates?.takeIf { it.isAttached && it.findRootCoordinates() == coords.findRootCoordinates() }
+        val rect: Rect
+        val frameWidth: Float
+        val frameHeight: Float
+        if (frame != null) {
+            rect = frame.localBoundingBoxOf(coords, clipBounds = false)
+            frameWidth = frame.size.width.toFloat()
+            frameHeight = frame.size.height.toFloat()
+        } else {
+            rect = Rect(coords.positionOnScreen(), coords.size.toSize())
+            frameWidth = env.screenWidth.toFloat()
+            frameHeight = env.screenHeight.toFloat()
+        }
+        if (rect.width <= 0f || rect.height <= 0f) return
+        // Wallpaper pixel → panel pixel.
+        val sx = frameWidth / image.bitmap.width * (size.width / rect.width)
+        val sy = frameHeight / image.bitmap.height * (size.height / rect.height)
+        matrix.setScale(sx, sy)
+        matrix.postTranslate(-rect.left * size.width / rect.width, -rect.top * size.height / rect.height)
+        val bitmap = bitmapShader.takeIf { shaderFor === image }
+            ?: BitmapShader(image.bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
+                bitmapShader = it
+                shaderFor = image
+            }
+        bitmap.setLocalMatrix(matrix)
+
+        val outline = shape.createOutline(size, layoutDirection, this)
+        if (kind.forSdk(Build.VERSION.SDK_INT) == GlassKind.Liquid && Build.VERSION.SDK_INT >= 33) {
+            val shader = liquidShader(bitmap, outline.bounds, env.tint)
+            drawOutline(outline, ShaderBrush(shader))
+        } else {
+            drawOutline(outline, ShaderBrush(bitmap))
+            drawOutline(outline, env.tint)
+        }
+    }
+
+    @RequiresApi(33)
+    private fun ContentDrawScope.liquidShader(image: Shader, bounds: Rect, tint: Color): Shader {
+        val shader = (lens as? RuntimeShader) ?: RuntimeShader(LIQUID_GLASS).also { lens = it }
+        shader.setInputShader("image", image)
+        shader.setFloatUniform("origin", bounds.left, bounds.top)
+        shader.setFloatUniform("size", bounds.width, bounds.height)
+        // Rounded rectangles: the radius their corners have; other shapes count as a pill.
+        val radius = (shape as? RoundedCornerShape)
+            ?.topStart?.toPx(size, this)
+            ?: minOf(bounds.width, bounds.height) / 2f
+        shader.setFloatUniform("radius", radius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f))
+        shader.setFloatUniform("edge", minOf(LensEdge.toPx(), minOf(bounds.width, bounds.height) / 2f))
+        shader.setFloatUniform("strength", LensStrength.toPx())
+        shader.setFloatUniform("tint", tint.red, tint.green, tint.blue, tint.alpha)
+        return shader
+    }
+}
+
+/** Width of the band at the edge that bends like a lens, and how far it bends at most. */
+private val LensEdge = 16.dp
+private val LensStrength = 18.dp
+
+/*
+ * Liquid glass: inside a band along the edge the wallpaper is sampled from further out, the more
+ * the closer to the edge, like light bent by a thick glass rim. Then the tint, then a thin bright
+ * rim that is strongest at the top.
+ */
+private const val LIQUID_GLASS = """
+uniform shader image;
+uniform float2 origin;
+uniform float2 size;
+uniform float radius;
+uniform float edge;
+uniform float strength;
+uniform float4 tint;
+
+float box(float2 p, float2 b, float r) {
+    float2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+half4 main(float2 coord) {
+    float2 half_ = size * 0.5;
+    float2 p = coord - origin - half_;
+    float inside = -box(p, half_, radius);
+    float2 e = float2(0.5, 0.0);
+    float2 n = float2(box(p + e.xy, half_, radius) - box(p - e.xy, half_, radius),
+                      box(p + e.yx, half_, radius) - box(p - e.yx, half_, radius));
+    n = n / max(length(n), 0.0001);
+    float t = clamp(1.0 - inside / edge, 0.0, 1.0);
+    float bend = t * t * strength;
+    half4 color = image.eval(coord + n * bend);
+    color.rgb = mix(color.rgb, half3(tint.rgb), half(tint.a));
+    float rim = (1.0 - smoothstep(0.0, 1.6, inside)) * step(0.0, inside);
+    float top = clamp(0.5 - n.y * 0.5, 0.0, 1.0);
+    float glow = t * t * 0.10;
+    color.rgb = min(color.rgb + half(rim * (0.18 + 0.42 * top) + glow), half3(1.0));
+    color.a = 1.0;
+    return color;
+}
+"""
+
+/**
+ * The drawer's glass: fixed to the screen while the drawer slides up, cut off above the drawer's
+ * top edge ([top], in pixels), with the drawer's [alpha].
+ */
+@Composable
+fun GlassBackdrop(kind: GlassKind, top: () -> Float, alpha: () -> Float, modifier: Modifier = Modifier) {
+    val env = LocalGlass.current
+    Box(
+        modifier
+            .graphicsLayer { this.alpha = alpha() }
+            .drawWithContent { clipRect(top = top()) { this@drawWithContent.drawContent() } }
+            .glass(env, RectangleShape, kind),
+    )
+}

@@ -74,13 +74,17 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                 },
         )
         FolderBubbleLayout(ui.openFolderAnchor) { tip ->
+          val kind = LocalFolderGlass.current
+          val glass = glassActive(kind)
+          val shape = BubbleShape(FolderCorner, tip)
           Surface(
-            shape = BubbleShape(FolderCorner, tip),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = shape,
+            color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
             border = bubbleBorder(),
-            shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth(0.88f).wrapContentHeight(),
+            shadowElevation = if (glass) 0.dp else 6.dp,
+            modifier = Modifier.fillMaxWidth(0.88f).wrapContentHeight().glass(LocalGlass.current, shape, kind),
           ) {
+           GlassContent(kind) {
             Column(Modifier.padding(bubblePadding(tip, horizontal = 12.dp, vertical = 20.dp))) {
                 BasicTextField(
                     value = name,
@@ -135,6 +139,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                     }
                 }
             }
+           }
           }
         }
     }

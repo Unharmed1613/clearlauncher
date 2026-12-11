@@ -56,6 +56,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.runtime.SideEffect
+import eu.clearlauncher.app.model.DrawerColor
+import eu.clearlauncher.app.model.PanelColor
+import eu.clearlauncher.app.model.drawerGlass
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -195,7 +201,34 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         }
     }
 
+    // Background: glass (fixed to the screen, so it lies under the drawer as it slides up) or a colour.
+    val appearance = layout.appearance
+    val glassKind = appearance.drawerGlass()
+    val glass = glassActive(glassKind)
+    val panelColor = when (appearance.drawerColor) {
+        DrawerColor.Auto -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = appearance.drawerOpacity.coerceIn(0, 100) / 100f)
+        DrawerColor.Wallpaper -> PanelColor.Wallpaper.color(appearance.drawerOpacity)
+        DrawerColor.Light -> PanelColor.Light.color(appearance.drawerOpacity)
+        DrawerColor.Dark -> PanelColor.Dark.color(appearance.drawerOpacity)
+    }
+    val darkContent: Boolean? = when {
+        glass -> LocalGlass.current?.darkContent
+        appearance.drawerColor == DrawerColor.Light -> true
+        appearance.drawerColor == DrawerColor.Dark -> false
+        else -> null
+    }
+    SideEffect { ui.drawerDarkContent = darkContent }
+    if (glass) {
+        GlassBackdrop(
+            glassKind,
+            top = { (1f - drawer.progress) * heightPx },
+            alpha = { (drawer.progress * 2.5f).coerceAtMost(1f) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
     CompositionLocalProvider(LocalIconShape provides style.iconShape) {
+    DrawerContentColors(darkContent) {
     Box(
         Modifier
             .fillMaxSize()
@@ -204,7 +237,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 translationY = (1f - progress) * heightPx
                 alpha = (progress * 2.5f).coerceAtMost(1f)
             }
-            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f)),
+            .then(if (glass) Modifier else Modifier.background(panelColor)),
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             LazyVerticalGrid(
@@ -285,6 +318,13 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         if (ui.secretOpen && ui.secretUnlocked) SecretFolderOverlay(secret, ui, style)
     }
     }
+    }
+}
+
+/** Dark or light text when the drawer's background is not the theme's, otherwise the theme's. */
+@Composable
+private fun DrawerContentColors(dark: Boolean?, content: @Composable () -> Unit) {
+    if (dark == null) content() else OnPanel(dark, content)
 }
 
 /** Round icon button, as tall as the search field. */
@@ -303,7 +343,19 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         HeaderButton(SortSymbol, "Sortieren") { open = true }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        val kind = LocalLauncherModel.current.store.layout.collectAsState().value.appearance.glass.kind
+        val glass = glassActive(kind)
+        val shape = RoundedCornerShape(16.dp)
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = shape,
+            containerColor = if (glass) Color.Transparent else MenuDefaults.containerColor,
+            shadowElevation = if (glass) 0.dp else MenuDefaults.ShadowElevation,
+            modifier = Modifier.glass(LocalGlass.current, shape, kind),
+        ) {
+          GlassContent(kind) {
+          Column {
             DrawerSort.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label) },
@@ -314,6 +366,8 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
                     },
                 )
             }
+          }
+          }
         }
     }
 }
@@ -405,6 +459,16 @@ fun DrawerCell(label: String, style: DrawerStyle, modifier: Modifier = Modifier,
     ) { icon(size) }
 }
 
+/** The search bar: a little lighter than the drawer; on glass or an own colour a faint film of the text colour. */
+@Composable
+private fun searchBarColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    val layout by LocalLauncherModel.current.store.layout.collectAsState()
+    val a = layout.appearance
+    val own = glassActive(a.drawerGlass()) || a.drawerColor != DrawerColor.Auto
+    return if (own) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
+}
+
 @Composable
 private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (String) -> Unit, onGo: () -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -423,7 +487,7 @@ private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (St
                     .fillMaxWidth()
                     .height(52.dp)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(colors.surfaceContainerHighest)
+                    .background(searchBarColor())
                     .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

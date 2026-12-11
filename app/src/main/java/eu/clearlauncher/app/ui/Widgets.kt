@@ -1,5 +1,9 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.collectAsState
 import android.appwidget.AppWidgetProviderInfo
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -254,7 +258,26 @@ fun WidgetPicker(
                 .sortedBy { it.appLabel.lowercase() }
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    val kind = model.store.layout.collectAsState().value.appearance.glass.kind
+    val glass = glassActive(kind)
+    val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    // On glass the sheet's own surface is clear; the glass lies under the handle and the list,
+    // down to the bottom edge of the screen.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = sheetShape,
+        containerColor = if (glass) Color.Transparent else BottomSheetDefaults.ContainerColor,
+        tonalElevation = if (glass) 0.dp else BottomSheetDefaults.Elevation,
+        dragHandle = if (glass) null else ({ BottomSheetDefaults.DragHandle() }),
+        contentWindowInsets = { if (glass) WindowInsets(0) else BottomSheetDefaults.windowInsets },
+    ) {
+      GlassContent(kind) {
+      Column(
+          if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind).navigationBarsPadding()
+          else Modifier,
+      ) {
+        if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
             "Widgets",
             style = MaterialTheme.typography.headlineSmall,
@@ -275,6 +298,8 @@ fun WidgetPicker(
                 }
             }
         }
+      }
+      }
     }
 }
 

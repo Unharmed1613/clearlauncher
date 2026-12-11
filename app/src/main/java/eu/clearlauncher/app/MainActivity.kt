@@ -40,6 +40,9 @@ import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.requestWallpaperAccess
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.collectAsState
+import eu.clearlauncher.app.ui.ProvideGlass
 
 class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
@@ -76,7 +79,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
     }
 
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
-        if (which and WallpaperManager.FLAG_SYSTEM != 0) wallpaperDarkText = colors.supportsDarkText()
+        if (which and WallpaperManager.FLAG_SYSTEM != 0) {
+            wallpaperDarkText = colors.supportsDarkText()
+            launcherUi?.let { it.wallpaperVersion++ }
+        }
     }
 
     private fun WallpaperColors?.supportsDarkText(): Boolean =
@@ -105,7 +111,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
             LaunchedEffect(ui, dark) {
                 snapshotFlow {
                     when {
-                        ui.drawer.progress > 0.5f || onboarding -> !dark
+                        onboarding -> !dark
+                        ui.drawer.progress > 0.5f -> ui.drawerDarkContent ?: !dark
                         // The agenda page is dark glass: light icons.
                         ui.agenda.progress > 0.5f -> false
                         else -> wallpaperDarkText
@@ -122,7 +129,11 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
             MaterialTheme(colorScheme = scheme) {
                 CompositionLocalProvider(LocalLauncherModel provides model) {
-                    LauncherScreen(ui, this, homeEvents)
+                    val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
+                        .collectAsState(model.store.layout.value.appearance)
+                    ProvideGlass(appearance, ui.wallpaperVersion) {
+                        LauncherScreen(ui, this, homeEvents)
+                    }
                     if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)
                 }
             }
@@ -138,6 +149,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun onResume() {
         super.onResume()
+        // The wallpaper or the access to it may have changed while away; glass checks (cached).
+        launcherUi?.let { it.wallpaperVersion++ }
         // Back from a system page: tick what was granted there.
         if (onboarding) refreshGranted()
     }

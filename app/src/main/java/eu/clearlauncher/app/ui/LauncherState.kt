@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -144,6 +145,10 @@ class LauncherUiState(scope: CoroutineScope) {
     /** A homescreen page to scroll to (after adding or removing a page). */
     var pageRequest by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
+    /** Counts up when the wallpaper (or the access to it) may have changed; glass reloads it. */
+    var wallpaperVersion by mutableIntStateOf(0)
+    /** Whether the open drawer shows dark text, if its background is not the theme's; for the status bar. */
+    var drawerDarkContent by mutableStateOf<Boolean?>(null)
 
     /** Protected folder: unlocked by the device lock, locked again when the drawer closes. */
     var secretUnlocked by mutableStateOf(false)

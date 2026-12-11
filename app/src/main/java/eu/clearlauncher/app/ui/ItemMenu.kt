@@ -111,13 +111,16 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
     val shape = BubbleShape(BubbleCorner, tip)
 
     Popup(popupPositionProvider = position, onDismissRequest = dismiss, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
+        val kind = model.store.layout.collectAsState().value.appearance.glass.kind
+        val glass = glassActive(kind)
         Surface(
             shape = shape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
             border = bubbleBorder(),
-            shadowElevation = 6.dp,
-            modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 300.dp),
+            shadowElevation = if (glass) 0.dp else 6.dp,
+            modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 300.dp).glass(LocalGlass.current, shape, kind),
         ) {
+          GlassContent(kind) {
             Column(Modifier.padding(bubblePadding(tip, horizontal = 0.dp, vertical = 6.dp))) {
                 when (val kind = request.kind) {
                     is MenuKind.App -> {
@@ -274,6 +277,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     }
                 }
             }
+          }
         }
     }
 }
