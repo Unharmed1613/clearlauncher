@@ -222,7 +222,10 @@ private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier) {
             Header(shown, forecast, now)
             when (tier) {
                 is WeatherTier.Hours -> HourStrip(forecast.hours.take(tier.count))
-                is WeatherTier.Days -> DayList(forecast.days.take(tier.count))
+                is WeatherTier.Days -> {
+                    Spacer(Modifier.height(WeatherSizes.DAY_LIST_GAP_DP.dp))
+                    DayList(forecast.days.take(tier.count))
+                }
                 else -> Unit
             }
         }

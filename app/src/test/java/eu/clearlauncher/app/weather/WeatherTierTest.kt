@@ -37,4 +37,10 @@ class WeatherTierTest {
         assertEquals(WeatherTier.Days(1), weatherTier(4, 3, 360f, 100f))
         assertEquals(WeatherTier.Hours(1), weatherTier(1, 2, 60f, 180f))
     }
+
+    @Test
+    fun dayListLeavesAGapBelowTheHeader() {
+        // 84 dp header + 12 dp gap + 5 rows of 40 dp = 296 dp; 324 dp fit 5 days, not 6.
+        assertEquals(WeatherTier.Days(5), weatherTier(4, 4, 360f, 324f))
+    }
 }
