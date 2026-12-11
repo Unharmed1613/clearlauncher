@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -214,6 +215,14 @@ internal fun AgendaBody(
     }
 }
 
+/** A tap target; in the widget a long press on it opens the widget's menu instead of getting lost. */
+@Composable
+private fun Modifier.agendaClick(label: String? = null, onClick: () -> Unit): Modifier {
+    val longPress = LocalBuiltinLongPress.current
+    return if (longPress == null) clickable(onClickLabel = label, onClick = onClick)
+    else combinedClickable(onClickLabel = label, onLongClick = longPress, onClick = onClick)
+}
+
 /** The wallpaper, blurred and darkened; without access to it only the darkening. */
 @Composable
 private fun FrostedGlass() {
@@ -249,7 +258,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
             style = TextStyle(fontSize = if (compact) 18.sp else 22.sp),
             modifier = Modifier
                 .weight(1f)
-                .clickable { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
+                .agendaClick { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
         )
         Box(
             Modifier
@@ -257,7 +266,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
                 .height(32.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(accent.container))
-                .clickable { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
+                .agendaClick { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Neuer Termin", tint = Color(accent.onContainer), modifier = Modifier.size(20.dp))
@@ -275,7 +284,7 @@ private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> 
             Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .background(ink.copy(alpha = 0.18f))
-                .clickable(onClick = onClick)
+                .agendaClick(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
         ) {
             Text(action, color = ink, style = TextStyle(fontSize = 15.sp))
@@ -317,7 +326,7 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
                         style = TextStyle(fontSize = 14.sp),
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable {
+                            .agendaClick {
                                 context.startSafely(
                                     Intent(context, SettingsActivity::class.java)
                                         .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
@@ -436,7 +445,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
             .then(if (height != null) Modifier.height(height) else Modifier.heightIn(min = 32.dp))
             .clip(RoundedCornerShape(12.dp))
             .background(Color(item.color))
-            .clickable { context.startSafely(openIntent(context, item)) }
+            .agendaClick { context.startSafely(openIntent(context, item)) }
             .padding(horizontal = 9.dp)
             .then(if (height == null) Modifier.padding(vertical = 5.5.dp) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
@@ -447,7 +456,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
                 Modifier
                     .width(24.dp)
                     .fillMaxHeight()
-                    .clickable(onClickLabel = "Erledigt") { onComplete(ref) },
+                    .agendaClick("Erledigt") { onComplete(ref) },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = "Erledigt: ${item.title}", modifier = Modifier.size(17.dp))
