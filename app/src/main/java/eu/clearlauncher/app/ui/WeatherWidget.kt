@@ -116,85 +116,24 @@ fun Context.openWeather() {
 fun WeatherWidget(item: BuiltinWidgetItem, width: Dp, height: Dp, ui: LauncherUiState, drag: DragController) {
     val context = LocalContext.current
     val shown = rememberWeather(item)
-    val currentItem by rememberUpdatedState(item)
-    val currentShown by rememberUpdatedState(shown)
-    val layer = rememberGraphicsLayer()
-    val scope = rememberCoroutineScope()
-    var snapshot by remember { mutableStateOf<ImageBitmap?>(null) }
-
-    val callbacks = remember(drag, ui) {
-        object : ItemGestureCallbacks {
-            override fun onTap(bounds: Rect) {
-                if (currentShown == WeatherShown.NeedsPlace) ui.weatherSettingsFor = currentItem.id else context.openWeather()
-            }
-            override fun onLongPress(bounds: Rect) {
-                scope.launch { snapshot = runCatching { layer.toImageBitmap() }.getOrNull() }
-                ui.resizingWidgetId = currentItem.id
-                ui.menu = MenuRequest(bounds, MenuKind.Builtin(currentItem.id))
-            }
-            override fun onDragStart(pointer: Offset, bounds: Rect) =
-                drag.start(DragSource.Home(currentItem.id), DragVisual.Widget(snapshot), pointer, bounds)
-            override fun onDragMove(pointer: Offset) = drag.move(pointer)
-            override fun onDragEnd(pointer: Offset) = drag.end(pointer)
-            override fun onDragCancel() = drag.cancel()
-        }
+    BuiltinWidgetFrame(item, ui, drag, onTap = {
+        if (shown == WeatherShown.NeedsPlace) ui.weatherSettingsFor = item.id else context.openWeather()
+    }) {
+        WeatherCard(item, shown, width - BuiltinPadding * 2, height - BuiltinPadding * 2)
     }
-
-    val padding = 6.dp
-    Box(
-        Modifier
-            .fillMaxSize()
-            .itemGestures(item.id, callbacks)
-            .padding(padding)
-            .drawWithContent {
-                layer.record { this@drawWithContent.drawContent() }
-                drawLayer(layer)
-            },
-    ) {
-        WeatherCard(item, shown, width - padding * 2, height - padding * 2)
-    }
-}
-
-/** The current time, updated every minute while shown: past hours drop out without a new fetch. */
-@Composable
-private fun rememberMinuteClock(): Long {
-    val time by produceState(System.currentTimeMillis()) {
-        while (true) {
-            delay(60_000L - System.currentTimeMillis() % 60_000L)
-            value = System.currentTimeMillis()
-        }
-    }
-    return time
 }
 
 /** The widget's face, also used for its preview in the settings. */
 @Composable
 fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height: Dp) {
-    val model = LocalLauncherModel.current
-    val layout by model.store.layout.collectAsState()
-    val kind = layout.appearance.glass.kind
-    val glass = glassActive(kind)
-    val shape = RoundedCornerShape(24.dp)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .then(
-                if (glass) Modifier.glass(LocalGlass.current, shape, kind)
-                else Modifier.clip(shape).background(Color.Black.copy(alpha = 0.35f)),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        val content: @Composable () -> Unit = {
-            val tier = weatherTier(item.rect.w, item.rect.h, width.value, height.value)
-            when (shown) {
-                is WeatherShown.Data -> Forecast(shown, tier, height.value)
-                WeatherShown.NeedsPlace -> Message("Ort wählen")
-                WeatherShown.NoData -> Message("Keine Wetterdaten")
-                WeatherShown.Locating -> Message("Standort wird ermittelt")
-            }
+    BuiltinSurface {
+        val tier = weatherTier(item.rect.w, item.rect.h, width.value, height.value)
+        when (shown) {
+            is WeatherShown.Data -> Forecast(shown, tier, height.value)
+            WeatherShown.NeedsPlace -> Message("Ort wählen")
+            WeatherShown.NoData -> Message("Keine Wetterdaten")
+            WeatherShown.Locating -> Message("Standort wird ermittelt")
         }
-        if (glass) GlassContent(kind, content)
-        else CompositionLocalProvider(LocalContentColor provides Color.White) { content() }
     }
 }
 

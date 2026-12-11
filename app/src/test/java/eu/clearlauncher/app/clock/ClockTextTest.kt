@@ -42,7 +42,7 @@ class ClockTextTest {
         // 4 × 2 card on the phone: about 349 × 170 dp; height is the limit.
         val sizes = clockSizes(349f, 170f, hasAlarm = true)
         assertTrue(sizes.timeSp * 3.1f + 24f <= 349f)
-        assertTrue(sizes.timeSp * 1.15f + sizes.dateSp * 1.3f * 2 + 16f <= 170f)
+        assertTrue(sizes.timeSp * 1.4f + sizes.dateSp * 1.3f * 2 + 16f <= 170f) // measured: the time line is 1.4 × its size
         assertTrue(sizes.timeSp >= 60f)
     }
 

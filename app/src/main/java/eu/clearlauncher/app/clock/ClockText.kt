@@ -31,7 +31,7 @@ fun alarmText(triggerMs: Long, zone: ZoneId, is24h: Boolean): String {
 data class ClockSizes(val timeSp: Float, val dateSp: Float)
 
 private const val TIME_WIDTH_PER_SP = 3.1f // "22:41" is about 3.1 × its font size wide
-private const val TIME_LINE = 1.15f
+private const val TIME_LINE = 1.4f // measured on the phone: the big time takes 1.4 × its size
 private const val SMALL_LINE = 1.3f
 private const val DATE_RATIO = 0.28f
 

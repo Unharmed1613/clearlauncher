@@ -45,7 +45,8 @@ import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.WeatherPlace
 import eu.clearlauncher.app.model.addBuiltinWidget
-import eu.clearlauncher.app.ui.BUILTIN_WEATHER_SIZE
+import eu.clearlauncher.app.model.defaultSize
+import eu.clearlauncher.app.model.weatherPlaces
 import eu.clearlauncher.app.weather.refreshWeather
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.store.layout
-                    .map { layout -> layout.items.filterIsInstance<BuiltinWidgetItem>().map { it.place }.toSet() }
+                    .map { layout -> layout.weatherPlaces() }
                     .distinctUntilChanged()
                     .collect { model.refreshWeather(it) }
             }
@@ -215,10 +216,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
     // --- Widgets ---------------------------------------------------------------------------
 
     override fun addBuiltinWidget(kind: BuiltinKind, page: Int) {
-        val (w, h) = BUILTIN_WEATHER_SIZE
+        val (w, h) = kind.defaultSize()
         model.store.update { it.addBuiltinWidget(kind, w, h, page).first }
         // A new weather widget follows the location: ask once; without it the widget asks for a place.
-        if (!model.location.hasPermission()) {
+        if (kind == BuiltinKind.Weather && !model.location.hasPermission()) {
             requestLocation { granted -> if (granted) model.refreshWeather(setOf(WeatherPlace.Device)) }
         }
     }
