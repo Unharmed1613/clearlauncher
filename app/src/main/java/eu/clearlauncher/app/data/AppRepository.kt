@@ -160,7 +160,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         iconSettings = settings
         val iconsChanged = settings.pack != old.pack || settings.fallback != old.fallback ||
             settings.background != old.background ||
-            settings.edits.mapValues { it.value.icon } != old.edits.mapValues { it.value.icon }
+            settings.edits.mapValues { it.value.icon to it.value.background } != old.edits.mapValues { it.value.icon to it.value.background }
         if (iconsChanged) {
             iconCache.clear()
             _iconVersion.value++
@@ -179,7 +179,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         val tone = readWallpaperTone()
         if (tone == wallpaperTone) return
         wallpaperTone = tone
-        if (iconSettings.background == IconBackground.Wallpaper) {
+        if (iconSettings.usesWallpaperTone()) {
             iconCache.clear()
             _iconVersion.value++
         }
@@ -298,10 +298,12 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                 }
                 IconSource.Original -> null
             }
-            val ground = if (fromPack == null) backgroundColor(settings.background) else null
+            val ground = if (fromPack == null) backgroundColor(settings.backgroundFor(key)) else null
+            // A colour chosen for this one app is kept even if its logo is hard to see on it.
+            val always = settings.edits[key]?.background != null
             val bitmap = when {
                 fromPack != null -> badged(fromPack, user, sizePx)
-                ground != null -> shapedIcon(info.getIcon(density), shape, sizePx, user, ground)
+                ground != null -> shapedIcon(info.getIcon(density), shape, sizePx, user, ground, always)
                 // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
                 shape == IconShape.System -> info.getBadgedIcon(density).toBitmap(sizePx, sizePx)
                 else -> shapedIcon(info.getIcon(density), shape, sizePx, user)
@@ -328,9 +330,9 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
 
     /**
      * Adaptive icons cut to [shape]; older icons drawn as they are. Work apps get the badge.
-     * With [ground], that colour replaces the app's background, unless the logo would vanish on it.
+     * With [ground], that colour replaces the app's background, unless the logo would vanish on it ([always] skips that check).
      */
-    private fun shapedIcon(icon: Drawable, shape: IconShape, sizePx: Int, user: UserHandle, ground: Int? = null): Bitmap {
+    private fun shapedIcon(icon: Drawable, shape: IconShape, sizePx: Int, user: UserHandle, ground: Int? = null, always: Boolean = false): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         icon.setBounds(0, 0, sizePx, sizePx)
@@ -340,7 +342,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             canvas.drawPath(shape.path(sizePx.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG))
             val inside = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) }
             canvas.saveLayer(null, inside)
-            val replace = ground != null && logoStandsOut(icon.logoPixels(), ground)
+            val replace = ground != null && (always || logoStandsOut(icon.logoPixels(), ground))
             icon.setBounds(0, 0, sizePx, sizePx)
             if (ground != null && replace) canvas.drawColor(ground) else icon.background?.draw(canvas)
             icon.foreground?.draw(canvas)

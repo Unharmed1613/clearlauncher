@@ -145,12 +145,14 @@ sealed interface CustomIcon {
     data class Image(val file: String) : CustomIcon
 }
 
-/** Own name and icon of one app; null keeps the app's own. */
+/** Own name, icon and icon background of one app; null keeps the app's own name and icon and the background set for all. */
 @Serializable
 data class AppEdit(
     val app: AppKey,
     val label: String? = null,
     val icon: CustomIcon? = null,
+    /** Behind the app's normal icon; null follows [Appearance.iconBackground]. */
+    val background: IconBackground? = null,
 )
 
 /** Where a drag started. */

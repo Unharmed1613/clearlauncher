@@ -169,7 +169,7 @@ fun Layout.keepAvailableIcons(isInstalled: (String) -> Boolean, hasImage: (Strin
         }
         when {
             available -> edit
-            edit.label != null -> edit.copy(icon = null).also { missing++ }
+            edit.label != null || edit.background != null -> edit.copy(icon = null).also { missing++ }
             else -> null.also { missing++ }
         }
     }
