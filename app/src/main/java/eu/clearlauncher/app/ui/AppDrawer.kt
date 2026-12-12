@@ -287,10 +287,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 }
                 if (query.isBlank() && secret.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") {
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        )
+                        DrawerDivider()
                     }
                     item(key = "secret") {
                         SecretFolderTile(style) {
@@ -347,6 +344,18 @@ internal fun drawerOwnLook(appearance: Appearance): Boolean =
 @Composable
 internal fun DrawerContentColors(dark: Boolean?, content: @Composable () -> Unit) {
     if (dark == null) content() else OnPanel(dark, content)
+}
+
+/**
+ * Thin line between the drawer's sections. Made from the text colour, so like the text it is
+ * dark on a light background and light on a dark one; the theme's outline knows nothing of the glass.
+ */
+@Composable
+private fun DrawerDivider() {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 /** Round icon button, as tall as the search field. */
@@ -452,10 +461,7 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
                 }
             }
         }
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
+        DrawerDivider()
     }
 }
 
