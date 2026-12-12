@@ -9,6 +9,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,12 +29,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,8 +70,10 @@ import eu.clearlauncher.app.data.IconPackInfo
 import eu.clearlauncher.app.data.searchable
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.CustomIcon
+import eu.clearlauncher.app.model.IconBackground
 import eu.clearlauncher.app.model.appEdit
 import eu.clearlauncher.app.model.resetAppEdit
+import eu.clearlauncher.app.model.setAppBackground
 import eu.clearlauncher.app.model.setAppIcon
 import eu.clearlauncher.app.model.setAppLabel
 import kotlinx.coroutines.Dispatchers
@@ -165,6 +171,23 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
+            item { SheetSection("Hintergrund") }
+            item {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Null is the setting for all apps.
+                    (listOf<IconBackground?>(null) + IconBackground.entries).forEach { option ->
+                        FilterChip(
+                            selected = edit?.background == option,
+                            onClick = { model.store.update { it.setAppBackground(app, option) } },
+                            label = { Text(option?.label ?: "Wie alle Apps") },
+                        )
+                    }
+                }
+            }
+            item { SheetHint("Nur hinter dem normalen Icon, nicht bei Icons aus einem Pack oder eigenen Bildern.") }
             if (edit != null || name.isNotBlank()) {
                 item { HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) }
                 item {
@@ -177,7 +200,7 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                     ) { Text("Zurücksetzen") }
                 }
-                item { SheetHint("Name und Icon wieder wie von der App vorgegeben.") }
+                item { SheetHint("Name, Icon und Hintergrund wieder wie vorgegeben.") }
             }
         }
     }

@@ -15,6 +15,13 @@ data class IconSettings(
     val background: IconBackground = IconBackground.App,
 )
 
+/** The background of [app]'s normal icon: its own choice, or else the one for all apps. */
+fun IconSettings.backgroundFor(app: AppKey): IconBackground = edits[app]?.background ?: background
+
+/** Whether any icon has to be redrawn when the wallpaper's colours change. */
+fun IconSettings.usesWallpaperTone(): Boolean =
+    background == IconBackground.Wallpaper || edits.values.any { it.background == IconBackground.Wallpaper }
+
 fun Layout.iconSettings(): IconSettings =
     IconSettings(appearance.iconPack, appearance.iconPackFallback, appEdits.associateBy { it.app }, appearance.iconBackground)
 
