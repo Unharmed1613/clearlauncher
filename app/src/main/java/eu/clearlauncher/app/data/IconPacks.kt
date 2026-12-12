@@ -29,6 +29,10 @@ class IconPacks(private val context: Context) {
     private val drawableLists = LoadOnce<String, List<String>> { pack -> withContext(Dispatchers.IO) { readDrawableNames(pack) } }
     private val resourcesCache = ConcurrentHashMap<String, Resources>()
 
+    /**
+     * Installed packs that assign icons to apps. Icon editors such as Icon Pack Studio answer
+     * to the same actions but have no appfilter.xml; only the packs exported from them do.
+     */
     fun installed(): List<IconPackInfo> {
         val collator = Collator.getInstance()
         return ACTIONS.flatMap { action ->
@@ -36,9 +40,15 @@ class IconPacks(private val context: Context) {
         }
             .map { it.activityInfo.applicationInfo }
             .distinctBy { it.packageName }
-            .filter { it.packageName != context.packageName }
+            .filter { it.packageName != context.packageName && hasAppFilter(it.packageName) }
             .map { IconPackInfo(it.packageName, pm.getApplicationLabel(it).toString()) }
             .sortedWith(compareBy(collator) { it.label })
+    }
+
+    private fun hasAppFilter(pack: String): Boolean {
+        val res = resources(pack) ?: return false
+        return res.getIdentifier("appfilter", "xml", pack) != 0 ||
+            runCatching { res.assets.open("appfilter.xml").close() }.isSuccess
     }
 
     fun isInstalled(pack: String): Boolean = resources(pack) != null

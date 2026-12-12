@@ -55,9 +55,11 @@ internal fun IconPackSection(
 ) {
     val context = LocalContext.current
     // Re-read the packs whenever the list of apps changes (a pack installed or removed).
+    // Packs without a launcher icon do not change that list, but they do raise the icon version.
     val apps by model.apps.apps.collectAsState()
+    val version by model.apps.iconVersion.collectAsState()
     // Null while loading, so no hint flashes up before the packs are known.
-    val loaded by produceState<List<IconPackInfo>?>(null, apps) {
+    val loaded by produceState<List<IconPackInfo>?>(null, apps, version) {
         value = withContext(Dispatchers.IO) { model.apps.iconPacks.installed() }
     }
     val packs = loaded.orEmpty()
@@ -79,7 +81,13 @@ internal fun IconPackSection(
         }
     }
     if (loaded != null && current != null && chosen == null) {
-        Hint("Icon-Pack „$current“ nicht installiert. Bis er wieder da ist, zeigt clearlauncher die normalen Icons.")
+        Hint(
+            if (model.apps.iconPacks.isInstalled(current)) {
+                "„$current“ ist kein fertiger Icon-Pack. In Icon-Baukästen wie Icon Pack Studio den Pack erst exportieren, dann erscheint er hier."
+            } else {
+                "Icon-Pack „$current“ nicht installiert. Bis er wieder da ist, zeigt clearlauncher die normalen Icons."
+            },
+        )
     }
     if (chosen != null) {
         SwitchRow(
