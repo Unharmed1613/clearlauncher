@@ -23,7 +23,18 @@ class UnsplashTest {
     fun pageUrlAsksForPortraitWallpapers() {
         assertEquals(
             "https://api.unsplash.com/topics/wallpapers/photos?orientation=portrait&order_by=latest&per_page=30&page=2",
-            Unsplash.pageUrl(2),
+            Unsplash.pageUrl(WallpaperCategory.Wallpapers, 2),
+        )
+    }
+
+    @Test
+    fun everyCategoryAsksForItsOwnTopicInPortrait() {
+        assertEquals(
+            listOf(
+                "wallpapers", "nature", "architecture-interior", "textures-patterns",
+                "3d-renders", "travel", "film", "experimental",
+            ).map { "https://api.unsplash.com/topics/$it/photos?orientation=portrait&order_by=latest&per_page=30&page=1" },
+            WallpaperCategory.entries.map { Unsplash.pageUrl(it, 1) },
         )
     }
 
@@ -67,6 +78,6 @@ class UnsplashTest {
 
     @Test
     fun missingKeyIsReported() = runBlocking {
-        assertEquals(UnsplashResult.NoKey, UnsplashClient("", OkHttpClient()).page(1))
+        assertEquals(UnsplashResult.NoKey, UnsplashClient("", OkHttpClient()).page(WallpaperCategory.Wallpapers, 1))
     }
 }

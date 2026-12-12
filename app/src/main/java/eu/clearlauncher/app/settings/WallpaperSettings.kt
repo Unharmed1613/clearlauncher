@@ -3,6 +3,7 @@ package eu.clearlauncher.app.settings
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +31,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +45,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,19 +72,15 @@ import eu.clearlauncher.app.data.Unsplash
 import eu.clearlauncher.app.data.UnsplashClient
 import eu.clearlauncher.app.data.UnsplashPhoto
 import eu.clearlauncher.app.data.UnsplashResult
+import eu.clearlauncher.app.data.WallpaperCategory
 import eu.clearlauncher.app.data.WallpaperTarget
 import eu.clearlauncher.app.data.setUnsplashWallpaper
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * The Unsplash suggestions loaded so far. A ViewModel, so going into a photo and back or turning
- * the phone does not load again (50 requests an hour in demo mode).
- */
-class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
-    /** Kept here so the grid is where it was after looking at a photo. */
-    val grid = LazyGridState()
+/** The photos of one category loaded so far. */
+class WallpaperFeed(private val client: UnsplashClient, private val category: WallpaperCategory) {
     val photos = mutableStateListOf<UnsplashPhoto>()
     var problem by mutableStateOf<UnsplashResult?>(null)
         private set
@@ -88,9 +88,6 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
         private set
     var end by mutableStateOf(false)
         private set
-    /** The photo shown full screen, or null for the grid. */
-    var selected by mutableStateOf<UnsplashPhoto?>(null)
-    var setting by mutableStateOf(false)
     /** Next page to ask for; a state so the grid asks again even if a page held only known photos. */
     var nextPage by mutableStateOf(1)
         private set
@@ -100,10 +97,11 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
         loading = true
         problem = null
         try {
-            when (val result = client.page(nextPage)) {
+            when (val result = client.page(category, nextPage)) {
                 is UnsplashResult.Page -> {
                     val known = photos.mapTo(HashSet()) { it.id }
-                    photos += result.photos.filter { it.id !in known }
+                    // Unsplash is asked for portrait only; this keeps out anything that slips through.
+                    photos += result.photos.filter { it.height > it.width && it.id !in known }
                     nextPage++
                     if (result.photos.size < Unsplash.PAGE_SIZE) end = true
                 }
@@ -116,6 +114,24 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
     }
 }
 
+/**
+ * The Unsplash suggestions by category. A ViewModel, so switching categories, going into a photo
+ * and back or turning the phone does not load again (50 requests an hour in demo mode).
+ */
+class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
+    /** Kept here so the grid is where it was after looking at a photo. */
+    val grid = LazyGridState()
+    private val feeds = WallpaperCategory.entries.associateWith { WallpaperFeed(client, it) }
+    var category by mutableStateOf(WallpaperCategory.Wallpapers)
+    val feed: WallpaperFeed get() = feeds.getValue(category)
+    /** The photo shown full screen, or null for the grid. */
+    var selected by mutableStateOf<UnsplashPhoto?>(null)
+    var setting by mutableStateOf(false)
+}
+
+/** Position of the category chips in the grid: after the card and the heading. */
+private const val CHIPS_INDEX = 2
+
 /** Grid of Unsplash suggestions, with the system's own wallpaper choice above. */
 @Composable
 fun WallpaperSettings(
@@ -125,25 +141,28 @@ fun WallpaperSettings(
     onOtherWallpapers: () -> Unit,
 ) {
     val grid = browser.grid
-    LaunchedEffect(browser) { if (browser.photos.isEmpty()) browser.loadMore() }
+    val feed = browser.feed
+    LaunchedEffect(feed) { if (feed.photos.isEmpty()) feed.loadMore() }
     val nearEnd by remember {
         derivedStateOf {
             val last = grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             last >= grid.layoutInfo.totalItemsCount - 6
         }
     }
-    LaunchedEffect(nearEnd, browser.nextPage) {
-        if (nearEnd && browser.photos.isNotEmpty() && browser.problem == null) browser.loadMore()
+    LaunchedEffect(feed, nearEnd, feed.nextPage) {
+        // Wait until new photos are laid out; before that the grid still looks like its end is near.
+        withFrameNanos {}
+        if (nearEnd && feed.nextPage > 1 && feed.problem == null) feed.loadMore()
     }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         state = grid,
-        modifier = Modifier.fillMaxSize(),
+        // Padding outside the grid at the top, so the chips stick below the title bar, not behind it.
+        modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = padding.calculateTopPadding(),
             bottom = padding.calculateBottomPadding() + 16.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -180,16 +199,39 @@ fun WallpaperSettings(
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
             )
         }
-        items(browser.photos, key = { it.id }) { photo ->
+        stickyHeader {
+            CategoryChips(browser.category) { category ->
+                browser.category = category
+                // Deep in one category, start the next one at its first photos.
+                if (grid.firstVisibleItemIndex >= CHIPS_INDEX) scope.launch { grid.scrollToItem(CHIPS_INDEX) }
+            }
+        }
+        items(feed.photos, key = { it.id }) { photo ->
             PhotoTile(photo) { browser.selected = photo }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
                 when {
-                    browser.loading -> CircularProgressIndicator(Modifier.size(32.dp))
-                    browser.problem != null -> Problem(browser.problem!!) { scope.launch { browser.loadMore() } }
+                    feed.loading -> CircularProgressIndicator(Modifier.size(32.dp))
+                    feed.problem != null -> Problem(feed.problem!!) { scope.launch { feed.loadMore() } }
                 }
             }
+        }
+    }
+}
+
+/** The categories as chips in one row; stays visible while scrolling, so it needs a background. */
+@Composable
+private fun CategoryChips(current: WallpaperCategory, onChoose: (WallpaperCategory) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WallpaperCategory.entries.forEach { category ->
+            FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(category.label) })
         }
     }
 }
