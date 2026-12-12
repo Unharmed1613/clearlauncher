@@ -94,10 +94,9 @@ import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.homeApps
 import eu.clearlauncher.app.model.sortForDrawer
 import java.text.Collator
-import java.text.Normalizer
+import eu.clearlauncher.app.data.matchesQuery
+import eu.clearlauncher.app.data.searchable
 
-private fun String.searchable(): String =
-    Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
 @Composable
 fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherActions, heightPx: Float) {
@@ -160,7 +159,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val filtered = remember(sorted, query, secretKeys, leftOut) {
         if (query.isBlank()) sorted.filter { it.key !in secretKeys && it.key !in leftOut } else {
             val q = query.trim().searchable()
-            apps.filter { it.key !in secretKeys && it.label.searchable().contains(q) }
+            apps.filter { it.key !in secretKeys && matchesQuery(it.label, it.originalLabel, q) }
                 .sortedBy { if (it.label.searchable().startsWith(q)) 0 else 1 }
         }
     }

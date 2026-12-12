@@ -65,6 +65,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:22.0.0")
 
     testImplementation("junit:junit:4.13.2")
+    // A real XmlPullParser for unit tests of the icon pack reader.
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
     // Real JSON classes for unit tests (the Android stub is empty).
     testImplementation("org.json:json:20250517")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")

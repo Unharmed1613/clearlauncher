@@ -5,11 +5,15 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import eu.clearlauncher.app.data.AppRepository
 import eu.clearlauncher.app.data.LayoutStore
+import eu.clearlauncher.app.data.iconSettings
+import eu.clearlauncher.app.model.CustomIcon
 import eu.clearlauncher.app.model.removePackage
 import eu.clearlauncher.app.model.widgetIds
 import eu.clearlauncher.app.widget.LauncherWidgetHost
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class ClearLauncherApp : Application() {
@@ -36,7 +40,17 @@ class LauncherModel(app: Application) {
 
     init {
         scope.launch {
-            apps.removed.collect { (pkg, serial) -> store.update { it.removePackage(pkg, serial) } }
+            apps.removed.collect { (pkg, serial) ->
+                // Gallery pictures of the removed app go with it.
+                store.layout.value.appEdits
+                    .filter { it.app.packageName == pkg && it.app.userSerial == serial }
+                    .mapNotNull { (it.icon as? CustomIcon.Image)?.file }
+                    .forEach(apps.customIcons::delete)
+                store.update { it.removePackage(pkg, serial) }
+            }
+        }
+        scope.launch {
+            store.layout.map { it.iconSettings() }.distinctUntilChanged().collect(apps::setIconSettings)
         }
         scope.launch {
             apps.apps.first { it.isNotEmpty() }

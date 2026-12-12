@@ -30,6 +30,8 @@ data class Backup(
     val workUserSerials: List<Long> = emptyList(),
     val layout: Layout,
     val agenda: AgendaBackup = AgendaBackup(),
+    /** Gallery pictures used as app icons: file name to PNG in Base64. */
+    val customImages: Map<String, String> = emptyMap(),
 )
 
 private const val BACKUP_APP = "clearlauncher"
@@ -86,6 +88,7 @@ private fun Layout.mapApps(map: (AppKey) -> AppKey): Layout {
         drawerPinned = drawerPinned.map(map),
         drawerHidden = drawerHidden.map(map),
         secretApps = secretApps.map(map),
+        appEdits = appEdits.map { it.copy(app = map(it.app)) }.distinctBy { it.app },
     )
 }
 
@@ -111,6 +114,7 @@ fun Layout.keepInstalled(resolve: (AppKey) -> AppKey?): Pair<Layout, Int> {
     val kept = removeApps({ it in missing }).copy(
         drawerHidden = drawerHidden.filter { resolve(it) != null },
         secretApps = secretApps.filter { resolve(it) != null },
+        appEdits = appEdits.filter { resolve(it.app) != null },
     )
     return kept.mapApps { resolve(it) ?: it } to missing.size
 }
@@ -150,13 +154,38 @@ fun Layout.rebindWidgets(bind: (WidgetItem) -> Int?): Pair<Layout, Int> {
     return copy(items = rebound).trimPages() to missing
 }
 
-/** Message after a restore, naming what could not be brought back. */
-fun restoreMessage(missingWidgets: Int, missingApps: Int): String {
-    val parts = buildList {
-        if (missingWidgets > 0) add("$missingWidgets ${if (missingWidgets == 1) "Widget" else "Widgets"}")
-        if (missingApps > 0) add("$missingApps ${if (missingApps == 1) "App" else "Apps"}")
+/**
+ * Drops the icon pack and the icons of single apps that cannot be shown on this phone: packs
+ * that are not installed, pictures that were not restored. Names stay. Returns the layout and
+ * how many icons of single apps went.
+ */
+fun Layout.keepAvailableIcons(isInstalled: (String) -> Boolean, hasImage: (String) -> Boolean): Pair<Layout, Int> {
+    var missing = 0
+    val edits = appEdits.mapNotNull { edit ->
+        val available = when (val icon = edit.icon) {
+            is CustomIcon.Pack -> isInstalled(icon.pack)
+            is CustomIcon.Image -> hasImage(icon.file)
+            null -> true
+        }
+        when {
+            available -> edit
+            edit.label != null -> edit.copy(icon = null).also { missing++ }
+            else -> null.also { missing++ }
+        }
     }
-    if (parts.isEmpty()) return "Wiederhergestellt"
-    val verb = if (parts.size == 1 && (missingWidgets + missingApps) == 1) "fehlt" else "fehlen"
+    val pack = appearance.iconPack?.takeIf(isInstalled)
+    return copy(appearance = appearance.copy(iconPack = pack), appEdits = edits) to missing
+}
+
+/** Message after a restore, naming what could not be brought back. */
+fun restoreMessage(missingWidgets: Int, missingApps: Int, missingIcons: Int = 0): String {
+    val counts = listOf(
+        Triple(missingWidgets, "Widget", "Widgets"),
+        Triple(missingApps, "App", "Apps"),
+        Triple(missingIcons, "Icon", "Icons"),
+    ).filter { it.first > 0 }
+    if (counts.isEmpty()) return "Wiederhergestellt"
+    val parts = counts.map { (n, one, many) -> "$n ${if (n == 1) one else many}" }
+    val verb = if (counts.size == 1 && counts[0].first == 1) "fehlt" else "fehlen"
     return "Wiederhergestellt, ${parts.joinToString(" und ")} $verb"
 }

@@ -557,7 +557,7 @@ class SettingsActivity : ComponentActivity() {
         var confirmLookReset by remember { mutableStateOf(false) }
         if (confirmLookReset) {
             val (what, keeps) = when (area) {
-                Area.Icons -> "Icongröße, Icon-Form und Beschriftung dieser Seite" to
+                Area.Icons -> "Icon-Pack, Icongröße, Icon-Form und Beschriftung dieser Seite" to
                     "Homescreen, Dock und Drawer behalten ihre Einstellungen."
                 Area.Home -> "Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige" to
                     "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
@@ -712,6 +712,13 @@ class SettingsActivity : ComponentActivity() {
     private fun GlobalIconSettings(layout: Layout) {
         val a = layout.appearance
         val icons = a.icons
+        IconPackSection(
+            model = model,
+            current = a.iconPack,
+            fallback = a.iconPackFallback,
+            onPack = { pack -> updateAppearance { it.copy(iconPack = pack) } },
+            onFallback = { on -> updateAppearance { it.copy(iconPackFallback = on) } },
+        )
         SectionHeader("Icons für alle Bereiche")
         IconSizeRow(icons.sizePercent) { p -> updateIcons { it.copy(sizePercent = p) } }
         ShapePicker(icons.shape, "Wird mit dem Knopf unten für Homescreen, Dock, Ordner und Drawer übernommen") { s ->
