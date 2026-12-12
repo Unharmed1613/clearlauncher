@@ -3,14 +3,20 @@ package eu.clearlauncher.app.data
 import eu.clearlauncher.app.model.AppEdit
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.CustomIcon
+import eu.clearlauncher.app.model.IconBackground
 import eu.clearlauncher.app.model.Layout
 import java.text.Normalizer
 
 /** Everything that decides which icon and name an app gets, taken from the layout. */
-data class IconSettings(val pack: String?, val fallback: Boolean, val edits: Map<AppKey, AppEdit>)
+data class IconSettings(
+    val pack: String?,
+    val fallback: Boolean,
+    val edits: Map<AppKey, AppEdit>,
+    val background: IconBackground = IconBackground.App,
+)
 
 fun Layout.iconSettings(): IconSettings =
-    IconSettings(appearance.iconPack, appearance.iconPackFallback, appEdits.associateBy { it.app })
+    IconSettings(appearance.iconPack, appearance.iconPackFallback, appEdits.associateBy { it.app }, appearance.iconBackground)
 
 /** Where an app's icon comes from. */
 sealed interface IconSource {

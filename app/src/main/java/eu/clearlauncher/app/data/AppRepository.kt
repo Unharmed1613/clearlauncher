@@ -8,6 +8,7 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import eu.clearlauncher.app.model.IconBackground
 import eu.clearlauncher.app.model.IconShape
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
@@ -158,12 +159,38 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         if (settings == old) return
         iconSettings = settings
         val iconsChanged = settings.pack != old.pack || settings.fallback != old.fallback ||
+            settings.background != old.background ||
             settings.edits.mapValues { it.value.icon } != old.edits.mapValues { it.value.icon }
         if (iconsChanged) {
             iconCache.clear()
             _iconVersion.value++
         }
         if (settings.edits.mapValues { it.value.label } != old.edits.mapValues { it.value.label }) publishApps()
+    }
+
+    /** Light wallpaper tone the icons were last drawn with. */
+    @Volatile
+    private var wallpaperTone = readWallpaperTone()
+
+    private fun readWallpaperTone(): Int = context.getColor(android.R.color.system_accent1_100)
+
+    /** Redraws the icons if their background follows the wallpaper and that has changed; called on coming to the front. */
+    fun refreshWallpaperTone() {
+        val tone = readWallpaperTone()
+        if (tone == wallpaperTone) return
+        wallpaperTone = tone
+        if (iconSettings.background == IconBackground.Wallpaper) {
+            iconCache.clear()
+            _iconVersion.value++
+        }
+    }
+
+    /** Colour to put behind app logos, or null for each app's own background. */
+    private fun backgroundColor(background: IconBackground): Int? = when (background) {
+        IconBackground.App -> null
+        IconBackground.White -> android.graphics.Color.WHITE
+        IconBackground.Black -> android.graphics.Color.BLACK
+        IconBackground.Wallpaper -> wallpaperTone
     }
 
     /** Foreground time per package over the last 30 days; empty without usage access. */
@@ -271,8 +298,10 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                 }
                 IconSource.Original -> null
             }
+            val ground = if (fromPack == null) backgroundColor(settings.background) else null
             val bitmap = when {
                 fromPack != null -> badged(fromPack, user, sizePx)
+                ground != null -> shapedIcon(info.getIcon(density), shape, sizePx, user, ground)
                 // getBadgedIcon draws adaptive icons in the system's icon shape and adds the work badge.
                 shape == IconShape.System -> info.getBadgedIcon(density).toBitmap(sizePx, sizePx)
                 else -> shapedIcon(info.getIcon(density), shape, sizePx, user)
@@ -297,8 +326,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         return context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, bitmap), user).toBitmap(sizePx, sizePx)
     }
 
-    /** Adaptive icons cut to [shape]; older icons drawn as they are. Work apps get the badge. */
-    private fun shapedIcon(icon: Drawable, shape: IconShape, sizePx: Int, user: UserHandle): Bitmap {
+    /**
+     * Adaptive icons cut to [shape]; older icons drawn as they are. Work apps get the badge.
+     * With [ground], that colour replaces the app's background, unless the logo would vanish on it.
+     */
+    private fun shapedIcon(icon: Drawable, shape: IconShape, sizePx: Int, user: UserHandle, ground: Int? = null): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         icon.setBounds(0, 0, sizePx, sizePx)
@@ -308,13 +340,24 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             canvas.drawPath(shape.path(sizePx.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG))
             val inside = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) }
             canvas.saveLayer(null, inside)
-            icon.background?.draw(canvas)
+            val replace = ground != null && logoStandsOut(icon.logoPixels(), ground)
+            icon.setBounds(0, 0, sizePx, sizePx)
+            if (ground != null && replace) canvas.drawColor(ground) else icon.background?.draw(canvas)
             icon.foreground?.draw(canvas)
             canvas.restore()
         } else {
             icon.draw(canvas)
         }
         return badged(bitmap, user, sizePx)
+    }
+
+    /** The foreground layer in a small size, to judge its colours. Changes the bounds. */
+    private fun AdaptiveIconDrawable.logoPixels(): IntArray {
+        val size = 48
+        val small = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        setBounds(0, 0, size, size)
+        foreground?.draw(Canvas(small))
+        return IntArray(size * size).also { small.getPixels(it, 0, size, 0, 0, size, size) }
     }
 
     fun launch(key: AppKey, bounds: Rect?) {

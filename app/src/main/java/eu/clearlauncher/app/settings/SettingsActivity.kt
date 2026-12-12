@@ -130,6 +130,7 @@ import eu.clearlauncher.app.model.DrawerStyle
 import eu.clearlauncher.app.model.FolderPreview
 import eu.clearlauncher.app.model.FolderStyle
 import eu.clearlauncher.app.model.GlobalIcons
+import eu.clearlauncher.app.model.IconBackground
 import eu.clearlauncher.app.model.MAX_DOCK_RADIUS
 import eu.clearlauncher.app.model.MAX_FOLDER_COLUMNS
 import eu.clearlauncher.app.model.MIN_DOCK_RADIUS
@@ -557,7 +558,7 @@ class SettingsActivity : ComponentActivity() {
         var confirmLookReset by remember { mutableStateOf(false) }
         if (confirmLookReset) {
             val (what, keeps) = when (area) {
-                Area.Icons -> "Icon-Pack, Icongröße, Icon-Form und Beschriftung dieser Seite" to
+                Area.Icons -> "Icon-Pack, Hintergrund, Icongröße, Icon-Form und Beschriftung dieser Seite" to
                     "Homescreen, Dock und Drawer behalten ihre Einstellungen."
                 Area.Home -> "Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige" to
                     "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
@@ -718,6 +719,15 @@ class SettingsActivity : ComponentActivity() {
             fallback = a.iconPackFallback,
             onPack = { pack -> updateAppearance { it.copy(iconPack = pack) } },
             onFallback = { on -> updateAppearance { it.copy(iconPackFallback = on) } },
+        )
+        ChoiceRow("Hintergrund", IconBackground.entries, a.iconBackground, { it.label }) { b ->
+            updateAppearance { it.copy(iconBackground = b) }
+        }
+        Text(
+            "Gilt für Apps mit ihrem normalen Icon. Wäre das Logo darauf kaum zu sehen, behält die App ihren eigenen Hintergrund.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 24.dp),
         )
         SectionHeader("Icons für alle Bereiche")
         IconSizeRow(icons.sizePercent) { p -> updateIcons { it.copy(sizePercent = p) } }

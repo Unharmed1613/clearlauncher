@@ -179,6 +179,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         super.onStart()
         runCatching { model.widgetHost.startListening() }
         model.apps.refreshUsage()
+        model.apps.refreshWallpaperTone()
         model.agenda.startWatching()
     }
 

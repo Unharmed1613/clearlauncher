@@ -26,6 +26,17 @@ enum class IconShape(val label: String) {
     Teardrop("Tropfen"),
 }
 
+/** What lies behind the logo of apps that keep their own icon (no icon pack, no own picture). */
+@Serializable
+enum class IconBackground(val label: String) {
+    /** The background each app brings along. */
+    App("Wie App"),
+    White("Weiß"),
+    Black("Schwarz"),
+    /** A light tone of the wallpaper (Material You). */
+    Wallpaper("Hintergrundbild"),
+}
+
 /** Size and label of icons in one area. */
 @Serializable
 data class IconStyle(
@@ -172,6 +183,8 @@ data class Appearance(
     val iconPack: String? = null,
     /** Apps the pack has no icon for are put onto the pack's template (if it has one). */
     val iconPackFallback: Boolean = true,
+    /** One background for all app icons, in all areas. */
+    val iconBackground: IconBackground = IconBackground.App,
 )
 
 /** The glass the drawer shows; [GlassKind.Off] means its colour. */
@@ -228,6 +241,7 @@ fun Layout.resetGlobalIcons(): Layout = copy(
         icons = GlobalIcons(),
         iconPack = DEFAULT_APPEARANCE.iconPack,
         iconPackFallback = DEFAULT_APPEARANCE.iconPackFallback,
+        iconBackground = DEFAULT_APPEARANCE.iconBackground,
     ),
 )
 
