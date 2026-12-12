@@ -10,7 +10,7 @@ import okhttp3.Request
 import java.io.IOException
 
 /*
- * Wallpaper suggestions from Unsplash: portrait photos of the topic "Wallpapers", newest first.
+ * Wallpaper suggestions from Unsplash: portrait photos of one topic at a time, newest first.
  * Unsplash's guidelines ask for two things this code keeps: credit the photographer and
  * Unsplash with links, and report a download before a photo is used as wallpaper.
  */
@@ -38,6 +38,18 @@ data class UnsplashPhoto(
     data class UserLinks(val html: String = "https://unsplash.com")
 }
 
+/** The Unsplash topics to choose from, in the order they are shown. */
+enum class WallpaperCategory(val label: String, val topic: String) {
+    Wallpapers("Wallpapers", "wallpapers"),
+    Nature("Natur", "nature"),
+    Architecture("Architektur", "architecture-interior"),
+    Textures("Texturen", "textures-patterns"),
+    Renders("3D", "3d-renders"),
+    Travel("Reisen", "travel"),
+    Film("Film", "film"),
+    Experimental("Experimentell", "experimental"),
+}
+
 sealed interface UnsplashResult {
     data class Page(val photos: List<UnsplashPhoto>) : UnsplashResult
     /** No access key in local.properties when the app was built. */
@@ -53,8 +65,8 @@ object Unsplash {
     const val HOME = "https://unsplash.com"
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun pageUrl(page: Int): String =
-        "https://api.unsplash.com/topics/wallpapers/photos?orientation=portrait&order_by=latest&per_page=$PAGE_SIZE&page=$page"
+    fun pageUrl(category: WallpaperCategory, page: Int): String =
+        "https://api.unsplash.com/topics/${category.topic}/photos?orientation=portrait&order_by=latest&per_page=$PAGE_SIZE&page=$page"
 
     fun parsePage(body: String): List<UnsplashPhoto> = json.decodeFromString(body)
 
@@ -80,11 +92,11 @@ fun resultFor(code: Int, remaining: String?, body: String?): UnsplashResult = wh
 class UnsplashClient(private val key: String, val http: OkHttpClient) {
     val hasKey: Boolean get() = key.isNotBlank()
 
-    suspend fun page(page: Int): UnsplashResult {
+    suspend fun page(category: WallpaperCategory, page: Int): UnsplashResult {
         if (!hasKey) return UnsplashResult.NoKey
         return withContext(Dispatchers.IO) {
             try {
-                http.newCall(request(Unsplash.pageUrl(page))).execute().use { response ->
+                http.newCall(request(Unsplash.pageUrl(category, page))).execute().use { response ->
                     resultFor(response.code, response.header("X-Ratelimit-Remaining"), response.body?.string())
                 }
             } catch (e: IOException) {
