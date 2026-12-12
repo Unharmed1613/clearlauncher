@@ -24,7 +24,22 @@ fun AppFilter.backFor(packageName: String): String? =
 
 fun AppFilter.hasTemplate(): Boolean = backs.isNotEmpty() || mask != null || upon != null
 
-private val COMPONENT = Regex("""ComponentInfo\{([^/}]+)/([^}]+)}""")
+/**
+ * The activity in "ComponentInfo{package/class}", or null for anything else. Read without a
+ * regular expression: Android's engine refuses patterns the JVM of the unit tests accepts.
+ */
+internal fun parseComponent(text: String): ComponentKey? {
+    val start = text.indexOf(COMPONENT_START).takeIf { it >= 0 } ?: return null
+    val end = text.indexOf('}', start).takeIf { it >= 0 } ?: return null
+    val parts = text.substring(start + COMPONENT_START.length, end).split('/', limit = 2)
+    if (parts.size < 2) return null
+    val pkg = parts[0].trim()
+    val cls = parts[1].trim()
+    if (pkg.isEmpty() || cls.isEmpty()) return null
+    return ComponentKey(pkg, if (cls.startsWith(".")) pkg + cls else cls)
+}
+
+private const val COMPONENT_START = "ComponentInfo{"
 
 /** Reads appfilter.xml; broken entries are skipped and a broken file gives what was read until then. */
 fun parseAppFilter(parser: XmlPullParser): AppFilter {
@@ -41,12 +56,8 @@ fun parseAppFilter(parser: XmlPullParser): AppFilter {
         when (parser.name) {
             "item" -> {
                 val drawable = parser.getAttributeValue(null, "drawable")?.takeIf { it.isNotBlank() }
-                val match = parser.getAttributeValue(null, "component")?.let { COMPONENT.find(it) }
-                if (drawable != null && match != null) {
-                    val pkg = match.groupValues[1].trim()
-                    val cls = match.groupValues[2].trim().let { if (it.startsWith(".")) pkg + it else it }
-                    components.putIfAbsent(ComponentKey(pkg, cls), drawable)
-                }
+                val component = parser.getAttributeValue(null, "component")?.let(::parseComponent)
+                if (drawable != null && component != null) components.putIfAbsent(component, drawable)
             }
             "iconback" -> backs += images()
             "iconmask" -> mask = images().firstOrNull() ?: mask

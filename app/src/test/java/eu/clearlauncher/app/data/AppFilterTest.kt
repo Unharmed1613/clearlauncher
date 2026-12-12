@@ -85,4 +85,12 @@ class AppFilterTest {
         )
         assertEquals(listOf("a", "b"), names)
     }
+
+    @Test
+    fun componentWithMissingPartsIsIgnored() {
+        assertEquals(ComponentKey("com.a", "com.a.Main"), parseComponent("ComponentInfo{com.a/com.a.Main}"))
+        for (broken in listOf("", "ComponentInfo{}", "ComponentInfo{com.a}", "ComponentInfo{com.a/}", "ComponentInfo{/x}", "ComponentInfo{com.a/x", "com.a/x")) {
+            assertNull(broken, parseComponent(broken))
+        }
+    }
 }
