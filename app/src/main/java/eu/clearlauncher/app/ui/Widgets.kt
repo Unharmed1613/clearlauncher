@@ -57,6 +57,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.drawToBitmap
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.BuiltinKind
@@ -86,7 +88,7 @@ fun WidgetCell(item: WidgetItem, width: Dp, height: Dp, ui: LauncherUiState, dra
         Box(
             Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.3f)),
             contentAlignment = Alignment.Center,
-        ) { Text("Widget nicht verfügbar", color = Color.White, style = MaterialTheme.typography.bodySmall) }
+        ) { Text(stringResource(R.string.widget_unavailable), color = Color.White, style = MaterialTheme.typography.bodySmall) }
         return
     }
     val slop = with(LocalDensity.current) { 8.dp.toPx() }
@@ -290,7 +292,7 @@ fun WidgetPicker(
       ) {
         if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
-            "Widgets",
+            stringResource(R.string.widgets),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
@@ -305,7 +307,7 @@ fun WidgetPicker(
             }
             item(key = "builtin-weather") {
                 PickerRow(
-                    label = "Wetter",
+                    label = stringResource(R.string.weather),
                     size = BuiltinKind.Weather.defaultSize().let { (w, h) -> "$w × $h" },
                     preview = {
                         WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
@@ -314,7 +316,7 @@ fun WidgetPicker(
             }
             item(key = "builtin-clock") {
                 PickerRow(
-                    label = "Uhr",
+                    label = stringResource(R.string.clock),
                     size = BuiltinKind.Clock.defaultSize().let { (w, h) -> "$w × $h" },
                     preview = {
                         Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -323,7 +325,7 @@ fun WidgetPicker(
             }
             item(key = "builtin-agenda") {
                 PickerRow(
-                    label = "Agenda",
+                    label = stringResource(R.string.agenda),
                     size = BuiltinKind.Agenda.defaultSize().let { (w, h) -> "$w × $h" },
                     preview = {
                         Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)

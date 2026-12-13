@@ -66,9 +66,12 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.AppItem
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.CellRect
@@ -267,12 +270,10 @@ fun LauncherScreen(
             val count = layout.itemsOnPage(page).size
             AlertDialog(
                 onDismissRequest = { ui.confirmRemovePage = null },
-                title = { Text("Seite entfernen?") },
+                title = { Text(stringResource(R.string.page_remove_title)) },
                 text = {
                     Text(
-                        (if (count == 1) "Das Element" else "Die $count Elemente") +
-                            " auf dieser Seite verschwinden vom Startbildschirm. " +
-                            "Apps bleiben installiert und im App-Drawer.",
+                        pluralStringResource(R.plurals.page_remove_text, count, count),
                     )
                 },
                 confirmButton = {
@@ -280,9 +281,9 @@ fun LauncherScreen(
                         ui.confirmRemovePage = null
                         model.store.update { it.removePage(page) }
                         ui.pageRequest = (page - 1).coerceAtLeast(0)
-                    }) { Text("Entfernen", color = MaterialTheme.colorScheme.error) }
+                    }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
                 },
-                dismissButton = { TextButton(onClick = { ui.confirmRemovePage = null }) { Text("Abbrechen") } },
+                dismissButton = { TextButton(onClick = { ui.confirmRemovePage = null }) { Text(stringResource(R.string.cancel)) } },
             )
         }
 
@@ -490,7 +491,7 @@ private fun DragZones(ui: LauncherUiState, drag: DragController) {
     ) {
         if (source !is DragSource.Drawer) {
             Zone(
-                label = "Entfernen",
+                label = stringResource(R.string.remove),
                 icon = { Icon(Icons.Outlined.Close, null, tint = Color.White) },
                 active = target == UiTarget.Drop(DropTarget.Remove),
                 modifier = Modifier.onGloballyPositioned { ui.removeBounds = it.boundsInWindow() },
@@ -501,7 +502,7 @@ private fun DragZones(ui: LauncherUiState, drag: DragController) {
         if (drag.canUninstall(source)) {
             Spacer(Modifier.size(16.dp))
             Zone(
-                label = "Deinstallieren",
+                label = stringResource(R.string.uninstall),
                 icon = { Icon(Icons.Outlined.Delete, null, tint = Color.White) },
                 active = target == UiTarget.Uninstall,
                 modifier = Modifier.onGloballyPositioned { ui.uninstallBounds = it.boundsInWindow() },

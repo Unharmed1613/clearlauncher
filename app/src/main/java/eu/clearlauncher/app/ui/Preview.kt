@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.ui.res.stringResource
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.drawerGlass
 import androidx.compose.ui.graphics.RectangleShape
@@ -279,7 +281,7 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
     val apps by model.apps.apps.collectAsState()
     val folder = remember(apps, layout) {
         (layout.items.filterIsInstance<FolderItem>() + layout.dockFolders).firstOrNull()
-            ?: FolderItem(0, CellRect(0, 0, 0), "Ordner", apps.filter { !it.isWork }.take(8).map { it.key })
+            ?: FolderItem(0, CellRect(0, 0, 0), "", apps.filter { !it.isWork }.take(8).map { it.key })
     }
     val style = layout.appearance.folder
     val colors = MaterialTheme.colorScheme
@@ -446,7 +448,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
                         if (layout.appearance.drawerKeyboard) {
                             Box(Modifier.width(2.dp).height(22.dp).background(colors.primary))
                         } else {
-                            Text("Suchen", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                            Text(stringResource(R.string.search), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.width(4.dp))

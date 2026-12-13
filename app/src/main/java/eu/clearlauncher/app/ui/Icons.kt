@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.ui.res.stringResource
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -194,4 +196,5 @@ fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-fun FolderItem.displayName(): String = name.ifBlank { "Ordner" }
+@Composable
+fun FolderItem.displayName(): String = name.ifBlank { stringResource(R.string.folder) }

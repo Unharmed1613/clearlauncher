@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.renameFolder
@@ -105,7 +107,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                         Box(contentAlignment = Alignment.Center) {
                             if (name.isEmpty()) {
                                 Text(
-                                    "Ordner benennen",
+                                    stringResource(R.string.folder_name),
                                     style = MaterialTheme.typography.titleLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

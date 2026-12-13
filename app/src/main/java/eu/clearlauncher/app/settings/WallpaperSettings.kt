@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -66,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.ui.WallpaperSymbol
 import coil3.compose.AsyncImage
 import eu.clearlauncher.app.data.Unsplash
@@ -184,8 +187,8 @@ fun WallpaperSettings(
                 Icon(WallpaperSymbol, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Andere Hintergründe", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-                    Text("Eigene Fotos oder die Auswahl von Android", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.wallpaper_other), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                    Text(stringResource(R.string.wallpaper_other_summary), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
@@ -193,7 +196,7 @@ fun WallpaperSettings(
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                "VORSCHLÄGE VON UNSPLASH",
+                stringResource(R.string.wallpaper_suggestions),
                 style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
@@ -231,7 +234,7 @@ private fun CategoryChips(current: WallpaperCategory, onChoose: (WallpaperCatego
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         WallpaperCategory.entries.forEach { category ->
-            FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(category.label) })
+            FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(stringResource(category.label)) })
         }
     }
 }
@@ -247,7 +250,7 @@ private fun PhotoTile(photo: UnsplashPhoto, onClick: () -> Unit) {
     ) {
         AsyncImage(
             model = photo.urls.small,
-            contentDescription = "Foto von ${photo.user.name}",
+            contentDescription = stringResource(R.string.photo_by, photo.user.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
@@ -270,17 +273,17 @@ private fun PhotoTile(photo: UnsplashPhoto, onClick: () -> Unit) {
 private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
     val text = when (problem) {
         UnsplashResult.NoKey ->
-            "Unsplash-Schlüssel fehlt. Trag ihn in local.properties als unsplash.accessKey ein und bau clearlauncher neu."
-        UnsplashResult.RateLimited -> "Unsplash-Limit erreicht, später noch einmal versuchen."
-        UnsplashResult.Offline -> "Keine Verbindung zu Unsplash."
-        is UnsplashResult.Failed -> "Unsplash antwortet nicht (Fehler ${problem.code})."
+            stringResource(R.string.unsplash_no_key)
+        UnsplashResult.RateLimited -> stringResource(R.string.unsplash_limit)
+        UnsplashResult.Offline -> stringResource(R.string.unsplash_offline)
+        is UnsplashResult.Failed -> stringResource(R.string.unsplash_failed, problem.code)
         is UnsplashResult.Page -> return
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (problem != UnsplashResult.NoKey) {
             Spacer(Modifier.height(8.dp))
-            FilledTonalButton(onClick = onRetry) { Text("Erneut versuchen") }
+            FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
         }
     }
 }
@@ -294,7 +297,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
     Box(Modifier.fillMaxSize().background(photo.placeholder())) {
         // The small picture from the grid is cached and shows at once; the sharper one covers it.
         AsyncImage(photo.urls.small, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        AsyncImage(photo.urls.regular, "Foto von ${photo.user.name}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        AsyncImage(photo.urls.regular, stringResource(R.string.photo_by, photo.user.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 
         IconButton(
             onClick = { browser.selected = null },
@@ -304,7 +307,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.35f)),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
         }
 
         Column(
@@ -322,7 +325,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
                 if (browser.setting) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text("Als Hintergrund festlegen")
+                    Text(stringResource(R.string.wallpaper_set))
                 }
             }
         }
@@ -331,7 +334,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
     if (choosing) {
         AlertDialog(
             onDismissRequest = { choosing = false },
-            title = { Text("Hintergrund festlegen für") },
+            title = { Text(stringResource(R.string.wallpaper_set_for)) },
             text = {
                 Column {
                     WallpaperTarget.entries.forEach { target ->
@@ -342,31 +345,39 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
                                 scope.launch {
                                     val ok = setUnsplashWallpaper(context.applicationContext, browser.client, photo, target)
                                     browser.setting = false
-                                    val message = if (ok) "Hintergrund festgelegt" else "Hintergrund konnte nicht festgelegt werden"
+                                    val message = if (ok) R.string.wallpaper_set_done else R.string.wallpaper_set_failed
                                     Toast.makeText(context.applicationContext, message, Toast.LENGTH_SHORT).show()
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(target.label, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(target.label), modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { choosing = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
 
 /** "Foto von <Name> auf Unsplash", both linked as Unsplash's guidelines ask. */
-private fun credit(photo: UnsplashPhoto) = buildAnnotatedString {
+@Composable
+private fun credit(photo: UnsplashPhoto): AnnotatedString {
+    // The sentence is cut at the two names, so each of them can be a link.
+    val (before, between, after) = stringResource(R.string.photo_credit, CUT, CUT).split(CUT)
     val link = TextLinkStyles(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline))
-    append("Foto von ")
-    withLink(LinkAnnotation.Url(Unsplash.withReferral(photo.user.links.html), link)) { append(photo.user.name) }
-    append(" auf ")
-    withLink(LinkAnnotation.Url(Unsplash.withReferral(Unsplash.HOME), link)) { append("Unsplash") }
+    return buildAnnotatedString {
+        append(before)
+        withLink(LinkAnnotation.Url(Unsplash.withReferral(photo.user.links.html), link)) { append(photo.user.name) }
+        append(between)
+        withLink(LinkAnnotation.Url(Unsplash.withReferral(Unsplash.HOME), link)) { append("Unsplash") }
+        append(after)
+    }
 }
+
+private const val CUT = "\n"
 
 private fun UnsplashPhoto.placeholder(): Color =
     color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: Color.Gray

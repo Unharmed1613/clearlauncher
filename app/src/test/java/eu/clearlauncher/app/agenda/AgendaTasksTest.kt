@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.agenda
 
+import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -130,8 +131,8 @@ class AgendaTasksTest {
         val items = build(
             tasks = listOf(task("Ohne", "2026-12-11"), taskAt("Mit", "2026-12-11", "14:00"), task("Alt", "2026-12-08")),
         ).days.flatMap { it.items }.associateBy { it.title }
-        assertEquals(null, items.getValue("Ohne").secondLine())
-        assertEquals("14:00 Uhr", items.getValue("Mit").secondLine())
-        assertEquals("überfällig seit 8.12.", items.getValue("Alt").secondLine())
+        assertEquals(null, items.getValue("Ohne").secondLine(FileText.German))
+        assertEquals("14:00 Uhr", items.getValue("Mit").secondLine(FileText.German))
+        assertEquals("überfällig seit 8.12.", items.getValue("Alt").secondLine(FileText.German))
     }
 }

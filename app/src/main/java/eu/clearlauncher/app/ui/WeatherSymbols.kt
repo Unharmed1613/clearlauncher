@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -27,7 +28,8 @@ import kotlin.math.sin
 /** Line symbol for [sky], with a moon instead of the sun at [night]; drawn on a 24-unit grid. */
 @Composable
 fun WeatherIcon(sky: Sky, night: Boolean, size: Dp, color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(size).semantics { contentDescription = conditionLabel(sky) }) {
+    val description = stringResource(conditionLabel(sky))
+    Canvas(modifier.size(size).semantics { contentDescription = description }) {
         val u = this.size.minDimension / 24f
         val stroke = Stroke(width = 1.7f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (sky) {

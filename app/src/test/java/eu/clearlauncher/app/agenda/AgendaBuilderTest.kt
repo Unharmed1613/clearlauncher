@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.agenda
 
+import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -138,27 +139,27 @@ class AgendaBuilderTest {
     fun `second line shows start time and location like the Google widget`() {
         val event = timed("Impfung", "2026-12-14", "12:10", to = "13:10").copy(location = "Praxis Kraft")
         val item = build(event).days.last().items.single()
-        assertEquals("12:10 Ort: Praxis Kraft", item.secondLine())
+        assertEquals("12:10 Ort: Praxis Kraft", item.secondLine(FileText.German))
     }
 
     @Test
     fun `second line without location shows the time range`() {
         val item = build(timed("X", "2026-12-14", "12:10", to = "13:10").copy(location = " ")).days.last().items.single()
-        assertEquals("12:10–13:10 Uhr", item.secondLine())
+        assertEquals("12:10–13:10 Uhr", item.secondLine(FileText.German))
     }
 
     @Test
     fun `all-day items have no second line even with location`() {
         val item = build(allDay("Ferien", "2026-12-14").copy(location = "Berlin")).days.last().items.single()
-        assertEquals(null, item.secondLine())
+        assertEquals(null, item.secondLine(FileText.German))
     }
 
     @Test
     fun `time labels format like the Google widget`() {
-        assertEquals("13:00–18:00 Uhr", TimeLabel.Range(LocalTime.of(13, 0), LocalTime.of(18, 0)).text())
-        assertEquals("ab 18:00 Uhr", TimeLabel.From(LocalTime.of(18, 0)).text())
-        assertEquals("bis 10:00 Uhr", TimeLabel.Until(LocalTime.of(10, 0)).text())
-        assertEquals(null, TimeLabel.AllDay.text())
+        assertEquals("13:00–18:00 Uhr", TimeLabel.Range(LocalTime.of(13, 0), LocalTime.of(18, 0)).text(FileText.German))
+        assertEquals("ab 18:00 Uhr", TimeLabel.From(LocalTime.of(18, 0)).text(FileText.German))
+        assertEquals("bis 10:00 Uhr", TimeLabel.Until(LocalTime.of(10, 0)).text(FileText.German))
+        assertEquals(null, TimeLabel.AllDay.text(FileText.German))
     }
 
     @Test
@@ -176,5 +177,17 @@ class AgendaBuilderTest {
             listOf("2026-12-10*: Ganztägig AllDay | Seit gestern Until(18:00) | Läuft Range(16:00, 17:00)"),
             agenda.summary(),
         )
+    }
+
+    @Test
+    fun englishLabels() {
+        val en = FileText.English
+        assertEquals("1:00 PM–6:00 PM", TimeLabel.Range(LocalTime.of(13, 0), LocalTime.of(18, 0)).text(en))
+        assertEquals("from 6:00 PM", TimeLabel.From(LocalTime.of(18, 0)).text(en))
+        assertEquals("until 10:00 AM", TimeLabel.Until(LocalTime.of(10, 0)).text(en))
+        assertEquals("2:00 PM", TimeLabel.At(LocalTime.of(14, 0)).text(en))
+        assertEquals("overdue since 12/8", TimeLabel.Overdue(LocalDate.of(2026, 12, 8)).text(en))
+        val item = AgendaItem(1, "Dentist", 0, TimeLabel.Range(LocalTime.of(12, 10), LocalTime.of(13, 10)), 0, 0, "High Street 1")
+        assertEquals("12:10 PM at High Street 1", item.secondLine(en))
     }
 }

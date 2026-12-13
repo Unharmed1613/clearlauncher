@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
+import eu.clearlauncher.app.R
 
 /** Termin-Vorkommen der Kalender, die in Google Kalender ein Häkchen haben (VISIBLE = 1). */
 class CalendarEventSource(private val context: Context) {
@@ -40,7 +41,7 @@ class CalendarEventSource(private val context: Context) {
                 if (c.getLong(9) in hidden) continue
                 result += Event(
                     id = c.getLong(0),
-                    title = c.getString(1)?.takeIf { it.isNotBlank() } ?: "(Kein Titel)",
+                    title = c.getString(1)?.takeIf { it.isNotBlank() } ?: context.getString(R.string.event_untitled),
                     begin = c.getLong(2),
                     end = c.getLong(3),
                     allDay = c.getInt(4) == 1,

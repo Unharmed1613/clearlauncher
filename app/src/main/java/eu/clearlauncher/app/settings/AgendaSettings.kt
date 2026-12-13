@@ -36,13 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.auth.api.identity.Identity
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.agenda.GoogleTasksSource
+import eu.clearlauncher.app.text.rememberAppText
+import eu.clearlauncher.app.text.time
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * Settings of the agenda page: the page itself, which calendars it shows, and the connection
@@ -72,10 +75,11 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     var signInError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(syncing) { if (!syncing) version++ }
 
+    val cancelled = stringResource(R.string.tasks_cancelled)
     val authLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         runCatching { Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(result.data) }
             .onSuccess { signInError = null; agenda.syncTasks() }
-            .onFailure { signInError = it.message ?: "abgebrochen" }
+            .onFailure { signInError = it.message ?: cancelled }
     }
     fun signIn() {
         Identity.getAuthorizationClient(context).authorize(GoogleTasksSource.request())
@@ -92,30 +96,34 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     }
     val needsSignIn = lastSync == 0L || lastError == GoogleTasksSource.SIGN_IN_NEEDED
     val status = when {
-        syncing -> "Gleiche mit Google ab …"
-        signInError != null -> "Anmeldung fehlgeschlagen: $signInError"
-        lastSync == 0L -> "Nicht verbunden. Nach der Anmeldung erscheinen Aufgaben mit Datum auf der Agenda-Seite."
-        lastError != null -> "Letzter Abgleich fehlgeschlagen: $lastError"
-        else -> "Abgeglichen um " + Instant.ofEpochMilli(lastSync).atZone(ZoneId.systemDefault()).toLocalTime()
-            .format(DateTimeFormatter.ofPattern("HH:mm")) + " Uhr. Neuer Abgleich beim Öffnen der Agenda, höchstens alle 5 Minuten."
+        syncing -> stringResource(R.string.tasks_syncing)
+        signInError != null -> stringResource(R.string.tasks_sign_in_failed, signInError.orEmpty())
+        lastSync == 0L -> stringResource(R.string.tasks_not_connected)
+        lastError == GoogleTasksSource.SIGN_IN_NEEDED ->
+            stringResource(R.string.tasks_sync_failed, stringResource(R.string.tasks_sign_in_needed))
+        lastError != null -> stringResource(R.string.tasks_sync_failed, lastError)
+        else -> stringResource(
+            R.string.tasks_synced,
+            rememberAppText().time(Instant.ofEpochMilli(lastSync).atZone(ZoneId.systemDefault()).toLocalTime()),
+        )
     }
 
     Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
         SwitchRow(
-            "Agenda-Seite",
-            "Termine und Aufgaben links vom Homescreen; auf der ersten Seite nach rechts wischen",
+            stringResource(R.string.agenda_page),
+            stringResource(R.string.agenda_page_summary),
             pageEnabled,
         ) { agenda.setPageEnabled(it) }
 
         SectionDivider()
-        SectionHeader("Kalender")
+        SectionHeader(stringResource(R.string.calendars))
         if (!permitted) {
             ActionRow(
-                "clearlauncher braucht Zugriff auf deine Kalender, um Termine zu zeigen.",
-                "Kalender erlauben",
+                stringResource(R.string.calendar_access_needed),
+                stringResource(R.string.calendar_allow),
             ) { permission.launch(Manifest.permission.READ_CALENDAR) }
         } else {
-            Hint("Nur Kalender, die in Google Kalender sichtbar sind, und hier eingeschaltet.")
+            Hint(stringResource(R.string.calendars_hint))
             calendars.forEach { cal ->
                 ColorSwitchRow(cal.name, cal.account, Color(cal.color), cal.visible) { on ->
                     agenda.calendarSelection.setShown(cal.id, on)
@@ -130,14 +138,14 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         Hint(status)
         Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
             if (needsSignIn) {
-                FilledTonalButton(onClick = ::signIn, enabled = !syncing) { Text("Mit Google anmelden") }
+                FilledTonalButton(onClick = ::signIn, enabled = !syncing) { Text(stringResource(R.string.tasks_sign_in)) }
             } else {
-                FilledTonalButton(onClick = { agenda.syncTasks() }, enabled = !syncing) { Text("Jetzt abgleichen") }
+                FilledTonalButton(onClick = { agenda.syncTasks() }, enabled = !syncing) { Text(stringResource(R.string.tasks_sync_now)) }
             }
         }
         if (!needsSignIn) {
             lists.forEach { list ->
-                ColorSwitchRow(list.title, "Aufgabenliste", null, list.id !in hiddenLists) { on ->
+                ColorSwitchRow(list.title, stringResource(R.string.tasks_list), null, list.id !in hiddenLists) { on ->
                     agenda.taskSettings.setGoogleListShown(list.id, on)
                     agenda.reload()
                     version++

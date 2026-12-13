@@ -34,9 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import eu.clearlauncher.app.LauncherModel
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.data.IconPackInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,15 +68,15 @@ internal fun IconPackSection(
     val chosen = packs.firstOrNull { it.packageName == current }
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    SectionHeader("Icon-Pack")
+    SectionHeader(stringResource(R.string.icon_pack))
     Row(
         Modifier.fillMaxWidth().clickable { picking = true }.padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Icon-Pack", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.icon_pack), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                chosen?.label ?: "System",
+                chosen?.label ?: stringResource(R.string.system),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -83,22 +85,22 @@ internal fun IconPackSection(
     if (loaded != null && current != null && chosen == null) {
         Hint(
             if (model.apps.iconPacks.isInstalled(current)) {
-                "„$current“ ist kein fertiger Icon-Pack. In Icon-Baukästen wie Icon Pack Studio den Pack erst exportieren, dann erscheint er hier."
+                stringResource(R.string.icon_pack_unfinished, current)
             } else {
-                "Icon-Pack „$current“ nicht installiert. Bis er wieder da ist, zeigt clearlauncher die normalen Icons."
+                stringResource(R.string.icon_pack_missing, current)
             },
         )
     }
     if (chosen != null) {
         SwitchRow(
-            "Fehlende Icons an Pack anpassen",
-            "Apps ohne Pack-Icon auf die Vorlage des Packs setzen",
+            stringResource(R.string.icon_pack_fallback),
+            stringResource(R.string.icon_pack_fallback_summary),
             fallback,
             onFallback,
         )
     }
     if (loaded != null && packs.isEmpty()) {
-        Hint("Kein Icon-Pack installiert. Icon-Packs gibt es im Play Store, etwa unter dem Suchbegriff „icon pack“.")
+        Hint(stringResource(R.string.icon_pack_none))
         if (model.apps.hasPlayStore()) {
             FilledTonalButton(
                 onClick = {
@@ -110,18 +112,18 @@ internal fun IconPackSection(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-            ) { Text("Im Play Store suchen") }
+            ) { Text(stringResource(R.string.icon_pack_search)) }
         }
     }
 
     if (picking) {
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text("Icon-Pack") },
+            title = { Text(stringResource(R.string.icon_pack)) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     item {
-                        PackRow(null, "System", current == null || chosen == null) {
+                        PackRow(null, stringResource(R.string.system), current == null || chosen == null) {
                             onPack(null)
                             picking = false
                         }
@@ -134,7 +136,7 @@ internal fun IconPackSection(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Schließen") } },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }

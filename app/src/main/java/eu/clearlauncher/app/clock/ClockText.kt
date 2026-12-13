@@ -1,9 +1,10 @@
 package eu.clearlauncher.app.clock
 
+import eu.clearlauncher.app.text.AppText
+import eu.clearlauncher.app.text.date
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.floor
@@ -11,19 +12,17 @@ import kotlin.math.floor
 /** "22:41" in 24 hours; "10:41" in 12 hours, without a leading zero or AM/PM. */
 fun timeText(epochMs: Long, zone: ZoneId, is24h: Boolean): String {
     val time = Instant.ofEpochMilli(epochMs).atZone(zone)
-    return if (is24h) "%02d:%02d".format(time.hour, time.minute)
-    else "%d:%02d".format((time.hour % 12).let { if (it == 0) 12 else it }, time.minute)
+    return if (is24h) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute)
+    else "%d:%02d".format(Locale.ROOT, (time.hour % 12).let { if (it == 0) 12 else it }, time.minute)
 }
 
-private val dateFormat = DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMAN)
-
-/** "Freitag, 11. Dezember". */
-fun dateText(date: LocalDate): String = date.format(dateFormat)
+/** "Freitag, 11. Dezember", "Friday, December 11". */
+fun dateText(date: LocalDate, text: AppText): String = text.date(date, "EEEEdMMMM")
 
 /** The next alarm: "Sa 07:00"; in 12 hours with AM/PM, so an evening alarm is not read as morning. */
-fun alarmText(triggerMs: Long, zone: ZoneId, is24h: Boolean): String {
+fun alarmText(triggerMs: Long, zone: ZoneId, is24h: Boolean, locale: Locale): String {
     val time = Instant.ofEpochMilli(triggerMs).atZone(zone)
-    val day = time.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.GERMAN).removeSuffix(".")
+    val day = time.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale).removeSuffix(".")
     val suffix = if (is24h) "" else if (time.hour < 12) " AM" else " PM"
     return day + " " + timeText(triggerMs, zone, is24h) + suffix
 }

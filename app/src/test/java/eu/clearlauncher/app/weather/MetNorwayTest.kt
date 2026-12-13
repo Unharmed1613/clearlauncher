@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.weather
 
+import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -170,9 +171,10 @@ class MetNorwayTest {
     }
 
     @Test
-    fun conditionLabelsAreGerman() {
-        assertEquals("Teils bewölkt", conditionLabel(Sky.PartlyCloudy))
-        assertEquals("Schneeregen", conditionLabel(Sky.Sleet))
+    fun conditionLabelsAreInTheAppsLanguage() {
+        assertEquals("Teils bewölkt", FileText.German.get(conditionLabel(Sky.PartlyCloudy)))
+        assertEquals("Schneeregen", FileText.German.get(conditionLabel(Sky.Sleet)))
+        assertEquals("Partly cloudy", FileText.English.get(conditionLabel(Sky.PartlyCloudy)))
     }
 
     /** A real answer for Berlin (MET Norway, CC BY 4.0), fetched on 2026-12-11 at 21:00 local time. */

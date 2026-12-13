@@ -115,7 +115,7 @@ class GoogleTasksSource(private val context: Context) {
                 val fresh = token() ?: throw NeedsSignIn()
                 return call(fresh, url, method, body, retry = false)
             }
-            if (code !in 200..299) throw IOException("Google antwortet $code")
+            if (code !in 200..299) throw IOException("HTTP $code")
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
             conn.disconnect()
@@ -127,6 +127,7 @@ class GoogleTasksSource(private val context: Context) {
     companion object {
         private const val API = "https://tasks.googleapis.com/tasks/v1"
         const val SCOPE = "https://www.googleapis.com/auth/tasks"
+        /** Stored as the last error, so it keeps its value; the settings show it in the app's language. */
         const val SIGN_IN_NEEDED = "Anmeldung nötig"
 
         fun request(): AuthorizationRequest =

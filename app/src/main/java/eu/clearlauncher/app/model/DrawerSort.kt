@@ -1,14 +1,16 @@
 package eu.clearlauncher.app.model
 
+import androidx.annotation.StringRes
+import eu.clearlauncher.app.R
 import kotlinx.serialization.Serializable
 
 /** Order of the drawer's app list (pinned apps keep their own order). */
 @Serializable
-enum class DrawerSort(val label: String) {
-    Alphabetical("Alphabetisch"),
-    NewestFirst("Zuletzt installiert"),
-    OldestFirst("Zuerst installiert"),
-    MostUsed("Meist verwendet"),
+enum class DrawerSort(@param:StringRes val label: Int) {
+    Alphabetical(R.string.sort_alphabetical),
+    NewestFirst(R.string.sort_newest),
+    OldestFirst(R.string.sort_oldest),
+    MostUsed(R.string.sort_most_used),
 }
 
 /**

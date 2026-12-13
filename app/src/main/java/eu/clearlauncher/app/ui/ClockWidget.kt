@@ -52,6 +52,7 @@ import eu.clearlauncher.app.clock.clockSizes
 import eu.clearlauncher.app.clock.dateText
 import eu.clearlauncher.app.clock.timeText
 import eu.clearlauncher.app.model.BuiltinWidgetItem
+import eu.clearlauncher.app.text.rememberAppText
 import java.time.Instant
 import java.time.ZoneId
 
@@ -75,6 +76,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
     val context = LocalContext.current
     val now = rememberMinuteClock()
     val alarm = rememberNextAlarm().takeIf { item.showAlarm }
+    val text = rememberAppText()
     val is24h = DateFormat.is24HourFormat(context)
     val zone = ZoneId.systemDefault()
     val sizes = clockSizes(width.value, height.value, hasAlarm = alarm != null)
@@ -108,7 +110,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
             )
             if (sizes.showDate) {
                 Text(
-                    dateText(Instant.ofEpochMilli(now).atZone(zone).toLocalDate()),
+                    dateText(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), text),
                     style = small.copy(fontWeight = FontWeight.Medium),
                     color = color,
                     maxLines = 1,
@@ -126,7 +128,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
                     AlarmSymbol(sizes.alarmSp.dp, color)
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        alarmText(alarm, zone, is24h),
+                        alarmText(alarm, zone, is24h, text.locale),
                         style = TextStyle(
                             fontSize = fixed(sizes.alarmSp),
                             lineHeight = fixed(sizes.alarmSp * 1.3f),

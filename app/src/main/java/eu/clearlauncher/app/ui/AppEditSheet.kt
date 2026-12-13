@@ -62,9 +62,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.data.ComponentKey
 import eu.clearlauncher.app.data.IconPackInfo
 import eu.clearlauncher.app.data.searchable
@@ -141,7 +143,7 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                     Text(info?.label ?: "", style = MaterialTheme.typography.headlineSmall)
                 }
             }
-            item { SheetSection("Name") }
+            item { SheetSection(stringResource(R.string.edit_name)) }
             item {
                 OutlinedTextField(
                     value = name,
@@ -153,9 +155,9 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 )
             }
-            item { SheetSection("Icon aus Pack") }
+            item { SheetSection(stringResource(R.string.edit_pack_icon)) }
             if (packs.isEmpty()) {
-                item { SheetHint("Kein Icon-Pack installiert.") }
+                item { SheetHint(stringResource(R.string.edit_no_pack)) }
             }
             items(packs, key = { it.packageName }) { p ->
                 SheetRow(p.label) {
@@ -163,15 +165,15 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                     pickingFrom = p
                 }
             }
-            item { SheetSection("Eigenes Bild") }
+            item { SheetSection(stringResource(R.string.edit_own_image)) }
             item {
-                SheetRow("Bild aus der Galerie wählen") {
+                SheetRow(stringResource(R.string.edit_pick_image)) {
                     // The launcher may be recreated while the picker is open; the name must not be lost.
                     saveName()
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
-            item { SheetSection("Hintergrund") }
+            item { SheetSection(stringResource(R.string.background)) }
             item {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -182,12 +184,12 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                         FilterChip(
                             selected = edit?.background == option,
                             onClick = { model.store.update { it.setAppBackground(app, option) } },
-                            label = { Text(option?.label ?: "Wie alle Apps") },
+                            label = { Text(stringResource(option?.label ?: R.string.edit_background_default)) },
                         )
                     }
                 }
             }
-            item { SheetHint("Nur hinter dem normalen Icon, nicht bei Icons aus einem Pack oder eigenen Bildern.") }
+            item { SheetHint(stringResource(R.string.edit_background_hint)) }
             if (edit != null || name.isNotBlank()) {
                 item { HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) }
                 item {
@@ -198,9 +200,9 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                             name = ""
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    ) { Text("Zurücksetzen") }
+                    ) { Text(stringResource(R.string.reset)) }
                 }
-                item { SheetHint("Name, Icon und Hintergrund wieder wie vorgegeben.") }
+                item { SheetHint(stringResource(R.string.edit_reset_hint)) }
             }
         }
     }
@@ -223,29 +225,29 @@ private fun PackIconPicker(app: AppKey, appLabel: String, pack: IconPackInfo, on
     }
     Column(Modifier.heightIn(max = 640.dp)) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
             Text(pack.label, style = MaterialTheme.typography.titleLarge)
         }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Icon suchen") },
+            placeholder = { Text(stringResource(R.string.icon_search)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
         )
         if (names == null) {
-            SheetHint("Icons werden geladen …")
+            SheetHint(stringResource(R.string.icons_loading))
             return@Column
         }
-        if (names.isNullOrEmpty()) SheetHint("Dieser Icon-Pack enthält keine Icons zum Auswählen.")
+        if (names.isNullOrEmpty()) SheetHint(stringResource(R.string.icons_none))
         LazyVerticalGrid(
             columns = GridCells.Adaptive(64.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         ) {
             if (query.isBlank() && suggested.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { GridLabel("Vorschläge") }
+                item(span = { GridItemSpan(maxLineSpan) }) { GridLabel(stringResource(R.string.icons_suggested)) }
                 items(suggested, key = { "s:$it" }) { PackIconCell(pack.packageName, it, onPick) }
-                item(span = { GridItemSpan(maxLineSpan) }) { GridLabel("Alle Icons") }
+                item(span = { GridItemSpan(maxLineSpan) }) { GridLabel(stringResource(R.string.icons_all)) }
             }
             items(shown, key = { it }) { PackIconCell(pack.packageName, it, onPick) }
         }

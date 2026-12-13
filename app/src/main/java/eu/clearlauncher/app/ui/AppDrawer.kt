@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.ui.res.stringResource
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.Appearance
 import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.background
@@ -262,7 +264,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         SortButton(sort) { choice -> model.store.update { it.copy(drawerSort = choice) } }
                         val hasPlayStore = remember { model.apps.hasPlayStore() }
                         if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
-                        HeaderButton(Icons.Outlined.Settings, "Einstellungen") { model.apps.openSystemSettings() }
+                        HeaderButton(Icons.Outlined.Settings, stringResource(R.string.settings)) { model.apps.openSystemSettings() }
                     }
                 }
                 if (pinned.isNotEmpty()) {
@@ -277,7 +279,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 if (work.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
                         Text(
-                            "Arbeit",
+                            stringResource(R.string.work),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
@@ -290,9 +292,10 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         DrawerDivider()
                     }
                     item(key = "secret") {
+                        val lockTitle = stringResource(R.string.private_apps)
                         SecretFolderTile(style) {
                             if (ui.secretUnlocked) ui.secretOpen = true
-                            else actions.authenticate("Versteckte Apps") {
+                            else actions.authenticate(lockTitle) {
                                 ui.secretUnlocked = true
                                 ui.secretOpen = true
                             }
@@ -373,7 +376,7 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
 private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        HeaderButton(SortSymbol, "Sortieren") { open = true }
+        HeaderButton(SortSymbol, stringResource(R.string.sort)) { open = true }
         val kind = LocalLauncherModel.current.store.layout.collectAsState().value.appearance.glass.kind
         val glass = glassActive(kind)
         val shape = RoundedCornerShape(16.dp)
@@ -388,7 +391,7 @@ private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
           GlassContent(kind) {
             DrawerSort.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text(stringResource(option.label)) },
                     trailingIcon = { if (option == current) Icon(Icons.Outlined.Check, null) },
                     onClick = {
                         open = false
@@ -414,12 +417,12 @@ private fun UsageAccessHint(onAllow: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "Für diese Sortierung braucht clearlauncher Zugriff auf die Nutzungsdaten",
+            stringResource(R.string.usage_access_needed),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurface,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onAllow) { Text("Erlauben") }
+        TextButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
     }
 }
 
@@ -520,7 +523,7 @@ private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (St
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(
-                            "Suchen",
+                            stringResource(R.string.search),
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,

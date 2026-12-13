@@ -12,7 +12,7 @@ object DeviceAuth {
     fun authenticate(activity: Activity, title: String, onSuccess: () -> Unit) {
         val keyguard = activity.getSystemService(KeyguardManager::class.java)
         if (!keyguard.isDeviceSecure) {
-            Toast.makeText(activity, "Richte zuerst eine Displaysperre ein", Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, R.string.device_lock_needed, Toast.LENGTH_LONG).show()
             return
         }
         BiometricPrompt.Builder(activity)

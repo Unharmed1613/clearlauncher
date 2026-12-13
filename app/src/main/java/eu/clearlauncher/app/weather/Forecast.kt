@@ -1,10 +1,12 @@
 package eu.clearlauncher.app.weather
 
+import androidx.annotation.StringRes
+import eu.clearlauncher.app.R
+import eu.clearlauncher.app.text.AppText
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -34,24 +36,25 @@ data class Forecast(val now: Hour, val hours: List<Hour>, val days: List<Day>) {
     }
 }
 
-/** "Heute" for [today], otherwise the weekday written out ("Samstag"). */
-fun dayLabel(date: LocalDate, today: LocalDate): String =
-    if (date == today) "Heute" else date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, Locale.GERMAN)
+/** "Heute"/"Today" for [today], otherwise the weekday written out ("Samstag", "Saturday"). */
+fun dayLabel(date: LocalDate, today: LocalDate, text: AppText): String =
+    if (date == today) text.get(R.string.today) else date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, text.locale)
 
 /**
  * The day's weather in words, plus the rain amount from 1 mm on
  * (MET has the chance of rain only for the Nordic countries; the amount everywhere).
  */
-fun dayDetail(day: Day): String =
-    conditionLabel(day.sky) + if (day.rainMm >= 1.0) " · ${day.rainMm.roundToInt()} mm" else ""
+fun dayDetail(day: Day, text: AppText): String =
+    text.get(conditionLabel(day.sky)) + if (day.rainMm >= 1.0) " · ${day.rainMm.roundToInt()} mm" else ""
 
-fun conditionLabel(sky: Sky): String = when (sky) {
-    Sky.Clear -> "Klar"
-    Sky.PartlyCloudy -> "Teils bewölkt"
-    Sky.Cloudy -> "Bewölkt"
-    Sky.Fog -> "Nebel"
-    Sky.Rain -> "Regen"
-    Sky.Sleet -> "Schneeregen"
-    Sky.Snow -> "Schnee"
-    Sky.Thunder -> "Gewitter"
+@StringRes
+fun conditionLabel(sky: Sky): Int = when (sky) {
+    Sky.Clear -> R.string.sky_clear
+    Sky.PartlyCloudy -> R.string.sky_partly_cloudy
+    Sky.Cloudy -> R.string.sky_cloudy
+    Sky.Fog -> R.string.sky_fog
+    Sky.Rain -> R.string.sky_rain
+    Sky.Sleet -> R.string.sky_sleet
+    Sky.Snow -> R.string.sky_snow
+    Sky.Thunder -> R.string.sky_thunder
 }
