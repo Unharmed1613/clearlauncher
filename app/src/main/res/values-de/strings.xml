@@ -108,7 +108,7 @@
     <string name="icons_all">Alle Icons</string>
     <!-- Willkommen -->
     <string name="welcome_title">Willkommen bei clearlauncher</string>
-    <string name="welcome_text">clearlauncher braucht ein paar Rechte. Jedes öffnet eine eigene Seite von Android; danach geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.</string>
+    <string name="welcome_text">clearlauncher braucht ein paar Rechte. Nach jeder Freigabe geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.</string>
     <string name="welcome_wallpaper">Hintergrundbild</string>
     <string name="welcome_wallpaper_why">Ersetzt dein jetziges Bild auf dem Homescreen. Ausschalten, um es zu behalten.</string>
     <string name="welcome_wallpaper_credit">Foto von Pawel Czerwinski auf Unsplash</string>
@@ -120,6 +120,11 @@
     <string name="permission_widgets_why">Damit Widgets ohne Rückfrage auf den Homescreen kommen. Im Dialog „Immer erlauben“ ankreuzen.</string>
     <string name="permission_location">Standort</string>
     <string name="permission_location_why">Damit das Wetter auf dem Homescreen zu deinem Ort passt. Der ungefähre Standort genügt.</string>
+    <string name="permission_calendar">Kalender</string>
+    <string name="permission_calendar_why">Damit deine Termine auf der Agenda links vom Homescreen stehen.</string>
+    <string name="permission_tasks">Google Tasks</string>
+    <string name="permission_tasks_why">Damit auch Aufgaben mit Datum in der Agenda stehen. Du meldest dich mit deinem Google-Konto an.</string>
+    <string name="permission_tasks_action">Anmelden</string>
     <string name="permission_usage">Nutzungszugriff</string>
     <string name="permission_usage_why">Für die Sortierung „Meist verwendet“ im App-Drawer.</string>
     <!-- Auswahlwerte -->

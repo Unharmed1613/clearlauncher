@@ -38,8 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.google.android.gms.auth.api.identity.Identity
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.agenda.GoogleTasksSignIn
 import eu.clearlauncher.app.agenda.GoogleTasksSource
 import eu.clearlauncher.app.text.rememberAppText
 import eu.clearlauncher.app.text.time
@@ -48,8 +48,8 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Settings of the agenda page: the page itself, which calendars it shows, and the connection
- * to Google Tasks with the lists to show. [resumed] changes on every return to the settings.
+ * Settings of the agenda page: the page itself, the connection to Google Tasks with the lists
+ * to show, and which calendars it shows. [resumed] changes on every return to the settings.
  */
 @Composable
 internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
@@ -77,22 +77,17 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
 
     val cancelled = stringResource(R.string.tasks_cancelled)
     val authLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        runCatching { Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(result.data) }
+        GoogleTasksSignIn.check(context, result.data)
             .onSuccess { signInError = null; agenda.syncTasks() }
             .onFailure { signInError = it.message ?: cancelled }
     }
     fun signIn() {
-        Identity.getAuthorizationClient(context).authorize(GoogleTasksSource.request())
-            .addOnSuccessListener { r ->
-                val pending = r.pendingIntent
-                if (r.hasResolution() && pending != null) {
-                    authLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
-                } else {
-                    signInError = null
-                    agenda.syncTasks()
-                }
-            }
-            .addOnFailureListener { signInError = it.message ?: it.javaClass.simpleName }
+        GoogleTasksSignIn.start(
+            context,
+            onAsk = { authLauncher.launch(IntentSenderRequest.Builder(it).build()) },
+            onSignedIn = { signInError = null; agenda.syncTasks() },
+            onError = { signInError = it },
+        )
     }
     val needsSignIn = lastSync == 0L || lastError == GoogleTasksSource.SIGN_IN_NEEDED
     val status = when {
@@ -116,24 +111,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         ) { agenda.setPageEnabled(it) }
 
         SectionDivider()
-        SectionHeader(stringResource(R.string.calendars))
-        if (!permitted) {
-            ActionRow(
-                stringResource(R.string.calendar_access_needed),
-                stringResource(R.string.calendar_allow),
-            ) { permission.launch(Manifest.permission.READ_CALENDAR) }
-        } else {
-            Hint(stringResource(R.string.calendars_hint))
-            calendars.forEach { cal ->
-                ColorSwitchRow(cal.name, cal.account, Color(cal.color), cal.visible) { on ->
-                    agenda.calendarSelection.setShown(cal.id, on)
-                    agenda.reload()
-                    version++
-                }
-            }
-        }
-
-        SectionDivider()
+        // Above the calendars: their list can be long, and "show tasks" on the agenda page leads here.
         SectionHeader("Google Tasks")
         Hint(status)
         Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
@@ -147,6 +125,24 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             lists.forEach { list ->
                 ColorSwitchRow(list.title, stringResource(R.string.tasks_list), null, list.id !in hiddenLists) { on ->
                     agenda.taskSettings.setGoogleListShown(list.id, on)
+                    agenda.reload()
+                    version++
+                }
+            }
+        }
+
+        SectionDivider()
+        SectionHeader(stringResource(R.string.calendars))
+        if (!permitted) {
+            ActionRow(
+                stringResource(R.string.calendar_access_needed),
+                stringResource(R.string.calendar_allow),
+            ) { permission.launch(Manifest.permission.READ_CALENDAR) }
+        } else {
+            Hint(stringResource(R.string.calendars_hint))
+            calendars.forEach { cal ->
+                ColorSwitchRow(cal.name, cal.account, Color(cal.color), cal.visible) { on ->
+                    agenda.calendarSelection.setShown(cal.id, on)
                     agenda.reload()
                     version++
                 }

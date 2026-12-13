@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
+import eu.clearlauncher.app.agenda.GoogleTasksSignIn
 import eu.clearlauncher.app.model.addWidget
 import eu.clearlauncher.app.ui.LauncherActions
 import eu.clearlauncher.app.ui.LauncherPermission
@@ -72,16 +76,15 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private var onLocationResult: ((Boolean) -> Unit)? = null
     private var openSettingsIfLocationBlocked = false
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // Denied without a dialog: Android stopped asking. Only the app's settings can grant it now.
-        if (!granted && openSettingsIfLocationBlocked &&
-            !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_COARSE_LOCATION)
-        ) {
-            runCatching {
-                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
-            }
-        }
+        if (!granted && openSettingsIfLocationBlocked) openSettingsIfBlocked(android.Manifest.permission.ACCESS_COARSE_LOCATION)
         onLocationResult?.invoke(granted)
         onLocationResult = null
+    }
+
+    /** Denied without a dialog: Android stopped asking. Only the app's settings can grant it now. */
+    private fun openSettingsIfBlocked(permission: String) {
+        if (shouldShowRequestPermissionRationale(permission)) return
+        startOrLog(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
     }
 
     private val bindWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -109,6 +112,29 @@ class MainActivity : ComponentActivity(), LauncherActions {
         dropProbeWidget()
         refreshGranted()
     }
+
+    private val requestCalendar = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (allowed) model.agenda.startWatching() else openSettingsIfBlocked(android.Manifest.permission.READ_CALENDAR)
+        refreshGranted()
+    }
+
+    /** Signed in on the welcome page just now; the first sync, which remembers it, may still be running. */
+    private var tasksSignedIn = false
+    private val requestTasks = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        GoogleTasksSignIn.check(this, result.data)
+            .onSuccess { onTasksSignedIn() }
+            // Closing Google's dialog is a choice, not an error.
+            .onFailure { if ((it as? ApiException)?.statusCode != CommonStatusCodes.CANCELED) showTasksError(it.message ?: it.javaClass.simpleName) }
+    }
+
+    private fun onTasksSignedIn() {
+        tasksSignedIn = true
+        model.agenda.syncTasks()
+        refreshGranted()
+    }
+
+    private fun showTasksError(message: String) =
+        Toast.makeText(this, getString(R.string.tasks_sign_in_failed, message), Toast.LENGTH_LONG).show()
 
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) {
@@ -312,8 +338,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
         val map = mutableMapOf(
             LauncherPermission.Home to getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME),
             LauncherPermission.Location to model.location.hasPermission(),
+            LauncherPermission.Calendar to model.agenda.hasCalendarPermission(),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
         )
+        if (GoogleTasksSignIn.isAvailable(this)) map[LauncherPermission.GoogleTasks] = tasksSignedIn || model.agenda.isSignedIn()
         // Once allowed, binding stays allowed: no need to probe again on every return.
         if (granted[LauncherPermission.Widgets] == true) {
             map[LauncherPermission.Widgets] = true
@@ -363,6 +391,13 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 // The weather widget is already on the homescreen and waits for the location.
                 if (granted) model.refreshWeather(setOf(WeatherPlace.Device))
             }
+            LauncherPermission.Calendar -> requestCalendar.launch(android.Manifest.permission.READ_CALENDAR)
+            LauncherPermission.GoogleTasks -> GoogleTasksSignIn.start(
+                this,
+                onAsk = { requestTasks.launch(IntentSenderRequest.Builder(it).build()) },
+                onSignedIn = ::onTasksSignedIn,
+                onError = ::showTasksError,
+            )
             LauncherPermission.Usage -> model.apps.openUsageAccessSettings()
         }
     }

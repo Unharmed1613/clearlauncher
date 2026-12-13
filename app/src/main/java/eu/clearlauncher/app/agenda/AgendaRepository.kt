@@ -78,6 +78,9 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
         return AgendaSnapshot(today, agenda, events.hasPermission(), taskSettings.lastSync != 0L)
     }
 
+    /** Signed in to Google Tasks, even if the last sync failed for another reason. */
+    fun isSignedIn(): Boolean = taskSettings.lastSync != 0L && taskSettings.lastError != GoogleTasksSource.SIGN_IN_NEEDED
+
     /** Fetches tasks from Google if the last sync is older than [maxAgeMillis], then reloads. */
     fun syncTasks(maxAgeMillis: Long = 0L) {
         if (_syncing.value) return

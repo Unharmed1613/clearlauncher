@@ -109,7 +109,7 @@
     <string name="icons_all">All icons</string>
     <!-- Willkommen -->
     <string name="welcome_title">Welcome to clearlauncher</string>
-    <string name="welcome_text">clearlauncher needs a few permissions. Each one opens its own Android page and then brings you back here. You can grant anything you skip now later.</string>
+    <string name="welcome_text">clearlauncher needs a few permissions. After each one you come back here. You can grant anything you skip now later.</string>
     <string name="welcome_wallpaper">Wallpaper</string>
     <string name="welcome_wallpaper_why">Replaces the current picture on your homescreen. Switch it off to keep yours.</string>
     <string name="welcome_wallpaper_credit">Photo by Pawel Czerwinski on Unsplash</string>
@@ -121,6 +121,11 @@
     <string name="permission_widgets_why">So widgets can be added to the home screen without asking each time. Tick “Always allow” in the dialog.</string>
     <string name="permission_location">Location</string>
     <string name="permission_location_why">So the weather on the home screen shows where you are. Approximate location is enough.</string>
+    <string name="permission_calendar">Calendar</string>
+    <string name="permission_calendar_why">So the agenda to the left of the home screen shows your events.</string>
+    <string name="permission_tasks">Google Tasks</string>
+    <string name="permission_tasks_why">So the agenda also shows tasks with a date. You sign in with your Google account.</string>
+    <string name="permission_tasks_action">Sign in</string>
     <string name="permission_usage">Usage access</string>
     <string name="permission_usage_why">For sorting the app drawer by “Most used”.</string>
     <!-- Auswahlwerte -->

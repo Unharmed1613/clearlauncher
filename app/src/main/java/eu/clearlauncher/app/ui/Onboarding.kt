@@ -48,7 +48,11 @@ import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
 
 /** A right clearlauncher asks for on its first start. Each one opens its own system page or dialog. */
-enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes val purpose: Int) {
+enum class LauncherPermission(
+    @param:StringRes val title: Int,
+    @param:StringRes val purpose: Int,
+    @param:StringRes val action: Int = R.string.allow,
+) {
     Home(
         R.string.permission_home,
         R.string.permission_home_why,
@@ -61,6 +65,15 @@ enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes 
         R.string.permission_location,
         R.string.permission_location_why,
     ),
+    Calendar(
+        R.string.permission_calendar,
+        R.string.permission_calendar_why,
+    ),
+    GoogleTasks(
+        R.string.permission_tasks,
+        R.string.permission_tasks_why,
+        R.string.permission_tasks_action,
+    ),
     Usage(
         R.string.permission_usage,
         R.string.permission_usage_why,
@@ -70,7 +83,7 @@ enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes 
 /**
  * The welcome page after installation: every right clearlauncher needs in one list, each with
  * its purpose and an "Erlauben" button; granted ones show a tick. [granted] has no entry for a
- * right that cannot be asked for on this device (no widget installed, for instance).
+ * right that cannot be asked for on this device (no widget or no Google services installed).
  * Above them clearlauncher's own wallpaper, switched on; [onDone] tells whether to set it.
  */
 @Composable
@@ -184,7 +197,7 @@ private fun PermissionRow(permission: LauncherPermission, granted: Boolean, onAl
                 modifier = Modifier.padding(horizontal = 12.dp).size(28.dp),
             )
         } else {
-            FilledTonalButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
+            FilledTonalButton(onClick = onAllow) { Text(stringResource(permission.action)) }
         }
     }
 }

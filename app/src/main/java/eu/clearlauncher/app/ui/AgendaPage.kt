@@ -342,8 +342,6 @@ private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: In
 
 @Composable
 private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, scrollEnabled: Boolean, onComplete: (TaskRef) -> Unit) {
-    val context = LocalContext.current
-    val dim = LocalAgendaInk.current.copy(alpha = 0.72f)
     val lines = remember(days) {
         days.flatMap { day ->
             if (day.items.isEmpty()) listOf(Line(day, null, 0)) else day.items.mapIndexed { i, item -> Line(day, item, i) }
@@ -354,32 +352,37 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
         userScrollEnabled = scrollEnabled,
         contentPadding = PaddingValues(bottom = if (compact) 8.dp else 24.dp),
     ) {
+        // On the page above the days, where it is seen at once. The small widget keeps its room for events.
+        if (showConnect && !compact) item(key = "connect") { ConnectTasks(Modifier.padding(bottom = 12.dp)) }
         items(lines, key = { "${it.day.date.toEpochDay()}-${it.index}-${it.item?.id}" }) { line ->
             AgendaLine(line, accent, onComplete)
         }
-        if (showConnect) {
-            item(key = "connect") {
-                Row(
-                    Modifier.fillMaxWidth().then(if (compact) Modifier else Modifier.navigationBarsPadding()).padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        stringResource(R.string.tasks_show),
-                        color = dim,
-                        style = TextStyle(fontSize = 14.sp),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .agendaClick {
-                                context.startSafely(
-                                    Intent(context, SettingsActivity::class.java)
-                                        .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
-                                )
-                            }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+        if (showConnect && compact) item(key = "connect") { ConnectTasks(Modifier.padding(top = 8.dp)) }
+        if (!compact) item(key = "end") { Spacer(Modifier.navigationBarsPadding()) }
+    }
+}
+
+/** Leads to the Google Tasks sign-in in the settings, as long as it is not connected. */
+@Composable
+private fun ConnectTasks(modifier: Modifier) {
+    val context = LocalContext.current
+    val ink = LocalAgendaInk.current
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Text(
+            stringResource(R.string.tasks_show),
+            color = ink,
+            style = TextStyle(fontSize = 14.sp),
+            modifier = Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(ink.copy(alpha = 0.18f))
+                .agendaClick {
+                    context.startSafely(
+                        Intent(context, SettingsActivity::class.java)
+                            .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
                     )
                 }
-            }
-        }
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+        )
     }
 }
 
