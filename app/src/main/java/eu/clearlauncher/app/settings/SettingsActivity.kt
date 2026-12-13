@@ -178,6 +178,7 @@ import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.IconsPreview
 import eu.clearlauncher.app.ui.LocalPreviewWallpaper
+import eu.clearlauncher.app.ui.centerWallpaper
 import eu.clearlauncher.app.ui.rememberWallpaper
 import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.WallpaperState
@@ -323,6 +324,11 @@ class SettingsActivity : ComponentActivity() {
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps, Screen.SecretApps -> Screen.Look
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        centerWallpaper()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

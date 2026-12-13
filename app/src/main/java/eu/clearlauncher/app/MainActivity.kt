@@ -40,6 +40,7 @@ import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.setDefaultWallpaper
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.OnboardingScreen
+import eu.clearlauncher.app.ui.centerWallpaper
 import eu.clearlauncher.app.ui.rememberWallpaperColor
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -178,6 +179,11 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 }
             }
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        centerWallpaper()
     }
 
     override fun onStart() {

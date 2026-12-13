@@ -33,6 +33,7 @@ import androidx.lifecycle.lifecycleScope
 import eu.clearlauncher.app.ClearLauncherApp
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.data.WallpaperCopy
+import eu.clearlauncher.app.ui.centerWallpaper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -75,6 +76,11 @@ class WallpaperCaptureActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        centerWallpaper()
     }
 
     private fun ask() {

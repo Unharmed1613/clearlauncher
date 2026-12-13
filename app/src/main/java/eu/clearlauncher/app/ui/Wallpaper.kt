@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import android.app.Activity
+import android.app.WallpaperManager
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,6 +28,15 @@ fun rememberWallpaper(): ImageBitmap? {
         }
     }
     return bitmap
+}
+
+/**
+ * Shows the middle of a wallpaper that is wider than the screen, the part the copy shows too.
+ * Without this Android keeps the place the last launcher scrolled it to. Needs the window attached.
+ */
+fun Activity.centerWallpaper() {
+    val token = window.decorView.windowToken ?: return
+    WallpaperManager.getInstance(this).setWallpaperOffsets(token, 0.5f, 0.5f)
 }
 
 /** The wallpaper drawn inside the settings preview's frame, if there is a copy of it. */
