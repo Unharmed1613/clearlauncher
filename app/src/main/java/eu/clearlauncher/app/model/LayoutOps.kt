@@ -252,18 +252,21 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long
 
 /**
  * What a new user finds: clock and weather at the top of the first page, the device's default
- * apps in the [dock] and clearlauncher itself ([ownApp]) pinned in the drawer. Null once done,
- * so nothing the user removed comes back.
+ * apps in the [dock], [homeApps] in the row above it (missing ones leave no gap) and clearlauncher
+ * itself ([ownApp]) pinned in the drawer. Null once done, so nothing the user removed comes back.
  */
-fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?): Layout? {
+fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKey?> = emptyList()): Layout? {
     if (dockInitialized) return null
     val filled = copy(dock = dock, dockInitialized = true, drawerPinned = (drawerPinned + listOfNotNull(ownApp)).distinct())
-    return listOf(BuiltinKind.Clock, BuiltinKind.Weather).fold(filled) { layout, kind ->
+    val withWidgets = listOf(BuiltinKind.Clock, BuiltinKind.Weather).fold(filled) { layout, kind ->
         val (w, h) = kind.defaultSize()
         val (placed, id) = layout.addBuiltinWidget(kind, w, h, preferredPage = 0)
         // The clock lies on the same panel as the weather below it.
         if (kind == BuiltinKind.Clock) placed.setBuiltinOnGlass(id, true) else placed
     }
+    val row = (homeApps.filterNotNull().distinct() - dock.filterNotNull().toSet()).take(columns)
+        .mapIndexed { x, app -> AppItem(withWidgets.nextId + x, CellRect(0, x, rows - 1), app) }
+    return withWidgets.copy(items = withWidgets.items + row, nextId = withWidgets.nextId + row.size)
 }
 
 /** The size a newly placed built-in widget starts with, in cells. */

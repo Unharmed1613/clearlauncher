@@ -19,6 +19,19 @@ enum class WallpaperTarget(@param:StringRes val label: Int, val flags: Int) {
     Both(R.string.target_both, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
 }
 
+/** Puts clearlauncher's own picture behind the homescreen; the lock screen keeps its picture. */
+suspend fun setDefaultWallpaper(context: Context): Boolean = withContext(Dispatchers.IO) {
+    try {
+        context.resources.openRawResource(R.raw.default_wallpaper).use {
+            WallpaperManager.getInstance(context).setStream(it, null, true, WallpaperTarget.Home.flags)
+        }
+        true
+    } catch (e: Exception) {
+        Log.w("WallpaperSetter", "Cannot set the default wallpaper", e)
+        false
+    }
+}
+
 /**
  * Reports the download to Unsplash, loads [photo] at screen width and sets it on [target].
  * Returns false if anything fails; the old wallpaper then stays.

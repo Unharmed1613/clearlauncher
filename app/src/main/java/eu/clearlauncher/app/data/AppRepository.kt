@@ -434,17 +434,6 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
      * camera; the Play Store only from five places on (it is also next to the drawer's search).
      */
     fun defaultDock(size: Int): List<AppKey?> {
-        val pm = context.packageManager
-        val personal = _apps.value.filter { !it.isWork }
-        fun appFor(packageName: String?): AppKey? =
-            packageName?.let { pkg -> personal.firstOrNull { it.component.packageName == pkg }?.key }
-        fun defaultFor(intent: Intent): AppKey? {
-            val resolved = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-            appFor(resolved)?.let { return it }
-            // No default chosen yet (resolver dialog): take the first handler.
-            return pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-                .firstNotNullOfOrNull { appFor(it.activityInfo.packageName) }
-        }
         val phone = defaultFor(Intent(Intent.ACTION_DIAL))
         val sms = appFor(Telephony.Sms.getDefaultSmsPackage(context))
             ?: defaultFor(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
@@ -452,6 +441,28 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         val camera = defaultFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
         val apps = if (size >= 5) listOf(phone, sms, appFor(PLAY_STORE), browser, camera) else listOf(phone, sms, browser, camera)
         return (apps + List(size) { null }).take(size)
+    }
+
+    /**
+     * Calendar, maps, photos and calculator for the row above the dock. Email and music are left
+     * out: Android has no real default for them, so it would often be the wrong app.
+     */
+    fun defaultHomeApps(): List<AppKey?> = listOf(
+        Intent.CATEGORY_APP_CALENDAR,
+        Intent.CATEGORY_APP_MAPS,
+        Intent.CATEGORY_APP_GALLERY,
+        Intent.CATEGORY_APP_CALCULATOR,
+    ).map { category -> defaultFor(Intent(Intent.ACTION_MAIN).addCategory(category), flags = 0) }
+
+    private fun appFor(packageName: String?): AppKey? =
+        packageName?.let { pkg -> _apps.value.firstOrNull { !it.isWork && it.component.packageName == pkg }?.key }
+
+    /** The app Android opens for [intent]. */
+    private fun defaultFor(intent: Intent, flags: Int = PackageManager.MATCH_DEFAULT_ONLY): AppKey? {
+        val pm = context.packageManager
+        appFor(pm.resolveActivity(intent, flags)?.activityInfo?.packageName)?.let { return it }
+        // No default chosen yet (resolver dialog): take the first handler.
+        return pm.queryIntentActivities(intent, flags).firstNotNullOfOrNull { appFor(it.activityInfo.packageName) }
     }
 
     companion object {

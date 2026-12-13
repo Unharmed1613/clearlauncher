@@ -26,6 +26,27 @@ class FirstStartTest {
     }
 
     @Test
+    fun everydayAppsStandInOneRowAboveTheDock() {
+        val apps = listOf("calendar", "maps", "photos", "calculator").map { AppKey(it, "Main", 0) }
+        val layout = Layout().firstStart(dock, own, apps)!!
+        val placed = layout.items.filterIsInstance<AppItem>()
+        assertEquals(apps, placed.map { it.app })
+        assertEquals((0..3).map { CellRect(0, it, layout.rows - 1) }, placed.map { it.rect })
+        assertEquals(layout.items.size, layout.items.map { it.id }.toSet().size)
+        assertTrue(layout.items.all { it.id < layout.nextId })
+    }
+
+    @Test
+    fun missingOrDoubleAppsLeaveNoGapAboveTheDock() {
+        val maps = AppKey("maps", "Main", 0)
+        val photos = AppKey("photos", "Main", 0)
+        val layout = Layout().firstStart(dock, own, listOf(null, maps, phone, maps, photos))!!
+        val placed = layout.items.filterIsInstance<AppItem>()
+        assertEquals(listOf(maps, photos), placed.map { it.app })
+        assertEquals(listOf(0, 1), placed.map { it.rect.x })
+    }
+
+    @Test
     fun laterStartsChangeNothing() {
         // Widgets and pins the user removed must not come back.
         assertNull(Layout(dockInitialized = true).firstStart(dock, own))

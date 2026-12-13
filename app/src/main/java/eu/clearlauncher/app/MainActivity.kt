@@ -35,6 +35,8 @@ import eu.clearlauncher.app.ui.LauncherPermission
 import eu.clearlauncher.app.ui.LauncherScreen
 import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
+import android.widget.Toast
+import eu.clearlauncher.app.data.setDefaultWallpaper
 import eu.clearlauncher.app.ui.OnboardingScreen
 import eu.clearlauncher.app.ui.canReadWallpaper
 import eu.clearlauncher.app.ui.hasWallpaperAccess
@@ -364,9 +366,14 @@ class MainActivity : ComponentActivity(), LauncherActions {
         probeWidgetId = -1
     }
 
-    private fun finishOnboarding() {
+    private fun finishOnboarding(useWallpaper: Boolean) {
         prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
         onboarding = false
+        if (useWallpaper) model.scope.launch {
+            if (!setDefaultWallpaper(applicationContext)) {
+                Toast.makeText(applicationContext, R.string.wallpaper_set_failed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun startOrLog(intent: Intent) {

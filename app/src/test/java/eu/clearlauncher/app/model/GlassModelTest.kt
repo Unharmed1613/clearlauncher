@@ -21,10 +21,10 @@ class GlassModelTest {
     }
 
     @Test
-    fun theDrawersGlassIsALittleDarkerThanTheRest() {
-        assertEquals(15, Appearance().drawerDim)
+    fun theDrawersGlassIsDarkerThanTheRest() {
+        assertEquals(50, Appearance().drawerDim)
         val reset = Layout(appearance = Appearance(drawerDim = 40)).resetDrawerLook()
-        assertEquals(15, reset.appearance.drawerDim)
+        assertEquals(50, reset.appearance.drawerDim)
         // The glass setting is shared: resetting it leaves the drawer's own value alone.
         assertEquals(40, Layout(appearance = Appearance(drawerDim = 40)).resetGlassLook().appearance.drawerDim)
     }

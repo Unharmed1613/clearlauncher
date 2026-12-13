@@ -190,7 +190,7 @@ data class Appearance(
     /** Opacity of [drawerColor] in percent. */
     val drawerOpacity: Int = 97,
     /** How much darker than other glass the drawer's glass is, in percent. */
-    val drawerDim: Int = 15,
+    val drawerDim: Int = 50,
     /** Package of the icon pack for all areas, or null for the system's icons. Kept while the pack is not installed. */
     val iconPack: String? = null,
     /** Apps the pack has no icon for are put onto the pack's template (if it has one). */

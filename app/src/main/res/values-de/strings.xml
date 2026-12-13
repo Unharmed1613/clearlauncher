@@ -109,6 +109,9 @@
     <!-- Willkommen -->
     <string name="welcome_title">Willkommen bei clearlauncher</string>
     <string name="welcome_text">clearlauncher braucht ein paar Rechte. Jedes öffnet eine eigene Seite von Android; danach geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.</string>
+    <string name="welcome_wallpaper">Hintergrundbild</string>
+    <string name="welcome_wallpaper_why">Ersetzt dein jetziges Bild auf dem Homescreen. Ausschalten, um es zu behalten.</string>
+    <string name="welcome_wallpaper_credit">Foto von Pawel Czerwinski auf Unsplash</string>
     <string name="welcome_skip">Weiter ohne die übrigen</string>
     <string name="granted">Erteilt</string>
     <string name="permission_home">Standard-Launcher</string>

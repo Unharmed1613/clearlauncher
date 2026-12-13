@@ -1,7 +1,9 @@
 package eu.clearlauncher.app.ui
 
+import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,12 +28,22 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
 
@@ -62,14 +75,16 @@ enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes 
  * The welcome page after installation: every right clearlauncher needs in one list, each with
  * its purpose and an "Erlauben" button; granted ones show a tick. [granted] has no entry for a
  * right that cannot be asked for on this device (no widget installed, for instance).
+ * Above them clearlauncher's own wallpaper, switched on; [onDone] tells whether to set it.
  */
 @Composable
 fun OnboardingScreen(
     granted: Map<LauncherPermission, Boolean>,
     onRequest: (LauncherPermission) -> Unit,
-    onDone: () -> Unit,
+    onDone: (useWallpaper: Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    var useWallpaper by rememberSaveable { mutableStateOf(true) }
     // A launcher has nowhere to go back to; leaving is "Fertig".
     BackHandler {}
     Surface(Modifier.fillMaxSize(), color = colors.surface) {
@@ -90,6 +105,7 @@ fun OnboardingScreen(
                 )
                 Spacer(Modifier.height(32.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    WallpaperRow(useWallpaper) { useWallpaper = it }
                     LauncherPermission.entries.forEach { permission ->
                         val isGranted = granted[permission] ?: return@forEach
                         PermissionRow(permission, isGranted) { onRequest(permission) }
@@ -98,12 +114,52 @@ fun OnboardingScreen(
                 Spacer(Modifier.height(24.dp))
             }
             Button(
-                onClick = onDone,
+                onClick = { onDone(useWallpaper) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).height(52.dp),
             ) {
                 Text(if (granted.values.all { it }) stringResource(R.string.done) else stringResource(R.string.welcome_skip))
             }
         }
+    }
+}
+
+/** clearlauncher's own wallpaper as a small picture, with the switch to use or skip it. */
+@Composable
+private fun WallpaperRow(use: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val resources = LocalResources.current
+    val picture = remember(resources) {
+        // A quarter of the size is plenty for the thumbnail.
+        val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+        resources.openRawResource(R.raw.default_wallpaper).use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceContainerHigh)
+            .toggleable(use, role = Role.Switch, onValueChange = onChange)
+            .padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (picture != null) {
+            Image(
+                picture,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(56.dp, 104.dp).clip(RoundedCornerShape(12.dp)),
+            )
+            Spacer(Modifier.width(16.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.welcome_wallpaper), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.welcome_wallpaper_why), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.welcome_wallpaper_credit), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = use, onCheckedChange = null, modifier = Modifier.padding(end = 8.dp))
     }
 }
 
