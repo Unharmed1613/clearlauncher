@@ -106,11 +106,24 @@ class DrawerState(private val scope: CoroutineScope) {
     }
 }
 
+/**
+ * Where the agenda page goes when the finger lifts. A flick decides by its direction; otherwise
+ * a quarter of the width is enough to push the open page out, 40 % to pull the hidden one in.
+ */
+internal fun agendaTarget(progress: Float, velocityX: Float, wasOpen: Boolean): Float = when {
+    velocityX > 800f -> 1f
+    velocityX < -800f -> 0f
+    progress > (if (wasOpen) 0.75f else 0.4f) -> 1f
+    else -> 0f
+}
+
 /** The agenda page left of the homescreen: 0 = hidden, 1 = fully shown. */
 class AgendaPanelState(private val scope: CoroutineScope) {
     var progress by mutableFloatStateOf(0f)
         private set
     private var job: Job? = null
+    /** Where the page last came to rest or was heading: the side a drag starts from. */
+    private var isOpen = false
 
     fun dragBy(fraction: Float) {
         job?.cancel()
@@ -118,21 +131,14 @@ class AgendaPanelState(private val scope: CoroutineScope) {
     }
 
     /** [velocityX] in px/s, positive when the finger moves right (towards the agenda). */
-    fun settle(velocityX: Float) {
-        val target = when {
-            velocityX > 800f -> 1f
-            velocityX < -800f -> 0f
-            progress > 0.4f -> 1f
-            else -> 0f
-        }
-        animateTo(target)
-    }
+    fun settle(velocityX: Float) = animateTo(agendaTarget(progress, velocityX, isOpen))
 
     fun open() = animateTo(1f)
     fun close() = animateTo(0f)
 
     private fun animateTo(target: Float) {
         job?.cancel()
+        isOpen = target == 1f
         job = scope.launch {
             animate(progress, target, animationSpec = spring(dampingRatio = 1f, stiffness = 500f)) { value, _ ->
                 progress = value

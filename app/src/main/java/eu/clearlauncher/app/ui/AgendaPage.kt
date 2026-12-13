@@ -170,13 +170,20 @@ fun AgendaPage(panel: AgendaPanelState, widthPx: Float) {
             .fillMaxSize()
             .graphicsLayer { translationX = (panel.progress - 1f) * widthPx }
             .pointerInput(panel) {
+                // The page moves with the finger, so the finger hardly moves in the page's own
+                // coordinates: measure the speed on the summed-up distance instead.
                 val tracker = VelocityTracker()
+                var dragged = 0f
                 detectHorizontalDragGestures(
-                    onDragStart = { tracker.resetTracking() },
+                    onDragStart = {
+                        tracker.resetTracking()
+                        dragged = 0f
+                    },
                     onDragEnd = { panel.settle(tracker.calculateVelocity().x) },
                     onDragCancel = { panel.settle(0f) },
                 ) { change, dx ->
-                    tracker.addPosition(change.uptimeMillis, change.position)
+                    dragged += dx
+                    tracker.addPosition(change.uptimeMillis, Offset(dragged, 0f))
                     change.consume()
                     panel.dragBy(dx / size.width)
                 }
