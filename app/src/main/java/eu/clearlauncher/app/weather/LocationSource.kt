@@ -12,11 +12,11 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import eu.clearlauncher.app.model.WeatherPlace
+import eu.clearlauncher.app.text.ResourceText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 import kotlin.coroutines.resume
 
 /** A search hit: the place and a line that tells same-named places apart. */
@@ -95,7 +95,7 @@ class LocationSource(private val context: Context) {
 
     private suspend fun geocode(call: (Geocoder, (List<Address>) -> Unit) -> Unit): List<Address>? {
         if (!Geocoder.isPresent()) return null
-        val geocoder = Geocoder(context, Locale.GERMANY)
+        val geocoder = Geocoder(context, ResourceText(context).locale)
         return withContext(Dispatchers.IO) {
             withTimeoutOrNull(10_000) {
                 suspendCancellableCoroutine { cont ->

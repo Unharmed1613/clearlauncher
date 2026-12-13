@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.data
 
+import androidx.annotation.StringRes
+import eu.clearlauncher.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -39,15 +41,15 @@ data class UnsplashPhoto(
 }
 
 /** The Unsplash topics to choose from, in the order they are shown. */
-enum class WallpaperCategory(val label: String, val topic: String) {
-    Wallpapers("Wallpapers", "wallpapers"),
-    Nature("Natur", "nature"),
-    Architecture("Architektur", "architecture-interior"),
-    Textures("Texturen", "textures-patterns"),
-    Renders("3D", "3d-renders"),
-    Travel("Reisen", "travel"),
-    Film("Film", "film"),
-    Experimental("Experimentell", "experimental"),
+enum class WallpaperCategory(@param:StringRes val label: Int, val topic: String) {
+    Wallpapers(R.string.category_wallpapers, "wallpapers"),
+    Nature(R.string.category_nature, "nature"),
+    Architecture(R.string.category_architecture, "architecture-interior"),
+    Textures(R.string.category_textures, "textures-patterns"),
+    Renders(R.string.category_3d, "3d-renders"),
+    Travel(R.string.category_travel, "travel"),
+    Film(R.string.category_film, "film"),
+    Experimental(R.string.category_experimental, "experimental"),
 }
 
 sealed interface UnsplashResult {

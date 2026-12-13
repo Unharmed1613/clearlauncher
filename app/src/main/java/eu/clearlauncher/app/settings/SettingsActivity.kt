@@ -1,11 +1,17 @@
 package eu.clearlauncher.app.settings
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.GlassKind
 import eu.clearlauncher.app.model.GlassStyle
 import eu.clearlauncher.app.model.DrawerBackground
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.drawerGlass
 import eu.clearlauncher.app.model.resetGlassLook
+import eu.clearlauncher.app.text.date
+import eu.clearlauncher.app.text.rememberAppText
+import eu.clearlauncher.app.text.time
 import eu.clearlauncher.app.ui.GlassFrame
 import eu.clearlauncher.app.ui.ProvideGlass
 import eu.clearlauncher.app.ui.GlassSymbol
@@ -168,24 +174,24 @@ import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
 
-private enum class Screen(val title: String) {
-    Main("Einstellungen"),
-    Wallpaper("Hintergrund"),
-    Look("Darstellung"),
-    Agenda("Agenda"),
-    HiddenApps("Apps ausblenden"),
-    SecretApps("Apps verstecken"),
-    Backup("Sichern & Wiederherstellen"),
+private enum class Screen(@param:StringRes val title: Int) {
+    Main(R.string.settings),
+    Wallpaper(R.string.wallpaper),
+    Look(R.string.look),
+    Agenda(R.string.agenda),
+    HiddenApps(R.string.apps_hide),
+    SecretApps(R.string.apps_private),
+    Backup(R.string.backup),
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
-private enum class Area(val tab: String, val accent: Accent) {
-    Icons("Icons", Accent.Orange),
-    Home("Home", Accent.Blue),
-    Dock("Dock", Accent.Cyan),
-    Folder("Ordner", Accent.Yellow),
-    Drawer("Drawer", Accent.Purple),
-    Glass("Glas", Accent.Teal);
+private enum class Area(@param:StringRes val tab: Int, val accent: Accent) {
+    Icons(R.string.icons, Accent.Orange),
+    Home(R.string.tab_home, Accent.Blue),
+    Dock(R.string.dock, Accent.Cyan),
+    Folder(R.string.folders, Accent.Yellow),
+    Drawer(R.string.tab_drawer, Accent.Purple),
+    Glass(R.string.glass, Accent.Teal);
 
     /** The same symbol as the area's entry on the main page. */
     val symbol: ImageVector
@@ -228,7 +234,7 @@ class SettingsActivity : ComponentActivity() {
         val app = applicationContext
         model.scope.launch {
             val ok = model.backup.export(uri)
-            Toast.makeText(app, if (ok) "Gesichert" else "Sichern fehlgeschlagen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(app, if (ok) R.string.backup_saved else R.string.backup_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -238,7 +244,7 @@ class SettingsActivity : ComponentActivity() {
         model.scope.launch {
             val backup = model.backup.read(uri)
             if (backup == null) {
-                Toast.makeText(app, "Keine clearlauncher-Sicherung", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, R.string.backup_invalid, Toast.LENGTH_LONG).show()
             } else {
                 pendingRestore = backup
             }
@@ -317,7 +323,7 @@ class SettingsActivity : ComponentActivity() {
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
     private fun openOtherWallpapers() {
         try {
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Hintergrund"))
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), getString(R.string.wallpaper)))
         } catch (e: android.content.ActivityNotFoundException) {
             Log.w("SettingsActivity", "No wallpaper picker", e)
         }
@@ -361,7 +367,7 @@ class SettingsActivity : ComponentActivity() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AppLogo()
                                 Spacer(Modifier.width(16.dp))
-                                Text(screen.title, maxLines = 1, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(screen.title), maxLines = 1, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                             }
                         },
                         colors = barColors,
@@ -370,9 +376,9 @@ class SettingsActivity : ComponentActivity() {
                     )
                 } else {
                     LargeTopAppBar(
-                        title = { Text(screen.title, maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                        title = { Text(stringResource(screen.title), maxLines = 1, fontWeight = FontWeight.SemiBold) },
                         navigationIcon = {
-                            IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                            IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                         },
                         colors = barColors,
                         expandedHeight = 128.dp,
@@ -408,47 +414,47 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
             }
-            NavigationRow("Hintergrund", "Vorschläge von Unsplash, eigene Fotos", WallpaperSymbol, Accent.Green) {
+            NavigationRow(stringResource(R.string.wallpaper), stringResource(R.string.settings_wallpaper_summary), WallpaperSymbol, Accent.Green) {
                 screen = Screen.Wallpaper
             }
-            NavigationRow("Icons", iconsSummary(layout), ShapesSymbol, Accent.Orange) {
+            NavigationRow(stringResource(R.string.icons), iconsSummary(layout), ShapesSymbol, Accent.Orange) {
                 area = Area.Icons
                 screen = Screen.Look
             }
-            NavigationRow("Homescreen", homeSummary(layout), Icons.Outlined.Home, Accent.Blue) {
+            NavigationRow(stringResource(R.string.homescreen), homeSummary(layout), Icons.Outlined.Home, Accent.Blue) {
                 area = Area.Home
                 screen = Screen.Look
             }
-            NavigationRow("Dock", dockSummary(layout), DockSymbol, Accent.Cyan) {
+            NavigationRow(stringResource(R.string.dock), dockSummary(layout), DockSymbol, Accent.Cyan) {
                 area = Area.Dock
                 screen = Screen.Look
             }
-            NavigationRow("Ordner", folderSummary(layout), FolderSymbol, Accent.Yellow) {
+            NavigationRow(stringResource(R.string.folders), folderSummary(layout), FolderSymbol, Accent.Yellow) {
                 area = Area.Folder
                 screen = Screen.Look
             }
-            NavigationRow("App-Drawer", drawerSummary(layout), DrawerSymbol, Accent.Purple) {
+            NavigationRow(stringResource(R.string.app_drawer), drawerSummary(layout), DrawerSymbol, Accent.Purple) {
                 area = Area.Drawer
                 screen = Screen.Look
             }
-            NavigationRow("Glas", glassSummary(layout), GlassSymbol, Accent.Teal) {
+            NavigationRow(stringResource(R.string.glass), glassSummary(layout), GlassSymbol, Accent.Teal) {
                 area = Area.Glass
                 screen = Screen.Look
             }
-            NavigationRow("Agenda", "Termine und Aufgaben links vom Homescreen", Icons.Outlined.DateRange, Accent.Red) {
+            NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
             }
-            NavigationRow("Sichern & Wiederherstellen", "Einstellungen in einer Datei sichern", BackupSymbol, Accent.Pink) {
+            NavigationRow(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupSymbol, Accent.Pink) {
                 screen = Screen.Backup
             }
             SectionDivider()
-            SectionHeader("Über")
-            InfoRow("Version", BuildConfig.VERSION_NAME, Icons.Outlined.Info)
-            InfoRow("Wetterdaten", "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
-            InfoRow("Entwickler", "Timo Genzen · timogenzen.de", Icons.Outlined.Person) {
+            SectionHeader(stringResource(R.string.settings_about))
+            InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info)
+            InfoRow(stringResource(R.string.settings_weather_data), "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
+            InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person) {
                 openUrl("https://timogenzen.de")
             }
-            InfoRow("Website", "clearlauncher.eu", Icons.Outlined.Home) { openUrl("https://clearlauncher.eu") }
+            InfoRow(stringResource(R.string.settings_website), "clearlauncher.eu", Icons.Outlined.Home) { openUrl("https://clearlauncher.eu") }
         }
     }
 
@@ -465,19 +471,18 @@ class SettingsActivity : ComponentActivity() {
         val last by model.backup.lastBackup.collectAsState()
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             NavigationRow(
-                "Sichern",
-                if (last == 0L) "Noch keine Sicherung" else "Zuletzt am ${formatBackupTime(last)}",
+                stringResource(R.string.backup_save),
+                if (last == 0L) stringResource(R.string.backup_none) else stringResource(R.string.backup_last, backupTime(last)),
             ) { createBackup.launch(model.backup.suggestedFileName()) }
-            NavigationRow("Wiederherstellen", "Ersetzt Homescreen, Aussehen und Agenda-Auswahl") {
+            NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary)) {
                 openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
             }
         }
         pendingRestore?.let { backup ->
             ConfirmDialog(
-                title = "Alles ersetzen?",
-                text = "Die Sicherung vom ${formatBackupTime(backup.createdAt)} ersetzt Homescreen, Dock, Ordner, " +
-                    "Widgets, Aussehen und Agenda-Auswahl.",
-                confirmLabel = "Wiederherstellen",
+                title = stringResource(R.string.restore_title),
+                text = stringResource(R.string.restore_text, backupTime(backup.createdAt)),
+                confirmLabel = stringResource(R.string.restore),
                 onDismiss = { pendingRestore = null },
             ) {
                 val app = applicationContext
@@ -504,7 +509,7 @@ class SettingsActivity : ComponentActivity() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "clearlauncher als Standard-Launcher festlegen",
+                stringResource(R.string.settings_set_default),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.onSurface,
                 modifier = Modifier.weight(1f),
@@ -514,37 +519,47 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    @Composable
     private fun iconsSummary(layout: Layout): String {
         val icons = layout.appearance.icons
-        val labels = if (icons.labels) "mit Beschriftung" else "ohne Beschriftung"
-        return "Für alle Bereiche: ${icons.sizePercent} %, ${icons.shape.label}, $labels"
+        val labels = if (icons.labels) stringResource(R.string.summary_with_labels) else stringResource(R.string.summary_without_labels)
+        return stringResource(R.string.summary_icons, icons.sizePercent, stringResource(icons.shape.label), labels)
     }
 
+    @Composable
     private fun homeSummary(layout: Layout) =
-        "Raster ${layout.columns} × ${layout.rows}, Icons ${layout.appearance.home.sizePercent} %, ${layout.appearance.iconShape.label}"
+        stringResource(
+            R.string.summary_home,
+            layout.columns,
+            layout.rows,
+            layout.appearance.home.sizePercent,
+            stringResource(layout.appearance.iconShape.label),
+        )
 
+    @Composable
     private fun dockSummary(layout: Layout): String {
         val dock = layout.appearance.dock
-        if (!dock.enabled) return "Aus"
-        val background = if (dock.background) ", mit Hintergrund" else ""
-        return "${layout.dock.size} Plätze$background"
+        if (!dock.enabled) return stringResource(R.string.off)
+        return stringResource(if (dock.background) R.string.summary_dock_background else R.string.summary_dock, layout.dock.size)
     }
 
+    @Composable
     private fun folderSummary(layout: Layout): String {
         val folder = layout.appearance.folder
-        return "Vorschau ${folder.preview.label}, ${folder.columns} Spalten geöffnet"
+        return stringResource(R.string.summary_folder, stringResource(folder.preview.label), folder.columns)
     }
 
+    @Composable
     private fun glassSummary(layout: Layout): String {
         val glass = layout.appearance.glass
-        return if (glass.kind == GlassKind.Off) "Aus" else "${glass.kind.label}, Unschärfe ${glass.blurPercent} %"
+        return if (glass.kind == GlassKind.Off) stringResource(R.string.off) else stringResource(R.string.summary_glass, stringResource(glass.kind.label), glass.blurPercent)
     }
 
+    @Composable
     private fun drawerSummary(layout: Layout): String {
         val a = layout.appearance
-        val grid = if (a.drawerSameAsHome) "Wie Homescreen" else "${a.drawer.columns} Spalten, Icons ${a.drawer.icons.sizePercent} %"
-        val hidden = if (layout.drawerHidden.isEmpty()) "" else ", ${layout.drawerHidden.size} ausgeblendet"
-        return grid + hidden
+        val grid = if (a.drawerSameAsHome) stringResource(R.string.like_homescreen) else stringResource(R.string.summary_drawer, a.drawer.columns, a.drawer.icons.sizePercent)
+        return if (layout.drawerHidden.isEmpty()) grid else stringResource(R.string.summary_drawer_hidden, grid, layout.drawerHidden.size)
     }
 
     /** Preview on the wallpaper, area switch and the settings of that area. */
@@ -557,20 +572,17 @@ class SettingsActivity : ComponentActivity() {
         val colors = MaterialTheme.colorScheme
         var confirmLookReset by remember { mutableStateOf(false) }
         if (confirmLookReset) {
-            val (what, keeps) = when (area) {
-                Area.Icons -> "Icon-Pack, Hintergrund, Icongröße, Icon-Form und Beschriftung dieser Seite" to
-                    "Homescreen, Dock und Drawer behalten ihre Einstellungen."
-                Area.Home -> "Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige" to
-                    "Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze."
-                Area.Dock -> "Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks" to "Die Apps im Dock bleiben."
-                Area.Folder -> "Vorschau, Hintergrund, Deckkraft und Spalten der Ordner" to "Die Ordner und ihre Apps bleiben."
-                Area.Drawer -> "Raster, Icons, Hintergrund und Tastatur-Einstellung des Drawers" to
-                    "Angepinnte, ausgeblendete und versteckte Apps bleiben."
-                Area.Glass -> "Art, Unschärfe und Tönung des Glases" to "Der eigene Hintergrund des Drawers bleibt."
+            val text = when (area) {
+                Area.Icons -> R.string.reset_icons
+                Area.Home -> R.string.reset_home
+                Area.Dock -> R.string.reset_dock
+                Area.Folder -> R.string.reset_folder
+                Area.Drawer -> R.string.reset_drawer
+                Area.Glass -> R.string.reset_glass
             }
             ConfirmDialog(
-                title = "${area.tab}: Aussehen zurücksetzen?",
-                text = "$what gehen auf den Standard zurück. $keeps",
+                title = stringResource(R.string.reset_look_title, stringResource(area.tab)),
+                text = stringResource(text),
                 onDismiss = { confirmLookReset = false },
             ) {
                 model.store.update {
@@ -594,16 +606,16 @@ class SettingsActivity : ComponentActivity() {
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Column(Modifier.fillMaxSize().background(colors.surface).padding(top = statusBar)) {
             Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück", tint = colors.onSurface) }
+                IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.onSurface) }
                 Spacer(Modifier.weight(1f))
                 FilledTonalIconButton(
                     onClick = { confirmLookReset = true },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.padding(end = 8.dp).size(48.dp),
-                ) { Icon(ResetSymbol, "Aussehen zurücksetzen") }
+                ) { Icon(ResetSymbol, stringResource(R.string.reset_look)) }
             }
             Text(
-                Screen.Look.title,
+                stringResource(Screen.Look.title),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface,
@@ -637,7 +649,7 @@ class SettingsActivity : ComponentActivity() {
                 }
                 if (!wallpaperAccess) {
                     Text(
-                        "Hintergrundbild in der Vorschau zeigen",
+                        stringResource(R.string.preview_show_wallpaper),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier
@@ -694,7 +706,7 @@ class SettingsActivity : ComponentActivity() {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        entry.tab,
+                        stringResource(entry.tab),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.onSurface else colors.onSurfaceVariant,
@@ -720,42 +732,46 @@ class SettingsActivity : ComponentActivity() {
             onPack = { pack -> updateAppearance { it.copy(iconPack = pack) } },
             onFallback = { on -> updateAppearance { it.copy(iconPackFallback = on) } },
         )
-        ChoiceRow("Hintergrund", IconBackground.entries, a.iconBackground, { it.label }) { b ->
+        ChoiceRow(stringResource(R.string.background), IconBackground.entries, a.iconBackground, { it.label }) { b ->
             updateAppearance { it.copy(iconBackground = b) }
         }
         Text(
-            "Gilt für Apps mit ihrem normalen Icon. Wäre das Logo darauf kaum zu sehen, behält die App ihren eigenen Hintergrund.",
+            stringResource(R.string.icon_background_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp),
         )
-        SectionHeader("Icons für alle Bereiche")
+        SectionHeader(stringResource(R.string.icons_everywhere))
         IconSizeRow(icons.sizePercent) { p -> updateIcons { it.copy(sizePercent = p) } }
-        ShapePicker(icons.shape, "Wird mit dem Knopf unten für Homescreen, Dock, Ordner und Drawer übernommen") { s ->
+        ShapePicker(icons.shape, stringResource(R.string.icons_shape_scope)) { s ->
             updateIcons { it.copy(shape = s) }
         }
-        SwitchRow("Beschriftung", "App-Namen unter den Icons", icons.labels) { on -> updateIcons { it.copy(labels = on) } }
+        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_summary), icons.labels) { on -> updateIcons { it.copy(labels = on) } }
         val applied = a.withGlobalIcons() == a
         var confirmApply by remember { mutableStateOf(false) }
         FilledTonalButton(
             onClick = { confirmApply = true },
             enabled = !applied,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
-        ) { Text(if (applied) "Überall übernommen" else "In alle Bereiche übernehmen") }
+        ) { Text(if (applied) stringResource(R.string.icons_applied) else stringResource(R.string.icons_apply)) }
         Text(
-            if (applied) "Homescreen, Dock und Drawer zeigen die Icons so wie hier eingestellt."
-            else "Homescreen, Dock oder Drawer weichen davon ab. Danach lässt sich jeder Bereich wieder einzeln anpassen.",
+            if (applied) stringResource(R.string.icons_applied_hint)
+            else stringResource(R.string.icons_apply_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp),
         )
         if (confirmApply) {
-            val drawer = if (a.drawerSameAsHome) "" else " und Drawer"
+            val text = when {
+                a.drawerSameAsHome && icons.labels -> R.string.icons_apply_labels
+                a.drawerSameAsHome -> R.string.icons_apply_no_labels
+                icons.labels -> R.string.icons_apply_drawer_labels
+                else -> R.string.icons_apply_drawer_no_labels
+            }
             ConfirmDialog(
-                title = "In alle Bereiche übernehmen?",
-                text = "Homescreen, Dock$drawer bekommen Icongröße ${icons.sizePercent} %, Form „${icons.shape.label}“ " +
-                    "und ${if (icons.labels) "Beschriftung" else "keine Beschriftung"}. Raster, Plätze und Hintergründe bleiben.",
-                confirmLabel = "Übernehmen",
+                title = stringResource(R.string.icons_apply_title),
+                text = stringResource(text, icons.sizePercent, stringResource(icons.shape.label)),
+                confirmLabel = stringResource(R.string.apply),
                 onDismiss = { confirmApply = false },
             ) { updateAppearance { it.withGlobalIcons() } }
         }
@@ -764,20 +780,20 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun HomeSettings(layout: Layout, base: Layout) {
         val a = layout.appearance
-        SectionHeader("Raster")
-        StepperRow("Spalten", layout.columns) { c -> model.store.update { it.withGridFrom(base, c, it.rows) } }
-        StepperRow("Zeilen", layout.rows) { r -> model.store.update { it.withGridFrom(base, it.columns, r) } }
-        SectionHeader("Icons")
+        SectionHeader(stringResource(R.string.grid))
+        StepperRow(stringResource(R.string.columns), layout.columns) { c -> model.store.update { it.withGridFrom(base, c, it.rows) } }
+        StepperRow(stringResource(R.string.rows), layout.rows) { r -> model.store.update { it.withGridFrom(base, it.columns, r) } }
+        SectionHeader(stringResource(R.string.icons))
         IconSizeRow(a.home.sizePercent) { p -> updateAppearance { it.copy(home = it.home.copy(sizePercent = p)) } }
         ShapePicker(
             a.iconShape,
-            if (a.drawerSameAsHome) "Gilt für Homescreen, Dock, Ordner und Drawer" else "Gilt für Homescreen, Dock und Ordner",
+            if (a.drawerSameAsHome) stringResource(R.string.shape_scope_all) else stringResource(R.string.shape_scope_home),
         ) { s -> updateAppearance { it.copy(iconShape = s) } }
-        SwitchRow("Beschriftung", "App-Namen unter den Icons auf dem Homescreen", a.home.labels) { on ->
+        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_home_summary), a.home.labels) { on ->
             updateAppearance { it.copy(home = it.home.copy(labels = on)) }
         }
-        SectionHeader("Seiten")
-        SwitchRow("Seitenanzeige", "Punkte über dem Dock, wenn es mehrere Seiten gibt", a.pageIndicator) { on ->
+        SectionHeader(stringResource(R.string.pages))
+        SwitchRow(stringResource(R.string.page_indicator), stringResource(R.string.page_indicator_summary), a.pageIndicator) { on ->
             updateAppearance { it.copy(pageIndicator = on) }
         }
     }
@@ -793,41 +809,41 @@ class SettingsActivity : ComponentActivity() {
     private fun DockSettings(layout: Layout, base: Layout) {
         val a = layout.appearance
         val dock = a.dock
-        SwitchRow("Dock anzeigen", "Ausgeschaltet bekommt der Homescreen den Platz; die Apps im Dock bleiben gespeichert", dock.enabled) { on ->
+        SwitchRow(stringResource(R.string.dock_show), stringResource(R.string.dock_show_summary), dock.enabled) { on ->
             updateDock { it.copy(enabled = on) }
         }
         if (!dock.enabled) return
-        SectionHeader("Plätze")
-        SwitchRow("Wie Raster", "So viele Plätze, wie der Homescreen Spalten hat", dock.followGrid) { on ->
+        SectionHeader(stringResource(R.string.slots))
+        SwitchRow(stringResource(R.string.dock_follow_grid), stringResource(R.string.dock_follow_grid_summary), dock.followGrid) { on ->
             // Switching off starts the own number from the current one, so nothing jumps.
             updateDockPlaces(base) { it.copy(followGrid = on, places = if (on) it.places else layout.dock.size) }
         }
         if (!dock.followGrid) {
-            StepperRow("Plätze", dock.places) { n -> updateDockPlaces(base) { it.copy(places = n) } }
+            StepperRow(stringResource(R.string.slots), dock.places) { n -> updateDockPlaces(base) { it.copy(places = n) } }
         }
-        SectionHeader("Icons")
-        SwitchRow("Icongröße wie Homescreen", "Sonst eigene Größe für die Icons im Dock", dock.iconPercent == null) { on ->
+        SectionHeader(stringResource(R.string.icons))
+        SwitchRow(stringResource(R.string.dock_icon_size), stringResource(R.string.dock_icon_size_summary), dock.iconPercent == null) { on ->
             updateDock { it.copy(iconPercent = if (on) null else a.home.sizePercent) }
         }
         dock.iconPercent?.let { percent ->
             IconSizeRow(percent) { p -> updateDock { it.copy(iconPercent = p) } }
         }
-        SwitchRow("Beschriftung", "App-Namen unter den Icons im Dock", a.dockLabels) { on ->
+        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_dock_summary), a.dockLabels) { on ->
             updateAppearance { it.copy(dockLabels = on) }
         }
-        SectionHeader("Hintergrund")
-        SwitchRow("Hintergrund", "Fläche hinter den Icons des Docks", dock.background) { on ->
+        SectionHeader(stringResource(R.string.background))
+        SwitchRow(stringResource(R.string.background), stringResource(R.string.dock_background_summary), dock.background) { on ->
             updateDock { it.copy(background = on) }
         }
         if (dock.background) {
-            ChoiceRow("Farbe", PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
-            SliderRow("Deckkraft", dock.backgroundOpacity, 10..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
-            SliderRow("Eckenradius", dock.cornerRadius, MIN_DOCK_RADIUS..MAX_DOCK_RADIUS, 2, "dp") { v ->
+            ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
+            SliderRow(stringResource(R.string.opacity), dock.backgroundOpacity, 10..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            SliderRow(stringResource(R.string.corner_radius), dock.cornerRadius, MIN_DOCK_RADIUS..MAX_DOCK_RADIUS, 2, "dp") { v ->
                 updateDock { it.copy(cornerRadius = v) }
             }
         }
         Text(
-            "Ordner im Dock: eine App auf eine App im Dock ziehen.",
+            stringResource(R.string.dock_folder_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
@@ -839,12 +855,12 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun FolderSettings(layout: Layout) {
         val folder = layout.appearance.folder
-        SectionHeader("Ordner-Symbol")
-        ChoiceRow("Vorschau", FolderPreview.entries, folder.preview, { it.label }) { p -> updateFolder { it.copy(preview = p) } }
-        ChoiceRow("Hintergrund", PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
-        SliderRow("Deckkraft", folder.opacity, 0..100, 5, "%") { v -> updateFolder { it.copy(opacity = v) } }
-        SectionHeader("Geöffneter Ordner")
-        StepperRow("Spalten", folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
+        SectionHeader(stringResource(R.string.folder_icon))
+        ChoiceRow(stringResource(R.string.preview), FolderPreview.entries, folder.preview, { it.label }) { p -> updateFolder { it.copy(preview = p) } }
+        ChoiceRow(stringResource(R.string.background), PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
+        SliderRow(stringResource(R.string.opacity), folder.opacity, 0..100, 5, "%") { v -> updateFolder { it.copy(opacity = v) } }
+        SectionHeader(stringResource(R.string.folder_open))
+        StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
     }
 
     private fun updateGlass(change: (GlassStyle) -> GlassStyle) = updateAppearance { it.copy(glass = change(it.glass)) }
@@ -853,30 +869,29 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun GlassSettings(layout: Layout, wallpaperAccess: Boolean) {
         val glass = layout.appearance.glass
-        SectionHeader("Glas")
-        ChoiceRow("Art", GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
+        SectionHeader(stringResource(R.string.glass))
+        ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
         if (glass.kind == GlassKind.Off) {
-            Hint("Dock-Hintergrund, Ordner, Drawer, Menüs und Sheets liegen wie Glas über dem Hintergrundbild. " +
-                "Milchglas zeichnet es weich, Liquid Glass bricht es zusätzlich am Rand wie eine Linse.")
+            Hint(stringResource(R.string.glass_hint))
             return
         }
         if (glass.kind == GlassKind.Liquid && Build.VERSION.SDK_INT < 33) {
-            Hint("Liquid Glass braucht Android 13; hier erscheint es als Milchglas.")
+            Hint(stringResource(R.string.glass_needs_13))
         }
         if (!wallpaperAccess) {
-            Hint("Für Glas muss clearlauncher das Hintergrundbild lesen dürfen. Bis dahin bleiben die Flächen farbig.")
+            Hint(stringResource(R.string.glass_needs_access))
             FilledTonalButton(
                 onClick = { requestWallpaperAccess() },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-            ) { Text("Hintergrundbild lesen erlauben") }
+            ) { Text(stringResource(R.string.glass_allow_access)) }
         } else if (remember(resumed) { WallpaperManager.getInstance(this).wallpaperInfo != null }) {
-            Hint("Bei einem Live-Hintergrund gibt es kein Glas; die Flächen bleiben farbig.")
+            Hint(stringResource(R.string.glass_live_wallpaper))
         }
-        SliderRow("Unschärfe", glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }
-        SectionHeader("Tönung")
-        ChoiceRow("Farbe", PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
-        SliderRow("Deckkraft", glass.tintOpacity, 0..100, 5, "%") { v -> updateGlass { it.copy(tintOpacity = v) } }
-        Hint("Der Dock-Hintergrund wird zu Glas, wenn er unter „Dock“ eingeschaltet ist. Der Drawer hat unter „Drawer“ einen eigenen Hintergrund.")
+        SliderRow(stringResource(R.string.blur), glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }
+        SectionHeader(stringResource(R.string.tint))
+        ChoiceRow(stringResource(R.string.color), PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
+        SliderRow(stringResource(R.string.opacity), glass.tintOpacity, 0..100, 5, "%") { v -> updateGlass { it.copy(tintOpacity = v) } }
+        Hint(stringResource(R.string.glass_dock_hint))
     }
 
     @Composable
@@ -892,62 +907,61 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun DrawerSettings(layout: Layout) {
         val a = layout.appearance
-        SectionHeader("Hintergrund")
-        ChoiceRow("Hintergrund", DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
+        SectionHeader(stringResource(R.string.background))
+        ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
             updateAppearance { it.copy(drawerBackground = b) }
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
         if (a.drawerGlass() == GlassKind.Off) {
-            ChoiceRow("Farbe", DrawerColor.entries, a.drawerColor, { it.label }) { c -> updateAppearance { it.copy(drawerColor = c) } }
-            SliderRow("Deckkraft", a.drawerOpacity, 10..100, 5, "%") { v -> updateAppearance { it.copy(drawerOpacity = v) } }
+            ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c -> updateAppearance { it.copy(drawerColor = c) } }
+            SliderRow(stringResource(R.string.opacity), a.drawerOpacity, 10..100, 5, "%") { v -> updateAppearance { it.copy(drawerOpacity = v) } }
         }
-        SectionHeader("Raster und Icons")
-        SwitchRow("Wie Homescreen", "Spalten, Icongröße, Icon-Form und Beschriftung vom Homescreen übernehmen", a.drawerSameAsHome) { on ->
+        SectionHeader(stringResource(R.string.drawer_grid))
+        SwitchRow(stringResource(R.string.like_homescreen), stringResource(R.string.drawer_like_home_summary), a.drawerSameAsHome) { on ->
             // Switching off starts the drawer's own values from what it shows now, so nothing jumps.
             updateAppearance { it.copy(drawerSameAsHome = on, drawer = if (on) it.drawer else layout.drawerStyle()) }
         }
         if (!a.drawerSameAsHome) {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
             val own = a.drawer
-            StepperRow("Spalten", own.columns) { c -> setOwn { it.copy(columns = c) } }
+            StepperRow(stringResource(R.string.columns), own.columns) { c -> setOwn { it.copy(columns = c) } }
             IconSizeRow(own.icons.sizePercent) { p -> setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) } }
-            ShapePicker(own.iconShape, "Gilt für den Drawer und den Ordner „Versteckt“") { s -> setOwn { it.copy(iconShape = s) } }
-            SwitchRow("Beschriftung", "App-Namen unter den Icons im Drawer", own.icons.labels) { on ->
+            ShapePicker(own.iconShape, stringResource(R.string.shape_scope_drawer)) { s -> setOwn { it.copy(iconShape = s) } }
+            SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_drawer_summary), own.icons.labels) { on ->
                 setOwn { it.copy(icons = it.icons.copy(labels = on)) }
             }
         }
-        SectionHeader("Suche")
-        SwitchRow("Tastatur sofort öffnen", "Beim Öffnen des Drawers gleich ins Suchfeld schreiben", a.drawerKeyboard) { on ->
+        SectionHeader(stringResource(R.string.drawer_search))
+        SwitchRow(stringResource(R.string.drawer_keyboard), stringResource(R.string.drawer_keyboard_summary), a.drawerKeyboard) { on ->
             updateAppearance { it.copy(drawerKeyboard = on) }
         }
-        SectionHeader("Apps")
+        SectionHeader(stringResource(R.string.apps))
         NavigationRow(
-            "Apps ausblenden",
-            if (layout.drawerHidden.isEmpty()) "Keine ausgeblendet" else "${layout.drawerHidden.size} ausgeblendet",
+            stringResource(R.string.apps_hide),
+            if (layout.drawerHidden.isEmpty()) stringResource(R.string.apps_hidden_none) else stringResource(R.string.apps_hidden, layout.drawerHidden.size),
         ) { screen = Screen.HiddenApps }
         SwitchRow(
-            "Apps vom Homescreen ausblenden",
-            "Apps auf dem Homescreen, in Ordnern dort und im Dock erscheinen nicht im Drawer",
+            stringResource(R.string.apps_hide_home),
+            stringResource(R.string.apps_hide_home_summary),
             layout.hideHomeApps,
         ) { on -> model.store.update { it.copy(hideHomeApps = on) } }
-        NavigationRow("Apps verstecken", "Nur im geschützten Ordner ganz unten im Drawer sichtbar") {
-            DeviceAuth.authenticate(this@SettingsActivity, "Versteckte Apps") { screen = Screen.SecretApps }
+        NavigationRow(stringResource(R.string.apps_private), stringResource(R.string.apps_private_summary)) {
+            DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.private_apps)) { screen = Screen.SecretApps }
         }
         var confirmReset by remember { mutableStateOf(false) }
-        NavigationRow("Apps zurücksetzen", "Anpinnen, Ausblenden und Verstecken aufheben, Sortierung A–Z") {
+        NavigationRow(stringResource(R.string.apps_reset), stringResource(R.string.apps_reset_summary)) {
             confirmReset = true
         }
         if (confirmReset) {
             ConfirmDialog(
-                title = "Apps im Drawer zurücksetzen?",
-                text = "Angepinnte, ausgeblendete und versteckte Apps werden wieder normal in der Liste angezeigt, " +
-                    "sortiert von A bis Z. Das Aussehen bleibt, wie es ist.",
+                title = stringResource(R.string.apps_reset_title),
+                text = stringResource(R.string.apps_reset_text),
                 onDismiss = { confirmReset = false },
             ) {
                 val reset = { model.store.update { it.resetDrawer() } }
                 // Resetting shows the secret apps again, so that needs the device lock.
                 if (layout.secretApps.isEmpty()) reset()
-                else DeviceAuth.authenticate(this@SettingsActivity, "Apps zurücksetzen") { reset() }
+                else DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.apps_reset)) { reset() }
             }
         }
     }
@@ -984,7 +998,7 @@ private val OnWallpaperTitle = TextStyle(
 private fun ConfirmDialog(
     title: String,
     text: String,
-    confirmLabel: String = "Zurücksetzen",
+    confirmLabel: String = stringResource(R.string.reset),
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -998,7 +1012,7 @@ private fun ConfirmDialog(
                 onConfirm()
             }) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1134,8 +1148,8 @@ private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int 
 private fun IconSizeRow(percent: Int, onChange: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Icongröße", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text("$percent %", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.icon_size), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.percent, percent), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         StepSlider(percent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, onChange)
     }
@@ -1143,7 +1157,7 @@ private fun IconSizeRow(percent: Int, onChange: (Int) -> Unit) {
 
 /** A choice between a few named options, as chips in one row. */
 @Composable
-private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> String, onChoose: (T) -> Unit) {
+private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> Int, onChoose: (T) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
@@ -1152,7 +1166,7 @@ private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             options.forEach { option ->
-                FilterChip(selected = option == current, onClick = { onChoose(option) }, label = { Text(label(option)) })
+                FilterChip(selected = option == current, onClick = { onChoose(option) }, label = { Text(stringResource(label(option))) })
             }
         }
     }
@@ -1164,7 +1178,7 @@ private fun SliderRow(title: String, value: Int, range: IntRange, step: Int, uni
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text("$value $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (unit == "%") stringResource(R.string.percent, value) else "$value $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         StepSlider(value, range, step, onChange)
     }
@@ -1190,7 +1204,7 @@ private fun ShapePicker(current: IconShape, scope: String, onChoose: (IconShape)
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
-            "Icon-Form",
+            stringResource(R.string.icon_shape),
             style = MaterialTheme.typography.titleMedium,
             color = colors.onSurface,
             modifier = Modifier.padding(horizontal = 24.dp),
@@ -1214,7 +1228,7 @@ private fun ShapePicker(current: IconShape, scope: String, onChoose: (IconShape)
                         .clip(tile)
                         .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
                         .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
-                        .clickable(onClickLabel = shape.label) { onChoose(shape) }
+                        .clickable(onClickLabel = stringResource(shape.label)) { onChoose(shape) }
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -1225,7 +1239,7 @@ private fun ShapePicker(current: IconShape, scope: String, onChoose: (IconShape)
                             .background(if (selected) colors.primary else colors.onSurfaceVariant),
                     )
                     Spacer(Modifier.height(6.dp))
-                    Text(shape.label, style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                    Text(stringResource(shape.label), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
                 }
             }
         }
@@ -1254,7 +1268,7 @@ private fun AppSwitchList(
                 Column(Modifier.weight(1f)) {
                     Text(app.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                     if (app.isWork) {
-                        Text("Arbeit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.work), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Switch(checked = checked, onCheckedChange = { onChange(app, it) })
@@ -1263,6 +1277,9 @@ private fun AppSwitchList(
     }
 }
 
-private fun formatBackupTime(millis: Long): String =
-    java.time.format.DateTimeFormatter.ofPattern("d.M.yyyy, HH:mm")
-        .format(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
+@Composable
+private fun backupTime(millis: Long): String {
+    val text = rememberAppText()
+    val time = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
+    return text.date(time.toLocalDate(), "yMd") + ", " + text.time(time.toLocalTime())
+}

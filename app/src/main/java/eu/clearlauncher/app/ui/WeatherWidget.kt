@@ -41,14 +41,19 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.WeatherPlace
+import eu.clearlauncher.app.text.hour
+import eu.clearlauncher.app.text.rememberAppText
+import eu.clearlauncher.app.text.time
 import eu.clearlauncher.app.weather.Coord
 import eu.clearlauncher.app.weather.Day
 import eu.clearlauncher.app.weather.Forecast
@@ -67,7 +72,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -102,7 +106,7 @@ fun rememberWeather(item: BuiltinWidgetItem): WeatherShown {
 
 /** Opens Google's weather page in the Google app, or a weather search in the browser. */
 fun Context.openWeather() {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=wetter"))
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + getString(R.string.weather_search)))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         startActivity(Intent(intent).setPackage("com.google.android.googlequicksearchbox"))
@@ -130,9 +134,9 @@ fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height:
         val tier = weatherTier(item.rect.w, item.rect.h, width.value, height.value)
         when (shown) {
             is WeatherShown.Data -> Forecast(shown, tier, height.value)
-            WeatherShown.NeedsPlace -> Message("Ort wählen")
-            WeatherShown.NoData -> Message("Keine Wetterdaten")
-            WeatherShown.Locating -> Message("Standort wird ermittelt")
+            WeatherShown.NeedsPlace -> Message(stringResource(R.string.weather_choose_place))
+            WeatherShown.NoData -> Message(stringResource(R.string.weather_no_data))
+            WeatherShown.Locating -> Message(stringResource(R.string.weather_locating))
         }
     }
 }
@@ -141,8 +145,6 @@ fun WeatherCard(item: BuiltinWidgetItem, shown: WeatherShown, width: Dp, height:
 private fun Message(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current, modifier = Modifier.padding(12.dp))
 }
-
-private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 private fun Long.local() = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault())
 
@@ -186,10 +188,11 @@ private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier, heightDp: Floa
 @Composable
 private fun LargeHeader(shown: WeatherShown.Data, forecast: Forecast, now: Long) {
     val color = LocalContentColor.current
+    val text = rememberAppText()
     val today = forecast.days.firstOrNull { it.date == LocalDate.now().toString() }
     val place = listOfNotNull(
         shown.name,
-        WeatherPolicy.staleSince(shown.entry, now)?.let { "Stand " + it.local().format(timeFormat) },
+        WeatherPolicy.staleSince(shown.entry, now)?.let { stringResource(R.string.weather_as_of, text.time(it.local().toLocalTime())) },
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().height(WeatherSizes.DAYS_HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
         WeatherIcon(forecast.now.sky, forecast.now.night, 52.dp, color)
@@ -198,7 +201,7 @@ private fun LargeHeader(shown: WeatherShown.Data, forecast: Forecast, now: Long)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                conditionLabel(forecast.now.sky),
+                stringResource(conditionLabel(forecast.now.sky)),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
@@ -221,11 +224,12 @@ private fun LargeHeader(shown: WeatherShown.Data, forecast: Forecast, now: Long)
 @Composable
 private fun Header(shown: WeatherShown.Data, forecast: Forecast, now: Long) {
     val color = LocalContentColor.current
+    val text = rememberAppText()
     val today = forecast.days.firstOrNull { it.date == LocalDate.now().toString() }
     val details = listOfNotNull(
-        conditionLabel(forecast.now.sky),
+        stringResource(conditionLabel(forecast.now.sky)),
         today?.let { "↑${it.maxC.degrees()} ↓${it.minC.degrees()}" },
-        WeatherPolicy.staleSince(shown.entry, now)?.let { "Stand " + it.local().format(timeFormat) },
+        WeatherPolicy.staleSince(shown.entry, now)?.let { stringResource(R.string.weather_as_of, text.time(it.local().toLocalTime())) },
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().height(WeatherSizes.HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
         WeatherIcon(forecast.now.sky, forecast.now.night, 40.dp, color)
@@ -243,11 +247,12 @@ private fun Header(shown: WeatherShown.Data, forecast: Forecast, now: Long) {
 
 @Composable
 private fun HourStrip(hours: List<Hour>) {
+    val text = rememberAppText()
     val color = LocalContentColor.current
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         for (hour in hours) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(hour.time.local().hour.toString(), style = MaterialTheme.typography.labelMedium, color = color.copy(alpha = 0.8f))
+                Text(text.hour(hour.time.local().hour), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, color = color.copy(alpha = 0.8f))
                 WeatherIcon(hour.sky, hour.night, 24.dp, color, Modifier.padding(vertical = 4.dp))
                 Text(hour.tempC.degrees(), style = MaterialTheme.typography.labelLarge, color = color)
             }
@@ -259,11 +264,12 @@ private fun HourStrip(hours: List<Hour>) {
 private fun DayList(days: List<Day>, rowHeight: Dp) {
     val color = LocalContentColor.current
     val today = LocalDate.now()
+    val text = rememberAppText()
     Column(Modifier.fillMaxWidth()) {
         for (day in days) {
             Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    dayLabel(LocalDate.parse(day.date), today),
+                    dayLabel(LocalDate.parse(day.date), today, text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = color,
                     maxLines = 1,
@@ -272,7 +278,7 @@ private fun DayList(days: List<Day>, rowHeight: Dp) {
                 WeatherIcon(day.sky, false, 24.dp, color)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    dayDetail(day),
+                    dayDetail(day, text),
                     style = MaterialTheme.typography.bodySmall,
                     color = color.copy(alpha = 0.8f),
                     maxLines = 1,

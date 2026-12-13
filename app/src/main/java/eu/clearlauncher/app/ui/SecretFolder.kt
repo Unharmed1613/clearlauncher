@@ -36,8 +36,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.DrawerStyle
 
@@ -46,7 +48,7 @@ import eu.clearlauncher.app.model.DrawerStyle
 fun SecretFolderTile(style: DrawerStyle, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = currentIconShape()
-    DrawerCell("Versteckt", style, Modifier.pointerInput(Unit) { detectTapGestures { onOpen() } }) { size ->
+    DrawerCell(stringResource(R.string.private_folder), style, Modifier.pointerInput(Unit) { detectTapGestures { onOpen() } }) { size ->
         Box(
             Modifier.size(size).clip(shape).background(colors.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
@@ -77,19 +79,19 @@ fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState, style: DrawerS
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(52.dp).clip(CircleShape).clickable(onClickLabel = "Schließen") { ui.lockSecret() },
+                Modifier.size(52.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.close)) { ui.lockSecret() },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Schließen", tint = colors.onSurface)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.close), tint = colors.onSurface)
             }
             Spacer(Modifier.width(4.dp))
             Icon(Icons.Outlined.Lock, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Versteckt", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
+            Text(stringResource(R.string.private_folder), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
         }
         if (apps.isEmpty()) {
             Text(
-                "Keine versteckten Apps",
+                stringResource(R.string.private_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,

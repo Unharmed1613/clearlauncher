@@ -1,5 +1,9 @@
 package eu.clearlauncher.app.agenda
 
+import eu.clearlauncher.app.R
+import eu.clearlauncher.app.text.AppText
+import eu.clearlauncher.app.text.date
+import eu.clearlauncher.app.text.time
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -55,13 +59,13 @@ data class AgendaItem(
     val task: TaskRef? = null,
 ) {
     /** Zweite Zeile der Pille wie im Google-Widget, `null` bei ganztägig. */
-    fun secondLine(): String? {
+    fun secondLine(text: AppText): String? {
         val place = location?.trim()?.takeIf { it.isNotEmpty() }
         return when {
             time is TimeLabel.AllDay -> null
-            place == null || kind == ItemKind.TASK -> time.text()
-            time is TimeLabel.Range -> "${time.from.fmt()} Ort: $place"
-            else -> "${time.text()} Ort: $place"
+            place == null || kind == ItemKind.TASK -> time.text(text)
+            time is TimeLabel.Range -> text.get(R.string.time_and_place, text.time(time.from), place)
+            else -> text.get(R.string.time_and_place, time.text(text).orEmpty(), place)
         }
     }
 }
@@ -87,13 +91,13 @@ sealed interface TimeLabel {
     }
 
     /** Zweite Zeile der Pille, `null` bei ganztägig. */
-    fun text(): String? = when (this) {
+    fun text(text: AppText): String? = when (this) {
         AllDay -> null
-        is Range -> "${from.fmt()}–${to.fmt()} Uhr"
-        is From -> "ab ${from.fmt()} Uhr"
-        is Until -> "bis ${to.fmt()} Uhr"
-        is At -> "${time.fmt()} Uhr"
-        is Overdue -> "überfällig seit ${since.dayOfMonth}.${since.monthValue}."
+        is Range -> text.get(R.string.time_range, text.time(from), text.time(to))
+        is From -> text.get(R.string.time_from, text.time(from))
+        is Until -> text.get(R.string.time_until, text.time(to))
+        is At -> text.get(R.string.time_at, text.time(time))
+        is Overdue -> text.get(R.string.time_overdue, text.date(since, "Md"))
     }
 }
 

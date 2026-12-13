@@ -26,6 +26,7 @@ import eu.clearlauncher.app.model.keepInstalled
 import eu.clearlauncher.app.model.mapUsers
 import eu.clearlauncher.app.model.rebindWidgets
 import eu.clearlauncher.app.model.restoreMessage
+import eu.clearlauncher.app.text.ResourceText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -121,7 +122,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         agenda.calendarSelection.setHiddenCalendarIds(resolveCalendars(backup.agenda.hiddenCalendars, calendarRefs()))
         agenda.taskSettings.setHiddenGoogleLists(backup.agenda.hiddenGoogleLists.toSet())
         agenda.reload()
-        return restoreMessage(missingWidgets, missingApps, missingIcons)
+        return restoreMessage(ResourceText(app), missingWidgets, missingApps, missingIcons)
     }
 
     private fun customImageFiles(layout: Layout): Set<String> =

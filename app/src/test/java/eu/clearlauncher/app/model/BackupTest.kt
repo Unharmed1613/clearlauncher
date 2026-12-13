@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.model
 
+import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -100,10 +101,10 @@ class BackupTest {
 
     @Test
     fun restoreMessageWording() {
-        assertEquals("Wiederhergestellt", restoreMessage(0, 0))
-        assertEquals("Wiederhergestellt, 1 Widget fehlt", restoreMessage(1, 0))
-        assertEquals("Wiederhergestellt, 1 App fehlt", restoreMessage(0, 1))
-        assertEquals("Wiederhergestellt, 2 Widgets und 3 Apps fehlen", restoreMessage(2, 3))
+        assertEquals("Wiederhergestellt", restoreMessage(FileText.German, 0, 0))
+        assertEquals("Wiederhergestellt, 1 Widget fehlt", restoreMessage(FileText.German, 1, 0))
+        assertEquals("Wiederhergestellt, 1 App fehlt", restoreMessage(FileText.German, 0, 1))
+        assertEquals("Wiederhergestellt, 2 Widgets und 3 Apps fehlen", restoreMessage(FileText.German, 2, 3))
     }
 
     @Test
@@ -191,8 +192,8 @@ class BackupTest {
 
     @Test
     fun restoreMessageCountsIcons() {
-        assertEquals("Wiederhergestellt, 1 Icon fehlt", restoreMessage(0, 0, 1))
-        assertEquals("Wiederhergestellt, 1 App und 2 Icons fehlen", restoreMessage(0, 1, 2))
+        assertEquals("Wiederhergestellt, 1 Icon fehlt", restoreMessage(FileText.German, 0, 0, 1))
+        assertEquals("Wiederhergestellt, 1 App und 2 Icons fehlen", restoreMessage(FileText.German, 0, 1, 2))
     }
 
     @Test
@@ -202,5 +203,13 @@ class BackupTest {
             customImages = mapOf("x.png" to "iVBORw0KGgo="),
         )
         assertEquals(backup, decodeBackup(encodeBackup(backup)))
+    }
+
+    @Test
+    fun restoreMessageInEnglish() {
+        val en = FileText.English
+        assertEquals("Restored", restoreMessage(en, 0, 0))
+        assertEquals("Restored, 1 widget missing", restoreMessage(en, 1, 0))
+        assertEquals("Restored, 2 widgets and 1 app missing", restoreMessage(en, 2, 1))
     }
 }

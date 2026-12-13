@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.clock
 
+import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,6 +8,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 class ClockTextTest {
     private val berlin = ZoneId.of("Europe/Berlin")
@@ -28,19 +30,25 @@ class ClockTextTest {
 
     @Test
     fun dateIsWrittenOut() {
-        assertEquals("Freitag, 11. Dezember", dateText(LocalDate.of(2026, 12, 11)))
-        assertEquals("Montag, 1. März", dateText(LocalDate.of(2027, 3, 1)))
+        assertEquals("Freitag, 11. Dezember", dateText(LocalDate.of(2026, 12, 11), FileText.German))
+        assertEquals("Montag, 1. März", dateText(LocalDate.of(2027, 3, 1), FileText.German))
+    }
+
+    @Test
+    fun dateInEnglish() {
+        assertEquals("Friday, December 11", dateText(LocalDate.of(2026, 12, 11), FileText.English))
     }
 
     @Test
     fun alarmShowsShortWeekdayAndTime() {
-        assertEquals("Sa 07:00", alarmText(at(12, 7, 0), berlin, is24h = true))
+        assertEquals("Sa 07:00", alarmText(at(12, 7, 0), berlin, is24h = true, Locale.GERMANY))
+        assertEquals("Sat 07:00", alarmText(at(12, 7, 0), berlin, is24h = true, Locale.US))
     }
 
     @Test
     fun alarmIn12HoursSaysMorningOrEvening() {
-        assertEquals("Sa 7:00 AM", alarmText(at(12, 7, 0), berlin, is24h = false))
-        assertEquals("Sa 7:00 PM", alarmText(at(12, 19, 0), berlin, is24h = false))
+        assertEquals("Sa 7:00 AM", alarmText(at(12, 7, 0), berlin, is24h = false, Locale.GERMANY))
+        assertEquals("Sa 7:00 PM", alarmText(at(12, 19, 0), berlin, is24h = false, Locale.GERMANY))
     }
 
 /**

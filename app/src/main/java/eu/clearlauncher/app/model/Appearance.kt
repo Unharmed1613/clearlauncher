@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.model
 
+import androidx.annotation.StringRes
+import eu.clearlauncher.app.R
 import kotlinx.serialization.Serializable
 
 const val MIN_GRID = 3
@@ -16,25 +18,25 @@ const val DEFAULT_HOME_ICON_PERCENT = 105
 
 /** Form of app icons and folder previews: one for homescreen, dock and folders, one for the drawer. */
 @Serializable
-enum class IconShape(val label: String) {
+enum class IconShape(@param:StringRes val label: Int) {
     /** The shape the system uses (set by the device maker or in the system's styles). */
-    System("System"),
-    Circle("Kreis"),
-    Squircle("Squircle"),
-    Rounded("Abgerundet"),
-    Square("Quadrat"),
-    Teardrop("Tropfen"),
+    System(R.string.system),
+    Circle(R.string.shape_circle),
+    Squircle(R.string.shape_squircle),
+    Rounded(R.string.shape_rounded),
+    Square(R.string.shape_square),
+    Teardrop(R.string.shape_teardrop),
 }
 
 /** What lies behind the logo of apps that keep their own icon (no icon pack, no own picture). */
 @Serializable
-enum class IconBackground(val label: String) {
+enum class IconBackground(@param:StringRes val label: Int) {
     /** The background each app brings along. */
-    App("Wie App"),
-    White("Weiß"),
-    Black("Schwarz"),
+    App(R.string.like_app),
+    White(R.string.white),
+    Black(R.string.black),
     /** A light tone of the wallpaper (Material You). */
-    Wallpaper("Hintergrundbild"),
+    Wallpaper(R.string.color_wallpaper),
 }
 
 /** Size and label of icons in one area. */
@@ -57,11 +59,11 @@ data class DrawerStyle(
 
 /** Colour of a panel behind icons (dock background, folder tile). */
 @Serializable
-enum class PanelColor(val label: String) {
+enum class PanelColor(@param:StringRes val label: Int) {
     /** Taken from the wallpaper (Material You). */
-    Wallpaper("Hintergrundbild"),
-    Light("Hell"),
-    Dark("Dunkel"),
+    Wallpaper(R.string.color_wallpaper),
+    Light(R.string.light),
+    Dark(R.string.dark),
 }
 
 const val MIN_DOCK_RADIUS = 0
@@ -86,7 +88,7 @@ data class DockStyle(
 
 /** How a closed folder shows its apps. */
 @Serializable
-enum class FolderPreview(val label: String) { Grid("Raster"), Stack("Stapel"), Line("Linie") }
+enum class FolderPreview(@param:StringRes val label: Int) { Grid(R.string.preview_grid), Stack(R.string.preview_stack), Line(R.string.preview_line) }
 
 const val MIN_FOLDER_COLUMNS = 3
 const val MAX_FOLDER_COLUMNS = 6
@@ -104,12 +106,12 @@ data class FolderStyle(
 
 /** How panels lie over the wallpaper. */
 @Serializable
-enum class GlassKind(val label: String) {
-    Off("Aus"),
+enum class GlassKind(@param:StringRes val label: Int) {
+    Off(R.string.off),
     /** The wallpaper blurred and tinted. */
-    Frosted("Milchglas"),
+    Frosted(R.string.glass_frosted),
     /** Blurred, bent like a lens at the edge, with a bright rim. Android 13 and later. */
-    Liquid("Liquid Glass");
+    Liquid(R.string.glass_liquid);
 
     /** Liquid glass needs shaders (Android 13); before that it is frosted glass. */
     fun forSdk(sdk: Int): GlassKind = if (this == Liquid && sdk < 33) Frosted else this
@@ -128,22 +130,22 @@ data class GlassStyle(
 
 /** Background of the opened drawer. */
 @Serializable
-enum class DrawerBackground(val label: String) {
+enum class DrawerBackground(@param:StringRes val label: Int) {
     /** Whatever the glass setting says; with glass off, [Appearance.drawerColor]. */
-    Glass("Wie Glas-Einstellung"),
-    Color("Farbe"),
-    Frosted("Milchglas"),
-    Liquid("Liquid Glass"),
+    Glass(R.string.glass_like_setting),
+    Color(R.string.color),
+    Frosted(R.string.glass_frosted),
+    Liquid(R.string.glass_liquid),
 }
 
 /** Colour of the drawer when it is not glass. */
 @Serializable
-enum class DrawerColor(val label: String) {
+enum class DrawerColor(@param:StringRes val label: Int) {
     /** The theme's surface, light or dark with the system: the drawer as it always was. */
-    Auto("Automatisch"),
-    Wallpaper("Hintergrundbild"),
-    Light("Hell"),
-    Dark("Dunkel"),
+    Auto(R.string.automatic),
+    Wallpaper(R.string.color_wallpaper),
+    Light(R.string.light),
+    Dark(R.string.dark),
 }
 
 /**

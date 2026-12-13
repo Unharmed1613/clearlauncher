@@ -4,6 +4,8 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.Log
+import androidx.annotation.StringRes
+import eu.clearlauncher.app.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -11,10 +13,10 @@ import okhttp3.Request
 import java.io.ByteArrayInputStream
 
 /** Where a new wallpaper goes. */
-enum class WallpaperTarget(val label: String, val flags: Int) {
-    Home("Startbildschirm", WallpaperManager.FLAG_SYSTEM),
-    Lock("Sperrbildschirm", WallpaperManager.FLAG_LOCK),
-    Both("Beides", WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
+enum class WallpaperTarget(@param:StringRes val label: Int, val flags: Int) {
+    Home(R.string.target_home, WallpaperManager.FLAG_SYSTEM),
+    Lock(R.string.target_lock, WallpaperManager.FLAG_LOCK),
+    Both(R.string.target_both, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
 }
 
 /**

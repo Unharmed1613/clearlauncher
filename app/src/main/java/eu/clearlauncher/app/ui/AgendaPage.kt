@@ -19,10 +19,12 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import eu.clearlauncher.app.text.rememberAppText
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +93,6 @@ import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle as JTextStyle
-import java.util.Locale
 
 /*
  * The agenda page left of the homescreen: calendar events and Google Tasks in the look of the
@@ -137,7 +138,6 @@ fun rememberAgendaScroll(ui: LauncherUiState, pager: PagerState, widthPx: Float,
 private val TITLE_SP = 14.sp
 private val DATE_COLUMN = 40.dp
 private val TODAY_BADGE = 39.dp
-private val DAY_LETTERS = arrayOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
 /** Text colour on the agenda: white on the page, the glass's own colour in the widget. */
 internal val LocalAgendaInk = staticCompositionLocalOf { Color.White }
 
@@ -219,8 +219,8 @@ internal fun AgendaBody(
         when {
             snapshot == null -> Unit
             !snapshot.permitted -> Hint(
-                "clearlauncher braucht Zugriff auf deine Kalender, um Termine zu zeigen.",
-                "Kalender erlauben",
+                stringResource(R.string.calendar_access_needed),
+                stringResource(R.string.calendar_allow),
                 compact,
                 onRequestPermission,
             )
@@ -286,7 +286,7 @@ private fun FrostedGlass() {
 private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
     val context = LocalContext.current
     val ink = LocalAgendaInk.current
-    val month = today.month.getDisplayName(JTextStyle.FULL_STANDALONE, Locale.GERMAN)
+    val month = today.month.getDisplayName(JTextStyle.FULL_STANDALONE, rememberAppText().locale)
     Row(
         Modifier.fillMaxWidth().then(
             if (compact) Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp)
@@ -311,7 +311,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
                 .agendaClick { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "Neuer Termin", tint = Color(accent.onContainer), modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.event_new), tint = Color(accent.onContainer), modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -364,7 +364,7 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        "Aufgaben aus Google Tasks anzeigen",
+                        stringResource(R.string.tasks_show),
                         color = dim,
                         style = TextStyle(fontSize = 14.sp),
                         modifier = Modifier
@@ -406,7 +406,7 @@ private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -
             val item = line.item
             if (item == null) {
                 Text(
-                    "Keine Termine",
+                    stringResource(R.string.events_none),
                     color = dim,
                     style = TextStyle(fontSize = TITLE_SP),
                     modifier = Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
@@ -420,7 +420,7 @@ private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -
 
 @Composable
 private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
-    val letters = DAY_LETTERS[day.date.dayOfWeek.value - 1]
+    val letters = day.date.dayOfWeek.getDisplayName(JTextStyle.SHORT_STANDALONE, rememberAppText().locale).removeSuffix(".")
     val number = day.date.dayOfMonth.toString()
     val ink = LocalAgendaInk.current.toArgb()
     // Drawn straight on the canvas like in the widget: text views add space above and below
@@ -474,7 +474,7 @@ private fun capHeight(paint: Paint, text: String): Float {
 @Composable
 private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComplete: (TaskRef) -> Unit) {
     val context = LocalContext.current
-    val second = item.secondLine()
+    val second = item.secondLine(rememberAppText())
     // Measured at Google: one line 32 dp, the first pill of a day as tall as the date column.
     val height: Dp? = when {
         second != null -> null
@@ -499,10 +499,10 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
                 Modifier
                     .width(24.dp)
                     .fillMaxHeight()
-                    .agendaClick("Erledigt") { onComplete(ref) },
+                    .agendaClick(stringResource(R.string.task_done)) { onComplete(ref) },
                 contentAlignment = Alignment.CenterStart,
             ) {
-                Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = "Erledigt: ${item.title}", modifier = Modifier.size(17.dp))
+                Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = stringResource(R.string.task_done_named, item.title), modifier = Modifier.size(17.dp))
             }
         }
         Column {

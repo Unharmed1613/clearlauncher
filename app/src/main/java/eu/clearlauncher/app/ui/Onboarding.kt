@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,25 +30,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.R
 
 /** A right clearlauncher asks for on its first start. Each one opens its own system page or dialog. */
-enum class LauncherPermission(val title: String, val purpose: String) {
+enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes val purpose: Int) {
     Home(
-        "Standard-Startbildschirm",
-        "Damit die Home-Taste zu clearlauncher führt und lange gedrückte Apps ihre Verknüpfungen zeigen.",
+        R.string.permission_home,
+        R.string.permission_home_why,
     ),
     Widgets(
-        "Widgets hinzufügen",
-        "Damit Widgets ohne Rückfrage auf den Homescreen kommen. Im Dialog „Immer erlauben“ ankreuzen.",
+        R.string.permission_widgets,
+        R.string.permission_widgets_why,
     ),
     Usage(
-        "Nutzungszugriff",
-        "Für die Sortierung „Meist verwendet“ im App-Drawer.",
+        R.string.permission_usage,
+        R.string.permission_usage_why,
     ),
     Files(
-        "Zugriff auf alle Dateien",
-        "Nur um das Hintergrundbild in der Vorschau der Einstellungen zu zeigen.",
+        R.string.permission_files,
+        R.string.permission_files_why,
     ),
 }
 
@@ -74,11 +77,10 @@ fun OnboardingScreen(
                     .padding(horizontal = 24.dp),
             ) {
                 Spacer(Modifier.height(48.dp))
-                Text("Willkommen bei clearlauncher", style = MaterialTheme.typography.headlineMedium, color = colors.onSurface)
+                Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineMedium, color = colors.onSurface)
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "clearlauncher braucht ein paar Rechte. Jedes öffnet eine eigene Seite von Android; " +
-                        "danach geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.",
+                    stringResource(R.string.welcome_text),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
                 )
@@ -95,7 +97,7 @@ fun OnboardingScreen(
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).height(52.dp),
             ) {
-                Text(if (granted.values.all { it }) "Fertig" else "Weiter ohne die übrigen")
+                Text(if (granted.values.all { it }) stringResource(R.string.done) else stringResource(R.string.welcome_skip))
             }
         }
     }
@@ -113,20 +115,20 @@ private fun PermissionRow(permission: LauncherPermission, granted: Boolean, onAl
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(permission.title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Text(stringResource(permission.title), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             Spacer(Modifier.height(4.dp))
-            Text(permission.purpose, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(stringResource(permission.purpose), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
         if (granted) {
             Icon(
                 Icons.Filled.CheckCircle,
-                contentDescription = "Erteilt",
+                contentDescription = stringResource(R.string.granted),
                 tint = colors.primary,
                 modifier = Modifier.padding(horizontal = 12.dp).size(28.dp),
             )
         } else {
-            FilledTonalButton(onClick = onAllow) { Text("Erlauben") }
+            FilledTonalButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
         }
     }
 }

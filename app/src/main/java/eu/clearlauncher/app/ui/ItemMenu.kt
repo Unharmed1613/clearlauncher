@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.ui.res.stringResource
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.revealSecret
 import eu.clearlauncher.app.model.makeSecret
 import eu.clearlauncher.app.model.showInDrawer
@@ -136,11 +138,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
-                            HeaderButton(Icons.Outlined.Edit, "Bearbeiten") {
+                            HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
                                 dismiss()
                                 ui.editAppFor = kind.key
                             }
-                            HeaderButton(Icons.Outlined.Info, "App-Info") {
+                            HeaderButton(Icons.Outlined.Info, stringResource(R.string.app_info)) {
                                 dismiss()
                                 model.apps.openAppInfo(kind.key, bounds)
                             }
@@ -157,34 +159,34 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         if (kind.source is DragSource.Drawer) {
                             val layout by model.store.layout.collectAsState()
                             if (kind.key in layout.drawerPinned) {
-                                MenuRow(PushPinSymbol, "Lösen") {
+                                MenuRow(PushPinSymbol, stringResource(R.string.unpin)) {
                                     dismiss()
                                     model.store.update { it.unpin(kind.key) }
                                 }
                             } else {
-                                MenuRow(PushPinSymbol, "Oben anheften") {
+                                MenuRow(PushPinSymbol, stringResource(R.string.pin)) {
                                     dismiss()
                                     model.store.update { it.pin(kind.key) }
                                 }
                             }
                             if (kind.key in layout.drawerHidden) {
-                                MenuRow(ShowSymbol, "Einblenden") {
+                                MenuRow(ShowSymbol, stringResource(R.string.show_in_drawer)) {
                                     dismiss()
                                     model.store.update { it.showInDrawer(kind.key) }
                                 }
                             } else {
-                                MenuRow(HideSymbol, "Ausblenden") {
+                                MenuRow(HideSymbol, stringResource(R.string.hide_in_drawer)) {
                                     dismiss()
                                     model.store.update { it.hideInDrawer(kind.key) }
                                 }
                             }
-                            MenuRow(Icons.Outlined.Lock, "Verstecken") {
+                            MenuRow(Icons.Outlined.Lock, stringResource(R.string.make_private)) {
                                 dismiss()
                                 model.store.update { it.makeSecret(kind.key) }
                             }
                             if (model.apps.find(kind.key)?.isSystem == false) {
                                 DangerSection {
-                                    MenuRow(Icons.Outlined.Delete, "Deinstallieren", danger = true) {
+                                    MenuRow(Icons.Outlined.Delete, stringResource(R.string.uninstall), danger = true) {
                                         dismiss()
                                         model.apps.uninstall(kind.key)
                                     }
@@ -192,7 +194,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         } else {
                             DangerSection {
-                                MenuRow(RemoveSymbol, "Entfernen", danger = true) {
+                                MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                     dismiss()
                                     model.store.update { it.drop(kind.source, DropTarget.Remove) }
                                 }
@@ -205,11 +207,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
-                            HeaderButton(Icons.Outlined.Edit, "Bearbeiten") {
+                            HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
                                 dismiss()
                                 ui.editAppFor = kind.key
                             }
-                            HeaderButton(Icons.Outlined.Info, "App-Info") {
+                            HeaderButton(Icons.Outlined.Info, stringResource(R.string.app_info)) {
                                 dismiss()
                                 model.apps.openAppInfo(kind.key, bounds)
                             }
@@ -222,13 +224,13 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         }
                         if (shortcuts.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                        MenuRow(ShowSymbol, "Nicht mehr verstecken") {
+                        MenuRow(ShowSymbol, stringResource(R.string.remove_private)) {
                             dismiss()
                             model.store.update { it.revealSecret(kind.key) }
                         }
                         if (model.apps.find(kind.key)?.isSystem == false) {
                             DangerSection {
-                                MenuRow(Icons.Outlined.Delete, "Deinstallieren", danger = true) {
+                                MenuRow(Icons.Outlined.Delete, stringResource(R.string.uninstall), danger = true) {
                                     dismiss()
                                     model.apps.uninstall(kind.key)
                                 }
@@ -237,11 +239,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     }
                     is MenuKind.Home -> {
                         val layout by model.store.layout.collectAsState()
-                        MenuRow(Icons.Outlined.Add, "Widgets") {
+                        MenuRow(Icons.Outlined.Add, stringResource(R.string.widgets)) {
                             dismiss()
                             ui.widgetPickerOpen = true
                         }
-                        MenuRow(AddPageSymbol, "Seite hinzufügen") {
+                        MenuRow(AddPageSymbol, stringResource(R.string.page_add)) {
                             dismiss()
                             var page = kind.page + 1
                             model.store.update { current -> current.addPage(kind.page).let { (added, at) -> page = at; added } }
@@ -249,7 +251,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                         // An empty page goes at once; one with items on it asks first.
                         if (layout.pageCount > 1) {
-                            MenuRow(RemoveSymbol, "Seite entfernen") {
+                            MenuRow(RemoveSymbol, stringResource(R.string.page_remove)) {
                                 dismiss()
                                 if (layout.itemsOnPage(kind.page).isEmpty()) {
                                     model.store.update { it.removePage(kind.page) }
@@ -259,11 +261,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 }
                             }
                         }
-                        MenuRow(Icons.Outlined.Edit, "Hintergrund") {
+                        MenuRow(Icons.Outlined.Edit, stringResource(R.string.wallpaper)) {
                             dismiss()
                             actions.openWallpaperPicker()
                         }
-                        MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                             dismiss()
                             actions.openSettings()
                         }
@@ -281,14 +283,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         val reconfigurable = info?.configure != null &&
                             (info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE) != 0
                         if (reconfigurable) {
-                            MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 actions.reconfigureWidget(kind.appWidgetId)
                             }
                         }
                         DangerSection(divider = reconfigurable) {
-                            MenuRow(RemoveSymbol, "Entfernen", danger = true) {
+                            MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 model.store.update { it.removeItem(kind.itemId) }
@@ -303,14 +305,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         val agenda = builtin?.kind == BuiltinKind.Agenda
                         MenuHeader(
                             when {
-                                clock -> "Uhr"
-                                agenda -> "Agenda"
-                                else -> "Wetter"
+                                clock -> stringResource(R.string.clock)
+                                agenda -> stringResource(R.string.agenda)
+                                else -> stringResource(R.string.weather)
                             },
                         ) {}
                         if (agenda) {
                             // Calendars and lists are the same for the page and every agenda widget.
-                            MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 context.startActivity(
@@ -320,21 +322,21 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         } else if (clock) {
                             // Stays open, so the change shows behind the menu.
-                            ToggleRow("Auf Glas", checked = builtin?.onGlass == true) { on ->
+                            ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
                                 model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
                             }
-                            ToggleRow("Wecker anzeigen", checked = builtin?.showAlarm != false) { on ->
+                            ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->
                                 model.store.update { it.setClockShowsAlarm(kind.itemId, on) }
                             }
                         } else {
-                            MenuRow(Icons.Outlined.Settings, "Einstellungen") {
+                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 ui.weatherSettingsFor = kind.itemId
                             }
                         }
                         DangerSection(divider = true) {
-                            MenuRow(RemoveSymbol, "Entfernen", danger = true) {
+                            MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 model.store.update { it.removeItem(kind.itemId) }
@@ -342,7 +344,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                         if (!clock && !agenda) {
                             Text(
-                                "Daten: MET Norway",
+                                stringResource(R.string.weather_source_short),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 8.dp),

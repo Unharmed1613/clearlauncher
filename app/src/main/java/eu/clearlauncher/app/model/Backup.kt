@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.model
 
+import eu.clearlauncher.app.R
+import eu.clearlauncher.app.text.AppText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -178,14 +180,13 @@ fun Layout.keepAvailableIcons(isInstalled: (String) -> Boolean, hasImage: (Strin
 }
 
 /** Message after a restore, naming what could not be brought back. */
-fun restoreMessage(missingWidgets: Int, missingApps: Int, missingIcons: Int = 0): String {
+fun restoreMessage(text: AppText, missingWidgets: Int, missingApps: Int, missingIcons: Int = 0): String {
     val counts = listOf(
-        Triple(missingWidgets, "Widget", "Widgets"),
-        Triple(missingApps, "App", "Apps"),
-        Triple(missingIcons, "Icon", "Icons"),
-    ).filter { it.first > 0 }
-    if (counts.isEmpty()) return "Wiederhergestellt"
-    val parts = counts.map { (n, one, many) -> "$n ${if (n == 1) one else many}" }
-    val verb = if (counts.size == 1 && counts[0].first == 1) "fehlt" else "fehlen"
-    return "Wiederhergestellt, ${parts.joinToString(" und ")} $verb"
+        missingWidgets to R.plurals.missing_widgets,
+        missingApps to R.plurals.missing_apps,
+        missingIcons to R.plurals.missing_icons,
+    ).filter { (n, _) -> n > 0 }
+    if (counts.isEmpty()) return text.get(R.string.restore_done)
+    val missing = counts.map { (n, id) -> text.plural(id, n, n) }.reduce { a, b -> text.get(R.string.and, a, b) }
+    return text.plural(R.plurals.restore_missing, counts.sumOf { it.first }, missing)
 }

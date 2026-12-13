@@ -28,8 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.WeatherPlace
 import eu.clearlauncher.app.model.setWeatherPlace
@@ -64,18 +66,18 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
-                Text("Wetter", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text(stringResource(R.string.weather), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             }
             item {
                 ChoiceLine(
                     selected = item.place == WeatherPlace.Device,
-                    title = "Aktueller Standort",
+                    title = stringResource(R.string.weather_current_place),
                     detail = when {
-                        !permitted -> "Standortzugriff fehlt"
-                        else -> deviceName ?: "Ungefährer Standort des Handys"
+                        !permitted -> stringResource(R.string.weather_no_access)
+                        else -> deviceName ?: stringResource(R.string.weather_approximate)
                     },
                     action = if (permitted) null else ({
-                        TextButton(onClick = { actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) } }) { Text("Erlauben") }
+                        TextButton(onClick = { actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) } }) { Text(stringResource(R.string.allow)) }
                     }),
                 ) {
                     if (permitted) choose(WeatherPlace.Device) else actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) }
@@ -83,13 +85,13 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
             }
             item {
                 val fixed = item.place as? WeatherPlace.Fixed
-                ChoiceLine(selected = fixed != null, title = "Fester Ort", detail = fixed?.name ?: "Unten einen Ort suchen") {}
+                ChoiceLine(selected = fixed != null, title = stringResource(R.string.weather_fixed_place), detail = fixed?.name ?: stringResource(R.string.weather_search_below)) {}
             }
             item {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Ort suchen") },
+                    label = { Text(stringResource(R.string.weather_search_place)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
@@ -99,7 +101,7 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
             if (list != null && list.isEmpty()) {
                 item {
                     Text(
-                        "Kein Ort gefunden",
+                        stringResource(R.string.weather_place_not_found),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -118,7 +120,7 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
             }
             item {
                 Text(
-                    "Wetterdaten: MET Norway (CC BY 4.0)",
+                    stringResource(R.string.weather_source),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
