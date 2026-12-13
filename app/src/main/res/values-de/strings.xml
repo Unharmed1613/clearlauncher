@@ -302,7 +302,6 @@
     <string name="wallpaper_suggestions">VORSCHLÄGE VON UNSPLASH</string>
     <string name="photo_by">Foto von %1$s</string>
     <string name="photo_credit">Foto von %1$s auf %2$s</string>
-    <string name="unsplash_no_key">Unsplash-Schlüssel fehlt. Trag ihn in local.properties als unsplash.accessKey ein und bau clearlauncher neu.</string>
     <string name="unsplash_limit">Unsplash-Limit erreicht, später noch einmal versuchen.</string>
     <string name="unsplash_offline">Keine Verbindung zu Unsplash.</string>
     <string name="unsplash_failed">Unsplash antwortet nicht (Fehler %1$d).</string>

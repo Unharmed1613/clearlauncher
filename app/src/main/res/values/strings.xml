@@ -303,7 +303,6 @@
     <string name="wallpaper_suggestions">SUGGESTIONS FROM UNSPLASH</string>
     <string name="photo_by">Photo by %1$s</string>
     <string name="photo_credit">Photo by %1$s on %2$s</string>
-    <string name="unsplash_no_key">The Unsplash key is missing. Add it to local.properties as unsplash.accessKey and rebuild clearlauncher.</string>
     <string name="unsplash_limit">Unsplash limit reached. Try again later.</string>
     <string name="unsplash_offline">No connection to Unsplash.</string>
     <string name="unsplash_failed">Unsplash is not responding (error %1$d).</string>

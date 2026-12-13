@@ -2,6 +2,10 @@ package eu.clearlauncher.app.data
 
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -10,30 +14,30 @@ class UnsplashTest {
         [
           {"id":"a1","width":3000,"height":5000,"color":"#405060","description":"x",
            "urls":{"raw":"https://images.unsplash.com/photo-a1?ixid=1","full":"f","regular":"r","small":"s","thumb":"t"},
-           "links":{"html":"https://unsplash.com/photos/a1","download_location":"https://api.unsplash.com/photos/a1/download?ixid=1"},
+           "links":{"html":"https://unsplash.com/photos/a1","download_location":"https://clearlauncher.eu/wallpapers.php?download=a1&ixid=1"},
            "user":{"name":"Anna Berg","links":{"html":"https://unsplash.com/@anna"}}},
           {"id":"b2","width":2000,"height":4000,
            "urls":{"raw":"https://images.unsplash.com/photo-b2","full":"f","regular":"r","small":"s"},
-           "links":{"html":"https://unsplash.com/photos/b2","download_location":"https://api.unsplash.com/photos/b2/download"},
+           "links":{"html":"https://unsplash.com/photos/b2","download_location":"https://clearlauncher.eu/wallpapers.php?download=b2"},
            "user":{"name":"Ben"}}
         ]
     """.trimIndent()
 
     @Test
-    fun pageUrlAsksForPortraitWallpapers() {
+    fun pageUrlAsksTheWebsite() {
         assertEquals(
-            "https://api.unsplash.com/topics/wallpapers/photos?orientation=portrait&order_by=latest&per_page=30&page=2",
+            "https://clearlauncher.eu/wallpapers.php?topic=wallpapers&page=2",
             Unsplash.pageUrl(WallpaperCategory.Wallpapers, 2),
         )
     }
 
     @Test
-    fun everyCategoryAsksForItsOwnTopicInPortrait() {
+    fun everyCategoryAsksForItsOwnTopic() {
         assertEquals(
             listOf(
                 "wallpapers", "nature", "architecture-interior", "textures-patterns",
                 "3d-renders", "travel", "film", "experimental",
-            ).map { "https://api.unsplash.com/topics/$it/photos?orientation=portrait&order_by=latest&per_page=30&page=1" },
+            ).map { "https://clearlauncher.eu/wallpapers.php?topic=$it&page=1" },
             WallpaperCategory.entries.map { Unsplash.pageUrl(it, 1) },
         )
     }
@@ -69,15 +73,25 @@ class UnsplashTest {
 
     @Test
     fun resultsByStatus() {
-        assertEquals(2, (resultFor(200, "49", sample) as UnsplashResult.Page).photos.size)
-        assertEquals(UnsplashResult.RateLimited, resultFor(403, "0", "Rate Limit Exceeded"))
-        assertEquals(UnsplashResult.RateLimited, resultFor(429, null, null))
-        assertEquals(UnsplashResult.Failed(500), resultFor(500, "10", null))
-        assertEquals(UnsplashResult.Failed(403), resultFor(403, "10", null))
+        assertEquals(2, (resultFor(200, sample) as UnsplashResult.Page).photos.size)
+        assertEquals(UnsplashResult.RateLimited, resultFor(429, null))
+        assertEquals(UnsplashResult.Failed(500), resultFor(500, null))
+        assertEquals(UnsplashResult.Failed(503), resultFor(503, null))
+        assertEquals(UnsplashResult.Failed(200), resultFor(200, "<html>"))
     }
 
     @Test
-    fun missingKeyIsReported() = runBlocking {
-        assertEquals(UnsplashResult.NoKey, UnsplashClient("", OkHttpClient()).page(WallpaperCategory.Wallpapers, 1))
+    fun requestsCarryNoKeyAndNothingPersonal() = runBlocking {
+        val requests = mutableListOf<Request>()
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            requests += chain.request()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK").body(sample.toResponseBody()).build()
+        }.build()
+        val client = UnsplashClient(http)
+        val photos = (client.page(WallpaperCategory.Nature, 1) as UnsplashResult.Page).photos
+        client.reportDownload(photos[0])
+        assertEquals(listOf(Unsplash.pageUrl(WallpaperCategory.Nature, 1), photos[0].links.downloadLocation), requests.map { it.url.toString() })
+        for (request in requests) assertEquals(listOf("User-Agent" to "clearlauncher"), request.headers.toList())
     }
 }
