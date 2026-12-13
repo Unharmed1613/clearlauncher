@@ -38,7 +38,7 @@ enum class IconBackground(@param:StringRes val label: Int) {
     App(R.string.like_app),
     White(R.string.white),
     Black(R.string.black),
-    /** A light tone of the wallpaper (Material You). */
+    /** A light tone of the wallpaper's main colour. */
     Wallpaper(R.string.color_wallpaper),
 }
 
@@ -63,7 +63,7 @@ data class DrawerStyle(
 /** Colour of a panel behind icons (dock background, folder tile). */
 @Serializable
 enum class PanelColor(@param:StringRes val label: Int) {
-    /** Taken from the wallpaper (Material You). */
+    /** The wallpaper's main colour, darkened or lightened with the system. */
     Wallpaper(R.string.color_wallpaper),
     Light(R.string.light),
     Dark(R.string.dark),

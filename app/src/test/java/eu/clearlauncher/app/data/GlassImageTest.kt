@@ -90,4 +90,10 @@ class GlassImageTest {
         assertEquals(argb(100, 50, 25), darken(argb(200, 100, 50), 50))
         assertEquals(argb(0, 0, 0), darken(argb(200, 100, 50), 100))
     }
+
+    @Test
+    fun fullyDarkenedGlassGetsLightTextEvenOnABrightPicture() {
+        val white = argb(255, 255, 255)
+        assertFalse(darkContentOn(darken(white, 100), 0.2f, darken(white, 100)))
+    }
 }

@@ -172,7 +172,8 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     @Volatile
     private var wallpaperTone = readWallpaperTone()
 
-    private fun readWallpaperTone(): Int = context.getColor(android.R.color.system_accent1_100)
+    private fun readWallpaperTone(): Int =
+        readWallpaperColor(context)?.let { wallpaperTone(it, dark = false) } ?: context.getColor(android.R.color.system_accent1_100)
 
     /** Redraws the icons if their background follows the wallpaper and that has changed; called on coming to the front. */
     fun refreshWallpaperTone() {

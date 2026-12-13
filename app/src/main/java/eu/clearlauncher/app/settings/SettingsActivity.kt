@@ -55,6 +55,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import eu.clearlauncher.app.ui.BackupSymbol
+import eu.clearlauncher.app.ui.LocalWallpaperColor
+import eu.clearlauncher.app.ui.rememberWallpaperColor
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -280,7 +282,7 @@ class SettingsActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             MaterialTheme(colorScheme = scheme) {
-                CompositionLocalProvider(LocalLauncherModel provides model) {
+                CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     BackHandler(screen != Screen.Main) { back() }
                     when (screen) {
                         Screen.Main -> ListScreen(Screen.Main) { MainSettings(it) }
@@ -980,7 +982,7 @@ class SettingsActivity : ComponentActivity() {
             }
         }
         if (canReadWallpaper && a.drawerGlass() != GlassKind.Off) {
-            SliderRow(stringResource(R.string.drawer_dim), a.drawerDim, 0..60, 5, "%") { v -> updateAppearance { it.copy(drawerDim = v) } }
+            SliderRow(stringResource(R.string.drawer_dim), a.drawerDim, 0..100, 5, "%") { v -> updateAppearance { it.copy(drawerDim = v) } }
             Hint(stringResource(R.string.drawer_glass_hint))
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.

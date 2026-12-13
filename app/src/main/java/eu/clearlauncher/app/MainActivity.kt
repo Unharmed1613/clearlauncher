@@ -37,7 +37,9 @@ import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import android.widget.Toast
 import eu.clearlauncher.app.data.setDefaultWallpaper
+import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.OnboardingScreen
+import eu.clearlauncher.app.ui.rememberWallpaperColor
 import eu.clearlauncher.app.ui.canReadWallpaper
 import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.requestWallpaperAccess
@@ -166,7 +168,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             }
 
             MaterialTheme(colorScheme = scheme) {
-                CompositionLocalProvider(LocalLauncherModel provides model) {
+                CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)
                     ProvideGlass(appearance, ui.wallpaperVersion) {

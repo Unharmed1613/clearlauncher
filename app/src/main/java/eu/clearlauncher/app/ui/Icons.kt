@@ -138,7 +138,7 @@ val LocalFolderGlass = staticCompositionLocalOf { GlassKind.Off }
 @Composable
 fun PanelColor.color(opacityPercent: Int): Color {
     val base = when (this) {
-        PanelColor.Wallpaper -> PixelRole.Folder.color()
+        PanelColor.Wallpaper -> wallpaperPanelColor()
         PanelColor.Light -> Color.White
         PanelColor.Dark -> Color.Black
     }
