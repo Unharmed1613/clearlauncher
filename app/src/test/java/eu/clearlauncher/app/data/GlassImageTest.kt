@@ -83,4 +83,11 @@ class GlassImageTest {
         assertTrue(darkContentOn(argb(0, 0, 0), 0.3f, brightPicture))
         assertFalse(darkContentOn(argb(0, 0, 0), 0.8f, brightPicture))
     }
+
+    @Test
+    fun darkenMovesAColourTowardsBlackAndKeepsItsAlpha() {
+        assertEquals(argb(200, 100, 50), darken(argb(200, 100, 50), 0))
+        assertEquals(argb(100, 50, 25), darken(argb(200, 100, 50), 50))
+        assertEquals(argb(0, 0, 0), darken(argb(200, 100, 50), 100))
+    }
 }

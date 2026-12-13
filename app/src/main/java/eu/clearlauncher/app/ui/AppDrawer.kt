@@ -82,7 +82,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toArgb
 import eu.clearlauncher.app.data.AppInfo
+import eu.clearlauncher.app.data.darken
+import eu.clearlauncher.app.data.darkContentOn
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DrawerSort
@@ -231,7 +234,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 translationY = (1f - progress) * heightPx
                 alpha = (progress * 2.5f).coerceAtMost(1f)
             }
-            .then(if (glass) Modifier else Modifier.background(panelColor)),
+            .background(if (glass) drawerDimColor(appearance) else panelColor),
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             LazyVerticalGrid(
@@ -326,11 +329,17 @@ internal fun drawerPanelColor(appearance: Appearance): Color {
     }
 }
 
+/** The black film over the drawer's glass. */
+internal fun drawerDimColor(appearance: Appearance): Color = Color.Black.copy(alpha = appearance.drawerDim.coerceIn(0, 100) / 100f)
+
 /** Whether the drawer's text is dark, light, or (null) the theme's: after what is actually painted. */
 @Composable
 internal fun drawerDarkContent(appearance: Appearance): Boolean? {
     val paint = appearance.drawerPaint(glassActive(appearance.drawerGlass()))
-        ?: return LocalGlass.current?.darkContent
+        ?: return LocalGlass.current?.let { env ->
+            // After what is painted: the drawer's film lies over tint and wallpaper alike.
+            env.image?.let { darkContentOn(darken(env.tint.toArgb(), appearance.drawerDim), env.tint.alpha, darken(it.average, appearance.drawerDim)) }
+        }
     return when (paint.color) {
         DrawerColor.Light -> true
         DrawerColor.Dark -> false

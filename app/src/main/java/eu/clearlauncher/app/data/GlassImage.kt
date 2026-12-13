@@ -150,6 +150,13 @@ fun averageColor(pixels: IntArray): Int {
     return (0xFF shl 24) or ((r / n).toInt() shl 16) or ((g / n).toInt() shl 8) or (b / n).toInt()
 }
 
+/** [argb] under a black film of [percent] opacity; its own alpha stays. */
+fun darken(argb: Int, percent: Int): Int {
+    val keep = 100 - percent.coerceIn(0, 100)
+    fun part(shift: Int) = (((argb shr shift) and 0xFF) * keep / 100) shl shift
+    return (argb and 0xFF000000.toInt()) or part(16) or part(8) or part(0)
+}
+
 /** Whether text on [tintArgb] at [tintAlpha] over a picture of [averageArgb] should be dark. */
 fun darkContentOn(tintArgb: Int, tintAlpha: Float, averageArgb: Int): Boolean {
     val alpha = tintAlpha.coerceIn(0f, 1f)

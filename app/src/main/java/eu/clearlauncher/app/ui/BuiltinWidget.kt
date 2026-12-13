@@ -39,6 +39,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.DragSource
+import eu.clearlauncher.app.model.panelRadius
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -106,7 +107,7 @@ fun BuiltinSurface(content: @Composable () -> Unit) {
     val layout by model.store.layout.collectAsState()
     val kind = layout.appearance.glass.kind
     val glass = glassActive(kind)
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(layout.appearance.panelRadius().dp)
     Box(
         Modifier
             .fillMaxSize()

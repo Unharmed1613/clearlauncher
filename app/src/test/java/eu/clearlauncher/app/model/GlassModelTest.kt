@@ -2,20 +2,31 @@ package eu.clearlauncher.app.model
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GlassModelTest {
     @Test
-    fun glassIsOffByDefaultAndTheDrawerLooksAsBefore() {
+    fun liquidGlassIsOnByDefaultAndTheDrawerFollowsIt() {
         val a = Appearance()
-        assertEquals(GlassKind.Off, a.glass.kind)
+        assertEquals(GlassKind.Liquid, a.glass.kind)
         assertEquals(DrawerBackground.Glass, a.drawerBackground)
         assertEquals(DrawerColor.Auto, a.drawerColor)
         assertEquals(97, a.drawerOpacity)
-        assertEquals(GlassKind.Off, a.drawerGlass())
-        assertFalse(a.usesGlass())
+        assertEquals(GlassKind.Liquid, a.drawerGlass())
+        assertTrue(a.usesGlass())
+        assertEquals(10, a.glass.blurPercent)
+        assertEquals(PanelColor.Wallpaper, a.glass.tint)
+        assertEquals(20, a.glass.tintOpacity)
+    }
+
+    @Test
+    fun theDrawersGlassIsALittleDarkerThanTheRest() {
+        assertEquals(15, Appearance().drawerDim)
+        val reset = Layout(appearance = Appearance(drawerDim = 40)).resetDrawerLook()
+        assertEquals(15, reset.appearance.drawerDim)
+        // The glass setting is shared: resetting it leaves the drawer's own value alone.
+        assertEquals(40, Layout(appearance = Appearance(drawerDim = 40)).resetGlassLook().appearance.drawerDim)
     }
 
     @Test

@@ -260,7 +260,9 @@ fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?): Layout? {
     val filled = copy(dock = dock, dockInitialized = true, drawerPinned = (drawerPinned + listOfNotNull(ownApp)).distinct())
     return listOf(BuiltinKind.Clock, BuiltinKind.Weather).fold(filled) { layout, kind ->
         val (w, h) = kind.defaultSize()
-        layout.addBuiltinWidget(kind, w, h, preferredPage = 0).first
+        val (placed, id) = layout.addBuiltinWidget(kind, w, h, preferredPage = 0)
+        // The clock lies on the same panel as the weather below it.
+        if (kind == BuiltinKind.Clock) placed.setBuiltinOnGlass(id, true) else placed
     }
 }
 
@@ -418,3 +420,16 @@ fun Layout.setAppIcon(app: AppKey, icon: CustomIcon?): Layout = editApp(app) { i
 fun Layout.setAppBackground(app: AppKey, background: IconBackground?): Layout = editApp(app) { it.copy(background = background) }
 
 fun Layout.resetAppEdit(app: AppKey): Layout = copy(appEdits = appEdits.filterNot { it.app == app })
+
+/**
+ * Apps from [apps] for the free cells in the lowest [rows] rows of the first page, so the dock's
+ * preview has icons to compare with. Hidden, private and already visible apps are left out.
+ */
+fun Layout.previewFill(apps: List<AppKey>, rows: Int): List<Pair<CellRect, AppKey>> {
+    val leftOut = homeApps() + dock.filterNotNull() + drawerHidden + secretApps
+    val taken = itemsOnPage(0).map { it.rect }
+    val free = (maxOf(0, this.rows - rows) until this.rows)
+        .flatMap { y -> (0 until columns).map { x -> CellRect(0, x, y) } }
+        .filter { cell -> taken.none(cell::overlaps) }
+    return free.zip(apps.filter { it !in leftOut })
+}

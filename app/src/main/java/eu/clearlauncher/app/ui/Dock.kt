@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.dockIcons
+import eu.clearlauncher.app.model.panelRadius
 
 /**
  * The dock's places in one row, with its background behind them if switched on. Used by
@@ -36,7 +37,7 @@ fun DockRow(
         if (style.background) {
             // Glass instead of the colour when glass is on.
             val kind = layout.appearance.glass.kind
-            val shape = RoundedCornerShape(style.cornerRadius.dp)
+            val shape = RoundedCornerShape(layout.appearance.panelRadius().dp)
             Box(
                 Modifier
                     .fillMaxSize()

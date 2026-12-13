@@ -8,6 +8,9 @@ import eu.clearlauncher.app.model.GlassStyle
 import eu.clearlauncher.app.model.DrawerBackground
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.drawerGlass
+import androidx.compose.runtime.SideEffect
+import eu.clearlauncher.app.ui.glassActive
+import eu.clearlauncher.app.model.usesGlass
 import eu.clearlauncher.app.model.resetGlassLook
 import eu.clearlauncher.app.text.date
 import eu.clearlauncher.app.text.rememberAppText
@@ -139,9 +142,10 @@ import eu.clearlauncher.app.model.FolderPreview
 import eu.clearlauncher.app.model.FolderStyle
 import eu.clearlauncher.app.model.GlobalIcons
 import eu.clearlauncher.app.model.IconBackground
-import eu.clearlauncher.app.model.MAX_DOCK_RADIUS
+import eu.clearlauncher.app.model.MAX_PANEL_RADIUS
 import eu.clearlauncher.app.model.MAX_FOLDER_COLUMNS
-import eu.clearlauncher.app.model.MIN_DOCK_RADIUS
+import eu.clearlauncher.app.model.MIN_PANEL_RADIUS
+import eu.clearlauncher.app.model.panelRadius
 import eu.clearlauncher.app.model.MIN_FOLDER_COLUMNS
 import eu.clearlauncher.app.model.PanelColor
 import eu.clearlauncher.app.model.IconShape
@@ -645,6 +649,11 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
         }
+        // Another setting than the corner radius brings the preview back to the icons.
+        val a = layout.appearance
+        var showPanels by remember(area, layout.columns, layout.rows, a.home, a.iconShape, a.pageIndicator) { mutableStateOf(false) }
+        // Whether panels are really drawn as glass (not without access or with a live wallpaper).
+        var glassShown by remember { mutableStateOf(false) }
         val wallpaper = rememberWallpaper(resumed)
         val wallpaperAccess = remember(resumed) { hasWallpaperAccess() }
         // Laid out like Smart Launcher's "Allgemeine Darstellung": back and reset on top, the big
@@ -682,10 +691,12 @@ class SettingsActivity : ComponentActivity() {
                 val glassFrame = remember { GlassFrame() }
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
                   ProvideGlass(layout.appearance, resumed, glassFrame) {
+                    val shown = glassActive(a.glass.kind)
+                    SideEffect { glassShown = shown }
                     when (area) {
                         // A grid of apps with the global values, so icons show even under widgets.
                         Area.Icons -> IconsPreview(layout, previewModifier)
-                        Area.Home -> HomePreview(layout, previewModifier)
+                        Area.Home -> HomePreview(layout, previewModifier, panels = showPanels)
                         // The dock's settings show the bottom of the screen.
                         Area.Dock -> HomePreview(layout, previewModifier, bottom = true)
                         Area.Folder -> FolderSettingsPreview(layout, previewModifier)
@@ -715,8 +726,8 @@ class SettingsActivity : ComponentActivity() {
                 Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                     when (area) {
                         Area.Icons -> GlobalIconSettings(layout)
-                        Area.Home -> HomeSettings(layout, base)
-                        Area.Dock -> DockSettings(layout, base)
+                        Area.Home -> HomeSettings(layout, base) { showPanels = true }
+                        Area.Dock -> DockSettings(layout, base, glassShown)
                         Area.Folder -> FolderSettings(layout)
                         Area.Drawer -> DrawerSettings(layout)
                         Area.Glass -> GlassSettings(layout, wallpaperAccess)
@@ -826,7 +837,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun HomeSettings(layout: Layout, base: Layout) {
+    private fun HomeSettings(layout: Layout, base: Layout, onRadius: () -> Unit) {
         val a = layout.appearance
         SectionHeader(stringResource(R.string.grid))
         StepperRow(stringResource(R.string.columns), layout.columns) { c -> model.store.update { it.withGridFrom(base, c, it.rows) } }
@@ -840,6 +851,13 @@ class SettingsActivity : ComponentActivity() {
         SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_home_summary), a.home.labels) { on ->
             updateAppearance { it.copy(home = it.home.copy(labels = on)) }
         }
+        SectionHeader(stringResource(R.string.panels))
+        SliderRow(stringResource(R.string.corner_radius), a.panelRadius(), MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, "dp") { v ->
+            // The preview moves to a widget or the dock, so the change can be seen.
+            onRadius()
+            updateAppearance { it.copy(cornerRadius = v) }
+        }
+        Hint(stringResource(R.string.corner_radius_hint))
         SectionHeader(stringResource(R.string.pages))
         SwitchRow(stringResource(R.string.page_indicator), stringResource(R.string.page_indicator_summary), a.pageIndicator) { on ->
             updateAppearance { it.copy(pageIndicator = on) }
@@ -854,7 +872,7 @@ class SettingsActivity : ComponentActivity() {
     private fun updateDock(change: (DockStyle) -> DockStyle) = updateAppearance { it.copy(dock = change(it.dock)) }
 
     @Composable
-    private fun DockSettings(layout: Layout, base: Layout) {
+    private fun DockSettings(layout: Layout, base: Layout, glassShown: Boolean) {
         val a = layout.appearance
         val dock = a.dock
         SwitchRow(stringResource(R.string.dock_show), stringResource(R.string.dock_show_summary), dock.enabled) { on ->
@@ -884,11 +902,10 @@ class SettingsActivity : ComponentActivity() {
             updateDock { it.copy(background = on) }
         }
         if (dock.background) {
-            ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
-            SliderRow(stringResource(R.string.opacity), dock.backgroundOpacity, 10..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
-            SliderRow(stringResource(R.string.corner_radius), dock.cornerRadius, MIN_DOCK_RADIUS..MAX_DOCK_RADIUS, 2, "dp") { v ->
-                updateDock { it.copy(cornerRadius = v) }
-            }
+            // On glass the dock has the glass's tint; its own colour would do nothing.
+            if (!glassShown) ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
+            if (!glassShown) SliderRow(stringResource(R.string.opacity), dock.backgroundOpacity, 0..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            Hint(stringResource(if (glassShown) R.string.dock_glass_look_hint else R.string.dock_radius_hint))
         }
         Text(
             stringResource(R.string.dock_folder_hint),
@@ -921,7 +938,8 @@ class SettingsActivity : ComponentActivity() {
         ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
         if (glass.kind == GlassKind.Off) {
             Hint(stringResource(R.string.glass_hint))
-            return
+            // The drawer may be glass on its own; blur and tint then still count.
+            if (!layout.appearance.usesGlass()) return
         }
         if (glass.kind == GlassKind.Liquid && Build.VERSION.SDK_INT < 33) {
             Hint(stringResource(R.string.glass_needs_13))
@@ -960,6 +978,10 @@ class SettingsActivity : ComponentActivity() {
             ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
                 updateAppearance { it.copy(drawerBackground = b) }
             }
+        }
+        if (canReadWallpaper && a.drawerGlass() != GlassKind.Off) {
+            SliderRow(stringResource(R.string.drawer_dim), a.drawerDim, 0..60, 5, "%") { v -> updateAppearance { it.copy(drawerDim = v) } }
+            Hint(stringResource(R.string.drawer_glass_hint))
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
         if (!canReadWallpaper || a.drawerGlass() == GlassKind.Off) {

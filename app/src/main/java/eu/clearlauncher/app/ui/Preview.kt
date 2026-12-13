@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.drawerGlass
+import eu.clearlauncher.app.model.previewFill
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -147,12 +148,19 @@ private fun ScaledScreen(
  * do not fill the whole window.
  */
 @Composable
-fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean = false) {
+fun HomePreview(
+    layout: Layout,
+    modifier: Modifier = Modifier,
+    bottom: Boolean = false,
+    /** Show a panel (own widget, else the dock) instead of the first icons: for their corner radius. */
+    panels: Boolean = false,
+) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     fun label(key: eu.clearlauncher.app.model.AppKey) = apps.firstOrNull { it.key == key }?.label ?: ""
 
-    val firstIconRow = layout.itemsOnPage(0).filter { it is AppItem || it is FolderItem }.minOfOrNull { it.rect.y } ?: 0
+    val panelRow = if (panels) layout.itemsOnPage(0).filterIsInstance<BuiltinWidgetItem>().minOfOrNull { it.rect.y } else null
+    val firstIconRow = panelRow ?: layout.itemsOnPage(0).filter { it is AppItem || it is FolderItem }.minOfOrNull { it.rect.y } ?: 0
     val density = LocalDensity.current
     val screenH = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -162,7 +170,13 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
     val rowHeight = (screenH - statusBar - bottomInset - 8.dp) / shares
     val skip = if (firstIconRow > 0) rowHeight * firstIconRow else 0.dp
 
-    ScaledScreen(modifier, bottom, skip) {
+    // At the bottom, example apps stand above the dock, to compare its icons with.
+    val showBottom = bottom || (panels && panelRow == null)
+    val examples = remember(apps, layout, showBottom) {
+        if (showBottom) layout.previewFill(apps.filter { !it.isWork }.map { it.key }, rows = 3) else emptyList()
+    }
+
+    ScaledScreen(modifier, showBottom, skip) {
       CompositionLocalProvider(
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides layout.appearance.folder,
@@ -182,7 +196,15 @@ fun HomePreview(layout: Layout, modifier: Modifier = Modifier, bottom: Boolean =
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
                 val iconSize = fittedIconSize(style, cellW, cellH)
-                GridLines(layout.columns, layout.rows)
+                if (!showBottom) GridLines(layout.columns, layout.rows)
+                for ((cell, app) in examples) {
+                    Box(
+                        Modifier.offset(cellW * cell.x, cellH * cell.y).size(cellW, cellH),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LabeledIcon(label(app), HomeLabelStyle, showLabel = style.labels) { AppIconImage(app, iconSize) }
+                    }
+                }
                 for (item in layout.itemsOnPage(0)) {
                     Box(
                         Modifier
@@ -427,7 +449,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .fillMaxSize()
-                .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind) else Modifier.background(panel)),
+                .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind).background(drawerDimColor(appearance)) else Modifier.background(panel)),
         ) {
             Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp)) {
                 Row(

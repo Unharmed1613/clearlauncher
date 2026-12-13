@@ -69,8 +69,9 @@ enum class PanelColor(@param:StringRes val label: Int) {
     Dark(R.string.dark),
 }
 
-const val MIN_DOCK_RADIUS = 0
-const val MAX_DOCK_RADIUS = 32
+const val MIN_PANEL_RADIUS = 0
+const val MAX_PANEL_RADIUS = 32
+const val DEFAULT_PANEL_RADIUS = 24
 
 /** The dock: shown or not, number of places, icon size and background. */
 @Serializable
@@ -81,12 +82,13 @@ data class DockStyle(
     val places: Int = GRID_COLUMNS,
     /** Icon size in percent, or null for the homescreen's. */
     val iconPercent: Int? = null,
-    val background: Boolean = false,
+    /** Glass while glass is on ([GlassStyle]), otherwise [backgroundColor]. */
+    val background: Boolean = true,
     val backgroundColor: PanelColor = PanelColor.Wallpaper,
     /** Opacity of the background in percent. */
-    val backgroundOpacity: Int = 50,
-    /** Corner radius of the background in dp. */
-    val cornerRadius: Int = 24,
+    val backgroundOpacity: Int = 20,
+    /** The dock's own radius from before all panels shared one; only [Appearance.panelRadius] reads it. */
+    val cornerRadius: Int = DEFAULT_PANEL_RADIUS,
 )
 
 /** How a closed folder shows its apps. */
@@ -123,12 +125,12 @@ enum class GlassKind(@param:StringRes val label: Int) {
 /** Glass for dock, folders, menus and sheets (and the drawer, unless it has its own background). */
 @Serializable
 data class GlassStyle(
-    val kind: GlassKind = GlassKind.Off,
+    val kind: GlassKind = GlassKind.Liquid,
     /** Strength of the blur in percent. */
-    val blurPercent: Int = 60,
+    val blurPercent: Int = 10,
     val tint: PanelColor = PanelColor.Wallpaper,
     /** Opacity of the tint in percent. */
-    val tintOpacity: Int = 30,
+    val tintOpacity: Int = 20,
 )
 
 /** Background of the opened drawer. */
@@ -172,6 +174,8 @@ data class Appearance(
     /** The dock has its own label switch. */
     val dockLabels: Boolean = false,
     val pageIndicator: Boolean = false,
+    /** Corner radius in dp of dock and own widgets; null until set: then the dock's old one ([panelRadius]). */
+    val cornerRadius: Int? = null,
     /** The drawer uses the homescreen's columns, icon size, icon shape and labels. */
     val drawerSameAsHome: Boolean = false,
     /** Default like the homescreen, but with labels. */
@@ -185,6 +189,8 @@ data class Appearance(
     val drawerColor: DrawerColor = DrawerColor.Auto,
     /** Opacity of [drawerColor] in percent. */
     val drawerOpacity: Int = 97,
+    /** How much darker than other glass the drawer's glass is, in percent. */
+    val drawerDim: Int = 15,
     /** Package of the icon pack for all areas, or null for the system's icons. Kept while the pack is not installed. */
     val iconPack: String? = null,
     /** Apps the pack has no icon for are put onto the pack's template (if it has one). */
@@ -192,6 +198,9 @@ data class Appearance(
     /** One background for all app icons, in all areas. */
     val iconBackground: IconBackground = IconBackground.App,
 )
+
+/** Corner radius in dp shared by the dock's background and clearlauncher's own widgets. */
+fun Appearance.panelRadius(): Int = (cornerRadius ?: dock.cornerRadius).coerceIn(MIN_PANEL_RADIUS, MAX_PANEL_RADIUS)
 
 /** The glass the drawer shows; [GlassKind.Off] means its colour. */
 fun Appearance.drawerGlass(): GlassKind = when (drawerBackground) {
@@ -351,18 +360,24 @@ fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
 
 private val DEFAULT_APPEARANCE = Appearance()
 
-/** Homescreen look back to the defaults: grid, icon size, shape, labels and page indicator. Items reflow from [base]. */
+/** Homescreen look back to the defaults: grid, icon size, shape, labels, page indicator and corner radius. Items reflow from [base]. */
 fun Layout.resetHomeLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
         iconShape = DEFAULT_APPEARANCE.iconShape,
         home = DEFAULT_APPEARANCE.home,
         pageIndicator = DEFAULT_APPEARANCE.pageIndicator,
+        cornerRadius = DEFAULT_PANEL_RADIUS,
     ),
 ).withGridFrom(base, GRID_COLUMNS, GRID_ROWS)
 
 /** Dock look back to the defaults; its places follow the grid again (reflowed from [base]). */
 fun Layout.resetDockLook(base: Layout): Layout = copy(
-    appearance = appearance.copy(dock = DEFAULT_APPEARANCE.dock, dockLabels = DEFAULT_APPEARANCE.dockLabels),
+    appearance = appearance.copy(
+        dock = DEFAULT_APPEARANCE.dock,
+        dockLabels = DEFAULT_APPEARANCE.dockLabels,
+        // Shared with the widgets, so it stays.
+        cornerRadius = appearance.panelRadius(),
+    ),
 ).withGridFrom(base, columns, rows)
 
 fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DEFAULT_APPEARANCE.folder))
@@ -376,8 +391,9 @@ fun Layout.resetDrawerLook(): Layout = copy(
         drawerBackground = DEFAULT_APPEARANCE.drawerBackground,
         drawerColor = DEFAULT_APPEARANCE.drawerColor,
         drawerOpacity = DEFAULT_APPEARANCE.drawerOpacity,
+        drawerDim = DEFAULT_APPEARANCE.drawerDim,
     ),
 )
 
-/** Glass back to off with the default blur and tint; the drawer's own background stays. */
+/** Glass back to its default kind, blur and tint; the drawer's own background stays. */
 fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DEFAULT_APPEARANCE.glass))

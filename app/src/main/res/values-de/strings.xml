@@ -120,7 +120,7 @@
     <string name="permission_usage">Nutzungszugriff</string>
     <string name="permission_usage_why">Für die Sortierung „Meist verwendet“ im App-Drawer.</string>
     <string name="permission_files">Zugriff auf alle Dateien</string>
-    <string name="permission_files_why">Nur um das Hintergrundbild in der Vorschau der Einstellungen zu zeigen.</string>
+    <string name="permission_files_why">Nur um dein Hintergrundbild zu lesen: für Liquid Glass, die Agenda-Seite und die Vorschau der Einstellungen.</string>
     <!-- Auswahlwerte -->
     <string name="shape_circle">Kreis</string>
     <string name="shape_squircle">Squircle</string>
@@ -200,7 +200,7 @@
     <string name="reset_look">Aussehen zurücksetzen</string>
     <string name="reset_look_title">%1$s: Aussehen zurücksetzen?</string>
     <string name="reset_icons">Icon-Pack, Hintergrund, Icongröße, Icon-Form und Beschriftung dieser Seite gehen auf den Standard zurück. Homescreen, Dock und Drawer behalten ihre Einstellungen.</string>
-    <string name="reset_home">Raster 4 × 8, Icongröße, Icon-Form, Beschriftung und Seitenanzeige gehen auf den Standard zurück. Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze.</string>
+    <string name="reset_home">Raster 4 × 8, Icongröße, Icon-Form, Beschriftung, Eckenradius und Seitenanzeige gehen auf den Standard zurück. Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze.</string>
     <string name="reset_dock">Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks gehen auf den Standard zurück. Die Apps im Dock bleiben.</string>
     <string name="reset_folder">Vorschau, Hintergrund, Deckkraft und Spalten der Ordner gehen auf den Standard zurück. Die Ordner und ihre Apps bleiben.</string>
     <string name="reset_drawer">Raster, Icons, Hintergrund und Tastatur-Einstellung des Drawers gehen auf den Standard zurück. Angepinnte, ausgeblendete und versteckte Apps bleiben.</string>
@@ -243,7 +243,13 @@
     <string name="dock_icon_size">Icongröße wie Homescreen</string>
     <string name="dock_icon_size_summary">Sonst eigene Größe für die Icons im Dock</string>
     <string name="dock_background_summary">Fläche hinter den Icons des Docks</string>
+    <string name="drawer_dim">Abdunkeln</string>
+    <string name="drawer_glass_hint">Macht den Drawer dunkler als die übrigen Glasflächen. Unschärfe und Tönung stellst du unter „Glas“ ein.</string>
     <string name="opacity">Deckkraft</string>
+    <string name="panels">Flächen</string>
+    <string name="corner_radius_hint">Gilt für den Dock-Hintergrund und die Widgets Uhr, Wetter und Agenda. Widgets anderer Apps behalten ihre eigenen Ecken.</string>
+    <string name="dock_glass_look_hint">Das Dock ist aus Glas: Unschärfe, Farbe und Deckkraft stellst du unter „Glas“ ein, den Eckenradius unter „Home“. Beides gilt auch für die Widgets.</string>
+    <string name="dock_radius_hint">Den Eckenradius stellst du unter „Home“ ein, gemeinsam mit den Widgets.</string>
     <string name="corner_radius">Eckenradius</string>
     <string name="dock_folder_hint">Ordner im Dock: eine App auf eine App im Dock ziehen.</string>
     <string name="folder_icon">Ordner-Symbol</string>

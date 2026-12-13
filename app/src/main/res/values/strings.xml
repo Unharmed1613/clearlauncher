@@ -121,7 +121,7 @@
     <string name="permission_usage">Usage access</string>
     <string name="permission_usage_why">For sorting the app drawer by “Most used”.</string>
     <string name="permission_files">Access to all files</string>
-    <string name="permission_files_why">Only to show your wallpaper in the settings preview.</string>
+    <string name="permission_files_why">Only to read your wallpaper: for Liquid Glass, the agenda page and the settings preview.</string>
     <!-- Auswahlwerte -->
     <string name="shape_circle">Circle</string>
     <string name="shape_squircle">Squircle</string>
@@ -201,7 +201,7 @@
     <string name="reset_look">Reset appearance</string>
     <string name="reset_look_title">%1$s: reset appearance?</string>
     <string name="reset_icons">The icon pack, background, icon size, icon shape and labels on this page go back to their defaults. The home screen, dock and drawer keep their settings.</string>
-    <string name="reset_home">The 4 × 8 grid, icon size, icon shape, labels and page indicator go back to their defaults. Apps and widgets that no longer fit move to free spaces.</string>
+    <string name="reset_home">The 4 × 8 grid, icon size, icon shape, labels, corner radius and page indicator go back to their defaults. Apps and widgets that no longer fit move to free spaces.</string>
     <string name="reset_dock">The dock’s visibility, slots, icon size, labels and background go back to their defaults. The apps in the dock stay.</string>
     <string name="reset_folder">The folders’ preview, background, opacity and columns go back to their defaults. Your folders and their apps stay.</string>
     <string name="reset_drawer">The drawer’s grid, icons, background and keyboard setting go back to their defaults. Pinned, hidden and private apps stay as they are.</string>
@@ -244,7 +244,13 @@
     <string name="dock_icon_size">Icon size same as home screen</string>
     <string name="dock_icon_size_summary">Otherwise the dock icons get their own size</string>
     <string name="dock_background_summary">Panel behind the dock icons</string>
+    <string name="drawer_dim">Darken</string>
+    <string name="drawer_glass_hint">Makes the drawer darker than the other glass panels. Set blur and tint under “Glass”.</string>
     <string name="opacity">Opacity</string>
+    <string name="panels">Panels</string>
+    <string name="corner_radius_hint">Applies to the dock’s background and the clock, weather and agenda widgets. Widgets from other apps keep their own corners.</string>
+    <string name="dock_glass_look_hint">The dock is glass: set blur, color and opacity under “Glass”, and the corner radius under “Home”. They also apply to the widgets.</string>
+    <string name="dock_radius_hint">Set the corner radius under “Home”, shared with the widgets.</string>
     <string name="corner_radius">Corner radius</string>
     <string name="dock_folder_hint">To make a folder in the dock, drag an app onto an app in the dock.</string>
     <string name="folder_icon">Folder icon</string>

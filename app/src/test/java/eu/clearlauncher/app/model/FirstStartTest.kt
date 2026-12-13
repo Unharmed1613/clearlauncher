@@ -17,6 +17,7 @@ class FirstStartTest {
         val widgets = layout.items.map { it as BuiltinWidgetItem }
         assertEquals(listOf(BuiltinKind.Clock, BuiltinKind.Weather), widgets.map { it.kind })
         assertEquals(listOf(CellRect(0, 0, 0, 4, 2), CellRect(0, 0, 2, 4, 2)), widgets.map { it.rect })
+        assertTrue(widgets.first().onGlass)
         assertEquals(2, widgets.map { it.id }.toSet().size)
         assertEquals(1, layout.pageCount)
         assertEquals(dock, layout.dock)
@@ -41,6 +42,14 @@ class FirstStartTest {
         assertEquals(IconShape.Squircle, layout.appearance.icons.shape)
         assertEquals(IconShape.Squircle, layout.appearance.iconShape)
         assertEquals(IconShape.Squircle, layout.drawerStyle().iconShape)
+    }
+
+    @Test
+    fun dockStartsWithABackgroundInTheValuesOfTheGlass() {
+        val a = Layout().appearance
+        assertTrue(a.dock.background)
+        assertEquals(a.glass.tint, a.dock.backgroundColor)
+        assertEquals(a.glass.tintOpacity, a.dock.backgroundOpacity)
     }
 
     @Test
