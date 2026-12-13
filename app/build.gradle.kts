@@ -44,7 +44,11 @@ android {
 
     buildTypes {
         // Whether this build may ask for "Zugriff auf alle Dateien" to read the wallpaper.
-        all { buildConfigField("boolean", "WALLPAPER_ACCESS", "true") }
+        all {
+            buildConfigField("boolean", "WALLPAPER_ACCESS", "true")
+            // Whether the settings ask clearlauncher.eu for a new version. Never for Google Play.
+            buildConfigField("boolean", "UPDATE_CHECK", "true")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -58,6 +62,7 @@ android {
         create("play") {
             initWith(getByName("release"))
             buildConfigField("boolean", "WALLPAPER_ACCESS", "false")
+            buildConfigField("boolean", "UPDATE_CHECK", "false")
             signingConfig = uploadKey
             matchingFallbacks += "release"
         }

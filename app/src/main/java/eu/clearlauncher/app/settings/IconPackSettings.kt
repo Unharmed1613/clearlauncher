@@ -96,7 +96,7 @@ internal fun IconPackSection(
             stringResource(R.string.icon_pack_fallback),
             stringResource(R.string.icon_pack_fallback_summary),
             fallback,
-            onFallback,
+            onChange = onFallback,
         )
     }
     if (loaded != null && packs.isEmpty()) {
