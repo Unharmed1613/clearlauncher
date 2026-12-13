@@ -122,8 +122,6 @@
     <string name="permission_location_why">Damit das Wetter auf dem Homescreen zu deinem Ort passt. Der ungefähre Standort genügt.</string>
     <string name="permission_usage">Nutzungszugriff</string>
     <string name="permission_usage_why">Für die Sortierung „Meist verwendet“ im App-Drawer.</string>
-    <string name="permission_files">Zugriff auf alle Dateien</string>
-    <string name="permission_files_why">Nur um dein Hintergrundbild zu lesen: für Liquid Glass, die Agenda-Seite und die Vorschau der Einstellungen.</string>
     <!-- Auswahlwerte -->
     <string name="shape_circle">Kreis</string>
     <string name="shape_squircle">Squircle</string>
@@ -208,7 +206,6 @@
     <string name="reset_folder">Vorschau, Hintergrund, Deckkraft und Spalten der Ordner gehen auf den Standard zurück. Die Ordner und ihre Apps bleiben.</string>
     <string name="reset_drawer">Raster, Icons, Hintergrund und Tastatur-Einstellung des Drawers gehen auf den Standard zurück. Angepinnte, ausgeblendete und versteckte Apps bleiben.</string>
     <string name="reset_glass">Art, Unschärfe und Tönung des Glases gehen auf den Standard zurück. Der eigene Hintergrund des Drawers bleibt.</string>
-    <string name="preview_show_wallpaper">Hintergrundbild in der Vorschau zeigen</string>
     <string name="icon_background_hint">Gilt für Apps mit ihrem normalen Icon. Wäre das Logo darauf kaum zu sehen, behält die App ihren eigenen Hintergrund.</string>
     <string name="icons_everywhere">Icons für alle Bereiche</string>
     <string name="icons_shape_scope">Wird mit dem Knopf unten für Homescreen, Dock, Ordner und Drawer übernommen</string>
@@ -261,8 +258,6 @@
     <string name="glass_kind">Art</string>
     <string name="glass_hint">Dock-Hintergrund, Ordner, Drawer, Menüs und Sheets liegen wie Glas über dem Hintergrundbild. Milchglas zeichnet es weich, Liquid Glass bricht es zusätzlich am Rand wie eine Linse.</string>
     <string name="glass_needs_13">Liquid Glass braucht Android 13; hier erscheint es als Milchglas.</string>
-    <string name="glass_needs_access">Für Glas muss clearlauncher das Hintergrundbild lesen dürfen. Bis dahin bleiben die Flächen farbig.</string>
-    <string name="glass_allow_access">Hintergrundbild lesen erlauben</string>
     <string name="glass_live_wallpaper">Bei einem Live-Hintergrund gibt es kein Glas; die Flächen bleiben farbig.</string>
     <string name="blur">Unschärfe</string>
     <string name="tint">Tönung</string>
@@ -343,7 +338,16 @@
         <item quantity="other">Die %1$d Elemente auf dieser Seite verschwinden vom Startbildschirm. Apps bleiben installiert und im App-Drawer.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="on_dark_panel">Auf dunkler Fläche</string>
     <string name="settings_privacy">Datenschutz</string>
     <string name="settings_privacy_summary">Welche Daten clearlauncher nutzt</string>
+    <string name="continue_button">Weiter</string>
+    <string name="wallpaper_take">Hintergrund übernehmen</string>
+    <string name="wallpaper_take_button">Übernehmen</string>
+    <string name="wallpaper_take_explain">Android fragt gleich, ob du den Bildschirm teilen willst. clearlauncher nimmt ein einziges Bild von deinem leeren Hintergrund auf. Es bleibt auf dem Handy.</string>
+    <string name="wallpaper_take_failed">Das Bild konnte nicht aufgenommen werden. Bitte versuch es noch einmal.</string>
+    <string name="wallpaper_changed">Hintergrund geändert</string>
+    <string name="wallpaper_changed_take">Hintergrund geändert – Übernehmen</string>
+    <string name="wallpaper_hint_first">Glas für deinen Hintergrund</string>
+    <string name="wallpaper_hint_why">Für Glas braucht clearlauncher ein Bild davon.</string>
+    <string name="glass_needs_picture">Für Glas braucht clearlauncher ein Bild deines Hintergrunds. Bis dahin bleiben die Flächen farbig.</string>
 </resources>

@@ -265,10 +265,10 @@ private fun Modifier.agendaClick(label: String? = null, onClick: () -> Unit): Mo
     }
 }
 
-/** The wallpaper, blurred and darkened; without access to it only the darkening. */
+/** The wallpaper, blurred and darkened; without a copy of it only the darkening. */
 @Composable
 private fun FrostedGlass() {
-    val wallpaper = rememberWallpaper(Unit)
+    val wallpaper = rememberWallpaper()
     if (wallpaper != null) {
         Image(
             wallpaper,

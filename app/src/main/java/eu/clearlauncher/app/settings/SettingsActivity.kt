@@ -18,7 +18,6 @@ import eu.clearlauncher.app.text.time
 import eu.clearlauncher.app.ui.GlassFrame
 import eu.clearlauncher.app.ui.ProvideGlass
 import eu.clearlauncher.app.ui.GlassSymbol
-import android.app.WallpaperManager
 import android.os.Build
 import android.app.role.RoleManager
 import android.content.Intent
@@ -123,6 +122,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
@@ -175,10 +178,10 @@ import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.IconsPreview
 import eu.clearlauncher.app.ui.LocalPreviewWallpaper
-import eu.clearlauncher.app.ui.canReadWallpaper
-import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.rememberWallpaper
-import eu.clearlauncher.app.ui.requestWallpaperAccess
+import eu.clearlauncher.app.data.WallpaperCopy
+import eu.clearlauncher.app.data.WallpaperState
+import eu.clearlauncher.app.wallpaper.takeWallpaper
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
@@ -231,7 +234,7 @@ class SettingsActivity : ComponentActivity() {
     private val model get() = (application as ClearLauncherApp).model
     private var screen by mutableStateOf(Screen.Main)
     private var area by mutableStateOf(Area.Home)
-    /** Changes on every return to the settings, so the wallpaper and its access are checked again. */
+    /** Changes on every return to the settings, so granted rights are checked again. */
     private var resumed by mutableStateOf(0)
     /** Opened straight on a page from the homescreen menu; back then leaves the settings. */
     private var openedDirectly = false
@@ -341,6 +344,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumed++
+        model.scope.launch { WallpaperCopy.refresh(applicationContext) }
         model.scope.launch { model.updates?.check() }
     }
 
@@ -451,11 +455,9 @@ class SettingsActivity : ComponentActivity() {
                 area = Area.Drawer
                 screen = Screen.Look
             }
-            if (canReadWallpaper) {
-                NavigationRow(stringResource(R.string.glass), glassSummary(layout), GlassSymbol, Accent.Teal) {
-                    area = Area.Glass
-                    screen = Screen.Look
-                }
+            NavigationRow(stringResource(R.string.glass), glassSummary(layout), GlassSymbol, Accent.Teal) {
+                area = Area.Glass
+                screen = Screen.Look
             }
             NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
@@ -654,16 +656,26 @@ class SettingsActivity : ComponentActivity() {
         // Another setting than the corner radius brings the preview back to the icons.
         val a = layout.appearance
         var showPanels by remember(area, layout.columns, layout.rows, a.home, a.iconShape, a.pageIndicator) { mutableStateOf(false) }
-        // Whether panels are really drawn as glass (not without access or with a live wallpaper).
+        // Whether panels are really drawn as glass (not without a copy of the wallpaper).
         var glassShown by remember { mutableStateOf(false) }
-        val wallpaper = rememberWallpaper(resumed)
-        val wallpaperAccess = remember(resumed) { hasWallpaperAccess() }
+        val wallpaper = rememberWallpaper()
+        val wallpaperStatus by WallpaperCopy.status.collectAsState()
+        val wallpaperState = wallpaperStatus?.state
         // Laid out like Smart Launcher's "Allgemeine Darstellung": back and reset on top, the big
         // title below, the preview as a rounded card, then the area tabs and the settings.
         // Padding by value, not statusBarsPadding(): that would use up the insets, and the
         // previews lay out a whole screen below the status bar themselves.
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        Column(Modifier.fillMaxSize().background(colors.surface).padding(top = statusBar)) {
+        // Without a copy the real wallpaper shows through the preview: its card cuts a hole into
+        // the page's background, which needs a layer of its own.
+        val seeThrough = wallpaper == null
+        Column(
+            Modifier
+                .fillMaxSize()
+                .then(if (seeThrough) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier)
+                .background(colors.surface)
+                .padding(top = statusBar),
+        ) {
             Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.onSurface) }
                 Spacer(Modifier.weight(1f))
@@ -687,12 +699,15 @@ class SettingsActivity : ComponentActivity() {
                     .weight(1f)
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(28.dp))
-                    .background(colors.surfaceContainerHigh),
+                    .then(
+                        if (seeThrough) Modifier.drawBehind { drawRect(Color.Black, blendMode = BlendMode.Clear) }
+                        else Modifier.background(colors.surfaceContainerHigh),
+                    ),
             ) {
                 val previewModifier = Modifier.fillMaxSize()
                 val glassFrame = remember { GlassFrame() }
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
-                  ProvideGlass(layout.appearance, resumed, glassFrame) {
+                  ProvideGlass(layout.appearance, glassFrame) {
                     val shown = glassActive(a.glass.kind)
                     SideEffect { glassShown = shown }
                     when (area) {
@@ -708,9 +723,9 @@ class SettingsActivity : ComponentActivity() {
                     }
                   }
                 }
-                if (canReadWallpaper && !wallpaperAccess) {
+                if (wallpaperState == WallpaperState.Changed) {
                     Text(
-                        stringResource(R.string.preview_show_wallpaper),
+                        stringResource(R.string.wallpaper_changed_take),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier
@@ -718,7 +733,7 @@ class SettingsActivity : ComponentActivity() {
                             .padding(bottom = 12.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color.Black.copy(alpha = 0.45f))
-                            .clickable { requestWallpaperAccess() }
+                            .clickable { takeWallpaper() }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
@@ -732,7 +747,7 @@ class SettingsActivity : ComponentActivity() {
                         Area.Dock -> DockSettings(layout, base, glassShown)
                         Area.Folder -> FolderSettings(layout)
                         Area.Drawer -> DrawerSettings(layout)
-                        Area.Glass -> GlassSettings(layout, wallpaperAccess)
+                        Area.Glass -> GlassSettings(layout, wallpaperState)
                     }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
@@ -748,7 +763,7 @@ class SettingsActivity : ComponentActivity() {
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Area.entries.filter { it != Area.Glass || canReadWallpaper }.forEach { entry ->
+            Area.entries.forEach { entry ->
                 val selected = area == entry
                 Column(
                     Modifier
@@ -934,7 +949,7 @@ class SettingsActivity : ComponentActivity() {
 
     /** Glass for dock, folders, drawer, menus and sheets. */
     @Composable
-    private fun GlassSettings(layout: Layout, wallpaperAccess: Boolean) {
+    private fun GlassSettings(layout: Layout, wallpaper: WallpaperState?) {
         val glass = layout.appearance.glass
         SectionHeader(stringResource(R.string.glass))
         ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
@@ -946,13 +961,13 @@ class SettingsActivity : ComponentActivity() {
         if (glass.kind == GlassKind.Liquid && Build.VERSION.SDK_INT < 33) {
             Hint(stringResource(R.string.glass_needs_13))
         }
-        if (!wallpaperAccess) {
-            Hint(stringResource(R.string.glass_needs_access))
+        if (wallpaper == WallpaperState.Changed) {
+            Hint(stringResource(R.string.glass_needs_picture))
             FilledTonalButton(
-                onClick = { requestWallpaperAccess() },
+                onClick = { takeWallpaper() },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-            ) { Text(stringResource(R.string.glass_allow_access)) }
-        } else if (remember(resumed) { WallpaperManager.getInstance(this).wallpaperInfo != null }) {
+            ) { Text(stringResource(R.string.wallpaper_take)) }
+        } else if (wallpaper == WallpaperState.Live) {
             Hint(stringResource(R.string.glass_live_wallpaper))
         }
         SliderRow(stringResource(R.string.blur), glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }
@@ -976,24 +991,20 @@ class SettingsActivity : ComponentActivity() {
     private fun DrawerSettings(layout: Layout) {
         val a = layout.appearance
         SectionHeader(stringResource(R.string.background))
-        if (canReadWallpaper) {
-            ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
-                updateAppearance { it.copy(drawerBackground = b) }
-            }
+        ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
+            updateAppearance { it.copy(drawerBackground = b) }
         }
-        if (canReadWallpaper && a.drawerGlass() != GlassKind.Off) {
+        if (a.drawerGlass() != GlassKind.Off) {
             SliderRow(stringResource(R.string.drawer_dim), a.drawerDim, 0..100, 5, "%") { v -> updateAppearance { it.copy(drawerDim = v) } }
             Hint(stringResource(R.string.drawer_glass_hint))
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
-        if (!canReadWallpaper || a.drawerGlass() == GlassKind.Off) {
-            // A restored backup may ask for glass this build cannot show: choosing a colour ends that.
-            val background = if (canReadWallpaper) a.drawerBackground else DrawerBackground.Color
+        if (a.drawerGlass() == GlassKind.Off) {
             ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c ->
-                updateAppearance { it.copy(drawerColor = c, drawerBackground = background) }
+                updateAppearance { it.copy(drawerColor = c) }
             }
             SliderRow(stringResource(R.string.opacity), a.drawerOpacity, 10..100, 5, "%") { v ->
-                updateAppearance { it.copy(drawerOpacity = v, drawerBackground = background) }
+                updateAppearance { it.copy(drawerOpacity = v) }
             }
         }
         SectionHeader(stringResource(R.string.drawer_grid))

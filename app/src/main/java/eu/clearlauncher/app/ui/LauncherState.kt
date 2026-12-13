@@ -179,8 +179,6 @@ class LauncherUiState(scope: CoroutineScope) {
     /** A page with items on it that waits for the user to confirm its removal. */
     var confirmRemovePage by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
-    /** Counts up when the wallpaper (or the access to it) may have changed; glass reloads it. */
-    var wallpaperVersion by mutableIntStateOf(0)
     /** Whether the open drawer shows dark text, if its background is not the theme's; for the status bar. */
     var drawerDarkContent by mutableStateOf<Boolean?>(null)
 

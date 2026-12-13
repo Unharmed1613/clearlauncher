@@ -10,7 +10,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
-import java.io.ByteArrayInputStream
 
 /** Where a new wallpaper goes. */
 enum class WallpaperTarget(@param:StringRes val label: Int, val flags: Int) {
@@ -22,9 +21,8 @@ enum class WallpaperTarget(@param:StringRes val label: Int, val flags: Int) {
 /** Puts clearlauncher's own picture behind the homescreen; the lock screen keeps its picture. */
 suspend fun setDefaultWallpaper(context: Context): Boolean = withContext(Dispatchers.IO) {
     try {
-        context.resources.openRawResource(R.raw.default_wallpaper).use {
-            WallpaperManager.getInstance(context).setStream(it, null, true, WallpaperTarget.Home.flags)
-        }
+        val bytes = context.resources.openRawResource(R.raw.default_wallpaper).use { it.readBytes() }
+        WallpaperCopy.set(context, bytes, WallpaperTarget.Home.flags)
         true
     } catch (e: Exception) {
         Log.w("WallpaperSetter", "Cannot set the default wallpaper", e)
@@ -56,7 +54,7 @@ suspend fun setUnsplashWallpaper(
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext false
-        WallpaperManager.getInstance(context).setStream(ByteArrayInputStream(bytes), null, true, target.flags)
+        WallpaperCopy.set(context, bytes, target.flags)
         true
     } catch (e: CancellationException) {
         throw e

@@ -36,13 +36,11 @@ import eu.clearlauncher.app.ui.LauncherScreen
 import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import android.widget.Toast
+import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.setDefaultWallpaper
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.OnboardingScreen
 import eu.clearlauncher.app.ui.rememberWallpaperColor
-import eu.clearlauncher.app.ui.canReadWallpaper
-import eu.clearlauncher.app.ui.hasWallpaperAccess
-import eu.clearlauncher.app.ui.requestWallpaperAccess
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -94,6 +92,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
     private var onboarding by mutableStateOf(false)
+    /** While clearlauncher's own picture is being set after the welcome page: no hint about the old one. */
+    private var settingWallpaper by mutableStateOf(false)
     private var granted by mutableStateOf<Map<LauncherPermission, Boolean>>(emptyMap())
     /** Widget id allocated only to show the bind dialog with its "Immer erlauben" box. */
     private var probeWidgetId = -1
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) {
             wallpaperDarkText = colors.supportsDarkText()
-            launcherUi?.let { it.wallpaperVersion++ }
+            model.scope.launch { WallpaperCopy.refresh(applicationContext) }
         }
     }
 
@@ -171,8 +171,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)
-                    ProvideGlass(appearance, ui.wallpaperVersion) {
-                        LauncherScreen(ui, this, homeEvents)
+                    ProvideGlass(appearance) {
+                        LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)
                     }
                     if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)
                 }
@@ -190,8 +190,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun onResume() {
         super.onResume()
-        // The wallpaper or the access to it may have changed while away; glass checks (cached).
-        launcherUi?.let { it.wallpaperVersion++ }
+        // The wallpaper may have changed while away.
+        model.scope.launch { WallpaperCopy.refresh(applicationContext) }
         // Back from a system page: tick what was granted there.
         if (onboarding) refreshGranted()
     }
@@ -308,7 +308,6 @@ class MainActivity : ComponentActivity(), LauncherActions {
             LauncherPermission.Location to model.location.hasPermission(),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
         )
-        if (canReadWallpaper) map[LauncherPermission.Files] = hasWallpaperAccess()
         // Once allowed, binding stays allowed: no need to probe again on every return.
         if (granted[LauncherPermission.Widgets] == true) {
             map[LauncherPermission.Widgets] = true
@@ -359,7 +358,6 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 if (granted) model.refreshWeather(setOf(WeatherPlace.Device))
             }
             LauncherPermission.Usage -> model.apps.openUsageAccessSettings()
-            LauncherPermission.Files -> requestWallpaperAccess()
         }
     }
 
@@ -370,9 +368,12 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     private fun finishOnboarding(useWallpaper: Boolean) {
         prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+        settingWallpaper = useWallpaper
         onboarding = false
         if (useWallpaper) model.scope.launch {
-            if (!setDefaultWallpaper(applicationContext)) {
+            val set = setDefaultWallpaper(applicationContext)
+            settingWallpaper = false
+            if (!set) {
                 Toast.makeText(applicationContext, R.string.wallpaper_set_failed, Toast.LENGTH_LONG).show()
             }
         }

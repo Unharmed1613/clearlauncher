@@ -40,9 +40,7 @@ android {
     val uploadKey = signingKey("upload", "upload.keystoreProperties")
 
     buildTypes {
-        // Whether this build may ask for "Zugriff auf alle Dateien" to read the wallpaper.
         all {
-            buildConfigField("boolean", "WALLPAPER_ACCESS", "true")
             // Whether the settings ask clearlauncher.eu for a new version. Never for Google Play.
             buildConfigField("boolean", "UPDATE_CHECK", "true")
         }
@@ -53,11 +51,10 @@ android {
             // -PdebugKey: installs over older builds, which had the debug key. Never publish such an APK.
             signingConfig = if (providers.gradleProperty("debugKey").isPresent) signingConfigs.getByName("debug") else appKey
         }
-        // What goes to Google Play: bundlePlay. Like release, but without the two rights Play
-        // does not grant a launcher (see src/play/AndroidManifest.xml).
+        // What goes to Google Play: bundlePlay. Like release, but without the right to see
+        // all apps, which Play does not grant a launcher (see src/play/AndroidManifest.xml).
         create("play") {
             initWith(getByName("release"))
-            buildConfigField("boolean", "WALLPAPER_ACCESS", "false")
             buildConfigField("boolean", "UPDATE_CHECK", "false")
             signingConfig = uploadKey
             matchingFallbacks += "release"

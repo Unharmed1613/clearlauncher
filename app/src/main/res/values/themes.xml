@@ -12,6 +12,11 @@
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 
+    <!-- The bare wallpaper, for taking a picture of it. -->
+    <style name="Theme.ClearLauncher.Bare">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- Settings, light or dark like the system. The window shows the wallpaper so the
          live preview sits on the real one; every list screen draws its own opaque background. -->
     <style name="Theme.ClearLauncher.Settings" parent="android:Theme.DeviceDefault.DayNight">

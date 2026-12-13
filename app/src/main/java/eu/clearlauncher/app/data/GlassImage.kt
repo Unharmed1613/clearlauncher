@@ -1,10 +1,8 @@
 package eu.clearlauncher.app.data
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.os.Environment
+import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -12,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import java.io.File
 
 /*
  * The wallpaper behind glass panels: cut to the screen the way Android shows it (centred, filling
@@ -36,23 +34,22 @@ object GlassImages {
 
     /**
      * The blurred wallpaper for a screen of [screenW] × [screenH] pixels, or null without
-     * "Zugriff auf alle Dateien", with a live wallpaper, or when it cannot be read.
+     * a copy of it ([WallpaperCopy]) or with a live wallpaper.
      * Cached per wallpaper, so asking again after a resume is cheap.
      */
     suspend fun load(context: Context, screenW: Int, screenH: Int, blurPercent: Int): GlassImage? =
         withContext(Dispatchers.IO) {
-            if (screenW <= 0 || screenH <= 0 || !Environment.isExternalStorageManager()) return@withContext null
+            if (screenW <= 0 || screenH <= 0) return@withContext null
             lock.withLock {
                 runCatching {
-                    val manager = WallpaperManager.getInstance(context)
-                    if (manager.wallpaperInfo != null) return@runCatching null
-                    val wallpaper = "${manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)}/$screenW/$screenH"
+                    val (id, file) = WallpaperCopy.current(context) ?: return@runCatching null
+                    val wallpaper = "$id/$screenW/$screenH"
                     val key = "$wallpaper/$blurPercent"
                     cached?.let { (k, image) -> if (k == key) return@runCatching image }
                     val w = (screenW / SHRINK).coerceAtLeast(1)
                     val h = (screenH / SHRINK).coerceAtLeast(1)
                     val source = sharp?.takeIf { it.first == wallpaper }?.second
-                        ?: readSmall(manager, w, h)?.also { sharp = wallpaper to it }
+                        ?: readSmall(file, w, h)?.also { sharp = wallpaper to it }
                         ?: return@runCatching null
                     val pixels = source.copyOf()
                     boxBlur(pixels, w, h, blurRadiusPx(blurPercent, w))
@@ -65,21 +62,12 @@ object GlassImages {
             }
         }
 
-    /** The wallpaper cut to the screen's shape the way Android shows it, [w] × [h] pixels. */
-    private fun readSmall(manager: WallpaperManager, w: Int, h: Int): IntArray? {
-        val drawable = manager.drawable ?: return null
-        val dw = drawable.intrinsicWidth.takeIf { it > 0 } ?: return null
-        val dh = drawable.intrinsicHeight.takeIf { it > 0 } ?: return null
-        val scale = coverScale(dw, dh, w, h)
-        val sw = (dw * scale).roundToInt()
-        val sh = (dh * scale).roundToInt()
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        drawable.setBounds((w - sw) / 2, (h - sh) / 2, (w - sw) / 2 + sw, (h - sh) / 2 + sh)
-        drawable.draw(Canvas(bitmap))
-        val pixels = IntArray(w * h)
-        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-        bitmap.recycle()
-        return pixels
+    /** The copy, [w] × [h] pixels small. */
+    private fun readSmall(file: File, w: Int, h: Int): IntArray? {
+        // Half the size is still twice what is needed.
+        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+        val bitmap = (BitmapFactory.decodeFile(file.path, options) ?: return null).cover(w, h)
+        return IntArray(w * h).also { bitmap.getPixels(it, 0, w, 0, 0, w, h) }
     }
 
     private const val SHRINK = 4

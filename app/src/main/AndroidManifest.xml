@@ -20,10 +20,9 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Weather widget: approximate location only. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Only to read the wallpaper for the settings preview (Android 13+ allows it no other way). -->
-    <uses-permission
-        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
-        tools:ignore="ScopedStorage" />
+    <!-- One picture of a wallpaper set outside clearlauncher, each time after Android has asked. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
 
     <application
         android:name=".ClearLauncherApp"
@@ -64,5 +63,18 @@
             android:exported="false"
             android:label="@string/settings"
             android:theme="@style/Theme.ClearLauncher.Settings" />
+
+        <activity
+            android:name=".wallpaper.WallpaperCaptureActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.ClearLauncher.Bare"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <service
+            android:name=".wallpaper.WallpaperCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>

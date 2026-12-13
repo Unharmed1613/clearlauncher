@@ -322,7 +322,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         } else if (clock) {
                             // Stays open, so the change shows behind the menu.
-                            ToggleRow(stringResource(if (canReadWallpaper) R.string.on_glass else R.string.on_dark_panel), checked = builtin?.onGlass == true) { on ->
+                            ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
                                 model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
                             }
                             ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->

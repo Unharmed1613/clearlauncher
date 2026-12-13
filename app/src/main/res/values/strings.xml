@@ -123,8 +123,6 @@
     <string name="permission_location_why">So the weather on the home screen shows where you are. Approximate location is enough.</string>
     <string name="permission_usage">Usage access</string>
     <string name="permission_usage_why">For sorting the app drawer by “Most used”.</string>
-    <string name="permission_files">Access to all files</string>
-    <string name="permission_files_why">Only to read your wallpaper: for Liquid Glass, the agenda page and the settings preview.</string>
     <!-- Auswahlwerte -->
     <string name="shape_circle">Circle</string>
     <string name="shape_squircle">Squircle</string>
@@ -209,7 +207,6 @@
     <string name="reset_folder">The folders’ preview, background, opacity and columns go back to their defaults. Your folders and their apps stay.</string>
     <string name="reset_drawer">The drawer’s grid, icons, background and keyboard setting go back to their defaults. Pinned, hidden and private apps stay as they are.</string>
     <string name="reset_glass">The type, blur and tint of the glass go back to their defaults. The drawer keeps its own background.</string>
-    <string name="preview_show_wallpaper">Show your wallpaper in the preview</string>
     <string name="icon_background_hint">Applies to apps with their normal icon. If the logo would be hard to see, the app keeps its own background.</string>
     <string name="icons_everywhere">Icons for all areas</string>
     <string name="icons_shape_scope">The button below applies it to the home screen, dock, folders and drawer</string>
@@ -262,8 +259,6 @@
     <string name="glass_kind">Type</string>
     <string name="glass_hint">The dock background, folders, drawer, menus and sheets lie over the wallpaper like glass. Frosted glass blurs it; Liquid Glass also bends it at the edges like a lens.</string>
     <string name="glass_needs_13">Liquid Glass needs Android 13; here it appears as frosted glass.</string>
-    <string name="glass_needs_access">For glass, clearlauncher needs permission to read the wallpaper. Until then the panels stay colored.</string>
-    <string name="glass_allow_access">Allow reading the wallpaper</string>
     <string name="glass_live_wallpaper">Glass does not work with a live wallpaper; the panels stay colored.</string>
     <string name="blur">Blur</string>
     <string name="tint">Tint</string>
@@ -344,7 +339,16 @@
         <item quantity="other">The %1$d items on this page will be removed from the home screen. Apps stay installed and in the app drawer.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="on_dark_panel">On dark panel</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_summary">What data clearlauncher uses</string>
+    <string name="continue_button">Continue</string>
+    <string name="wallpaper_take">Use this wallpaper</string>
+    <string name="wallpaper_take_button">Use it</string>
+    <string name="wallpaper_take_explain">Android will ask whether you want to share your screen. clearlauncher takes a single picture of your empty wallpaper. It stays on your phone.</string>
+    <string name="wallpaper_take_failed">Could not take the picture. Please try again.</string>
+    <string name="wallpaper_changed">Wallpaper changed</string>
+    <string name="wallpaper_changed_take">Wallpaper changed – use it</string>
+    <string name="wallpaper_hint_first">Glass for your wallpaper</string>
+    <string name="wallpaper_hint_why">Glass needs a picture of it.</string>
+    <string name="glass_needs_picture">For glass, clearlauncher needs a picture of your wallpaper. Until then the panels stay colored.</string>
 </resources>

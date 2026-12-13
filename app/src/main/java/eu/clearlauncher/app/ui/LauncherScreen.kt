@@ -88,6 +88,7 @@ import eu.clearlauncher.app.model.item
 import eu.clearlauncher.app.model.itemsOnPage
 import eu.clearlauncher.app.model.removePage
 import eu.clearlauncher.app.model.resize
+import eu.clearlauncher.app.model.usesGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.roundToInt
@@ -97,6 +98,8 @@ fun LauncherScreen(
     ui: LauncherUiState,
     actions: LauncherActions,
     homeEvents: Flow<Boolean>,
+    /** Whether the hint about a wallpaper set elsewhere may show. */
+    wallpaperHint: Boolean = true,
 ) {
     val model = LocalLauncherModel.current
     val layout by model.store.layout.collectAsState()
@@ -232,6 +235,20 @@ fun LauncherScreen(
             } else {
                 SideEffect { ui.dockBounds = Rect.Zero }
             }
+        }
+
+        if (wallpaperHint && !ui.dragging) {
+            WallpaperHint(
+                layout.appearance.usesGlass(),
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .graphicsLayer {
+                        alpha = 1f - drawer.progress
+                        translationX = ui.agenda.progress * widthPx
+                    }
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
         }
 
         if (agendaEnabled) AgendaPage(ui.agenda, widthPx)

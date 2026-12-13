@@ -13,6 +13,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.data.GlassImage
 import eu.clearlauncher.app.data.GlassImages
+import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.darkContentOn
 import eu.clearlauncher.app.model.Appearance
 import eu.clearlauncher.app.model.GlassKind
@@ -79,15 +81,16 @@ val LocalGlass = staticCompositionLocalOf<GlassEnv?> { null }
 
 /**
  * Loads the blurred wallpaper when [appearance] uses glass and provides it to [content].
- * [reloadKey] changes when the wallpaper or the access to it may have changed.
+ * It follows [WallpaperCopy.status], so a changed wallpaper never leaves the old glass behind.
  */
 @Composable
-fun ProvideGlass(appearance: Appearance, reloadKey: Any?, frame: GlassFrame? = null, content: @Composable () -> Unit) {
+fun ProvideGlass(appearance: Appearance, frame: GlassFrame? = null, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val screen = remember(context) { context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds }
     val uses = appearance.usesGlass()
+    val status by WallpaperCopy.status.collectAsState()
     val blur = appearance.glass.blurPercent
-    val image by produceState<GlassImage?>(null, uses, blur, reloadKey, screen) {
+    val image by produceState<GlassImage?>(null, uses, blur, status, screen) {
         value = if (uses) GlassImages.load(context, screen.width(), screen.height(), blur) else null
     }
     val tint = appearance.glass.tint.color(appearance.glass.tintOpacity)

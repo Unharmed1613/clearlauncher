@@ -65,10 +65,6 @@ enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes 
         R.string.permission_usage,
         R.string.permission_usage_why,
     ),
-    Files(
-        R.string.permission_files,
-        R.string.permission_files_why,
-    ),
 }
 
 /**
