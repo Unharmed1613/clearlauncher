@@ -16,8 +16,8 @@ android {
         applicationId = "eu.clearlauncher.app"
         minSdk = 31
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
     }
 
     // Keys are kept outside the repo: local.properties names the file with the data of each.
