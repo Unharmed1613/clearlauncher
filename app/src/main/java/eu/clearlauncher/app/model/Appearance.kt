@@ -10,11 +10,14 @@ const val MIN_ICON_PERCENT = 50
 const val MAX_ICON_PERCENT = 150
 
 /**
- * Default icon size on the homescreen (and so in the dock, which follows it): 105 %, a little
- * larger than the 100 % everywhere else. Without labels and with tall rows, icons of the
- * drawer's size look small on the wallpaper.
+ * Default icon size on the homescreen (and so in the dock, which follows it) and in the
+ * drawer: 110 %, a little larger than the 100 % everywhere else. Without labels and with tall
+ * rows, smaller icons look lost on the wallpaper.
  */
-const val DEFAULT_HOME_ICON_PERCENT = 105
+const val DEFAULT_HOME_ICON_PERCENT = 110
+
+/** Default form of all icons, so they look the same on every device. */
+val DEFAULT_ICON_SHAPE = IconShape.Squircle
 
 /** Form of app icons and folder previews: one for homescreen, dock and folders, one for the drawer. */
 @Serializable
@@ -54,7 +57,7 @@ data class IconStyle(
 data class DrawerStyle(
     val columns: Int = 5,
     val icons: IconStyle = IconStyle(),
-    val iconShape: IconShape = IconShape.System,
+    val iconShape: IconShape = DEFAULT_ICON_SHAPE,
 )
 
 /** Colour of a panel behind icons (dock background, folder tile). */
@@ -155,7 +158,7 @@ enum class DrawerColor(@param:StringRes val label: Int) {
 @Serializable
 data class GlobalIcons(
     val sizePercent: Int = 100,
-    val shape: IconShape = IconShape.System,
+    val shape: IconShape = DEFAULT_ICON_SHAPE,
     val labels: Boolean = false,
 )
 
@@ -163,15 +166,16 @@ data class GlobalIcons(
 @Serializable
 data class Appearance(
     val icons: GlobalIcons = GlobalIcons(),
-    val iconShape: IconShape = IconShape.System,
+    val iconShape: IconShape = DEFAULT_ICON_SHAPE,
     /** Default without labels, like Timo's Smart Launcher homescreen. */
     val home: IconStyle = IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = false),
     /** The dock has its own label switch. */
     val dockLabels: Boolean = false,
     val pageIndicator: Boolean = false,
     /** The drawer uses the homescreen's columns, icon size, icon shape and labels. */
-    val drawerSameAsHome: Boolean = true,
-    val drawer: DrawerStyle = DrawerStyle(),
+    val drawerSameAsHome: Boolean = false,
+    /** Default like the homescreen, but with labels. */
+    val drawer: DrawerStyle = DrawerStyle(GRID_COLUMNS, IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = true)),
     /** Opening the drawer puts the cursor into the search field and shows the keyboard. */
     val drawerKeyboard: Boolean = false,
     val dock: DockStyle = DockStyle(),

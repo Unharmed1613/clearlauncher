@@ -425,7 +425,10 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
             .onFailure { Log.w(TAG, "Cannot start shortcut", it) }
     }
 
-    /** Default dock on first start: phone, SMS, Play Store, browser, camera. */
+    /** clearlauncher's own entry in the app list; it opens the settings. */
+    fun ownApp(): AppKey? =
+        _apps.value.firstOrNull { !it.isWork && it.component.packageName == context.packageName }?.key
+
     /**
      * The device's default apps for a dock of [size] places: phone, messages, browser and
      * camera; the Play Store only from five places on (it is also next to the drawer's search).

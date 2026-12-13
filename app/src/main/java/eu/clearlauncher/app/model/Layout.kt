@@ -113,7 +113,7 @@ data class Layout(
     /** Folders in the dock, at the places where [dock] is null (page [DOCK_PAGE], x = place). */
     val dockFolders: List<FolderItem> = emptyList(),
     val nextId: Long = 1,
-    /** False until the dock has been filled with the device's default apps once. */
+    /** False until the first start has set up dock, widgets and pinned app once ([firstStart]). */
     val dockInitialized: Boolean = false,
     /** Apps pinned to the top of the drawer, in the user's order. */
     val drawerPinned: List<AppKey> = emptyList(),

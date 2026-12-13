@@ -22,10 +22,10 @@ class AppearanceTest {
         assertFalse(layout.appearance.home.labels)
         assertFalse(layout.appearance.dockLabels)
         assertFalse(layout.appearance.pageIndicator)
-        // The homescreen starts a little larger than everything else.
-        assertEquals(105, layout.appearance.home.sizePercent)
+        // The homescreen and the drawer start a little larger than everything else.
+        assertEquals(110, layout.appearance.home.sizePercent)
         assertEquals(100, layout.appearance.icons.sizePercent)
-        assertEquals(100, layout.appearance.drawer.icons.sizePercent)
+        assertEquals(110, layout.appearance.drawer.icons.sizePercent)
     }
 
     @Test
@@ -79,7 +79,7 @@ class AppearanceTest {
 
     @Test
     fun drawerFollowsHomeUnlessItHasItsOwnSettings() {
-        val layout = Layout(columns = 6).let { it.copy(appearance = it.appearance.copy(home = IconStyle(120, false))) }
+        val layout = Layout(columns = 6).let { it.copy(appearance = it.appearance.copy(drawerSameAsHome = true, home = IconStyle(120, false))) }
         assertEquals(DrawerStyle(6, IconStyle(120, false)), layout.drawerStyle())
 
         val own = layout.copy(appearance = layout.appearance.copy(drawerSameAsHome = false, drawer = DrawerStyle(5, IconStyle(90, true))))
