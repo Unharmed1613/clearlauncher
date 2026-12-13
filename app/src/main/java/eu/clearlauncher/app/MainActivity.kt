@@ -210,6 +210,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
             // Home button, or clearlauncher tapped in its own drawer: back to the homescreen.
             val alreadyOnHome = intent.hasCategory(Intent.CATEGORY_HOME) && hasWindowFocus() &&
                 (intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0
+            // From another app: closed before the first frame, not animated in view of the user.
+            if (!alreadyOnHome) launcherUi?.closeAllAtOnce()
             homeEvents.tryEmit(alreadyOnHome)
         }
     }

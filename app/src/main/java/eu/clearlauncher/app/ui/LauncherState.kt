@@ -96,6 +96,12 @@ class DrawerState(private val scope: CoroutineScope) {
     fun open() = animateTo(1f)
     fun close() = animateTo(0f)
 
+    /** Closed without an animation. */
+    fun closeAtOnce() {
+        job?.cancel()
+        progress = 0f
+    }
+
     private fun animateTo(target: Float) {
         job?.cancel()
         job = scope.launch {
@@ -135,6 +141,13 @@ class AgendaPanelState(private val scope: CoroutineScope) {
 
     fun open() = animateTo(1f)
     fun close() = animateTo(0f)
+
+    /** Closed without an animation. */
+    fun closeAtOnce() {
+        job?.cancel()
+        progress = 0f
+        isOpen = false
+    }
 
     private fun animateTo(target: Float) {
         job?.cancel()
@@ -200,13 +213,27 @@ class LauncherUiState(scope: CoroutineScope) {
     val dragging: Boolean get() = dragSource != null
 
     fun closeAll() {
+        closePopups()
+        drawer.close()
+        agenda.close()
+    }
+
+    /**
+     * Coming home from another app: drawer and agenda are gone in the first frame. Sliding away
+     * only then, their blurred wallpaper would cover the screen and jump to the sharp one.
+     */
+    fun closeAllAtOnce() {
+        closePopups()
+        drawer.closeAtOnce()
+        agenda.closeAtOnce()
+    }
+
+    private fun closePopups() {
         menu = null
         resizingWidgetId = null
         widgetPickerOpen = false
         confirmRemovePage = null
         openFolderId = null
-        drawer.close()
-        agenda.close()
     }
 }
 
