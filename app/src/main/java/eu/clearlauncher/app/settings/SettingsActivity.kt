@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.TopAppBar
@@ -334,6 +335,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumed++
+        model.scope.launch { model.updates?.check() }
     }
 
     override fun onStop() {
@@ -416,6 +418,10 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
             }
+            model.updates?.let { updates ->
+                val release by updates.available.collectAsState()
+                release?.let { UpdateCard(it.version) { openUrl(getString(R.string.update_url)) } }
+            }
             NavigationRow(stringResource(R.string.wallpaper), stringResource(R.string.settings_wallpaper_summary), WallpaperSymbol, Accent.Green) {
                 screen = Screen.Wallpaper
             }
@@ -454,6 +460,13 @@ class SettingsActivity : ComponentActivity() {
             SectionDivider()
             SectionHeader(stringResource(R.string.settings_about))
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info)
+            model.updates?.let { updates ->
+                val enabled by updates.enabled.collectAsState()
+                SwitchRow(stringResource(R.string.update_check), stringResource(R.string.update_check_summary), enabled, Icons.Outlined.Refresh) { on ->
+                    updates.setEnabled(on)
+                    if (on) model.scope.launch { updates.check() }
+                }
+            }
             InfoRow(stringResource(R.string.settings_weather_data), "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
             InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person) {
                 openUrl("https://timogenzen.de")
@@ -524,6 +537,33 @@ class SettingsActivity : ComponentActivity() {
             )
             Spacer(Modifier.width(12.dp))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.onSurface)
+        }
+    }
+
+    /** Shown when clearlauncher.eu has a newer version; opens the download page. */
+    @Composable
+    private fun UpdateCard(version: String, onClick: () -> Unit) {
+        val colors = MaterialTheme.colorScheme
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.primaryContainer)
+                .clickable(onClick = onClick)
+                .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.update_available), style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
+                Text(
+                    stringResource(R.string.update_available_summary, version),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onPrimaryContainer,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.onPrimaryContainer)
         }
     }
 
@@ -1119,7 +1159,7 @@ private fun InfoRow(title: String, value: String, symbol: ImageVector, onClick: 
 }
 
 @Composable
-internal fun SwitchRow(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, summary: String, checked: Boolean, symbol: ImageVector? = null, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -1127,6 +1167,10 @@ internal fun SwitchRow(title: String, summary: String, checked: Boolean, onChang
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (symbol != null) {
+            Icon(symbol, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(24.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

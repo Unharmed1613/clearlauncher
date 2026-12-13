@@ -37,6 +37,8 @@ class LauncherModel(app: Application) {
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
+    /** Null in the build for Google Play. */
+    val updates = eu.clearlauncher.app.update.updateChecker(app)
 
     init {
         scope.launch {
