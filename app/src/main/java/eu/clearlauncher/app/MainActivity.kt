@@ -301,6 +301,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private fun refreshGranted() {
         val map = mutableMapOf(
             LauncherPermission.Home to getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME),
+            LauncherPermission.Location to model.location.hasPermission(),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
         )
         if (canReadWallpaper) map[LauncherPermission.Files] = hasWallpaperAccess()
@@ -347,6 +348,11 @@ class MainActivity : ComponentActivity(), LauncherActions {
                     Log.w(TAG, "No bind dialog", e)
                     dropProbeWidget()
                 }
+            }
+            LauncherPermission.Location -> requestLocation(openSettingsIfBlocked = true) { granted ->
+                refreshGranted()
+                // The weather widget is already on the homescreen and waits for the location.
+                if (granted) model.refreshWeather(setOf(WeatherPlace.Device))
             }
             LauncherPermission.Usage -> model.apps.openUsageAccessSettings()
             LauncherPermission.Files -> requestWallpaperAccess()

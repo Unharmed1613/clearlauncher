@@ -115,6 +115,8 @@
     <string name="permission_home_why">Damit die Home-Taste zu clearlauncher führt und lange gedrückte Apps ihre Verknüpfungen zeigen.</string>
     <string name="permission_widgets">Widgets hinzufügen</string>
     <string name="permission_widgets_why">Damit Widgets ohne Rückfrage auf den Homescreen kommen. Im Dialog „Immer erlauben“ ankreuzen.</string>
+    <string name="permission_location">Standort</string>
+    <string name="permission_location_why">Damit das Wetter auf dem Homescreen zu deinem Ort passt. Der ungefähre Standort genügt.</string>
     <string name="permission_usage">Nutzungszugriff</string>
     <string name="permission_usage_why">Für die Sortierung „Meist verwendet“ im App-Drawer.</string>
     <string name="permission_files">Zugriff auf alle Dateien</string>

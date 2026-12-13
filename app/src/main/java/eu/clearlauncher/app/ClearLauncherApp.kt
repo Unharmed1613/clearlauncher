@@ -7,6 +7,7 @@ import eu.clearlauncher.app.data.AppRepository
 import eu.clearlauncher.app.data.LayoutStore
 import eu.clearlauncher.app.data.iconSettings
 import eu.clearlauncher.app.model.CustomIcon
+import eu.clearlauncher.app.model.firstStart
 import eu.clearlauncher.app.model.removePackage
 import eu.clearlauncher.app.model.widgetIds
 import eu.clearlauncher.app.widget.LauncherWidgetHost
@@ -57,7 +58,7 @@ class LauncherModel(app: Application) {
         scope.launch {
             apps.apps.first { it.isNotEmpty() }
             store.update { layout ->
-                if (layout.dockInitialized) null else layout.copy(dock = apps.defaultDock(layout.dock.size), dockInitialized = true)
+                if (layout.dockInitialized) null else layout.firstStart(apps.defaultDock(layout.dock.size), apps.ownApp())
             }
         }
         // Widget ids that were allocated but never placed (e.g. aborted configuration).

@@ -44,6 +44,10 @@ enum class LauncherPermission(@param:StringRes val title: Int, @param:StringRes 
         R.string.permission_widgets,
         R.string.permission_widgets_why,
     ),
+    Location(
+        R.string.permission_location,
+        R.string.permission_location_why,
+    ),
     Usage(
         R.string.permission_usage,
         R.string.permission_usage_why,

@@ -250,6 +250,20 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long
     )
 }
 
+/**
+ * What a new user finds: clock and weather at the top of the first page, the device's default
+ * apps in the [dock] and clearlauncher itself ([ownApp]) pinned in the drawer. Null once done,
+ * so nothing the user removed comes back.
+ */
+fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?): Layout? {
+    if (dockInitialized) return null
+    val filled = copy(dock = dock, dockInitialized = true, drawerPinned = (drawerPinned + listOfNotNull(ownApp)).distinct())
+    return listOf(BuiltinKind.Clock, BuiltinKind.Weather).fold(filled) { layout, kind ->
+        val (w, h) = kind.defaultSize()
+        layout.addBuiltinWidget(kind, w, h, preferredPage = 0).first
+    }
+}
+
 /** The size a newly placed built-in widget starts with, in cells. */
 fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Weather -> 4 to 2
