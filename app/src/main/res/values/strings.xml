@@ -328,4 +328,8 @@
         <item quantity="one">The item on this page will be removed from the home screen. Apps stay installed and in the app drawer.</item>
         <item quantity="other">The %1$d items on this page will be removed from the home screen. Apps stay installed and in the app drawer.</item>
     </plurals>
+    <!-- Play build and privacy -->
+    <string name="on_dark_panel">On dark panel</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_summary">What data clearlauncher uses</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
+import eu.clearlauncher.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -22,6 +23,13 @@ import kotlinx.coroutines.withContext
  * wallpaper only with "Zugriff auf alle Dateien" (MANAGE_EXTERNAL_STORAGE); without it the
  * preview stays transparent in front of the real wallpaper.
  */
+
+/**
+ * Whether this build can be allowed to read the wallpaper at all. Google Play does not accept
+ * "Zugriff auf alle Dateien" for a launcher, so the Play build has neither glass nor the
+ * wallpaper in the preview, and nothing in it may ask for them.
+ */
+val canReadWallpaper: Boolean get() = BuildConfig.WALLPAPER_ACCESS
 
 /** Whether clearlauncher may read the wallpaper. */
 fun hasWallpaperAccess(): Boolean = Environment.isExternalStorageManager()

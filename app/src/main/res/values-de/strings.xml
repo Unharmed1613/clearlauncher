@@ -111,7 +111,7 @@
     <string name="welcome_text">clearlauncher braucht ein paar Rechte. Jedes öffnet eine eigene Seite von Android; danach geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.</string>
     <string name="welcome_skip">Weiter ohne die übrigen</string>
     <string name="granted">Erteilt</string>
-    <string name="permission_home">Standard-Startbildschirm</string>
+    <string name="permission_home">Standard-Launcher</string>
     <string name="permission_home_why">Damit die Home-Taste zu clearlauncher führt und lange gedrückte Apps ihre Verknüpfungen zeigen.</string>
     <string name="permission_widgets">Widgets hinzufügen</string>
     <string name="permission_widgets_why">Damit Widgets ohne Rückfrage auf den Homescreen kommen. Im Dialog „Immer erlauben“ ankreuzen.</string>
@@ -327,4 +327,8 @@
         <item quantity="one">Das Element auf dieser Seite verschwindet vom Startbildschirm. Apps bleiben installiert und im App-Drawer.</item>
         <item quantity="other">Die %1$d Elemente auf dieser Seite verschwinden vom Startbildschirm. Apps bleiben installiert und im App-Drawer.</item>
     </plurals>
+    <!-- Play build and privacy -->
+    <string name="on_dark_panel">Auf dunkler Fläche</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_privacy_summary">Welche Daten clearlauncher nutzt</string>
 </resources>
