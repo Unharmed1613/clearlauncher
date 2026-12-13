@@ -27,20 +27,24 @@ android {
         buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashKey\"")
     }
 
-    // Upload key for Google Play, kept outside the repo: local.properties names the file with its
-    // data. What users install is signed with the app signing key held by Play App Signing.
-    val keyFile = Properties().apply {
+    // Keys are kept outside the repo: local.properties names the file with the data of each.
+    // Without that entry the build is unsigned, never signed with the debug key by accident.
+    val keyFiles = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-    }.getProperty("upload.keystoreProperties")?.let { file(it) }
-    val uploadKey = keyFile?.takeIf { it.exists() }?.let { file ->
+    }
+    fun signingKey(name: String, entry: String) = keyFiles.getProperty(entry)?.let { file(it) }?.takeIf { it.exists() }?.let { file ->
         val p = Properties().apply { file.inputStream().use { load(it) } }
-        signingConfigs.create("upload") {
+        signingConfigs.create(name) {
             storeFile = file.resolveSibling(p.getProperty("storeFile"))
             storePassword = p.getProperty("storePassword")
             keyAlias = p.getProperty("keyAlias")
             keyPassword = p.getProperty("keyPassword")
         }
     }
+    // What users install, from the website and from Google Play (uploaded there for Play App Signing).
+    val appKey = signingKey("app", "appSigning.keystoreProperties")
+    // Only for uploading bundles to the Play Console.
+    val uploadKey = signingKey("upload", "upload.keystoreProperties")
 
     buildTypes {
         // Whether this build may ask for "Zugriff auf alle Dateien" to read the wallpaper.
@@ -53,9 +57,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Until a real release key exists: signed with the debug key so it installs
-            // over debug builds on the test device.
-            signingConfig = signingConfigs.getByName("debug")
+            // -PdebugKey: installs over older builds, which had the debug key. Never publish such an APK.
+            signingConfig = if (providers.gradleProperty("debugKey").isPresent) signingConfigs.getByName("debug") else appKey
         }
         // What goes to Google Play: bundlePlay. Like release, but without the two rights Play
         // does not grant a launcher (see src/play/AndroidManifest.xml).
