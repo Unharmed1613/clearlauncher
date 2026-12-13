@@ -119,7 +119,7 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
 
 /**
  * The Unsplash suggestions by category. A ViewModel, so switching categories, going into a photo
- * and back or turning the phone does not load again (50 requests an hour in demo mode).
+ * and back or turning the phone does not load again.
  */
 class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
     /** Kept here so the grid is where it was after looking at a photo. */
@@ -272,8 +272,6 @@ private fun PhotoTile(photo: UnsplashPhoto, onClick: () -> Unit) {
 @Composable
 private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
     val text = when (problem) {
-        UnsplashResult.NoKey ->
-            stringResource(R.string.unsplash_no_key)
         UnsplashResult.RateLimited -> stringResource(R.string.unsplash_limit)
         UnsplashResult.Offline -> stringResource(R.string.unsplash_offline)
         is UnsplashResult.Failed -> stringResource(R.string.unsplash_failed, problem.code)
@@ -281,10 +279,8 @@ private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (problem != UnsplashResult.NoKey) {
-            Spacer(Modifier.height(8.dp))
-            FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
-        }
+        Spacer(Modifier.height(8.dp))
+        FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
 }
 

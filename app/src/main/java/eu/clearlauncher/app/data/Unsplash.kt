@@ -13,6 +13,8 @@ import java.io.IOException
 
 /*
  * Wallpaper suggestions from Unsplash: portrait photos of one topic at a time, newest first.
+ * The lists come through clearlauncher.eu (wallpapers.php), which keeps the Unsplash key and
+ * answers like Unsplash does; the pictures themselves come straight from Unsplash.
  * Unsplash's guidelines ask for two things this code keeps: credit the photographer and
  * Unsplash with links, and report a download before a photo is used as wallpaper.
  */
@@ -54,9 +56,7 @@ enum class WallpaperCategory(@param:StringRes val label: Int, val topic: String)
 
 sealed interface UnsplashResult {
     data class Page(val photos: List<UnsplashPhoto>) : UnsplashResult
-    /** No access key in local.properties when the app was built. */
-    data object NoKey : UnsplashResult
-    /** 50 requests an hour in demo mode. */
+    /** The website has used up its requests to Unsplash for now. */
     data object RateLimited : UnsplashResult
     data object Offline : UnsplashResult
     data class Failed(val code: Int) : UnsplashResult
@@ -68,7 +68,7 @@ object Unsplash {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun pageUrl(category: WallpaperCategory, page: Int): String =
-        "https://api.unsplash.com/topics/${category.topic}/photos?orientation=portrait&order_by=latest&per_page=$PAGE_SIZE&page=$page"
+        "https://clearlauncher.eu/wallpapers.php?topic=${category.topic}&page=$page"
 
     fun parsePage(body: String): List<UnsplashPhoto> = json.decodeFromString(body)
 
@@ -83,23 +83,20 @@ object Unsplash {
     }
 }
 
-/** What an answer of the photo list means; [remaining] is the header X-Ratelimit-Remaining. */
-fun resultFor(code: Int, remaining: String?, body: String?): UnsplashResult = when {
-    code == 429 || (code == 403 && remaining?.trim() == "0") -> UnsplashResult.RateLimited
+/** What an answer of the photo list means. */
+fun resultFor(code: Int, body: String?): UnsplashResult = when {
+    code == 429 -> UnsplashResult.RateLimited
     code in 200..299 && body != null -> runCatching { UnsplashResult.Page(Unsplash.parsePage(body)) }
         .getOrElse { UnsplashResult.Failed(code) }
     else -> UnsplashResult.Failed(code)
 }
 
-class UnsplashClient(private val key: String, val http: OkHttpClient) {
-    val hasKey: Boolean get() = key.isNotBlank()
-
+class UnsplashClient(val http: OkHttpClient) {
     suspend fun page(category: WallpaperCategory, page: Int): UnsplashResult {
-        if (!hasKey) return UnsplashResult.NoKey
         return withContext(Dispatchers.IO) {
             try {
                 http.newCall(request(Unsplash.pageUrl(category, page))).execute().use { response ->
-                    resultFor(response.code, response.header("X-Ratelimit-Remaining"), response.body?.string())
+                    resultFor(response.code, response.body?.string())
                 }
             } catch (e: IOException) {
                 UnsplashResult.Offline
@@ -109,7 +106,6 @@ class UnsplashClient(private val key: String, val http: OkHttpClient) {
 
     /** Tells Unsplash the photo is being used; required before setting it as wallpaper. */
     suspend fun reportDownload(photo: UnsplashPhoto) {
-        if (!hasKey) return
         withContext(Dispatchers.IO) {
             http.newCall(request(photo.links.downloadLocation)).execute().close()
         }
@@ -117,7 +113,6 @@ class UnsplashClient(private val key: String, val http: OkHttpClient) {
 
     private fun request(url: String) = Request.Builder()
         .url(url)
-        .header("Authorization", "Client-ID $key")
-        .header("Accept-Version", "v1")
+        .header("User-Agent", "clearlauncher")
         .build()
 }

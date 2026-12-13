@@ -18,13 +18,6 @@ android {
         targetSdk = 37
         versionCode = 2
         versionName = "0.2.0"
-
-        // Unsplash access key from local.properties (never in git); empty without it.
-        val local = Properties().apply {
-            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-        }
-        val unsplashKey = local.getProperty("unsplash.accessKey", "").trim()
-        buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashKey\"")
     }
 
     // Keys are kept outside the repo: local.properties names the file with the data of each.

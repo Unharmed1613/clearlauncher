@@ -255,7 +255,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private val wallpapers: WallpaperBrowser by viewModels {
-        viewModelFactory { initializer { WallpaperBrowser(UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY, OkHttpClient())) } }
+        viewModelFactory { initializer { WallpaperBrowser(UnsplashClient(OkHttpClient())) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

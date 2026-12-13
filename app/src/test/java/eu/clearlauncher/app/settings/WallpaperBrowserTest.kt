@@ -15,7 +15,7 @@ class WallpaperBrowserTest {
 
     /** Answers every topic with one portrait, one landscape and one square photo, without network. */
     private val http = OkHttpClient.Builder().addInterceptor { chain ->
-        val topic = chain.request().url.pathSegments[1]
+        val topic = chain.request().url.queryParameter("topic")!!
         asked += topic
         val body = listOf("tall" to (2000 to 3000), "wide" to (3000 to 2000), "square" to (2000 to 2000))
             .joinToString(",", "[", "]") { (id, size) ->
@@ -27,7 +27,7 @@ class WallpaperBrowserTest {
             .code(200).message("OK").body(body.toResponseBody()).build()
     }.build()
 
-    private val browser = WallpaperBrowser(UnsplashClient("key", http))
+    private val browser = WallpaperBrowser(UnsplashClient(http))
 
     private fun ids() = browser.feed.photos.map { it.id }
 
