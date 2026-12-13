@@ -16,8 +16,8 @@ android {
         applicationId = "eu.clearlauncher.app"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         // Unsplash access key from local.properties (never in git); empty without it.
         val local = Properties().apply {
@@ -27,7 +27,24 @@ android {
         buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashKey\"")
     }
 
+    // Upload key for Google Play, kept outside the repo: local.properties names the file with its
+    // data. What users install is signed with the app signing key held by Play App Signing.
+    val keyFile = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }.getProperty("upload.keystoreProperties")?.let { file(it) }
+    val uploadKey = keyFile?.takeIf { it.exists() }?.let { file ->
+        val p = Properties().apply { file.inputStream().use { load(it) } }
+        signingConfigs.create("upload") {
+            storeFile = file.resolveSibling(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        // Whether this build may ask for "Zugriff auf alle Dateien" to read the wallpaper.
+        all { buildConfigField("boolean", "WALLPAPER_ACCESS", "true") }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -36,12 +53,29 @@ android {
             // over debug builds on the test device.
             signingConfig = signingConfigs.getByName("debug")
         }
+        // What goes to Google Play: bundlePlay. Like release, but without the two rights Play
+        // does not grant a launcher (see src/play/AndroidManifest.xml).
+        create("play") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "WALLPAPER_ACCESS", "false")
+            signingConfig = uploadKey
+            matchingFallbacks += "release"
+        }
+        // The play build with its own package name and the debug key, to try it next to the daily one.
+        create("playTest") {
+            initWith(getByName("play"))
+            applicationIdSuffix = ".playtest"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    sourceSets.getByName("playTest").manifest.srcFile("src/play/AndroidManifest.xml")
 
     buildFeatures {
         compose = true
@@ -70,4 +104,9 @@ dependencies {
     // Real JSON classes for unit tests (the Android stub is empty).
     testImplementation("org.json:json:20250517")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+}
+
+// StringFilesTest reads the language files itself: a changed text must run the tests again.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
 }

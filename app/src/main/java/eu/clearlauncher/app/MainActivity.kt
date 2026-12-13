@@ -36,6 +36,7 @@ import eu.clearlauncher.app.ui.LauncherScreen
 import eu.clearlauncher.app.ui.LauncherUiState
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.OnboardingScreen
+import eu.clearlauncher.app.ui.canReadWallpaper
 import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.requestWallpaperAccess
 import androidx.lifecycle.Lifecycle
@@ -301,8 +302,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
         val map = mutableMapOf(
             LauncherPermission.Home to getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
-            LauncherPermission.Files to hasWallpaperAccess(),
         )
+        if (canReadWallpaper) map[LauncherPermission.Files] = hasWallpaperAccess()
         // Once allowed, binding stays allowed: no need to probe again on every return.
         if (granted[LauncherPermission.Widgets] == true) {
             map[LauncherPermission.Widgets] = true

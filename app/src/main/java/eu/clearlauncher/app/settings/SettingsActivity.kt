@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
@@ -167,6 +168,7 @@ import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.IconsPreview
 import eu.clearlauncher.app.ui.LocalPreviewWallpaper
+import eu.clearlauncher.app.ui.canReadWallpaper
 import eu.clearlauncher.app.ui.hasWallpaperAccess
 import eu.clearlauncher.app.ui.rememberWallpaper
 import eu.clearlauncher.app.ui.requestWallpaperAccess
@@ -437,9 +439,11 @@ class SettingsActivity : ComponentActivity() {
                 area = Area.Drawer
                 screen = Screen.Look
             }
-            NavigationRow(stringResource(R.string.glass), glassSummary(layout), GlassSymbol, Accent.Teal) {
-                area = Area.Glass
-                screen = Screen.Look
+            if (canReadWallpaper) {
+                NavigationRow(stringResource(R.string.glass), glassSummary(layout), GlassSymbol, Accent.Teal) {
+                    area = Area.Glass
+                    screen = Screen.Look
+                }
             }
             NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
@@ -455,6 +459,10 @@ class SettingsActivity : ComponentActivity() {
                 openUrl("https://timogenzen.de")
             }
             InfoRow(stringResource(R.string.settings_website), "clearlauncher.eu", Icons.Outlined.Home) { openUrl("https://clearlauncher.eu") }
+            InfoRow(stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_summary), Icons.Outlined.Lock) {
+                // Legal texts exist in English only, so both languages open the same page.
+                openUrl("https://clearlauncher.eu/app-privacy.html")
+            }
         }
     }
 
@@ -647,7 +655,7 @@ class SettingsActivity : ComponentActivity() {
                     }
                   }
                 }
-                if (!wallpaperAccess) {
+                if (canReadWallpaper && !wallpaperAccess) {
                     Text(
                         stringResource(R.string.preview_show_wallpaper),
                         style = MaterialTheme.typography.labelLarge,
@@ -687,7 +695,7 @@ class SettingsActivity : ComponentActivity() {
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Area.entries.forEach { entry ->
+            Area.entries.filter { it != Area.Glass || canReadWallpaper }.forEach { entry ->
                 val selected = area == entry
                 Column(
                     Modifier
@@ -908,13 +916,21 @@ class SettingsActivity : ComponentActivity() {
     private fun DrawerSettings(layout: Layout) {
         val a = layout.appearance
         SectionHeader(stringResource(R.string.background))
-        ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
-            updateAppearance { it.copy(drawerBackground = b) }
+        if (canReadWallpaper) {
+            ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
+                updateAppearance { it.copy(drawerBackground = b) }
+            }
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
-        if (a.drawerGlass() == GlassKind.Off) {
-            ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c -> updateAppearance { it.copy(drawerColor = c) } }
-            SliderRow(stringResource(R.string.opacity), a.drawerOpacity, 10..100, 5, "%") { v -> updateAppearance { it.copy(drawerOpacity = v) } }
+        if (!canReadWallpaper || a.drawerGlass() == GlassKind.Off) {
+            // A restored backup may ask for glass this build cannot show: choosing a colour ends that.
+            val background = if (canReadWallpaper) a.drawerBackground else DrawerBackground.Color
+            ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c ->
+                updateAppearance { it.copy(drawerColor = c, drawerBackground = background) }
+            }
+            SliderRow(stringResource(R.string.opacity), a.drawerOpacity, 10..100, 5, "%") { v ->
+                updateAppearance { it.copy(drawerOpacity = v, drawerBackground = background) }
+            }
         }
         SectionHeader(stringResource(R.string.drawer_grid))
         SwitchRow(stringResource(R.string.like_homescreen), stringResource(R.string.drawer_like_home_summary), a.drawerSameAsHome) { on ->
