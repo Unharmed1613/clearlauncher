@@ -34,4 +34,20 @@ class WallpaperCopyTest {
         assertFalse(showWallpaperHint(changed.copy(state = WallpaperState.Current), usesGlass = true, dismissedId = 31))
         assertFalse("not read yet", showWallpaperHint(null, usesGlass = true, dismissedId = 31))
     }
+
+    @Test
+    fun wideLockScreenPictureIsCutToItsMiddle() {
+        // 3:4 photo on a 9:20 phone: full height, the same amount off left and right.
+        assertEquals(PictureCrop(306, 0, 1224, 2040), centerCrop(1530, 2040, 1224, 2720))
+    }
+
+    @Test
+    fun tallLockScreenPictureIsCutAboveAndBelow() {
+        assertEquals(PictureCrop(0, 500, 1000, 2500), centerCrop(1000, 3000, 500, 1000))
+    }
+
+    @Test
+    fun pictureInTheScreensShapeStaysWhole() {
+        assertEquals(PictureCrop(0, 0, 612, 1360), centerCrop(612, 1360, 1224, 2720))
+    }
 }
