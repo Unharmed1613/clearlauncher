@@ -122,8 +122,9 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         agenda.setPageEnabled(backup.agenda.pageEnabled)
         agenda.calendarSelection.setHiddenCalendarIds(resolveCalendars(backup.agenda.hiddenCalendars, calendarRefs()))
         agenda.taskSettings.setHiddenGoogleLists(backup.agenda.hiddenGoogleLists.toSet())
-        // Only where notifications are allowed: the right does not come with the backup.
-        model.lockAgenda.setOn(backup.agenda.lockScreen && model.lockAgenda.canNotify())
+        // Rights do not come with the backup. Without the calendar, the hidden calendars could not be
+        // matched either and would show up on the lock screen later.
+        model.lockAgenda.setOn(backup.agenda.lockScreen && model.lockAgenda.canNotify() && agenda.hasCalendarPermission())
         agenda.reload()
         return restoreMessage(ResourceText(app), missingWidgets, missingApps, missingIcons)
     }

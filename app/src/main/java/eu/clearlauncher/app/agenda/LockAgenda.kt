@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -58,9 +57,9 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         refresh()
     }
 
-    /** Swiped away: stays away until the next day. */
-    fun dismissed() {
-        prefs.edit().putString(KEY_DISMISSED, LocalDate.now().toString()).apply()
+    /** The notification posted on [day] was swiped away: stays away until the next day. */
+    fun dismissed(day: String?) {
+        prefs.edit().putString(KEY_DISMISSED, day).apply()
     }
 
     fun refresh() {
@@ -73,6 +72,7 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         } catch (e: Exception) {
             // E.g. calendar access withdrawn this very moment. The launcher must not go down with it.
             Log.w(TAG, "Cannot renew the agenda on the lock screen", e)
+            alarms.setWindow(AlarmManager.RTC, System.currentTimeMillis() + RETRY_MS, WINDOW_MS, broadcast(ACTION_REFRESH))
         }
     }
 
@@ -87,20 +87,21 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         watchCalendar()
 
         val content = lockAgendaContent(agenda, now)
-        if (content == null || prefs.getString(KEY_DISMISSED, null) == LocalDate.now(zone).toString()) return clear()
+        val today = agenda.days.first { it.isToday }.date.toString()
+        if (content == null || prefs.getString(KEY_DISMISSED, null) == today) return clear()
         val text = ResourceText(app)
         val lines = content.items.map { it.lockLine(text) }
-        val state = listOf(content.date.toString(), content.isToday.toString(), text.locale.toString()) + lines
+        val state = listOf(today, content.date.toString(), text.locale.toString()) + lines
         if (state == shown && notifications.activeNotifications.any { it.id == ID }) return
         // Again each time: the name follows the language.
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, text.get(R.string.lock_agenda), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
         )
-        notifications.notify(ID, notification(content, lines, text))
+        notifications.notify(ID, notification(content, lines, text, today))
         shown = state
     }
 
-    private fun notification(content: LockAgendaContent, lines: List<String>, text: AppText): Notification {
+    private fun notification(content: LockAgendaContent, lines: List<String>, text: AppText, today: String): Notification {
         val openCalendar = PendingIntent.getActivity(
             app, 0, Intent(Intent.ACTION_VIEW, calendarTimeUri(content.date)),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -111,6 +112,8 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
             .setCategory(Notification.CATEGORY_EVENT)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
+            // Not on a paired watch: the agenda stays on the phone.
+            .setLocalOnly(true)
             .setContentIntent(openCalendar)
 
         val hidden = builder()
@@ -133,7 +136,7 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
             .setPublicVersion(hidden)
             // "Clear all" leaves it alone; swiping it away still works from Android 14.
             .setOngoing(Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-            .setDeleteIntent(broadcast(ACTION_DISMISSED))
+            .setDeleteIntent(broadcast(ACTION_DISMISSED, today))
             .build()
     }
 
@@ -167,20 +170,22 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         shown = null
     }
 
-    private fun broadcast(action: String): PendingIntent = PendingIntent.getBroadcast(
-        app, 0, Intent(app, LockAgendaReceiver::class.java).setAction(action),
+    private fun broadcast(action: String, day: String? = null): PendingIntent = PendingIntent.getBroadcast(
+        app, 0, Intent(app, LockAgendaReceiver::class.java).setAction(action).putExtra(EXTRA_DAY, day),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
     companion object {
         const val ACTION_REFRESH = "eu.clearlauncher.app.LOCK_AGENDA_REFRESH"
         const val ACTION_DISMISSED = "eu.clearlauncher.app.LOCK_AGENDA_DISMISSED"
+        const val EXTRA_DAY = "day"
         private const val TAG = "LockAgenda"
         private const val CHANNEL = "lock_agenda"
         private const val ID = 2
         private const val JOB = 1
         private const val MAX_LINES = 6
         private const val WINDOW_MS = 10 * 60 * 1000L
+        private const val RETRY_MS = 30 * 60 * 1000L
         private const val KEY_ON = "on"
         private const val KEY_DISMISSED = "dismissed"
     }
@@ -190,7 +195,7 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
 class LockAgendaReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val model = (context.applicationContext as ClearLauncherApp).model
-        if (intent.action == LockAgenda.ACTION_DISMISSED) model.lockAgenda.dismissed()
+        if (intent.action == LockAgenda.ACTION_DISMISSED) model.lockAgenda.dismissed(intent.getStringExtra(LockAgenda.EXTRA_DAY))
         val result = goAsync()
         model.scope.launch {
             try {

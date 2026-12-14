@@ -3,6 +3,7 @@ package eu.clearlauncher.app.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,14 +74,16 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
 
     // Lock screen
     val lockOn = remember(version, resumed) { model.lockAgenda.isOn() }
+    // Switched on, but a right is missing.
     var lockBlocked by remember { mutableStateOf(false) }
+    fun canLock() = agenda.hasCalendarPermission() && model.lockAgenda.canNotify()
     fun setLock(on: Boolean) {
         model.lockAgenda.setOn(on)
         lockBlocked = false
         version++
     }
     fun turnOnLock() {
-        if (model.lockAgenda.canNotify()) setLock(true) else lockBlocked = true
+        if (canLock()) setLock(true) else lockBlocked = true
     }
     val askForLock = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         agenda.reload() // Calendar access may be new.
@@ -93,8 +96,8 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU },
         ).filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
     }
-    // Back from Android's settings with notifications allowed.
-    LaunchedEffect(resumed) { if (lockBlocked && model.lockAgenda.canNotify()) setLock(true) }
+    // Back from Android's settings with the rights granted.
+    LaunchedEffect(resumed) { if (lockBlocked && canLock()) setLock(true) }
 
     // Google Tasks
     val lists = remember(version, syncing) { agenda.tasks.cachedLists() }
@@ -146,7 +149,13 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
                 else -> askForLock.launch(lockNeeds.toTypedArray())
             }
         }
-        if (lockBlocked) {
+        if (lockBlocked && !permitted) {
+            ActionRow(stringResource(R.string.lock_agenda_no_calendar), stringResource(R.string.lock_agenda_open_app_info)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                )
+            }
+        } else if (lockBlocked) {
             ActionRow(stringResource(R.string.lock_agenda_blocked), stringResource(R.string.lock_agenda_open_settings)) {
                 context.startActivity(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
