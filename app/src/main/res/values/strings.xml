@@ -315,7 +315,7 @@
     <string name="lock_agenda_no_calendar">Without access to your calendars there is nothing to show on the lock screen. Allow it under Permissions.</string>
     <string name="lock_agenda_open_app_info">Open app info</string>
     <string name="lock_agenda_open_settings">Open notification settings</string>
-    <string name="lock_agenda_hint">Only the number of entries? Android is hiding sensitive content on the lock screen. Nothing at all? Then it is hiding silent notifications. You can change both in Android’s notification settings.</string>
+    <string name="lock_agenda_hint">Only the number of entries? Android is hiding sensitive content on the lock screen. Nothing at all? Then it is hiding silent notifications, or Do Not Disturb or Bedtime mode is on. You can change this in Android’s settings.</string>
     <string name="lock_agenda_tomorrow">Tomorrow</string>
     <string name="lock_agenda_task">○ %1$s</string>
     <plurals name="lock_agenda_more">

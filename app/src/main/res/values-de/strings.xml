@@ -314,7 +314,7 @@
     <string name="lock_agenda_no_calendar">Ohne Zugriff auf deine Kalender gibt es auf dem Sperrbildschirm nichts zu zeigen. Erlaube ihn unter „Berechtigungen“.</string>
     <string name="lock_agenda_open_app_info">App-Info öffnen</string>
     <string name="lock_agenda_open_settings">Mitteilungen einstellen</string>
-    <string name="lock_agenda_hint">Nur die Anzahl zu sehen? Dann blendet Android vertrauliche Inhalte auf dem Sperrbildschirm aus. Gar nichts zu sehen? Dann blendet es stille Mitteilungen aus. Beides änderst du in den Android-Einstellungen unter Benachrichtigungen.</string>
+    <string name="lock_agenda_hint">Nur die Anzahl zu sehen? Dann blendet Android vertrauliche Inhalte auf dem Sperrbildschirm aus. Gar nichts zu sehen? Dann blendet es stille Mitteilungen aus, oder „Nicht stören“ oder die Schlafenszeit ist an. Das änderst du in den Android-Einstellungen.</string>
     <string name="lock_agenda_tomorrow">Morgen</string>
     <string name="lock_agenda_task">○ %1$s</string>
     <plurals name="lock_agenda_more">
