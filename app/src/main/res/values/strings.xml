@@ -310,12 +310,12 @@
     <string name="tasks_synced">Synced at %1$s. Syncs again when you open the agenda, at most every 5 minutes.</string>
     <!-- Agenda auf dem Sperrbildschirm -->
     <string name="lock_agenda">On the lock screen</string>
-    <string name="lock_agenda_summary">What is left of today, otherwise tomorrow, as a silent notification. Anyone can read titles and times there without unlocking, unless Android hides sensitive content.</string>
+    <string name="lock_agenda_summary">What is left of today, otherwise tomorrow, as a notification without sound. Anyone can read titles and times there without unlocking, unless Android hides sensitive content.</string>
     <string name="lock_agenda_blocked">Android does not allow notifications from clearlauncher. Allow them to see the agenda on the lock screen.</string>
     <string name="lock_agenda_no_calendar">Without access to your calendars there is nothing to show on the lock screen. Allow it under Permissions.</string>
     <string name="lock_agenda_open_app_info">Open app info</string>
     <string name="lock_agenda_open_settings">Open notification settings</string>
-    <string name="lock_agenda_hint">Only the number of entries? Android is hiding sensitive content on the lock screen. Nothing at all? Then it is hiding silent notifications, or Do Not Disturb or Bedtime mode is on. You can change this in Android’s settings.</string>
+    <string name="lock_agenda_hint">Only the number of entries? Android is hiding sensitive content on the lock screen. Nothing at all? Then notifications on the lock screen are off, or Do Not Disturb or Bedtime mode is on. You can change this in Android’s settings.</string>
     <string name="lock_agenda_tomorrow">Tomorrow</string>
     <string name="lock_agenda_task">○ %1$s</string>
     <plurals name="lock_agenda_more">

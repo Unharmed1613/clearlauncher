@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
 /**
- * The agenda on the lock screen: a silent notification with what is left of today, else with
+ * The agenda on the lock screen: a notification without sound, with what is left of today, else with
  * tomorrow. Android lets apps show nothing else there without the user setting it up.
  *
  * No service runs for it. It is renewed when the launcher reads the agenda, when the phone's
@@ -93,9 +93,15 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         val lines = content.items.map { it.lockLine(text) }
         val state = listOf(today, content.date.toString(), text.locale.toString()) + lines
         if (state == shown && notifications.activeNotifications.any { it.id == ID }) return
-        // Again each time: the name follows the language.
+        // Again each time: the name follows the language. Not IMPORTANCE_LOW: Android hides those
+        // "silent" notifications on the lock screen unless the user changes a setting.
         notifications.createNotificationChannel(
-            NotificationChannel(CHANNEL, text.get(R.string.lock_agenda), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+            NotificationChannel(CHANNEL, text.get(R.string.lock_agenda), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
+                setShowBadge(false)
+            },
         )
         notifications.notify(ID, notification(content, lines, text, today))
         shown = state
@@ -180,7 +186,7 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
         const val ACTION_DISMISSED = "eu.clearlauncher.app.LOCK_AGENDA_DISMISSED"
         const val EXTRA_DAY = "day"
         private const val TAG = "LockAgenda"
-        private const val CHANNEL = "lock_agenda"
+        private const val CHANNEL = "lock_agenda_quiet"
         private const val ID = 2
         private const val JOB = 1
         private const val MAX_LINES = 6
