@@ -4,8 +4,11 @@ import android.Manifest
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.CalendarContract
 import eu.clearlauncher.app.R
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Termin-Vorkommen der Kalender, die in Google Kalender ein Häkchen haben (VISIBLE = 1). */
 class CalendarEventSource(private val context: Context) {
@@ -78,5 +81,10 @@ class CalendarEventSource(private val context: Context) {
         const val DAY = 24 * 60 * 60 * 1000L
     }
 }
+
+/** Opens the calendar app at [date]. */
+internal fun calendarTimeUri(date: LocalDate): Uri =
+    CalendarContract.CONTENT_URI.buildUpon().appendPath("time")
+        .appendPath(date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli().toString()).build()
 
 data class CalendarInfo(val id: Long, val name: String, val account: String, val color: Int, val visible: Boolean)

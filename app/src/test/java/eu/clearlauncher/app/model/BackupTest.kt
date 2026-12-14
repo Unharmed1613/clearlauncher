@@ -26,13 +26,20 @@ class BackupTest {
             nextId = 5,
         ),
         workUserSerials = listOf(10),
-        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x")),
+        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x"), lockScreen = true),
     )
 
     @Test
     fun roundTripKeepsLayoutAndAgenda() {
         val backup = sample()
         assertEquals(backup, decodeBackup(encodeBackup(backup)))
+    }
+
+    @Test
+    fun backupFromBeforeTheLockScreenAgendaLeavesItOff() {
+        val old = encodeBackup(sample()).replace(Regex(""",\s*"lockScreen": true"""), "")
+        assertEquals(false, old.contains("lockScreen"))
+        assertEquals(false, decodeBackup(old)!!.agenda.lockScreen)
     }
 
     @Test

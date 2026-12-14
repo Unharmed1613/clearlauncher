@@ -308,6 +308,26 @@
     <string name="tasks_sign_in_needed">Sign-in needed</string>
     <string name="tasks_sync_failed">Last sync failed: %1$s</string>
     <string name="tasks_synced">Synced at %1$s. Syncs again when you open the agenda, at most every 5 minutes.</string>
+    <!-- Agenda auf dem Sperrbildschirm -->
+    <string name="lock_agenda">On the lock screen</string>
+    <string name="lock_agenda_summary">What is left of today, otherwise tomorrow, as a silent notification. Anyone can read titles and times there without unlocking.</string>
+    <string name="lock_agenda_blocked">Android does not allow notifications from clearlauncher. Allow them to see the agenda on the lock screen.</string>
+    <string name="lock_agenda_open_settings">Open notification settings</string>
+    <string name="lock_agenda_hint">Nothing there? Android may be hiding silent notifications on the lock screen: Android settings → Notifications.</string>
+    <string name="lock_agenda_tomorrow">Tomorrow</string>
+    <string name="lock_agenda_task">○ %1$s</string>
+    <plurals name="lock_agenda_more">
+        <item quantity="one">+ %1$d more</item>
+        <item quantity="other">+ %1$d more</item>
+    </plurals>
+    <plurals name="lock_agenda_count_today">
+        <item quantity="one">%1$d entry today</item>
+        <item quantity="other">%1$d entries today</item>
+    </plurals>
+    <plurals name="lock_agenda_count_tomorrow">
+        <item quantity="one">%1$d entry tomorrow</item>
+        <item quantity="other">%1$d entries tomorrow</item>
+    </plurals>
     <!-- Einstellungen: Hintergrund -->
     <string name="wallpaper_other">Other wallpapers</string>
     <string name="wallpaper_other_summary">Your own photos or Android’s selection</string>

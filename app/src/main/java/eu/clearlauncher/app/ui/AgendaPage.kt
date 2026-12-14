@@ -88,10 +88,10 @@ import eu.clearlauncher.app.agenda.AgendaItem
 import eu.clearlauncher.app.agenda.AgendaSnapshot
 import eu.clearlauncher.app.agenda.ItemKind
 import eu.clearlauncher.app.agenda.TaskRef
+import eu.clearlauncher.app.agenda.calendarTimeUri
 import eu.clearlauncher.app.settings.SettingsActivity
 import kotlinx.coroutines.delay
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.TextStyle as JTextStyle
 
 /*
@@ -539,10 +539,6 @@ private fun openIntent(context: Context, item: AgendaItem): Intent =
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, item.begin)
             .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, item.end)
     }
-
-private fun calendarTimeUri(date: LocalDate): Uri =
-    CalendarContract.CONTENT_URI.buildUpon().appendPath("time")
-        .appendPath(date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli().toString()).build()
 
 private const val GOOGLE_TASKS = "com.google.android.apps.tasks"
 

@@ -1,6 +1,10 @@
 package eu.clearlauncher.app.settings
 
 import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,6 +71,31 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     val permitted = remember(version, resumed) { agenda.hasCalendarPermission() }
     val calendars = remember(version, resumed, permitted) { agenda.calendars() }
 
+    // Lock screen
+    val lockOn = remember(version, resumed) { model.lockAgenda.isOn() }
+    var lockBlocked by remember { mutableStateOf(false) }
+    fun setLock(on: Boolean) {
+        model.lockAgenda.setOn(on)
+        lockBlocked = false
+        version++
+    }
+    fun turnOnLock() {
+        if (model.lockAgenda.canNotify()) setLock(true) else lockBlocked = true
+    }
+    val askForLock = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        agenda.reload() // Calendar access may be new.
+        version++
+        turnOnLock()
+    }
+    val lockNeeds = remember(version, resumed) {
+        listOfNotNull(
+            Manifest.permission.READ_CALENDAR,
+            Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU },
+        ).filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+    }
+    // Back from Android's settings with notifications allowed.
+    LaunchedEffect(resumed) { if (lockBlocked && model.lockAgenda.canNotify()) setLock(true) }
+
     // Google Tasks
     val lists = remember(version, syncing) { agenda.tasks.cachedLists() }
     val hiddenLists = remember(version) { agenda.taskSettings.hiddenGoogleLists }
@@ -109,6 +138,23 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             stringResource(R.string.agenda_page_summary),
             pageEnabled,
         ) { agenda.setPageEnabled(it) }
+
+        SwitchRow(stringResource(R.string.lock_agenda), stringResource(R.string.lock_agenda_summary), lockOn) { on ->
+            when {
+                !on -> setLock(false)
+                lockNeeds.isEmpty() -> turnOnLock()
+                else -> askForLock.launch(lockNeeds.toTypedArray())
+            }
+        }
+        if (lockBlocked) {
+            ActionRow(stringResource(R.string.lock_agenda_blocked), stringResource(R.string.lock_agenda_open_settings)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
+        } else if (lockOn) {
+            Hint(stringResource(R.string.lock_agenda_hint))
+        }
 
         SectionDivider()
         // Above the calendars: their list can be long, and "show tasks" on the agenda page leads here.

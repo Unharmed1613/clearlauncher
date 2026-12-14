@@ -307,6 +307,26 @@
     <string name="tasks_sign_in_needed">Anmeldung nötig</string>
     <string name="tasks_sync_failed">Letzter Abgleich fehlgeschlagen: %1$s</string>
     <string name="tasks_synced">Abgeglichen um %1$s Uhr. Neuer Abgleich beim Öffnen der Agenda, höchstens alle 5 Minuten.</string>
+    <!-- Agenda auf dem Sperrbildschirm -->
+    <string name="lock_agenda">Auf dem Sperrbildschirm</string>
+    <string name="lock_agenda_summary">Was heute noch ansteht, sonst morgen, als stille Mitteilung. Titel und Uhrzeit kann dort jeder lesen, ohne zu entsperren.</string>
+    <string name="lock_agenda_blocked">Android erlaubt clearlauncher keine Mitteilungen. Erlaube sie, um die Agenda auf dem Sperrbildschirm zu sehen.</string>
+    <string name="lock_agenda_open_settings">Mitteilungen einstellen</string>
+    <string name="lock_agenda_hint">Nichts zu sehen? Vielleicht blendet Android stille Mitteilungen auf dem Sperrbildschirm aus: Android-Einstellungen → Benachrichtigungen.</string>
+    <string name="lock_agenda_tomorrow">Morgen</string>
+    <string name="lock_agenda_task">○ %1$s</string>
+    <plurals name="lock_agenda_more">
+        <item quantity="one">+ %1$d weiterer</item>
+        <item quantity="other">+ %1$d weitere</item>
+    </plurals>
+    <plurals name="lock_agenda_count_today">
+        <item quantity="one">%1$d Eintrag heute</item>
+        <item quantity="other">%1$d Einträge heute</item>
+    </plurals>
+    <plurals name="lock_agenda_count_tomorrow">
+        <item quantity="one">%1$d Eintrag morgen</item>
+        <item quantity="other">%1$d Einträge morgen</item>
+    </plurals>
     <!-- Einstellungen: Hintergrund -->
     <string name="wallpaper_other">Andere Hintergründe</string>
     <string name="wallpaper_other_summary">Eigene Fotos oder die Auswahl von Android</string>

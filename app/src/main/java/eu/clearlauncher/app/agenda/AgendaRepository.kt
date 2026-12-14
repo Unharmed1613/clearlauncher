@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -59,23 +60,29 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
 
     private var reloadJob: Job? = null
 
+    /** Called each time events and tasks were read again, even if they are the same. */
+    var onLoaded: () -> Unit = {}
+
     /** Reads events and cached tasks again. */
     fun reload() {
         reloadJob?.cancel()
         reloadJob = scope.launch {
             _snapshot.value = withContext(Dispatchers.IO) { load() }
+            onLoaded()
         }
     }
 
     private fun load(): AgendaSnapshot {
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
+        val agenda = read(AGENDA_DAYS, System.currentTimeMillis(), ZoneId.systemDefault())
+        return AgendaSnapshot(agenda.days.first { it.isToday }.date, agenda, events.hasPermission(), taskSettings.lastSync != 0L)
+    }
+
+    /** Events and cached tasks of the next [days] days as of [now]; not on the main thread. */
+    fun read(days: Int, now: Long, zone: ZoneId): Agenda {
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = today.plusDays(AGENDA_DAYS.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
-        val cached = tasks.cachedTasks(dueBeforeMillis = to)
-        val now = System.currentTimeMillis()
-        val agenda = AgendaBuilder.build(events.events(from, to), today, zone, AGENDA_DAYS, cached, now)
-        return AgendaSnapshot(today, agenda, events.hasPermission(), taskSettings.lastSync != 0L)
+        val to = today.plusDays(days.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
+        return AgendaBuilder.build(events.events(from, to), today, zone, days, tasks.cachedTasks(dueBeforeMillis = to), now)
     }
 
     /** Signed in to Google Tasks, even if the last sync failed for another reason. */
@@ -112,6 +119,7 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
             reloadJob = scope.launch {
                 delay(500)
                 _snapshot.value = withContext(Dispatchers.IO) { load() }
+                onLoaded()
             }
         }
     }

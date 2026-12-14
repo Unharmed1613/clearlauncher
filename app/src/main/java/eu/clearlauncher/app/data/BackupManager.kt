@@ -63,6 +63,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
                 hiddenCalendars = calendarRefs().filterKeys { it in agenda.calendarSelection.hiddenCalendarIds() }
                     .values.sortedWith(compareBy({ it.account }, { it.name })),
                 hiddenGoogleLists = agenda.taskSettings.hiddenGoogleLists.sorted(),
+                lockScreen = model.lockAgenda.isOn(),
             ),
             customImages = customImageFiles(model.store.layout.value).mapNotNull { file ->
                 model.apps.customIcons.read(file)?.let { file to Base64.getEncoder().encodeToString(it) }
@@ -121,6 +122,8 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         agenda.setPageEnabled(backup.agenda.pageEnabled)
         agenda.calendarSelection.setHiddenCalendarIds(resolveCalendars(backup.agenda.hiddenCalendars, calendarRefs()))
         agenda.taskSettings.setHiddenGoogleLists(backup.agenda.hiddenGoogleLists.toSet())
+        // Only where notifications are allowed: the right does not come with the backup.
+        model.lockAgenda.setOn(backup.agenda.lockScreen && model.lockAgenda.canNotify())
         agenda.reload()
         return restoreMessage(ResourceText(app), missingWidgets, missingApps, missingIcons)
     }

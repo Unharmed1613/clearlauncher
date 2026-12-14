@@ -18,6 +18,8 @@ data class AgendaBackup(
     val pageEnabled: Boolean = true,
     val hiddenCalendars: List<CalendarRef> = emptyList(),
     val hiddenGoogleLists: List<String> = emptyList(),
+    /** Events and tasks on the lock screen. */
+    val lockScreen: Boolean = false,
 )
 
 /** Content of a backup file: the whole layout with its appearance, plus the agenda settings. */
