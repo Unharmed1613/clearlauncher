@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.util.Log
 import android.view.WindowManager
@@ -17,6 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.io.File
+import kotlin.math.roundToInt
 
 /*
  * clearlauncher's own copy of the homescreen's wallpaper, for glass, the agenda page and the
@@ -86,13 +88,32 @@ object WallpaperCopy {
             val onHome = flags and WallpaperManager.FLAG_SYSTEM != 0
             val pending = if (onHome) prepare(context) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) } else null
             try {
-                val id = WallpaperManager.getInstance(context).setStream(ByteArrayInputStream(bytes), null, true, flags)
+                val id = WallpaperManager.getInstance(context).setStream(ByteArrayInputStream(bytes), lockScreenCrop(context, bytes, flags), true, flags)
                 if (pending != null && id > 0) keep(context, pending, id)
             } finally {
                 pending?.delete()
                 _status.value = read(context)
             }
         }
+    }
+
+    /**
+     * The middle of the picture in the screen's shape, if it goes on the lock screen: there Android
+     * shows the left edge of a wider picture, and clearlauncher cannot move it (centerWallpaper
+     * only works on the homescreen). Null leaves the picture whole, as on large screens, which are
+     * used both upright and sideways.
+     */
+    private fun lockScreenCrop(context: Context, bytes: ByteArray, flags: Int): Rect? {
+        if (flags and WallpaperManager.FLAG_LOCK == 0) return null
+        if (context.resources.configuration.smallestScreenWidthDp >= 600) return null
+        val picture = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, picture)
+        if (picture.outWidth <= 0 || picture.outHeight <= 0) return null
+        val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        // The lock screen of a phone is upright, even if the phone is held sideways right now.
+        val w = minOf(screen.width(), screen.height())
+        val h = maxOf(screen.width(), screen.height())
+        return centerCrop(picture.outWidth, picture.outHeight, w, h).run { Rect(left, top, right, bottom) }
     }
 
     /** Keeps [screen], a picture of the bare wallpaper numbered [id]; false if another one is set by now. */
@@ -120,6 +141,19 @@ object WallpaperCopy {
         if (!pending.renameTo(file)) return
         dir(context).listFiles()?.forEach { if (it != file) it.delete() }
     }
+}
+
+/** Part of a picture in its own pixels. Not Android's Rect, which is empty in unit tests. */
+data class PictureCrop(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+/** The largest part in the middle of a [srcW] × [srcH] picture that has the shape of [dstW] × [dstH]. */
+fun centerCrop(srcW: Int, srcH: Int, dstW: Int, dstH: Int): PictureCrop {
+    val scale = coverScale(srcW, srcH, dstW, dstH)
+    val w = (dstW / scale).roundToInt().coerceIn(1, srcW)
+    val h = (dstH / scale).roundToInt().coerceIn(1, srcH)
+    val left = (srcW - w) / 2
+    val top = (srcH - h) / 2
+    return PictureCrop(left, top, left + w, top + h)
 }
 
 /** The picture filling [w] × [h] pixels the way Android shows a wallpaper: centred, cut at the edges. */
