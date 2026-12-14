@@ -309,12 +309,12 @@
     <string name="tasks_synced">Abgeglichen um %1$s Uhr. Neuer Abgleich beim Öffnen der Agenda, höchstens alle 5 Minuten.</string>
     <!-- Agenda auf dem Sperrbildschirm -->
     <string name="lock_agenda">Auf dem Sperrbildschirm</string>
-    <string name="lock_agenda_summary">Was heute noch ansteht, sonst morgen, als stille Mitteilung. Titel und Uhrzeit kann dort jeder lesen, ohne zu entsperren, außer Android blendet vertrauliche Inhalte aus.</string>
+    <string name="lock_agenda_summary">Was heute noch ansteht, sonst morgen, als Mitteilung ohne Ton. Titel und Uhrzeit kann dort jeder lesen, ohne zu entsperren, außer Android blendet vertrauliche Inhalte aus.</string>
     <string name="lock_agenda_blocked">Android erlaubt clearlauncher keine Mitteilungen. Erlaube sie, um die Agenda auf dem Sperrbildschirm zu sehen.</string>
     <string name="lock_agenda_no_calendar">Ohne Zugriff auf deine Kalender gibt es auf dem Sperrbildschirm nichts zu zeigen. Erlaube ihn unter „Berechtigungen“.</string>
     <string name="lock_agenda_open_app_info">App-Info öffnen</string>
     <string name="lock_agenda_open_settings">Mitteilungen einstellen</string>
-    <string name="lock_agenda_hint">Nur die Anzahl zu sehen? Dann blendet Android vertrauliche Inhalte auf dem Sperrbildschirm aus. Gar nichts zu sehen? Dann blendet es stille Mitteilungen aus, oder „Nicht stören“ oder die Schlafenszeit ist an. Das änderst du in den Android-Einstellungen.</string>
+    <string name="lock_agenda_hint">Nur die Anzahl zu sehen? Dann blendet Android vertrauliche Inhalte auf dem Sperrbildschirm aus. Gar nichts zu sehen? Dann sind Mitteilungen auf dem Sperrbildschirm ausgeschaltet, oder „Nicht stören“ oder die Schlafenszeit ist an. Das änderst du in den Android-Einstellungen.</string>
     <string name="lock_agenda_tomorrow">Morgen</string>
     <string name="lock_agenda_task">○ %1$s</string>
     <plurals name="lock_agenda_more">
