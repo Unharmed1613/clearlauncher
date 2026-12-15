@@ -1,14 +1,29 @@
 package eu.clearlauncher.app.settings
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +45,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -86,7 +100,12 @@ fun ValueSlider(
     }
 }
 
-/** Round button that steps at once when pressed and, held for 400 ms, again every 80 ms. */
+/**
+ * Round tonal button. Touch and accessibility are separate paths, so no state is shared between them:
+ * a finger steps at once on touch-down and, held for 400 ms, again every 80 ms until it lifts or the
+ * gesture is cancelled; an accessibility click (TalkBack, switch access) steps exactly once. A drag that
+ * starts on the button and scrolls the page still steps once on touch-down.
+ */
 @Composable
 private fun StepButton(
     label: String,
@@ -97,52 +116,49 @@ private fun StepButton(
     range: IntRange,
     onChange: (Int) -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
     // The loop outlives recompositions, so it reads the newest value and callback.
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
-    // True from a press that already stepped until the click that ends it. The release is only
-    // seen here after the gesture emitted it, and the click follows it in the same event, so
-    // Release must leave the flag alone: onClick consumes it. Cancel (drag-off) and a disabled
-    // button clear it, since no click follows; a new press sets it again anyway.
-    val stepped = remember { booleanArrayOf(false) }
-    LaunchedEffect(source, enabled) {
-        if (!enabled) {
-            stepped[0] = false
-            return@LaunchedEffect
-        }
-        var hold: Job? = null
-        source.interactions.collect { interaction ->
-            when (interaction) {
-                is PressInteraction.Press -> {
-                    hold?.cancel()
-                    stepped[0] = true
-                    change(stepValue(current, delta, step, range))
-                    hold = launch {
+    val scope = rememberCoroutineScope()
+    var pressed by remember { mutableStateOf(false) }
+    val colors = IconButtonDefaults.filledTonalIconButtonColors()
+    val container = if (enabled) colors.containerColor else colors.disabledContainerColor
+    val content = if (enabled) colors.contentColor else colors.disabledContentColor
+    fun stepOnce() = change(stepValue(current, delta, step, range))
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(container)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (enabled) onClick { stepOnce(); true } else disabled()
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    stepOnce()
+                    pressed = true
+                    val hold = scope.launch {
                         delay(REPEAT_DELAY_MS)
                         while (true) {
-                            change(stepValue(current, delta, step, range))
+                            stepOnce()
                             delay(REPEAT_INTERVAL_MS)
                         }
                     }
+                    try {
+                        waitForUpOrCancellation()
+                    } finally {
+                        hold.cancel()
+                        pressed = false
+                    }
                 }
-                is PressInteraction.Release -> hold?.cancel()
-                is PressInteraction.Cancel -> {
-                    hold?.cancel()
-                    stepped[0] = false
-                }
-            }
-        }
-    }
-    FilledTonalIconButton(
-        onClick = {
-            // A touch press already stepped; a click without a press (accessibility) steps once.
-            if (stepped[0]) stepped[0] = false else change(stepValue(current, delta, step, range))
-        },
-        enabled = enabled,
-        interactionSource = source,
+            },
+        contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.titleLarge)
+        if (pressed) Box(Modifier.matchParentSize().background(content.copy(alpha = 0.12f)))
+        Text(label, style = MaterialTheme.typography.titleLarge, color = content)
     }
 }
 
