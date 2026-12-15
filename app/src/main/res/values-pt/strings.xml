@@ -388,5 +388,5 @@
     <string name="wallpaper_hint_first">O vidro precisa do seu plano de fundo</string>
     <string name="wallpaper_hint_why">O dock, as pastas e a gaveta parecem vidro sobre o seu plano de fundo. “Tirar foto” salva uma imagem dele no seu celular.</string>
     <string name="glass_needs_picture">Para o vidro, o clearlauncher precisa de uma imagem do seu plano de fundo. Até lá, os painéis ficam coloridos.</string>
-    <string name="reset_value">Repor o valor predefinido</string>
+    <string name="reset_value">Restaurar o valor padrão</string>
 </resources>

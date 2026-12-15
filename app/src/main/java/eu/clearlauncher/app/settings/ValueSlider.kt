@@ -59,8 +59,8 @@ fun ValueSlider(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-        // The header keeps its height with or without the eraser, so nothing below it moves.
-        Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+        // 48 dp is the eraser button's size, so the header keeps its height with or without it and nothing below moves.
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
             if (value != default) {
                 IconButton(onClick = { if (onReset != null) onReset() else onChange(default) }) {
@@ -84,7 +84,7 @@ fun ValueSlider(
     }
 }
 
-/** Round button that steps at once when pressed and, held for 400 ms, again every 80 ms. */
+/** Round button: a click steps once; held for 400 ms it steps every 80 ms until released. */
 @Composable
 private fun StepButton(
     label: String,
@@ -100,22 +100,23 @@ private fun StepButton(
     // The loop outlives recompositions, so it reads the newest value and callback.
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
-    // Set by a press that already stepped; the click that follows its release must not step again.
-    val stepped = remember { booleanArrayOf(false) }
+    // Set once the hold has stepped on its own; the click that ends the hold must not step again.
+    // Every press start, release, cancel and disable resets it, so it never reaches a later click.
+    val repeated = remember { booleanArrayOf(false) }
     LaunchedEffect(pressed, enabled) {
+        repeated[0] = false
         if (!pressed || !enabled) return@LaunchedEffect
-        stepped[0] = true
-        change(stepValue(current, delta, step, range))
         delay(REPEAT_DELAY_MS)
         while (true) {
+            repeated[0] = true
             change(stepValue(current, delta, step, range))
             delay(REPEAT_INTERVAL_MS)
         }
     }
     FilledTonalIconButton(
         onClick = {
-            // A click without a press (accessibility services) steps once.
-            if (stepped[0]) stepped[0] = false else change(stepValue(current, delta, step, range))
+            // A tap or an accessibility click steps once; the release of a hold that repeated does not.
+            if (repeated[0]) repeated[0] = false else change(stepValue(current, delta, step, range))
         },
         enabled = enabled,
         interactionSource = source,
