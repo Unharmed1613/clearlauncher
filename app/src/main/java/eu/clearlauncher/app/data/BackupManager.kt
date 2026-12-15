@@ -20,6 +20,7 @@ import eu.clearlauncher.app.model.keepAvailableIcons
 import eu.clearlauncher.app.model.dedupe
 import eu.clearlauncher.app.model.profileMapper
 import eu.clearlauncher.app.model.resolveCalendars
+import eu.clearlauncher.app.model.backupFileName
 import eu.clearlauncher.app.model.decodeBackup
 import eu.clearlauncher.app.model.encodeBackup
 import eu.clearlauncher.app.model.keepInstalled
@@ -33,7 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.Base64
 
 /** Writes all clearlauncher settings to a file the user picked, and brings them back from one. */
@@ -47,7 +48,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
     /** Time of the last backup in milliseconds, 0 if there was none. */
     val lastBackup: StateFlow<Long> = _lastBackup.asStateFlow()
 
-    fun suggestedFileName(now: LocalDate = LocalDate.now()): String = "clearlauncher-$now.json"
+    fun suggestedFileName(now: LocalDateTime = LocalDateTime.now()): String = backupFileName(now)
 
     /** Writes the current settings to [uri]; returns false if that failed. */
     suspend fun export(uri: Uri): Boolean {

@@ -4,8 +4,17 @@ import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalDateTime
 
 class BackupTest {
+    @Test
+    fun fileNameHasBackupDateAndTime() {
+        assertEquals(
+            "clearlauncher-backup-2026-12-15-0905.json",
+            backupFileName(LocalDateTime.of(2026, 12, 15, 9, 5, 42)),
+        )
+    }
+
     private val a = AppKey("com.a", "com.a.Main", 0)
     private val b = AppKey("com.b", "com.b.Main", 0)
     private val w = AppKey("com.w", "com.w.Main", 10)

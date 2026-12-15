@@ -4,6 +4,12 @@ import eu.clearlauncher.app.R
 import eu.clearlauncher.app.text.AppText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/** Suggested name for a backup file, e.g. clearlauncher-backup-2026-12-15-0905.json. */
+fun backupFileName(now: LocalDateTime): String =
+    "clearlauncher-backup-${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"))}.json"
 
 /** Format version of backup files; files from a newer version are refused. */
 const val BACKUP_VERSION = 1
