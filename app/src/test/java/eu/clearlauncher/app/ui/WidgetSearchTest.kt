@@ -4,10 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WidgetSearchTest {
+    private fun g(key: String, name: String, vararg items: String) = WidgetGroup(key, name, items.toList())
+
     private val groups = listOf(
-        "clearlauncher" to listOf("Wetter", "Uhr", "Agenda"),
-        "Spotify" to listOf("Player", "Playlist"),
-        "Praxis" to listOf("Ärzte", "Termine"),
+        g("builtin", "clearlauncher", "Wetter", "Uhr", "Agenda"),
+        g("p-spotify-0", "Spotify", "Player", "Playlist"),
+        g("p-praxis-0", "Praxis", "Ärzte", "Termine"),
     )
 
     private fun filter(q: String) = filterWidgetGroups(groups, q) { it }
@@ -18,23 +20,28 @@ class WidgetSearchTest {
     }
 
     @Test fun appNameMatchKeepsAllItsWidgets() {
-        assertEquals(listOf("Spotify" to listOf("Player", "Playlist")), filter("spot"))
+        assertEquals(listOf(g("p-spotify-0", "Spotify", "Player", "Playlist")), filter("spot"))
     }
 
     @Test fun widgetNameMatchKeepsOnlyMatchingWidgets() {
-        assertEquals(listOf("clearlauncher" to listOf("Wetter")), filter("wetter"))
+        assertEquals(listOf(g("builtin", "clearlauncher", "Wetter")), filter("wetter"))
     }
 
     @Test fun uhrFindsClockNotWeather() {
-        assertEquals(listOf("clearlauncher" to listOf("Uhr")), filter("uhr"))
+        assertEquals(listOf(g("builtin", "clearlauncher", "Uhr")), filter("uhr"))
     }
 
     @Test fun ignoresCaseAndAccents() {
-        assertEquals(listOf("Praxis" to listOf("Ärzte")), filter("ÄRZTE"))
-        assertEquals(listOf("Praxis" to listOf("Ärzte")), filter("arzte"))
+        assertEquals(listOf(g("p-praxis-0", "Praxis", "Ärzte")), filter("ÄRZTE"))
+        assertEquals(listOf(g("p-praxis-0", "Praxis", "Ärzte")), filter("arzte"))
+    }
+
+    @Test fun sameAppNameKeepsSeparateGroupKeys() {
+        val two = listOf(g("p-a-0", "Mail", "Inbox"), g("p-a-10", "Mail", "Inbox"))
+        assertEquals(listOf("p-a-0", "p-a-10"), filterWidgetGroups(two, "mail") { it }.map { it.key })
     }
 
     @Test fun noMatchGivesEmptyList() {
-        assertEquals(emptyList<Pair<String, List<String>>>(), filter("zzz"))
+        assertEquals(emptyList<WidgetGroup<String>>(), filter("zzz"))
     }
 }

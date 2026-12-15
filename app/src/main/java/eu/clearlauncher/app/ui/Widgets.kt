@@ -246,7 +246,8 @@ fun widgetSpan(info: AppWidgetProviderInfo, cellWidthPx: Float, cellHeightPx: Fl
     return w.coerceIn(1, 5) to h.coerceIn(1, 5)
 }
 
-private data class ProviderGroup(val appLabel: String, val providers: List<AppWidgetProviderInfo>)
+/** An app's widgets in the picker; [key] is unique per app and profile. */
+internal data class WidgetGroup<T>(val key: String, val name: String, val items: List<T>)
 
 /** One row of the picker: one of our own widgets or an installed provider. */
 private sealed interface PickerEntry {
@@ -260,16 +261,16 @@ private sealed interface PickerEntry {
  * widgets; otherwise only the widgets whose [label] matches stay. Groups left empty drop out.
  */
 internal fun <T> filterWidgetGroups(
-    groups: List<Pair<String, List<T>>>,
+    groups: List<WidgetGroup<T>>,
     query: String,
     label: (T) -> String,
-): List<Pair<String, List<T>>> {
+): List<WidgetGroup<T>> {
     val q = query.trim().searchable()
     if (q.isEmpty()) return groups
-    return groups.mapNotNull { (app, widgets) ->
-        if (app.searchable().contains(q)) return@mapNotNull app to widgets
-        val hits = widgets.filter { label(it).searchable().contains(q) }
-        if (hits.isEmpty()) null else app to hits
+    return groups.mapNotNull { g ->
+        if (g.name.searchable().contains(q)) return@mapNotNull g
+        val hits = g.items.filter { label(it).searchable().contains(q) }
+        if (hits.isEmpty()) null else g.copy(items = hits)
     }
 }
 
@@ -284,7 +285,13 @@ fun WidgetPicker(
 ) {
     val model = LocalLauncherModel.current
     val context = LocalContext.current
-    val groups by produceState(emptyList<ProviderGroup>()) {
+    val builtins = listOf<PickerEntry>(
+        PickerEntry.Builtin(BuiltinKind.Weather, stringResource(R.string.weather)),
+        PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
+        PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
+    )
+    // Installed providers with their labels, loaded once off the main thread.
+    val providerGroups by produceState(emptyList<WidgetGroup<PickerEntry>>()) {
         value = withContext(Dispatchers.Default) {
             val pm = context.packageManager
             val launcherApps = context.getSystemService(android.content.pm.LauncherApps::class.java)
@@ -294,22 +301,19 @@ fun WidgetPicker(
                 .map { (key, list) ->
                     val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(key.first, 0)).toString() }
                         .getOrDefault(key.first)
-                    ProviderGroup(label, list.sortedBy { it.loadLabel(pm) })
+                    WidgetGroup(
+                        "p-${key.first}-${key.second}",
+                        label,
+                        list.map { PickerEntry.Provider(it, it.loadLabel(pm).toString()) as PickerEntry }
+                            .sortedBy { it.label },
+                    )
                 }
-                .sortedBy { it.appLabel.lowercase() }
+                .sortedBy { it.name.lowercase() }
         }
     }
     var query by remember { mutableStateOf("") }
-    val builtins = listOf(
-        PickerEntry.Builtin(BuiltinKind.Weather, stringResource(R.string.weather)),
-        PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
-        PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
-    )
-    val pm = context.packageManager
-    val shown = remember(groups, query) {
-        val all = listOf("clearlauncher" to builtins as List<PickerEntry>) +
-            groups.map { g -> g.appLabel to g.providers.map { PickerEntry.Provider(it, it.loadLabel(pm).toString()) } }
-        filterWidgetGroups(all, query) { it.label }
+    val shown = remember(providerGroups, query, builtins) {
+        filterWidgetGroups(listOf(WidgetGroup("builtin", "clearlauncher", builtins)) + providerGroups, query) { it.label }
     }
     val kind = model.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
@@ -343,7 +347,7 @@ fun WidgetPicker(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        if (shown.isEmpty() && groups.isNotEmpty()) {
+        if (shown.isEmpty()) {
             Text(
                 stringResource(R.string.widget_search_empty),
                 style = MaterialTheme.typography.bodyLarge,
@@ -352,18 +356,18 @@ fun WidgetPicker(
             )
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
-            shown.forEach { (app, entries) ->
-                item(key = "h-$app") {
+            shown.forEach { group ->
+                item(key = "h-${group.key}") {
                     Text(
-                        app,
+                        group.name,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
                     )
                 }
-                items(entries, key = { e ->
+                items(group.items, key = { e ->
                     when (e) {
                         is PickerEntry.Builtin -> "builtin-" + e.kind.name
-                        is PickerEntry.Provider -> e.info.provider.flattenToString() + e.info.profile
+                        is PickerEntry.Provider -> "w-" + e.info.provider.flattenToString() + e.info.profile
                     }
                 }) { e ->
                     when (e) {
