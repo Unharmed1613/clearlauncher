@@ -92,6 +92,11 @@ import eu.clearlauncher.app.model.DrawerSort
 import eu.clearlauncher.app.model.DrawerStyle
 import eu.clearlauncher.app.model.drawerStyle
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
@@ -255,6 +260,13 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                                 focus = searchFocus,
                                 query = query,
                                 onQueryChange = { query = it },
+                                // The keyboard takes Back before the app: without this, the
+                                // first Back only hides it and the drawer stays open.
+                                onBack = {
+                                    keyboard?.hide()
+                                    focus.clearFocus()
+                                    drawer.close()
+                                },
                                 onGo = {
                                     filtered.firstOrNull()?.let {
                                         keyboard?.hide()
@@ -506,7 +518,13 @@ private fun searchBarColor(): Color {
 }
 
 @Composable
-private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (String) -> Unit, onGo: () -> Unit) {
+private fun SearchField(
+    focus: FocusRequester,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onBack: () -> Unit,
+    onGo: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
         value = query,
@@ -516,7 +534,14 @@ private fun SearchField(focus: FocusRequester, query: String, onQueryChange: (St
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { onGo() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .onInterceptKeyBeforeSoftKeyboard { event ->
+                if (event.key != Key.Back) return@onInterceptKeyBeforeSoftKeyboard false
+                if (event.type == KeyEventType.KeyUp) onBack()
+                true
+            },
         decorationBox = { inner ->
             Row(
                 Modifier
