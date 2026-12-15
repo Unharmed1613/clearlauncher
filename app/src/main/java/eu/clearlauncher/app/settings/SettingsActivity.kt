@@ -30,6 +30,8 @@ import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -966,7 +968,7 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val folder = layout.appearance.folder
         SectionHeader(stringResource(R.string.folder_icon))
-        ChoiceRow(stringResource(R.string.preview), FolderPreview.entries, folder.preview, { it.label }) { p -> updateFolder { it.copy(preview = p) } }
+        FolderPreviewPicker(folder.preview) { p -> updateFolder { it.copy(preview = p) } }
         ChoiceRow(stringResource(R.string.background), PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
         ValueSlider(stringResource(R.string.opacity), folder.opacity, DefaultAppearance.folder.opacity, 0..100, 5, percent) { v -> updateFolder { it.copy(opacity = v) } }
         SectionHeader(stringResource(R.string.folder_open))
@@ -1296,6 +1298,64 @@ internal fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (
         ) {
             options.forEach { option ->
                 FilterChip(selected = option == current, onClick = { onChoose(option) }, label = { Text(stringResource(label(option))) })
+            }
+        }
+    }
+}
+
+/** Three drawn tiles (grid, stack, line) for the folder preview; the chosen one is highlighted. */
+@Composable
+private fun FolderPreviewPicker(current: FolderPreview, onChoose: (FolderPreview) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(
+            stringResource(R.string.preview),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onSurface,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FolderPreview.entries.forEach { preview ->
+                val selected = preview == current
+                val tile = RoundedCornerShape(16.dp)
+                val dot = if (selected) colors.primary else colors.onSurfaceVariant
+                Column(
+                    Modifier
+                        .width(96.dp)
+                        .clip(tile)
+                        .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
+                        .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onChoose(preview) })
+                        .padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Canvas(Modifier.size(44.dp)) {
+                        val w = size.width
+                        when (preview) {
+                            FolderPreview.Grid -> {
+                                val r = w * 0.2f
+                                for (x in 0..1) for (y in 0..1) {
+                                    drawCircle(dot, r, Offset(w * (0.27f + 0.46f * x), w * (0.27f + 0.46f * y)))
+                                }
+                            }
+                            FolderPreview.Stack -> {
+                                // Back to front: later circles are drawn on top and slightly larger.
+                                for (i in 0..2) {
+                                    drawCircle(dot.copy(alpha = 0.45f + 0.275f * i), w * 0.2f, Offset(w * (0.28f + 0.22f * i), w * (0.28f + 0.22f * i)))
+                                }
+                            }
+                            FolderPreview.Line -> {
+                                val r = w * 0.13f
+                                for (i in 0..2) drawCircle(dot, r, Offset(w * (0.16f + 0.34f * i), w * 0.5f))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(preview.label), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                }
             }
         }
     }
