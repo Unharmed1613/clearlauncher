@@ -158,7 +158,7 @@ fun LabeledIcon(
     labelStyle: TextStyle,
     modifier: Modifier = Modifier,
     showLabel: Boolean = true,
-    /** Lines the label may take; longer names end in "…". */
+    /** Lines the label takes, also for short names; longer names end in "…". */
     lines: Int = 1,
     icon: @Composable () -> Unit,
 ) {
@@ -173,6 +173,8 @@ fun LabeledIcon(
         Text(
             text = label,
             style = labelStyle,
+            // Every label takes all its lines, so icons in a row stay level and cells as high as labelRoom.
+            minLines = lines.coerceIn(1, 2),
             maxLines = lines.coerceIn(1, 2),
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,

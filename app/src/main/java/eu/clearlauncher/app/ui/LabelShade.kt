@@ -86,9 +86,12 @@ fun Modifier.screenRows(frame: GlassFrame?, onRows: (ScreenRows) -> Unit): Modif
     onRows(ScreenRows(rect.top / height, rect.bottom / height))
 }
 
-/** Average colour of the wallpaper behind [rows] (all of it while not yet known), or null without the copy. */
+/**
+ * Average colour of the wallpaper behind [rows], or null without the copy or while the rows are
+ * not yet known: then Android's hint decides, so the colour does not flip after the first frame.
+ */
 private fun WallpaperShade.averageBehind(rows: ScreenRows?): Int? =
-    picture?.averageOfRows(rows?.top ?: 0f, rows?.bottom ?: 1f)
+    rows?.let { r -> picture?.averageOfRows(r.top, r.bottom) }
 
 /** Whether "Auto" labels lying straight on the wallpaper in [rows] are dark. */
 @Composable
@@ -126,9 +129,11 @@ fun dockLabels(appearance: Appearance, rows: ScreenRows?): AreaLabels {
         else -> {
             val panel = dock.backgroundColor.color(dock.backgroundOpacity)
             val shade = LocalWallpaperShade.current
-            // Without the copy: a stand-in for the wallpaper after Android's hint.
-            val behind = shade.averageBehind(rows) ?: if (shade.darkTextHint) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-            darkContentOn(panel.toArgb(), panel.alpha, behind)
+            remember(shade, rows, panel) {
+                // Without the copy: a stand-in for the wallpaper after Android's hint.
+                val behind = shade.averageBehind(rows) ?: if (shade.darkTextHint) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+                darkContentOn(panel.toArgb(), panel.alpha, behind)
+            }
         }
     }
     return AreaLabels(appearance.dockIcons().labels, label.textStyle(label.color.dark(autoDark)), label.lines)
