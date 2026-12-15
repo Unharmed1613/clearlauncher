@@ -1,38 +1,16 @@
 package eu.clearlauncher.app.data
 
-import androidx.annotation.RawRes
-import eu.clearlauncher.app.R
-
-/**
- * A picture clearlauncher brings along: it shows at once and works offline.
- * [unsplashId] keeps the same photo out of the Unsplash lists, so it does not show twice.
- */
-data class BundledWallpaper(
-    val unsplashId: String,
-    @param:RawRes val picture: Int,
-    val photographer: String,
-    /** The photographer's Unsplash page, linked in the credit. */
-    val profile: String,
-)
-
-/** clearlauncher's own choice of wallpapers, shown first under "Curated": bundled ones, then [photos]. */
+/** clearlauncher's own choice of wallpapers, shown first under "Curated". */
 object CuratedWallpapers {
     /** Also the wallpaper the welcome page offers. */
-    val Default = BundledWallpaper(
-        unsplashId = "PSGucQPKe0c",
-        picture = R.raw.default_wallpaper,
-        photographer = "Pawel Czerwinski",
-        profile = "https://unsplash.com/@pawel_czerwinski",
-    )
-
-    /** Pictures that come with the app; shown first. */
-    val bundled: List<BundledWallpaper> = listOf(Default)
+    val Default = curated("PSGucQPKe0c", "photo-1656536665219-da2b7deb314b", "Pawel Czerwinski", "pawel_czerwinski")
 
     /**
-     * Photos loaded from Unsplash like the other suggestions, chosen by hand. All free under the
+     * Photos loaded from Unsplash like the other suggestions, chosen by hand, in the order shown. All free under the
      * Unsplash License (checked 15.12.2026), none of them Unsplash+.
      */
     val photos: List<UnsplashPhoto> = listOf(
+        Default,
         curated("WQwP0vbgh_8", "photo-1797001200039-85ca3e9ac01a", "Sebastian Schuster", "sschusterphotoart"),
         curated("KHXLINc2Qcw", "photo-1796980449684-c3e1934f122c", "Cai Fang", "caipod"),
         curated("Epjx67LMVqY", "photo-1779528589482-23c0e53e40df", "Egor Litvinov", "litvinov"),
@@ -48,8 +26,7 @@ object CuratedWallpapers {
         curated("YxPsUU0L7Oo", "photo-1560580145-9da971064741", "Farhan Abid", "farhan_abid_001"),
     )
 
-    val unsplashIds: Set<String> =
-        bundled.mapTo(HashSet()) { it.unsplashId } + photos.map { it.id }
+    val unsplashIds: Set<String> = photos.mapTo(HashSet()) { it.id }
 }
 
 /**

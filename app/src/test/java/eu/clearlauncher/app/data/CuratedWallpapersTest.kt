@@ -7,8 +7,9 @@ import org.junit.Test
 class CuratedWallpapersTest {
     @Test
     fun everyPictureIsThereOnce() {
-        val ids = CuratedWallpapers.bundled.map { it.unsplashId } + CuratedWallpapers.photos.map { it.id }
+        val ids = CuratedWallpapers.photos.map { it.id }
         assertEquals(14, ids.size)
+        assertEquals(CuratedWallpapers.Default, CuratedWallpapers.photos.first())
         assertEquals(ids.toSet(), CuratedWallpapers.unsplashIds)
     }
 
@@ -19,7 +20,7 @@ class CuratedWallpapersTest {
             assertEquals("https://clearlauncher.eu/wallpapers.php?download=${photo.id}", photo.links.downloadLocation)
             assertTrue(photo.user.links.html.startsWith("https://unsplash.com/@"))
         }
-        val first = CuratedWallpapers.photos.first()
+        val first = CuratedWallpapers.photos[1]
         assertEquals(
             "https://images.unsplash.com/photo-1797001200039-85ca3e9ac01a?ixlib=rb-4.1.0&w=1440&fm=jpg&q=90",
             Unsplash.wallpaperUrl(first, 1440),

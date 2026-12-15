@@ -9,6 +9,7 @@ import eu.clearlauncher.app.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Where a new wallpaper goes. */
@@ -18,25 +19,16 @@ enum class WallpaperTarget(@param:StringRes val label: Int, val flags: Int) {
     Both(R.string.target_both, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
 }
 
-/** Puts clearlauncher's own picture behind the homescreen; the lock screen keeps its picture. */
-suspend fun setDefaultWallpaper(context: Context): Boolean =
-    setBundledWallpaper(context, CuratedWallpapers.Default, WallpaperTarget.Home)
-
-/** Sets a picture that comes with the app on [target]. Returns false if that fails. */
-suspend fun setBundledWallpaper(
-    context: Context,
-    wallpaper: BundledWallpaper,
-    target: WallpaperTarget,
-): Boolean = withContext(Dispatchers.IO) {
-    try {
-        val bytes = context.resources.openRawResource(wallpaper.picture).use { it.readBytes() }
-        WallpaperCopy.set(context, bytes, target.flags)
-        true
-    } catch (e: Exception) {
-        Log.w("WallpaperSetter", "Cannot set ${wallpaper.unsplashId}", e)
-        false
-    }
-}
+/**
+ * Loads clearlauncher's own picture from Unsplash and puts it behind the homescreen; the lock
+ * screen keeps its picture. Needs internet; without it the old wallpaper stays.
+ */
+suspend fun setDefaultWallpaper(context: Context): Boolean = setUnsplashWallpaper(
+    context,
+    UnsplashClient(OkHttpClient()),
+    CuratedWallpapers.Default,
+    WallpaperTarget.Home,
+)
 
 /**
  * Reports the download to Unsplash, loads [photo] at screen width and sets it on [target].

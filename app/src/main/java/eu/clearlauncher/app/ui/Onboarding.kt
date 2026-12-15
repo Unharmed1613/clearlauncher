@@ -1,6 +1,5 @@
 package eu.clearlauncher.app.ui
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -39,13 +38,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
+import coil3.compose.AsyncImage
+import eu.clearlauncher.app.data.CuratedWallpapers
 
 /** A right clearlauncher asks for on its first start. Each one opens its own system page or dialog. */
 enum class LauncherPermission(
@@ -137,12 +136,6 @@ fun OnboardingScreen(
 @Composable
 private fun WallpaperRow(use: Boolean, onChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val resources = LocalResources.current
-    val picture = remember(resources) {
-        // A quarter of the size is plenty for the thumbnail.
-        val options = BitmapFactory.Options().apply { inSampleSize = 4 }
-        resources.openRawResource(R.raw.default_wallpaper).use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
-    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -152,15 +145,17 @@ private fun WallpaperRow(use: Boolean, onChange: (Boolean) -> Unit) {
             .padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (picture != null) {
-            Image(
-                picture,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(56.dp, 104.dp).clip(RoundedCornerShape(12.dp)),
-            )
-            Spacer(Modifier.width(16.dp))
-        }
+        // Comes from Unsplash; without internet the space stays empty and the switch has no effect.
+        AsyncImage(
+            model = CuratedWallpapers.Default.urls.small,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(56.dp, 104.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surfaceContainerHighest),
+        )
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.welcome_wallpaper), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             Spacer(Modifier.height(4.dp))
