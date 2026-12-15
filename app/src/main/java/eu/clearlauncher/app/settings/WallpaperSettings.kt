@@ -84,8 +84,8 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** The photos of one category loaded so far. */
-class WallpaperFeed(private val client: UnsplashClient, private val category: WallpaperCategory) {
+/** The photos of one category or one search loaded so far. */
+class WallpaperFeed(private val client: UnsplashClient, val source: WallpaperSource) {
     val photos = mutableStateListOf<UnsplashPhoto>()
     var problem by mutableStateOf<UnsplashResult?>(null)
         private set
@@ -99,7 +99,7 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
 
     suspend fun loadMore() {
         if (loading || end) return
-        if (category.topic == null) {
+        if (source is WallpaperSource.Topic && source.category.topic == null) {
             // clearlauncher's own choice is a fixed list in the app; there is nothing to load.
             end = true
             return
@@ -107,7 +107,7 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
         loading = true
         problem = null
         try {
-            when (val result = client.page(WallpaperSource.Topic(category), nextPage)) {
+            when (val result = client.page(source, nextPage)) {
                 is UnsplashResult.Page -> {
                     val known = photos.mapTo(HashSet()) { it.id }
                     // Unsplash is asked for portrait only; this keeps out anything that slips through.
@@ -134,9 +134,35 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
 class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
     /** Kept here so the grid is where it was after looking at a photo. */
     val grid = LazyGridState()
-    private val feeds = WallpaperCategory.entries.associateWith { WallpaperFeed(client, it) }
+    private val feeds = WallpaperCategory.entries.associateWith { WallpaperFeed(client, WallpaperSource.Topic(it)) }
     var category by mutableStateOf(WallpaperCategory.Curated)
-    val feed: WallpaperFeed get() = feeds.getValue(category)
+    /** Whether the title bar is the search field; the chips are hidden meanwhile. */
+    var searching by mutableStateOf(false)
+        private set
+    /** What is typed in the search field. */
+    var query by mutableStateOf("")
+    /** The search whose hits are shown; only one at a time, forgotten when the search closes. */
+    var search by mutableStateOf<WallpaperFeed?>(null)
+        private set
+    val feed: WallpaperFeed get() = search ?: feeds.getValue(category)
+
+    fun openSearch() {
+        searching = true
+    }
+
+    fun closeSearch() {
+        searching = false
+        query = ""
+        search = null
+    }
+
+    /** Searches for [query] in [lang]; false if there is nothing to search for. The same term again keeps its hits. */
+    fun submitSearch(lang: String): Boolean {
+        val term = Unsplash.normalizeQuery(query) ?: return false
+        val source = WallpaperSource.Search(term, lang)
+        if (search?.source != source) search = WallpaperFeed(client, source)
+        return true
+    }
     /** The photo shown full screen, or null for the grid. */
     var selected by mutableStateOf<UnsplashPhoto?>(null)
     var setting by mutableStateOf(false)

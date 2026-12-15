@@ -15,9 +15,11 @@ class WallpaperBrowserTest {
 
     /** Answers every topic with one portrait, one landscape and one square photo, without network. */
     private val http = OkHttpClient.Builder().addInterceptor { chain ->
-        val topic = chain.request().url.queryParameter("topic")!!
-        asked += topic
-        val body = listOf("tall" to (2000 to 3000), "wide" to (3000 to 2000), "square" to (2000 to 2000))
+        val url = chain.request().url
+        val search = url.queryParameter("search")
+        val topic = search ?: url.queryParameter("topic")!!
+        asked += if (search != null) "search:$search" else topic
+        val body = if (search == "nichts") "[]" else listOf("tall" to (2000 to 3000), "wide" to (3000 to 2000), "square" to (2000 to 2000))
             .joinToString(",", "[", "]") { (id, size) ->
                 """{"id":"$topic-$id","width":${size.first},"height":${size.second},
                     "urls":{"raw":"r","full":"f","regular":"r","small":"s"},
@@ -58,5 +60,63 @@ class WallpaperBrowserTest {
         browser.category = WallpaperCategory.Wallpapers
         assertEquals(listOf("wallpapers-tall"), ids())
         assertEquals(listOf("wallpapers", "nature"), asked)
+    }
+
+    @Test
+    fun searchShowsOnlyPortraitHits() = runBlocking {
+        browser.openSearch()
+        browser.query = " Berge "
+        assertEquals(true, browser.submitSearch("de"))
+        browser.feed.loadMore()
+        assertEquals(listOf("berge-tall"), ids())
+        assertEquals("search:berge", asked.last())
+    }
+
+    @Test
+    fun sameSearchAgainDoesNotLoadAgain() = runBlocking {
+        browser.openSearch()
+        browser.query = "Berge"
+        browser.submitSearch("de")
+        browser.feed.loadMore()
+        browser.query = "BERGE "
+        browser.submitSearch("de")
+        browser.feed.loadMore()
+        assertEquals(listOf("berge-tall"), ids())
+        assertEquals(1, asked.count { it.startsWith("search:") })
+    }
+
+    @Test
+    fun emptySearchEnds() = runBlocking {
+        browser.openSearch()
+        browser.query = "nichts"
+        browser.submitSearch("de")
+        browser.feed.loadMore()
+        assertEquals(emptyList<String>(), ids())
+        assertEquals(true, browser.feed.end)
+        assertEquals(null, browser.feed.problem)
+    }
+
+    @Test
+    fun blankSearchIsIgnored() {
+        browser.openSearch()
+        browser.query = "  "
+        assertEquals(false, browser.submitSearch("de"))
+        assertEquals(null, browser.search)
+    }
+
+    @Test
+    fun closingSearchKeepsTheCategory() = runBlocking {
+        browser.category = WallpaperCategory.Nature
+        browser.feed.loadMore()
+        browser.openSearch()
+        browser.query = "Berge"
+        browser.submitSearch("de")
+        browser.feed.loadMore()
+        browser.closeSearch()
+        assertEquals(false, browser.searching)
+        assertEquals("", browser.query)
+        assertEquals(WallpaperCategory.Nature, browser.category)
+        assertEquals(listOf("nature-tall"), ids())
+        assertEquals(listOf("nature", "search:berge"), asked)
     }
 }
