@@ -14,7 +14,11 @@ class DrawerSortTest {
     )
 
     private fun sorted(sort: DrawerSort) =
-        sortForDrawer(apps, sort, { it.label }, { it.installedAt }, { it.usage }, naturalOrder()).map { it.label }
+        sortForDrawer(apps, sort, { it.label }, { it.installedAt }, { it.usage }, naturalOrder(), { it.usage.toFloat() }).map { it.label }
+
+    @Test
+    fun colourSortsByColourKeyThenAlphabetically() =
+        assertEquals(listOf("Zebra", "Apfel", "Birne", "Mond"), sorted(DrawerSort.Colour))
 
     @Test
     fun alphabetical() = assertEquals(listOf("Apfel", "Birne", "Mond", "Zebra"), sorted(DrawerSort.Alphabetical))

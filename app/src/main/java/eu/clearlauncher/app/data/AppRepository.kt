@@ -30,9 +30,11 @@ import android.provider.Settings
 import android.provider.Telephony
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.model.iconColorKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -272,6 +274,36 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     /** Already loaded icon, without waiting; lets the UI skip a blank first frame. */
     fun cachedIcon(key: AppKey, shape: IconShape): ImageBitmap? = iconCache[key to shape]
 
+    /** Colour sort keys ([iconColorKey]) of the icons as shown, filled by [loadColourKeys]. */
+    private val _colourKeys = MutableStateFlow<Map<AppKey, Float>>(emptyMap())
+    val colourKeys: StateFlow<Map<AppKey, Float>> = _colourKeys
+    private val colourCache = ConcurrentHashMap<Pair<AppKey, IconShape>, Float>()
+    @Volatile
+    private var colourVersion = -1
+
+    /** Works out the colour of every app's icon in [shape] for the drawer's "By colour" order. */
+    suspend fun loadColourKeys(apps: List<AppInfo>, shape: IconShape) {
+        val version = _iconVersion.value
+        if (version != colourVersion) {
+            colourCache.clear()
+            colourVersion = version
+        }
+        val keys = withContext(Dispatchers.Default) {
+            apps.associate { app ->
+                val cacheKey = app.key to shape
+                app.key to (colourCache[cacheKey] ?: icon(app.key, COLOUR_ICON_PX, shape)?.let { bitmap ->
+                    val small = Bitmap.createScaledBitmap(
+                        bitmap.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false), COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX, true,
+                    )
+                    val pixels = IntArray(COLOUR_SAMPLE_PX * COLOUR_SAMPLE_PX)
+                    small.getPixels(pixels, 0, COLOUR_SAMPLE_PX, 0, 0, COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX)
+                    iconColorKey(pixels).also { colourCache[cacheKey] = it }
+                } ?: Float.MAX_VALUE)
+            }
+        }
+        _colourKeys.value = keys
+    }
+
     suspend fun icon(key: AppKey, sizePx: Int, shape: IconShape): ImageBitmap? {
         // A cached icon is reused unless it is clearly smaller than asked for.
         iconCache[key to shape]?.let { if (it.width >= sizePx * 0.9f) return it }
@@ -469,6 +501,8 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     companion object {
         private const val TAG = "AppRepository"
         private const val PLAY_STORE = "com.android.vending"
+        private const val COLOUR_ICON_PX = 96
+        private const val COLOUR_SAMPLE_PX = 24
         private const val USAGE_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
     }
 }
