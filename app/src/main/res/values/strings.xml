@@ -148,6 +148,7 @@
     <string name="glass_liquid">Liquid Glass</string>
     <string name="glass_like_setting">Same as glass setting</string>
     <string name="color">Color</string>
+    <string name="category_curated">Curated</string>
     <string name="category_wallpapers">Wallpapers</string>
     <string name="category_nature">Nature</string>
     <string name="category_architecture">Architecture</string>

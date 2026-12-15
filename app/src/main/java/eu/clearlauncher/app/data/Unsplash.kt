@@ -42,8 +42,12 @@ data class UnsplashPhoto(
     data class UserLinks(val html: String = "https://unsplash.com")
 }
 
-/** The Unsplash topics to choose from, in the order they are shown. */
-enum class WallpaperCategory(@param:StringRes val label: Int, val topic: String) {
+/**
+ * The categories to choose from, in the order they are shown: first clearlauncher's own choice
+ * ([CuratedWallpapers], no [topic]), then Unsplash topics.
+ */
+enum class WallpaperCategory(@param:StringRes val label: Int, val topic: String?) {
+    Curated(R.string.category_curated, null),
     Wallpapers(R.string.category_wallpapers, "wallpapers"),
     Nature(R.string.category_nature, "nature"),
     Architecture(R.string.category_architecture, "architecture-interior"),
@@ -68,7 +72,7 @@ object Unsplash {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun pageUrl(category: WallpaperCategory, page: Int): String =
-        "https://clearlauncher.eu/wallpapers.php?topic=${category.topic}&page=$page"
+        "https://clearlauncher.eu/wallpapers.php?topic=${requireNotNull(category.topic) { "$category is not on Unsplash" }}&page=$page"
 
     fun parsePage(body: String): List<UnsplashPhoto> = json.decodeFromString(body)
 

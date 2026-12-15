@@ -38,7 +38,7 @@ class UnsplashTest {
                 "wallpapers", "nature", "architecture-interior", "textures-patterns",
                 "3d-renders", "travel", "film", "experimental",
             ).map { "https://clearlauncher.eu/wallpapers.php?topic=$it&page=1" },
-            WallpaperCategory.entries.map { Unsplash.pageUrl(it, 1) },
+            WallpaperCategory.entries.filter { it.topic != null }.map { Unsplash.pageUrl(it, 1) },
         )
     }
 
