@@ -7,9 +7,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.util.Locale
 
 /*
  * Wallpaper suggestions from Unsplash: portrait photos of one topic at a time, newest first.
@@ -58,6 +60,13 @@ enum class WallpaperCategory(@param:StringRes val label: Int, val topic: String?
     Experimental(R.string.category_experimental, "experimental"),
 }
 
+/** Where a list of photos comes from: one of the categories, or what someone searched for. */
+sealed interface WallpaperSource {
+    data class Topic(val category: WallpaperCategory) : WallpaperSource
+    /** [query] as [Unsplash.normalizeQuery] gives it; [lang] two letters or empty. */
+    data class Search(val query: String, val lang: String) : WallpaperSource
+}
+
 sealed interface UnsplashResult {
     data class Page(val photos: List<UnsplashPhoto>) : UnsplashResult
     /** The website has used up its requests to Unsplash for now. */
@@ -69,10 +78,41 @@ sealed interface UnsplashResult {
 object Unsplash {
     const val PAGE_SIZE = 30
     const val HOME = "https://unsplash.com"
+    /** Longest search term; the website refuses longer ones. */
+    const val MAX_QUERY = 60
+    private const val SITE = "https://clearlauncher.eu/wallpapers.php"
     private val json = Json { ignoreUnknownKeys = true }
 
     fun pageUrl(category: WallpaperCategory, page: Int): String =
-        "https://clearlauncher.eu/wallpapers.php?topic=${requireNotNull(category.topic) { "$category is not on Unsplash" }}&page=$page"
+        "$SITE?topic=${requireNotNull(category.topic) { "$category is not on Unsplash" }}&page=$page"
+
+    fun searchUrl(query: String, page: Int, lang: String): String =
+        SITE.toHttpUrl().newBuilder()
+            .addQueryParameter("search", query)
+            .addQueryParameter("page", page.toString())
+            .apply { if (lang.isNotEmpty()) addQueryParameter("lang", lang) }
+            .build()
+            .toString()
+
+    fun pageUrl(source: WallpaperSource, page: Int): String = when (source) {
+        is WallpaperSource.Topic -> pageUrl(source.category, page)
+        is WallpaperSource.Search -> searchUrl(source.query, page, source.lang)
+    }
+
+    /**
+     * The term as the website stores it, so " Berge " and "BERGE" are one search;
+     * null if nothing is left or it is too long.
+     */
+    fun normalizeQuery(text: String): String? =
+        text.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
+            .takeIf { it.isNotEmpty() && it.codePointCount(0, it.length) <= MAX_QUERY }
+
+    /** The phone's language for Unsplash's search, which wants two letters; Java still says "in" for Indonesian. */
+    fun searchLanguage(locale: Locale): String = when (val language = locale.language) {
+        "in" -> "id"
+        "iw" -> "he"
+        else -> language.takeIf { it.length == 2 } ?: ""
+    }
 
     fun parsePage(body: String): List<UnsplashPhoto> = json.decodeFromString(body)
 
@@ -96,10 +136,10 @@ fun resultFor(code: Int, body: String?): UnsplashResult = when {
 }
 
 class UnsplashClient(val http: OkHttpClient) {
-    suspend fun page(category: WallpaperCategory, page: Int): UnsplashResult {
+    suspend fun page(source: WallpaperSource, page: Int): UnsplashResult {
         return withContext(Dispatchers.IO) {
             try {
-                http.newCall(request(Unsplash.pageUrl(category, page))).execute().use { response ->
+                http.newCall(request(Unsplash.pageUrl(source, page))).execute().use { response ->
                     resultFor(response.code, response.body?.string())
                 }
             } catch (e: IOException) {

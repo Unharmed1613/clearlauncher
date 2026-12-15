@@ -76,6 +76,7 @@ import eu.clearlauncher.app.data.UnsplashClient
 import eu.clearlauncher.app.data.UnsplashPhoto
 import eu.clearlauncher.app.data.UnsplashResult
 import eu.clearlauncher.app.data.WallpaperCategory
+import eu.clearlauncher.app.data.WallpaperSource
 import eu.clearlauncher.app.data.WallpaperTarget
 import eu.clearlauncher.app.data.setUnsplashWallpaper
 import eu.clearlauncher.app.data.CuratedWallpapers
@@ -106,7 +107,7 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
         loading = true
         problem = null
         try {
-            when (val result = client.page(category, nextPage)) {
+            when (val result = client.page(WallpaperSource.Topic(category), nextPage)) {
                 is UnsplashResult.Page -> {
                     val known = photos.mapTo(HashSet()) { it.id }
                     // Unsplash is asked for portrait only; this keeps out anything that slips through.

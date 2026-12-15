@@ -8,6 +8,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class UnsplashTest {
     private val sample = """
@@ -65,6 +66,40 @@ class UnsplashTest {
     }
 
     @Test
+    fun searchUrlEncodesTheTerm() = assertEquals(
+        "https://clearlauncher.eu/wallpapers.php?search=stra%C3%9Fe%20%26%20meer%20%F0%9F%8C%8A&page=1&lang=de",
+        Unsplash.searchUrl("straße & meer 🌊", 1, "de"),
+    )
+
+    @Test
+    fun searchUrlWithoutLanguage() = assertEquals(
+        "https://clearlauncher.eu/wallpapers.php?search=berge&page=3",
+        Unsplash.searchUrl("berge", 3, ""),
+    )
+
+    @Test
+    fun queryIsNormalized() {
+        assertEquals("berge am meer", Unsplash.normalizeQuery("  Berge\n am   MEER "))
+        assertEquals(null, Unsplash.normalizeQuery("   "))
+        assertEquals(null, Unsplash.normalizeQuery("a".repeat(61)))
+        assertEquals("a".repeat(60), Unsplash.normalizeQuery("a".repeat(60)))
+    }
+
+    @Test
+    fun languageForUnsplash() {
+        assertEquals("de", Unsplash.searchLanguage(Locale.GERMANY))
+        assertEquals("id", Unsplash.searchLanguage(Locale("in", "ID")))
+        assertEquals("zh", Unsplash.searchLanguage(Locale.forLanguageTag("zh-Hant")))
+        assertEquals("", Unsplash.searchLanguage(Locale.ROOT))
+    }
+
+    @Test
+    fun sourceUrls() {
+        assertEquals(Unsplash.pageUrl(WallpaperCategory.Nature, 2), Unsplash.pageUrl(WallpaperSource.Topic(WallpaperCategory.Nature), 2))
+        assertEquals(Unsplash.searchUrl("berge", 2, "de"), Unsplash.pageUrl(WallpaperSource.Search("berge", "de"), 2))
+    }
+
+    @Test
     fun wallpaperUrlAsksForScreenWidth() {
         val photo = Unsplash.parsePage(sample)
         assertEquals("https://images.unsplash.com/photo-a1?ixid=1&w=1080&fm=jpg&q=90", Unsplash.wallpaperUrl(photo[0], 1080))
@@ -89,7 +124,7 @@ class UnsplashTest {
                 .code(200).message("OK").body(sample.toResponseBody()).build()
         }.build()
         val client = UnsplashClient(http)
-        val photos = (client.page(WallpaperCategory.Nature, 1) as UnsplashResult.Page).photos
+        val photos = (client.page(WallpaperSource.Topic(WallpaperCategory.Nature), 1) as UnsplashResult.Page).photos
         client.reportDownload(photos[0])
         assertEquals(listOf(Unsplash.pageUrl(WallpaperCategory.Nature, 1), photos[0].links.downloadLocation), requests.map { it.url.toString() })
         for (request in requests) assertEquals(listOf("User-Agent" to "clearlauncher"), request.headers.toList())
