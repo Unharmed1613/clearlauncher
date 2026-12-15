@@ -47,7 +47,8 @@ private fun amPm(hour: Int) = if (hour < 12) "AM" else "PM"
 class ResourceText(private val context: Context) : AppText {
     override val locale: Locale = run {
         // The resources decide the language; the region (order of day and month) is the device's.
-        val language = context.getString(R.string.text_language)
+        // Normalised, because Android may spell a language the old way ("in" for Indonesian).
+        val language = Locale.forLanguageTag(context.getString(R.string.text_language)).language
         val device = context.resources.configuration.locales[0]
         if (device.language == language) device
         else Locale.Builder().setLanguage(language).setRegion(device.country).build()
