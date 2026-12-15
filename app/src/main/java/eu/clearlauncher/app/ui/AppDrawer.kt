@@ -10,7 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import android.os.Build
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -108,6 +115,7 @@ import eu.clearlauncher.app.data.matchesQuery
 import eu.clearlauncher.app.data.searchable
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherActions, heightPx: Float) {
     // The drawer stays composed even when closed (moved off-screen), so opening it
@@ -142,6 +150,26 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             runCatching { searchFocus.requestFocus() }
             keyboard?.show()
         }
+    }
+
+    // Back while the keyboard is up: the keyboard takes Back before the app, so the first Back
+    // would only hide it and leave the drawer open. Since Android 13, Back reaches neither the
+    // search field nor BackHandler as a key; a callback above the keyboard's closes both at once.
+    val drawerOpen by remember { derivedStateOf { drawer.progress > 0f } }
+    val imeVisible = WindowInsets.isImeVisible
+    val view = LocalView.current
+    DisposableEffect(drawerOpen && imeVisible) {
+        val backDispatcher = if (drawerOpen && imeVisible && Build.VERSION.SDK_INT >= 33) {
+            view.findOnBackInvokedDispatcher()
+        } else null
+        val callback = backDispatcher?.let {
+            OnBackInvokedCallback {
+                keyboard?.hide()
+                focus.clearFocus()
+                drawer.close()
+            }.also { cb -> it.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, cb) }
+        }
+        onDispose { if (callback != null) backDispatcher?.unregisterOnBackInvokedCallback(callback) }
     }
 
     val usage by model.apps.usage.collectAsState()
@@ -260,8 +288,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                                 focus = searchFocus,
                                 query = query,
                                 onQueryChange = { query = it },
-                                // The keyboard takes Back before the app: without this, the
-                                // first Back only hides it and the drawer stays open.
+                                // Android 12: Back still comes as a key, before the keyboard.
                                 onBack = {
                                     keyboard?.hide()
                                     focus.clearFocus()
