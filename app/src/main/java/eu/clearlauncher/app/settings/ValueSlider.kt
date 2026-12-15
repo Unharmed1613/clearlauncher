@@ -1,50 +1,62 @@
 package eu.clearlauncher.app.settings
 
+import android.os.SystemClock
+import android.view.ViewConfiguration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -100,11 +112,44 @@ fun ValueSlider(
     }
 }
 
+/** What the first part of a touch on a step button turned out to be. */
+internal enum class TouchStart {
+    /** Lifted before the tap timeout: one step, no repeat. */
+    Tap,
+
+    /** Taken over (a page scroll consumed it, or it left the button) before the tap timeout: no step at all. */
+    Cancelled,
+
+    /** Still down and unconsumed at the tap timeout: one step now, the repeat may follow. */
+    Held,
+}
+
 /**
- * Round tonal button. Touch and accessibility are separate paths, so no state is shared between them:
- * a finger steps at once on touch-down and, held for 400 ms, again every 80 ms until it lifts or the
- * gesture is cancelled; an accessibility click (TalkBack, switch access) steps exactly once. A drag that
- * starts on the button and scrolls the page still steps once on touch-down.
+ * [ended] says whether the wait for up-or-cancellation finished before the tap timeout,
+ * [lifted] whether it finished with an unconsumed lift (rather than a cancellation).
+ */
+internal fun touchStart(ended: Boolean, lifted: Boolean): TouchStart = when {
+    !ended -> TouchStart.Held
+    lifted -> TouchStart.Tap
+    else -> TouchStart.Cancelled
+}
+
+/**
+ * Time after touch-down at which a held finger makes its next step, given the [done] steps so far
+ * (the first one was made at the tap timeout): 400 ms after down, then every 80 ms.
+ */
+internal fun nextHoldStepAt(done: Int): Long = REPEAT_DELAY_MS + (done - 1).coerceAtLeast(0) * REPEAT_INTERVAL_MS
+
+/**
+ * Round tonal button laid out like FilledTonalIconButton (40 dp circle, 48 dp touch target).
+ *
+ * Touch: like `clickable` inside a scrolling page, nothing happens on touch-down. Whichever comes first,
+ * a lift (tap: one step) or the tap timeout (hold: one step, then from 400 ms after down every 80 ms),
+ * counts only while no scroll has consumed the gesture; a scroll that starts on the button changes
+ * nothing, and one that takes over during a hold stops the repeat. A lift never adds a step.
+ * Accessibility clicks and Enter / D-pad centre are separate paths that step exactly once; no state is
+ * shared between the paths. Press interactions are emitted only for committed steps, so the ripple
+ * never flashes for a scroll.
  */
 @Composable
 private fun StepButton(
@@ -116,48 +161,100 @@ private fun StepButton(
     range: IntRange,
     onChange: (Int) -> Unit,
 ) {
-    // The loop outlives recompositions, so it reads the newest value and callback.
+    // Gestures and the repeat outlive recompositions, so they read the newest values and callback.
     val current by rememberUpdatedState(value)
+    val currentStep by rememberUpdatedState(step)
+    val currentRange by rememberUpdatedState(range)
     val change by rememberUpdatedState(onChange)
-    val scope = rememberCoroutineScope()
-    var pressed by remember { mutableStateOf(false) }
+    val interactions = remember { MutableInteractionSource() }
     val colors = IconButtonDefaults.filledTonalIconButtonColors()
     val container = if (enabled) colors.containerColor else colors.disabledContainerColor
     val content = if (enabled) colors.contentColor else colors.disabledContentColor
-    fun stepOnce() = change(stepValue(current, delta, step, range))
+    fun stepOnce() = change(stepValue(current, delta, currentStep, currentRange))
+    // Key presses ripple from the middle of the 40 dp circle, as clickable does.
+    val center = with(LocalDensity.current) { Offset(20.dp.toPx(), 20.dp.toPx()) }
+    fun flash(at: Offset) {
+        val press = PressInteraction.Press(at)
+        interactions.tryEmit(press)
+        interactions.tryEmit(PressInteraction.Release(press))
+    }
     Box(
         Modifier
+            .minimumInteractiveComponentSize()
             .size(40.dp)
             .clip(CircleShape)
             .background(container)
+            .indication(interactions, ripple(color = content))
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 if (enabled) onClick { stepOnce(); true } else disabled()
             }
+            .onKeyEvent { event ->
+                val isClickKey = event.key == Key.Enter || event.key == Key.NumPadEnter || event.key == Key.DirectionCenter
+                when {
+                    !enabled || !isClickKey -> false
+                    // One step per key press: auto-repeated key-downs and the key-up are swallowed.
+                    event.type == KeyEventType.KeyDown -> {
+                        if (event.nativeKeyEvent.repeatCount == 0) {
+                            stepOnce()
+                            flash(center)
+                        }
+                        true
+                    }
+                    else -> true
+                }
+            }
+            .focusable(enabled, interactions)
+            // Restarted when enabled changes: a running gesture is cancelled, its finally block stops the
+            // repeat and cancels the press, so nothing lingers when the range end disables the button.
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    stepOnce()
-                    pressed = true
-                    val hold = scope.launch {
-                        delay(REPEAT_DELAY_MS)
-                        while (true) {
-                            stepOnce()
-                            delay(REPEAT_INTERVAL_MS)
+                val tapTimeout = ViewConfiguration.getTapTimeout().toLong()
+                coroutineScope {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        var ended = false
+                        val early = withTimeoutOrNull(tapTimeout) { waitForUpOrCancellation().also { ended = true } }
+                        when (touchStart(ended, lifted = early != null)) {
+                            TouchStart.Cancelled -> Unit
+                            TouchStart.Tap -> {
+                                early?.consume()
+                                stepOnce()
+                                flash(down.position)
+                            }
+                            TouchStart.Held -> {
+                                stepOnce()
+                                val press = PressInteraction.Press(down.position)
+                                interactions.tryEmit(press)
+                                val repeat = launch {
+                                    var done = 1
+                                    while (true) {
+                                        val wait = down.uptimeMillis + nextHoldStepAt(done) - SystemClock.uptimeMillis()
+                                        delay(wait.coerceAtLeast(0))
+                                        stepOnce()
+                                        done++
+                                    }
+                                }
+                                var released = false
+                                try {
+                                    val up = waitForUpOrCancellation()
+                                    if (up != null) {
+                                        up.consume()
+                                        released = true
+                                    }
+                                } finally {
+                                    repeat.cancel()
+                                    interactions.tryEmit(
+                                        if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press),
+                                    )
+                                }
+                            }
                         }
-                    }
-                    try {
-                        waitForUpOrCancellation()
-                    } finally {
-                        hold.cancel()
-                        pressed = false
                     }
                 }
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (pressed) Box(Modifier.matchParentSize().background(content.copy(alpha = 0.12f)))
         Text(label, style = MaterialTheme.typography.titleLarge, color = content)
     }
 }
