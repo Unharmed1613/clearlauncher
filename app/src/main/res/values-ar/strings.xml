@@ -428,4 +428,5 @@
     <string name="label_shadow">الظل</string>
     <string name="label_shadow_summary">ظل ناعم خلف الأسماء</string>
     <string name="text_color">لون النص</string>
+    <string name="widget_search_empty">لم يتم العثور على أي أداة</string>
 </resources>

@@ -396,4 +396,5 @@
     <string name="label_shadow">Schatten</string>
     <string name="label_shadow_summary">Weicher Schatten hinter den Namen</string>
     <string name="text_color">Schriftfarbe</string>
+    <string name="widget_search_empty">Kein Widget gefunden</string>
 </resources>

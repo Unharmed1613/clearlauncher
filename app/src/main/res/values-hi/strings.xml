@@ -396,4 +396,5 @@
     <string name="label_shadow">छाया</string>
     <string name="label_shadow_summary">नामों के पीछे हल्की छाया</string>
     <string name="text_color">टेक्स्ट का रंग</string>
+    <string name="widget_search_empty">कोई विजेट नहीं मिला</string>
 </resources>

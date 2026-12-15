@@ -35,12 +35,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import eu.clearlauncher.app.data.searchable
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -245,6 +248,31 @@ fun widgetSpan(info: AppWidgetProviderInfo, cellWidthPx: Float, cellHeightPx: Fl
 
 private data class ProviderGroup(val appLabel: String, val providers: List<AppWidgetProviderInfo>)
 
+/** One row of the picker: one of our own widgets or an installed provider. */
+private sealed interface PickerEntry {
+    val label: String
+    data class Builtin(val kind: BuiltinKind, override val label: String) : PickerEntry
+    data class Provider(val info: AppWidgetProviderInfo, override val label: String) : PickerEntry
+}
+
+/**
+ * Filters the picker by [query] with the drawer's rules. A group whose app name matches keeps all its
+ * widgets; otherwise only the widgets whose [label] matches stay. Groups left empty drop out.
+ */
+internal fun <T> filterWidgetGroups(
+    groups: List<Pair<String, List<T>>>,
+    query: String,
+    label: (T) -> String,
+): List<Pair<String, List<T>>> {
+    val q = query.trim().searchable()
+    if (q.isEmpty()) return groups
+    return groups.mapNotNull { (app, widgets) ->
+        if (app.searchable().contains(q)) return@mapNotNull app to widgets
+        val hits = widgets.filter { label(it).searchable().contains(q) }
+        if (hits.isEmpty()) null else app to hits
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetPicker(
@@ -271,6 +299,18 @@ fun WidgetPicker(
                 .sortedBy { it.appLabel.lowercase() }
         }
     }
+    var query by remember { mutableStateOf("") }
+    val builtins = listOf(
+        PickerEntry.Builtin(BuiltinKind.Weather, stringResource(R.string.weather)),
+        PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
+        PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
+    )
+    val pm = context.packageManager
+    val shown = remember(groups, query) {
+        val all = listOf("clearlauncher" to builtins as List<PickerEntry>) +
+            groups.map { g -> g.appLabel to g.providers.map { PickerEntry.Provider(it, it.loadLabel(pm).toString()) } }
+        filterWidgetGroups(all, query) { it.label }
+    }
     val kind = model.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -296,59 +336,64 @@ fun WidgetPicker(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(stringResource(R.string.drawer_search)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        )
+        if (shown.isEmpty() && groups.isNotEmpty()) {
+            Text(
+                stringResource(R.string.widget_search_empty),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            )
+        }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
-            // clearlauncher's own widgets first.
-            item(key = "h-clearlauncher") {
-                Text(
-                    "clearlauncher",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
-                )
-            }
-            item(key = "builtin-weather") {
-                PickerRow(
-                    label = stringResource(R.string.weather),
-                    size = BuiltinKind.Weather.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Weather) }
-            }
-            item(key = "builtin-clock") {
-                PickerRow(
-                    label = stringResource(R.string.clock),
-                    size = BuiltinKind.Clock.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Clock) }
-            }
-            item(key = "builtin-agenda") {
-                PickerRow(
-                    label = stringResource(R.string.agenda),
-                    size = BuiltinKind.Agenda.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Agenda) }
-            }
-            groups.forEach { group ->
-                item(key = "h-" + group.appLabel + group.providers.first().profile) {
+            shown.forEach { (app, entries) ->
+                item(key = "h-$app") {
                     Text(
-                        group.appLabel,
+                        app,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
                     )
                 }
-                items(group.providers, key = { it.provider.flattenToString() + it.profile }) { info ->
-                    val (w, h) = widgetSpan(info, cellWidthPx, cellHeightPx)
-                    WidgetRow(info, "$w × $h") { onPick(info, w, h) }
+                items(entries, key = { e ->
+                    when (e) {
+                        is PickerEntry.Builtin -> "builtin-" + e.kind.name
+                        is PickerEntry.Provider -> e.info.provider.flattenToString() + e.info.profile
+                    }
+                }) { e ->
+                    when (e) {
+                        is PickerEntry.Builtin -> BuiltinRow(e.kind, e.label, onPickBuiltin)
+                        is PickerEntry.Provider -> {
+                            val (w, h) = widgetSpan(e.info, cellWidthPx, cellHeightPx)
+                            WidgetRow(e.info, "$w × $h") { onPick(e.info, w, h) }
+                        }
+                    }
                 }
             }
         }
       }
       }
     }
+}
+
+@Composable
+private fun BuiltinRow(kind: BuiltinKind, label: String, onPickBuiltin: (BuiltinKind) -> Unit) {
+    PickerRow(
+        label = label,
+        size = kind.defaultSize().let { (w, h) -> "$w × $h" },
+        preview = {
+            when (kind) {
+                BuiltinKind.Weather -> WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Clock -> Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Agenda -> Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
+            }
+        },
+    ) { onPickBuiltin(kind) }
 }
 
 @Composable

@@ -412,4 +412,5 @@
     <string name="label_shadow">Тінь</string>
     <string name="label_shadow_summary">М’яка тінь за назвами</string>
     <string name="text_color">Колір тексту</string>
+    <string name="widget_search_empty">Віджетів не знайдено</string>
 </resources>

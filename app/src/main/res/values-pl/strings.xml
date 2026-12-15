@@ -412,4 +412,5 @@
     <string name="label_shadow">Cień</string>
     <string name="label_shadow_summary">Delikatny cień za nazwami</string>
     <string name="text_color">Kolor tekstu</string>
+    <string name="widget_search_empty">Nie znaleziono widżetu</string>
 </resources>

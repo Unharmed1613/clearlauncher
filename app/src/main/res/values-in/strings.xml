@@ -388,4 +388,5 @@
     <string name="label_shadow">Bayangan</string>
     <string name="label_shadow_summary">Bayangan lembut di belakang nama</string>
     <string name="text_color">Warna teks</string>
+    <string name="widget_search_empty">Widget tidak ditemukan</string>
 </resources>

@@ -397,4 +397,5 @@
     <string name="label_shadow">Shadow</string>
     <string name="label_shadow_summary">Soft shadow behind the names</string>
     <string name="text_color">Text color</string>
+    <string name="widget_search_empty">No widget found</string>
 </resources>

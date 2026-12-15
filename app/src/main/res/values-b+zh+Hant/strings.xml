@@ -388,4 +388,5 @@
     <string name="label_shadow">陰影</string>
     <string name="label_shadow_summary">名稱後的柔和陰影</string>
     <string name="text_color">文字顏色</string>
+    <string name="widget_search_empty">找不到小工具</string>
 </resources>

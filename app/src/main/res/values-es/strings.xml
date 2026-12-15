@@ -404,4 +404,5 @@
     <string name="label_shadow">Sombra</string>
     <string name="label_shadow_summary">Sombra suave detrás de los nombres</string>
     <string name="text_color">Color del texto</string>
+    <string name="widget_search_empty">No se encontró ningún widget</string>
 </resources>
