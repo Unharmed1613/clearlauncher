@@ -388,4 +388,5 @@
     <string name="wallpaper_hint_first">Il vetro ha bisogno del tuo sfondo</string>
     <string name="wallpaper_hint_why">Dock, cartelle e drawer sembrano vetro sopra lo sfondo. “Scatta immagine” ne salva un’immagine sul telefono.</string>
     <string name="glass_needs_picture">Per il vetro, clearlauncher ha bisogno di un’immagine dello sfondo. Fino ad allora i pannelli restano colorati.</string>
+    <string name="reset_value">Ripristina il valore predefinito</string>
 </resources>

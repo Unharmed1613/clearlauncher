@@ -372,4 +372,5 @@
     <string name="wallpaper_hint_first">Kaca butuh wallpaper-mu</string>
     <string name="wallpaper_hint_why">Dok, folder, dan laci tampak seperti kaca di atas wallpaper-mu. “Ambil gambar” menyimpan satu gambarnya di ponselmu.</string>
     <string name="glass_needs_picture">Untuk efek kaca, clearlauncher butuh gambar wallpaper-mu. Sampai saat itu, panel tetap berwarna.</string>
+    <string name="reset_value">Setel ulang ke default</string>
 </resources>

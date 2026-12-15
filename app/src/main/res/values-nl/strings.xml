@@ -380,4 +380,5 @@
     <string name="wallpaper_hint_first">Glas heeft je achtergrond nodig</string>
     <string name="wallpaper_hint_why">Het dock, de mappen en de app-lade zien eruit als glas over je achtergrond. ‘Foto maken’ slaat er één afbeelding van op je telefoon op.</string>
     <string name="glass_needs_picture">Voor glas heeft clearlauncher een afbeelding van je achtergrond nodig. Tot dan blijven de vlakken gekleurd.</string>
+    <string name="reset_value">Terugzetten naar standaard</string>
 </resources>

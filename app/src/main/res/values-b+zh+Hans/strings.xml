@@ -372,4 +372,5 @@
     <string name="wallpaper_hint_first">玻璃效果需要你的壁纸</string>
     <string name="wallpaper_hint_why">程序坞、文件夹和抽屉像玻璃一样覆盖在壁纸上。“拍摄图片”会把壁纸的一张图片保存在你的手机上。</string>
     <string name="glass_needs_picture">要使用玻璃效果，clearlauncher 需要一张你的壁纸图片。在此之前，面板将保持纯色。</string>
+    <string name="reset_value">恢复默认值</string>
 </resources>

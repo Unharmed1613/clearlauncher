@@ -254,9 +254,9 @@ fun Appearance.withGlobalIcons(): Appearance {
 fun Layout.resetGlobalIcons(): Layout = copy(
     appearance = appearance.copy(
         icons = GlobalIcons(),
-        iconPack = DEFAULT_APPEARANCE.iconPack,
-        iconPackFallback = DEFAULT_APPEARANCE.iconPackFallback,
-        iconBackground = DEFAULT_APPEARANCE.iconBackground,
+        iconPack = DefaultAppearance.iconPack,
+        iconPackFallback = DefaultAppearance.iconPackFallback,
+        iconBackground = DefaultAppearance.iconBackground,
     ),
 )
 
@@ -358,14 +358,14 @@ fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
     ).trimPages()
 }
 
-private val DEFAULT_APPEARANCE = Appearance()
+internal val DefaultAppearance = Appearance()
 
 /** Homescreen look back to the defaults: grid, icon size, shape, labels, page indicator and corner radius. Items reflow from [base]. */
 fun Layout.resetHomeLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
-        iconShape = DEFAULT_APPEARANCE.iconShape,
-        home = DEFAULT_APPEARANCE.home,
-        pageIndicator = DEFAULT_APPEARANCE.pageIndicator,
+        iconShape = DefaultAppearance.iconShape,
+        home = DefaultAppearance.home,
+        pageIndicator = DefaultAppearance.pageIndicator,
         cornerRadius = DEFAULT_PANEL_RADIUS,
     ),
 ).withGridFrom(base, GRID_COLUMNS, GRID_ROWS)
@@ -373,27 +373,27 @@ fun Layout.resetHomeLook(base: Layout): Layout = copy(
 /** Dock look back to the defaults; its places follow the grid again (reflowed from [base]). */
 fun Layout.resetDockLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
-        dock = DEFAULT_APPEARANCE.dock,
-        dockLabels = DEFAULT_APPEARANCE.dockLabels,
+        dock = DefaultAppearance.dock,
+        dockLabels = DefaultAppearance.dockLabels,
         // Shared with the widgets, so it stays.
         cornerRadius = appearance.panelRadius(),
     ),
 ).withGridFrom(base, columns, rows)
 
-fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DEFAULT_APPEARANCE.folder))
+fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DefaultAppearance.folder))
 
 /** Drawer look back to the defaults; pinned, hidden and secret apps stay. */
 fun Layout.resetDrawerLook(): Layout = copy(
     appearance = appearance.copy(
-        drawerSameAsHome = DEFAULT_APPEARANCE.drawerSameAsHome,
-        drawer = DEFAULT_APPEARANCE.drawer,
-        drawerKeyboard = DEFAULT_APPEARANCE.drawerKeyboard,
-        drawerBackground = DEFAULT_APPEARANCE.drawerBackground,
-        drawerColor = DEFAULT_APPEARANCE.drawerColor,
-        drawerOpacity = DEFAULT_APPEARANCE.drawerOpacity,
-        drawerDim = DEFAULT_APPEARANCE.drawerDim,
+        drawerSameAsHome = DefaultAppearance.drawerSameAsHome,
+        drawer = DefaultAppearance.drawer,
+        drawerKeyboard = DefaultAppearance.drawerKeyboard,
+        drawerBackground = DefaultAppearance.drawerBackground,
+        drawerColor = DefaultAppearance.drawerColor,
+        drawerOpacity = DefaultAppearance.drawerOpacity,
+        drawerDim = DefaultAppearance.drawerDim,
     ),
 )
 
 /** Glass back to its default kind, blur and tint; the drawer's own background stays. */
-fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DEFAULT_APPEARANCE.glass))
+fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DefaultAppearance.glass))

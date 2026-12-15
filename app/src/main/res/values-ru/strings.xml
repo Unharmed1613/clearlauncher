@@ -396,4 +396,5 @@
     <string name="wallpaper_hint_first">Стеклу нужны твои обои</string>
     <string name="wallpaper_hint_why">Док, папки и меню приложений выглядят как стекло поверх обоев. «Сделать снимок» сохраняет один снимок обоев на телефоне.</string>
     <string name="glass_needs_picture">Для стекла clearlauncher нужен снимок твоих обоев. До тех пор панели остаются цветными.</string>
+    <string name="reset_value">Сбросить до значения по умолчанию</string>
 </resources>

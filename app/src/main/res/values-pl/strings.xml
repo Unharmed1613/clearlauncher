@@ -396,4 +396,5 @@
     <string name="wallpaper_hint_first">Szkło potrzebuje Twojej tapety</string>
     <string name="wallpaper_hint_why">Dok, foldery i szuflada wyglądają jak szkło na tapecie. „Zrób zdjęcie” zapisuje jedno jej zdjęcie na telefonie.</string>
     <string name="glass_needs_picture">Do szkła clearlauncher potrzebuje zdjęcia tapety. Do tego czasu panele pozostają kolorowe.</string>
+    <string name="reset_value">Przywróć domyślną wartość</string>
 </resources>

@@ -388,4 +388,5 @@
     <string name="wallpaper_hint_first">El cristal necesita tu fondo de pantalla</string>
     <string name="wallpaper_hint_why">El dock, las carpetas y el cajón parecen de cristal sobre tu fondo de pantalla. “Hacer imagen” guarda una imagen de él en tu móvil.</string>
     <string name="glass_needs_picture">Para el cristal, clearlauncher necesita una imagen de tu fondo de pantalla. Hasta entonces, los paneles se quedan de color.</string>
+    <string name="reset_value">Restablecer al valor predeterminado</string>
 </resources>

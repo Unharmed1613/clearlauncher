@@ -372,4 +372,5 @@
     <string name="wallpaper_hint_first">玻璃效果需要你的桌布</string>
     <string name="wallpaper_hint_why">Dock、資料夾和應用程式匣會像玻璃一樣覆蓋在桌布上。「拍攝圖片」會將桌布的一張圖片儲存在你的手機上。</string>
     <string name="glass_needs_picture">如要使用玻璃效果，clearlauncher 需要一張你的桌布圖片。在此之前，面板會維持純色。</string>
+    <string name="reset_value">恢復預設值</string>
 </resources>

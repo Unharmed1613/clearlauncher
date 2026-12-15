@@ -380,4 +380,5 @@
     <string name="wallpaper_hint_first">Glas braucht deinen Hintergrund</string>
     <string name="wallpaper_hint_why">Dock, Ordner und App-Drawer liegen wie Glas über deinem Hintergrundbild. „Bild aufnehmen“ speichert ein Bild davon auf dem Handy.</string>
     <string name="glass_needs_picture">Für Glas braucht clearlauncher ein Bild deines Hintergrunds. Bis dahin bleiben die Flächen farbig.</string>
+    <string name="reset_value">Auf Standard zurücksetzen</string>
 </resources>

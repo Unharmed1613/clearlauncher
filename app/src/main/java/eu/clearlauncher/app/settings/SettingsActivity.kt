@@ -3,6 +3,8 @@ package eu.clearlauncher.app.settings
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
+import eu.clearlauncher.app.model.DefaultAppearance
 import eu.clearlauncher.app.model.GlassKind
 import eu.clearlauncher.app.model.GlassStyle
 import eu.clearlauncher.app.model.DrawerBackground
@@ -805,6 +807,7 @@ class SettingsActivity : ComponentActivity() {
     /** Icon look for all areas at once; the button copies it into homescreen, dock and drawer. */
     @Composable
     private fun GlobalIconSettings(layout: Layout) {
+        val percent = percentFormat()
         val a = layout.appearance
         val icons = a.icons
         IconPackSection(
@@ -824,7 +827,7 @@ class SettingsActivity : ComponentActivity() {
             modifier = Modifier.padding(horizontal = 24.dp),
         )
         SectionHeader(stringResource(R.string.icons_everywhere))
-        IconSizeRow(icons.sizePercent) { p -> updateIcons { it.copy(sizePercent = p) } }
+        ValueSlider(stringResource(R.string.icon_size), icons.sizePercent, GlobalIcons().sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p -> updateIcons { it.copy(sizePercent = p) } }
         ShapePicker(icons.shape, stringResource(R.string.icons_shape_scope)) { s ->
             updateIcons { it.copy(shape = s) }
         }
@@ -861,12 +864,15 @@ class SettingsActivity : ComponentActivity() {
 
     @Composable
     private fun HomeSettings(layout: Layout, base: Layout, onRadius: () -> Unit) {
+        val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.grid))
         StepperRow(stringResource(R.string.columns), layout.columns) { c -> model.store.update { it.withGridFrom(base, c, it.rows) } }
         StepperRow(stringResource(R.string.rows), layout.rows) { r -> model.store.update { it.withGridFrom(base, it.columns, r) } }
         SectionHeader(stringResource(R.string.icons))
-        IconSizeRow(a.home.sizePercent) { p -> updateAppearance { it.copy(home = it.home.copy(sizePercent = p)) } }
+        ValueSlider(stringResource(R.string.icon_size), a.home.sizePercent, DefaultAppearance.home.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p ->
+            updateAppearance { it.copy(home = it.home.copy(sizePercent = p)) }
+        }
         ShapePicker(
             a.iconShape,
             if (a.drawerSameAsHome) stringResource(R.string.shape_scope_all) else stringResource(R.string.shape_scope_home),
@@ -875,7 +881,9 @@ class SettingsActivity : ComponentActivity() {
             updateAppearance { it.copy(home = it.home.copy(labels = on)) }
         }
         SectionHeader(stringResource(R.string.panels))
-        SliderRow(stringResource(R.string.corner_radius), a.panelRadius(), MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, "dp") { v ->
+        ValueSlider(
+            stringResource(R.string.corner_radius), a.panelRadius(), DEFAULT_PANEL_RADIUS, MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, { "$it dp" },
+        ) { v ->
             // The preview moves to a widget or the dock, so the change can be seen.
             onRadius()
             updateAppearance { it.copy(cornerRadius = v) }
@@ -896,6 +904,7 @@ class SettingsActivity : ComponentActivity() {
 
     @Composable
     private fun DockSettings(layout: Layout, base: Layout, glassShown: Boolean) {
+        val percent = percentFormat()
         val a = layout.appearance
         val dock = a.dock
         SwitchRow(stringResource(R.string.dock_show), stringResource(R.string.dock_show_summary), dock.enabled) { on ->
@@ -914,8 +923,12 @@ class SettingsActivity : ComponentActivity() {
         SwitchRow(stringResource(R.string.dock_icon_size), stringResource(R.string.dock_icon_size_summary), dock.iconPercent == null) { on ->
             updateDock { it.copy(iconPercent = if (on) null else a.home.sizePercent) }
         }
-        dock.iconPercent?.let { percent ->
-            IconSizeRow(percent) { p -> updateDock { it.copy(iconPercent = p) } }
+        dock.iconPercent?.let { size ->
+            ValueSlider(
+                stringResource(R.string.icon_size), size, a.home.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
+                // The dock follows the homescreen's size again.
+                onReset = { updateDock { it.copy(iconPercent = null) } },
+            ) { p -> updateDock { it.copy(iconPercent = p) } }
         }
         SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_dock_summary), a.dockLabels) { on ->
             updateAppearance { it.copy(dockLabels = on) }
@@ -927,7 +940,7 @@ class SettingsActivity : ComponentActivity() {
         if (dock.background) {
             // On glass the dock has the glass's tint; its own colour would do nothing.
             if (!glassShown) ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
-            if (!glassShown) SliderRow(stringResource(R.string.opacity), dock.backgroundOpacity, 0..100, 5, "%") { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            if (!glassShown) ValueSlider(stringResource(R.string.opacity), dock.backgroundOpacity, DefaultAppearance.dock.backgroundOpacity, 0..100, 5, percent) { v -> updateDock { it.copy(backgroundOpacity = v) } }
             Hint(stringResource(if (glassShown) R.string.dock_glass_look_hint else R.string.dock_radius_hint))
         }
         Text(
@@ -942,11 +955,12 @@ class SettingsActivity : ComponentActivity() {
 
     @Composable
     private fun FolderSettings(layout: Layout) {
+        val percent = percentFormat()
         val folder = layout.appearance.folder
         SectionHeader(stringResource(R.string.folder_icon))
         ChoiceRow(stringResource(R.string.preview), FolderPreview.entries, folder.preview, { it.label }) { p -> updateFolder { it.copy(preview = p) } }
         ChoiceRow(stringResource(R.string.background), PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
-        SliderRow(stringResource(R.string.opacity), folder.opacity, 0..100, 5, "%") { v -> updateFolder { it.copy(opacity = v) } }
+        ValueSlider(stringResource(R.string.opacity), folder.opacity, DefaultAppearance.folder.opacity, 0..100, 5, percent) { v -> updateFolder { it.copy(opacity = v) } }
         SectionHeader(stringResource(R.string.folder_open))
         StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
     }
@@ -956,6 +970,7 @@ class SettingsActivity : ComponentActivity() {
     /** Glass for dock, folders, drawer, menus and sheets. */
     @Composable
     private fun GlassSettings(layout: Layout, wallpaper: WallpaperState?) {
+        val percent = percentFormat()
         val glass = layout.appearance.glass
         SectionHeader(stringResource(R.string.glass))
         ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
@@ -976,10 +991,10 @@ class SettingsActivity : ComponentActivity() {
         } else if (wallpaper == WallpaperState.Live) {
             Hint(stringResource(R.string.glass_live_wallpaper))
         }
-        SliderRow(stringResource(R.string.blur), glass.blurPercent, 0..100, 5, "%") { v -> updateGlass { it.copy(blurPercent = v) } }
+        ValueSlider(stringResource(R.string.blur), glass.blurPercent, DefaultAppearance.glass.blurPercent, 0..100, 5, percent) { v -> updateGlass { it.copy(blurPercent = v) } }
         SectionHeader(stringResource(R.string.tint))
         ChoiceRow(stringResource(R.string.color), PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
-        SliderRow(stringResource(R.string.opacity), glass.tintOpacity, 0..100, 5, "%") { v -> updateGlass { it.copy(tintOpacity = v) } }
+        ValueSlider(stringResource(R.string.opacity), glass.tintOpacity, DefaultAppearance.glass.tintOpacity, 0..100, 5, percent) { v -> updateGlass { it.copy(tintOpacity = v) } }
         Hint(stringResource(R.string.glass_dock_hint))
     }
 
@@ -995,13 +1010,14 @@ class SettingsActivity : ComponentActivity() {
 
     @Composable
     private fun DrawerSettings(layout: Layout) {
+        val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.background))
         ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
             updateAppearance { it.copy(drawerBackground = b) }
         }
         if (a.drawerGlass() != GlassKind.Off) {
-            SliderRow(stringResource(R.string.drawer_dim), a.drawerDim, 0..100, 5, "%") { v -> updateAppearance { it.copy(drawerDim = v) } }
+            ValueSlider(stringResource(R.string.drawer_dim), a.drawerDim, DefaultAppearance.drawerDim, 0..100, 5, percent) { v -> updateAppearance { it.copy(drawerDim = v) } }
             Hint(stringResource(R.string.drawer_glass_hint))
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
@@ -1009,7 +1025,7 @@ class SettingsActivity : ComponentActivity() {
             ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c ->
                 updateAppearance { it.copy(drawerColor = c) }
             }
-            SliderRow(stringResource(R.string.opacity), a.drawerOpacity, 10..100, 5, "%") { v ->
+            ValueSlider(stringResource(R.string.opacity), a.drawerOpacity, DefaultAppearance.drawerOpacity, 10..100, 5, percent) { v ->
                 updateAppearance { it.copy(drawerOpacity = v) }
             }
         }
@@ -1022,7 +1038,9 @@ class SettingsActivity : ComponentActivity() {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
             val own = a.drawer
             StepperRow(stringResource(R.string.columns), own.columns) { c -> setOwn { it.copy(columns = c) } }
-            IconSizeRow(own.icons.sizePercent) { p -> setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) } }
+            ValueSlider(stringResource(R.string.icon_size), own.icons.sizePercent, DefaultAppearance.drawer.icons.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p ->
+                setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) }
+            }
             ShapePicker(own.iconShape, stringResource(R.string.shape_scope_drawer)) { s -> setOwn { it.copy(iconShape = s) } }
             SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_drawer_summary), own.icons.labels) { on ->
                 setOwn { it.copy(icons = it.icons.copy(labels = on)) }
@@ -1245,17 +1263,6 @@ private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int 
     }
 }
 
-@Composable
-private fun IconSizeRow(percent: Int, onChange: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.icon_size), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.percent, percent), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        StepSlider(percent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, onChange)
-    }
-}
-
 /** A choice between a few named options, as chips in one row. */
 @Composable
 private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> Int, onChoose: (T) -> Unit) {
@@ -1271,32 +1278,6 @@ private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T
             }
         }
     }
-}
-
-/** A value on a slider in steps of [step], shown with its [unit]. */
-@Composable
-private fun SliderRow(title: String, value: Int, range: IntRange, step: Int, unit: String, onChange: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text(if (unit == "%") stringResource(R.string.percent, value) else "$value $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        StepSlider(value, range, step, onChange)
-    }
-}
-
-/**
- * Slider that snaps to multiples of [step] with a plain track. It gets no `steps`: those make
- * the track draw a dot for every step. Snapping happens here, and the shown value always comes
- * from the settings, so the thumb still jumps from step to step.
- */
-@Composable
-private fun StepSlider(value: Int, range: IntRange, step: Int, onChange: (Int) -> Unit) {
-    Slider(
-        value = value.toFloat(),
-        onValueChange = { v -> onChange((Math.round(v / step) * step).coerceIn(range)) },
-        valueRange = range.first.toFloat()..range.last.toFloat(),
-    )
 }
 
 /** Tiles in each icon shape; the chosen one is highlighted. [scope] says where the shape applies. */

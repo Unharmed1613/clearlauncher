@@ -396,4 +396,5 @@
     <string name="wallpaper_hint_first">Склу потрібні твої шпалери</string>
     <string name="wallpaper_hint_why">Док, папки й меню застосунків виглядають як скло поверх шпалер. «Зробити знімок» зберігає один знімок шпалер на телефоні.</string>
     <string name="glass_needs_picture">Для скла clearlauncher потрібен знімок твоїх шпалер. Доти панелі залишаються кольоровими.</string>
+    <string name="reset_value">Скинути до типового значення</string>
 </resources>

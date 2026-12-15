@@ -380,4 +380,5 @@
     <string name="wallpaper_hint_first">ग्लास के लिए आपका वॉलपेपर चाहिए</string>
     <string name="wallpaper_hint_why">डॉक, फ़ोल्डर और ड्रॉअर आपके वॉलपेपर के ऊपर ग्लास जैसे दिखते हैं। “तस्वीर लें” इसकी एक तस्वीर आपके फ़ोन पर सेव करता है।</string>
     <string name="glass_needs_picture">ग्लास के लिए clearlauncher को आपके वॉलपेपर की तस्वीर चाहिए। तब तक पैनल रंगीन ही रहते हैं।</string>
+    <string name="reset_value">डिफ़ॉल्ट पर रीसेट करें</string>
 </resources>
