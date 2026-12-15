@@ -133,6 +133,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -193,7 +194,7 @@ import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
 
-private enum class Screen(@param:StringRes val title: Int) {
+internal enum class Screen(@param:StringRes val title: Int) {
     Main(R.string.settings),
     Wallpaper(R.string.wallpaper),
     Look(R.string.look),
@@ -204,7 +205,7 @@ private enum class Screen(@param:StringRes val title: Int) {
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
-private enum class Area(@param:StringRes val tab: Int, val accent: Accent) {
+internal enum class Area(@param:StringRes val tab: Int, val accent: Accent) {
     Icons(R.string.icons, Accent.Orange),
     Home(R.string.tab_home, Accent.Blue),
     Dock(R.string.dock, Accent.Cyan),
@@ -236,6 +237,8 @@ class SettingsActivity : ComponentActivity() {
         const val SCREEN_AGENDA = "agenda"
         private const val STATE_SCREEN = "state_screen"
         private const val STATE_DIRECT = "state_direct"
+        private const val STATE_QUERY = "state_query"
+        private const val STATE_QUERY_BEFORE = "state_query_before"
     }
 
     private val model get() = (application as ClearLauncherApp).model
@@ -245,6 +248,13 @@ class SettingsActivity : ComponentActivity() {
     private var resumed by mutableStateOf(0)
     /** Opened straight on a page from the homescreen menu; back then leaves the settings. */
     private var openedDirectly = false
+    /** Text in the main page's search field. */
+    private var searchQuery by mutableStateOf("")
+    /** The search to show again on going back, after a result led to a row of the main page itself. */
+    private var queryBeforeJump by mutableStateOf<String?>(null)
+    /** Where back leads from the private apps: the drawer's page, or the search results that led there. */
+    private var secretBack = Screen.Look
+    private val jump = SettingJump()
     /** A backup read from a file, waiting for the user to confirm the restore. */
     private var pendingRestore by mutableStateOf<eu.clearlauncher.app.model.Backup?>(null)
 
@@ -280,6 +290,8 @@ class SettingsActivity : ComponentActivity() {
         if (savedInstanceState != null) {
             screen = savedInstanceState.getString(STATE_SCREEN)?.let { name -> Screen.entries.find { it.name == name } } ?: Screen.Main
             openedDirectly = savedInstanceState.getBoolean(STATE_DIRECT)
+            searchQuery = savedInstanceState.getString(STATE_QUERY).orEmpty()
+            queryBeforeJump = savedInstanceState.getString(STATE_QUERY_BEFORE)
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
             screen = Screen.Wallpaper
             openedDirectly = true
@@ -292,8 +304,12 @@ class SettingsActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             MaterialTheme(colorScheme = scheme) {
-                CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
-                    BackHandler(screen != Screen.Main) { back() }
+                CompositionLocalProvider(
+                    LocalLauncherModel provides model,
+                    LocalWallpaperColor provides rememberWallpaperColor(),
+                    LocalSettingJump provides jump,
+                ) {
+                    BackHandler(screen != Screen.Main || queryBeforeJump != null) { back() }
                     when (screen) {
                         Screen.Main -> ListScreen(Screen.Main) { MainSettings(it) }
                         Screen.Wallpaper -> {
@@ -316,8 +332,14 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun back() {
+        jump.target = null
         screen = when (screen) {
-            Screen.Main -> return finish()
+            Screen.Main -> {
+                // A search result led to a row of this page: back shows the results again.
+                queryBeforeJump?.let { searchQuery = it } ?: return finish()
+                queryBeforeJump = null
+                return
+            }
             Screen.Wallpaper -> when {
                 wallpapers.selected != null -> {
                     wallpapers.selected = null
@@ -328,8 +350,28 @@ class SettingsActivity : ComponentActivity() {
             }
             Screen.Look, Screen.Backup -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
-            Screen.HiddenApps, Screen.SecretApps -> Screen.Look
+            Screen.HiddenApps -> Screen.Look
+            Screen.SecretApps -> secretBack
         }
+    }
+
+    /** Leads from a search result to its page and area; the row there scrolls into view and lights up. */
+    private fun openSetting(id: SettingId) {
+        if (id == SettingId.AppsPrivate) {
+            // The same way as from the drawer's page: the private apps need the device lock.
+            DeviceAuth.authenticate(this, getString(R.string.private_apps)) {
+                secretBack = Screen.Main
+                screen = Screen.SecretApps
+            }
+            return
+        }
+        id.area?.let { area = it }
+        if (!id.page) jump.target = id
+        if (id.screen == Screen.Main) {
+            queryBeforeJump = searchQuery
+            searchQuery = ""
+        }
+        screen = id.screen
     }
 
     override fun onAttachedToWindow() {
@@ -340,8 +382,10 @@ class SettingsActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // The secret apps need the device lock again, so they are not restored.
-        outState.putString(STATE_SCREEN, (if (screen == Screen.SecretApps) Screen.Look else screen).name)
+        outState.putString(STATE_SCREEN, (if (screen == Screen.SecretApps) secretBack else screen).name)
         outState.putBoolean(STATE_DIRECT, openedDirectly)
+        outState.putString(STATE_QUERY, searchQuery)
+        outState.putString(STATE_QUERY_BEFORE, queryBeforeJump)
     }
 
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
@@ -363,7 +407,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // The list of secret apps needs the device lock again after leaving.
-        if (screen == Screen.SecretApps) screen = Screen.Look
+        if (screen == Screen.SecretApps) screen = secretBack
     }
 
     private fun updateAppearance(change: (Appearance) -> Appearance) =
@@ -431,6 +475,21 @@ class SettingsActivity : ComponentActivity() {
             getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
         }
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            SettingSearchField(searchQuery) {
+                searchQuery = it
+                queryBeforeJump = null
+            }
+            if (searchQuery.isNotBlank()) {
+                val status by WallpaperCopy.status.collectAsState()
+                // Like the appearance page: glass only shows with a copy of the wallpaper.
+                val glassShown = layout.appearance.glass.kind != GlassKind.Off && status?.state == WallpaperState.Current
+                val resources = LocalResources.current
+                val entries = remember(layout, glassShown, resources) {
+                    settingEntries(layout, glassShown, updateCheck = model.updates != null) { resources.getString(it) }
+                }
+                SettingResults(remember(entries, searchQuery) { searchSettings(entries, searchQuery) }, ::openSetting)
+                return@Column
+            }
             if (!isDefault) {
                 DefaultLauncherCard {
                     try {
@@ -479,20 +538,25 @@ class SettingsActivity : ComponentActivity() {
             }
             SectionDivider()
             SectionHeader(stringResource(R.string.settings_about))
-            InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info)
+            InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info, Modifier.settingAnchor(SettingId.Version))
             model.updates?.let { updates ->
                 val enabled by updates.enabled.collectAsState()
-                SwitchRow(stringResource(R.string.update_check), stringResource(R.string.update_check_summary), enabled, Icons.Outlined.Refresh) { on ->
+                SwitchRow(
+                    stringResource(R.string.update_check), stringResource(R.string.update_check_summary), enabled, Icons.Outlined.Refresh,
+                    Modifier.settingAnchor(SettingId.UpdateCheck),
+                ) { on ->
                     updates.setEnabled(on)
                     if (on) model.scope.launch { updates.check() }
                 }
             }
-            InfoRow(stringResource(R.string.settings_weather_data), "MET Norway (CC BY 4.0)", Icons.Outlined.Info)
-            InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person) {
+            InfoRow(stringResource(R.string.settings_weather_data), "MET Norway (CC BY 4.0)", Icons.Outlined.Info, Modifier.settingAnchor(SettingId.WeatherData))
+            InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person, Modifier.settingAnchor(SettingId.Developer)) {
                 openUrl("https://timogenzen.de")
             }
-            InfoRow(stringResource(R.string.settings_website), "clearlauncher.eu", Icons.Outlined.Home) { openUrl("https://clearlauncher.eu") }
-            InfoRow(stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_summary), Icons.Outlined.Lock) {
+            InfoRow(stringResource(R.string.settings_website), "clearlauncher.eu", Icons.Outlined.Home, Modifier.settingAnchor(SettingId.Website)) {
+                openUrl("https://clearlauncher.eu")
+            }
+            InfoRow(stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_summary), Icons.Outlined.Lock, Modifier.settingAnchor(SettingId.Privacy)) {
                 // Legal texts exist in English only, so both languages open the same page.
                 openUrl("https://clearlauncher.eu/app-privacy.html")
             }
@@ -514,8 +578,9 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(
                 stringResource(R.string.backup_save),
                 if (last == 0L) stringResource(R.string.backup_none) else stringResource(R.string.backup_last, backupTime(last)),
+                modifier = Modifier.settingAnchor(SettingId.BackupSave),
             ) { createBackup.launch(model.backup.suggestedFileName()) }
-            NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary)) {
+            NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore)) {
                 openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
             }
         }
@@ -823,7 +888,7 @@ class SettingsActivity : ComponentActivity() {
             onPack = { pack -> updateAppearance { it.copy(iconPack = pack) } },
             onFallback = { on -> updateAppearance { it.copy(iconPackFallback = on) } },
         )
-        ChoiceRow(stringResource(R.string.background), IconBackground.entries, a.iconBackground, { it.label }) { b ->
+        ChoiceRow(stringResource(R.string.background), IconBackground.entries, a.iconBackground, { it.label }, Modifier.settingAnchor(SettingId.IconBackground)) { b ->
             updateAppearance { it.copy(iconBackground = b) }
         }
         Text(
@@ -833,17 +898,22 @@ class SettingsActivity : ComponentActivity() {
             modifier = Modifier.padding(horizontal = 24.dp),
         )
         SectionHeader(stringResource(R.string.icons_everywhere))
-        ValueSlider(stringResource(R.string.icon_size), icons.sizePercent, GlobalIcons().sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p -> updateIcons { it.copy(sizePercent = p) } }
-        ShapePicker(icons.shape, stringResource(R.string.icons_shape_scope)) { s ->
+        ValueSlider(
+            stringResource(R.string.icon_size), icons.sizePercent, GlobalIcons().sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
+            Modifier.settingAnchor(SettingId.IconSize),
+        ) { p -> updateIcons { it.copy(sizePercent = p) } }
+        ShapePicker(icons.shape, stringResource(R.string.icons_shape_scope), Modifier.settingAnchor(SettingId.IconShape)) { s ->
             updateIcons { it.copy(shape = s) }
         }
-        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_summary), icons.labels) { on -> updateIcons { it.copy(labels = on) } }
+        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_summary), icons.labels, modifier = Modifier.settingAnchor(SettingId.IconLabels)) { on ->
+            updateIcons { it.copy(labels = on) }
+        }
         val applied = a.withGlobalIcons() == a
         var confirmApply by remember { mutableStateOf(false) }
         FilledTonalButton(
             onClick = { confirmApply = true },
             enabled = !applied,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+            modifier = Modifier.settingAnchor(SettingId.IconsApply).fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
         ) { Text(if (applied) stringResource(R.string.icons_applied) else stringResource(R.string.icons_apply)) }
         Text(
             if (applied) stringResource(R.string.icons_applied_hint)
@@ -873,24 +943,31 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.grid))
-        StepperRow(stringResource(R.string.columns), layout.columns) { c -> model.store.update { it.withGridFrom(base, c, it.rows) } }
-        StepperRow(stringResource(R.string.rows), layout.rows) { r -> model.store.update { it.withGridFrom(base, it.columns, r) } }
-        SectionHeader(stringResource(R.string.icons))
-        ValueSlider(stringResource(R.string.icon_size), a.home.sizePercent, DefaultAppearance.home.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p ->
-            updateAppearance { it.copy(home = it.home.copy(sizePercent = p)) }
+        StepperRow(stringResource(R.string.columns), layout.columns, modifier = Modifier.settingAnchor(SettingId.HomeColumns)) { c ->
+            model.store.update { it.withGridFrom(base, c, it.rows) }
         }
+        StepperRow(stringResource(R.string.rows), layout.rows, modifier = Modifier.settingAnchor(SettingId.HomeRows)) { r ->
+            model.store.update { it.withGridFrom(base, it.columns, r) }
+        }
+        SectionHeader(stringResource(R.string.icons))
+        ValueSlider(
+            stringResource(R.string.icon_size), a.home.sizePercent, DefaultAppearance.home.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
+            Modifier.settingAnchor(SettingId.HomeIconSize),
+        ) { p -> updateAppearance { it.copy(home = it.home.copy(sizePercent = p)) } }
         ShapePicker(
             a.iconShape,
             if (a.drawerSameAsHome) stringResource(R.string.shape_scope_all) else stringResource(R.string.shape_scope_home),
+            Modifier.settingAnchor(SettingId.HomeIconShape),
         ) { s -> updateAppearance { it.copy(iconShape = s) } }
         LabelSwitchRow(
-            "home", stringResource(R.string.labels_home_summary), a.home.labels, a.homeLabel,
+            SettingId.HomeLabels, "home", stringResource(R.string.labels_home_summary), a.home.labels, a.homeLabel,
             onCheck = { on -> updateAppearance { it.copy(home = it.home.copy(labels = on)) } },
             onStyle = { l -> updateAppearance { it.copy(homeLabel = l) } },
         )
         SectionHeader(stringResource(R.string.panels))
         ValueSlider(
             stringResource(R.string.corner_radius), a.panelRadius(), DEFAULT_PANEL_RADIUS, MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, { "$it dp" },
+            Modifier.settingAnchor(SettingId.CornerRadius),
         ) { v ->
             // The preview moves to a widget or the dock, so the change can be seen.
             onRadius()
@@ -898,7 +975,10 @@ class SettingsActivity : ComponentActivity() {
         }
         Hint(stringResource(R.string.corner_radius_hint))
         SectionHeader(stringResource(R.string.pages))
-        SwitchRow(stringResource(R.string.page_indicator), stringResource(R.string.page_indicator_summary), a.pageIndicator) { on ->
+        SwitchRow(
+            stringResource(R.string.page_indicator), stringResource(R.string.page_indicator_summary), a.pageIndicator,
+            modifier = Modifier.settingAnchor(SettingId.PageIndicator),
+        ) { on ->
             updateAppearance { it.copy(pageIndicator = on) }
         }
     }
@@ -915,42 +995,61 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val a = layout.appearance
         val dock = a.dock
-        SwitchRow(stringResource(R.string.dock_show), stringResource(R.string.dock_show_summary), dock.enabled) { on ->
+        SwitchRow(stringResource(R.string.dock_show), stringResource(R.string.dock_show_summary), dock.enabled, modifier = Modifier.settingAnchor(SettingId.DockShow)) { on ->
             updateDock { it.copy(enabled = on) }
         }
         if (!dock.enabled) return
         SectionHeader(stringResource(R.string.slots))
-        SwitchRow(stringResource(R.string.dock_follow_grid), stringResource(R.string.dock_follow_grid_summary), dock.followGrid) { on ->
+        SwitchRow(
+            stringResource(R.string.dock_follow_grid), stringResource(R.string.dock_follow_grid_summary), dock.followGrid,
+            modifier = Modifier.settingAnchor(SettingId.DockFollowGrid),
+        ) { on ->
             // Switching off starts the own number from the current one, so nothing jumps.
             updateDockPlaces(base) { it.copy(followGrid = on, places = if (on) it.places else layout.dock.size) }
         }
         if (!dock.followGrid) {
-            StepperRow(stringResource(R.string.slots), dock.places) { n -> updateDockPlaces(base) { it.copy(places = n) } }
+            StepperRow(stringResource(R.string.slots), dock.places, modifier = Modifier.settingAnchor(SettingId.DockSlots)) { n ->
+                updateDockPlaces(base) { it.copy(places = n) }
+            }
         }
         SectionHeader(stringResource(R.string.icons))
-        SwitchRow(stringResource(R.string.dock_icon_size), stringResource(R.string.dock_icon_size_summary), dock.iconPercent == null) { on ->
+        SwitchRow(
+            stringResource(R.string.dock_icon_size), stringResource(R.string.dock_icon_size_summary), dock.iconPercent == null,
+            modifier = Modifier.settingAnchor(SettingId.DockIconSizeLikeHome),
+        ) { on ->
             updateDock { it.copy(iconPercent = if (on) null else a.home.sizePercent) }
         }
         dock.iconPercent?.let { size ->
             ValueSlider(
                 stringResource(R.string.icon_size), size, a.home.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
+                Modifier.settingAnchor(SettingId.DockIconSize),
                 // The dock follows the homescreen's size again.
                 onReset = { updateDock { it.copy(iconPercent = null) } },
             ) { p -> updateDock { it.copy(iconPercent = p) } }
         }
         LabelSwitchRow(
-            "dock", stringResource(R.string.labels_dock_summary), a.dockLabels, a.dockLabel,
+            SettingId.DockLabels, "dock", stringResource(R.string.labels_dock_summary), a.dockLabels, a.dockLabel,
             onCheck = { on -> updateAppearance { it.copy(dockLabels = on) } },
             onStyle = { l -> updateAppearance { it.copy(dockLabel = l) } },
         )
         SectionHeader(stringResource(R.string.background))
-        SwitchRow(stringResource(R.string.background), stringResource(R.string.dock_background_summary), dock.background) { on ->
+        SwitchRow(
+            stringResource(R.string.background), stringResource(R.string.dock_background_summary), dock.background,
+            modifier = Modifier.settingAnchor(SettingId.DockBackground),
+        ) { on ->
             updateDock { it.copy(background = on) }
         }
         if (dock.background) {
             // On glass the dock has the glass's tint; its own colour would do nothing.
-            if (!glassShown) ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }) { c -> updateDock { it.copy(backgroundColor = c) } }
-            if (!glassShown) ValueSlider(stringResource(R.string.opacity), dock.backgroundOpacity, DefaultAppearance.dock.backgroundOpacity, 0..100, 5, percent) { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            if (!glassShown) {
+                ChoiceRow(stringResource(R.string.color), PanelColor.entries, dock.backgroundColor, { it.label }, Modifier.settingAnchor(SettingId.DockColor)) { c ->
+                    updateDock { it.copy(backgroundColor = c) }
+                }
+                ValueSlider(
+                    stringResource(R.string.opacity), dock.backgroundOpacity, DefaultAppearance.dock.backgroundOpacity, 0..100, 5, percent,
+                    Modifier.settingAnchor(SettingId.DockOpacity),
+                ) { v -> updateDock { it.copy(backgroundOpacity = v) } }
+            }
             Hint(stringResource(if (glassShown) R.string.dock_glass_look_hint else R.string.dock_radius_hint))
         }
         Text(
@@ -968,11 +1067,18 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val folder = layout.appearance.folder
         SectionHeader(stringResource(R.string.folder_icon))
-        FolderPreviewPicker(folder.preview) { p -> updateFolder { it.copy(preview = p) } }
-        ChoiceRow(stringResource(R.string.background), PanelColor.entries, folder.color, { it.label }) { c -> updateFolder { it.copy(color = c) } }
-        ValueSlider(stringResource(R.string.opacity), folder.opacity, DefaultAppearance.folder.opacity, 0..100, 5, percent) { v -> updateFolder { it.copy(opacity = v) } }
+        FolderPreviewPicker(folder.preview, Modifier.settingAnchor(SettingId.FolderPreview)) { p -> updateFolder { it.copy(preview = p) } }
+        ChoiceRow(stringResource(R.string.background), PanelColor.entries, folder.color, { it.label }, Modifier.settingAnchor(SettingId.FolderBackground)) { c ->
+            updateFolder { it.copy(color = c) }
+        }
+        ValueSlider(
+            stringResource(R.string.opacity), folder.opacity, DefaultAppearance.folder.opacity, 0..100, 5, percent,
+            Modifier.settingAnchor(SettingId.FolderOpacity),
+        ) { v -> updateFolder { it.copy(opacity = v) } }
         SectionHeader(stringResource(R.string.folder_open))
-        StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS) { c -> updateFolder { it.copy(columns = c) } }
+        StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS, Modifier.settingAnchor(SettingId.FolderColumns)) { c ->
+            updateFolder { it.copy(columns = c) }
+        }
     }
 
     private fun updateGlass(change: (GlassStyle) -> GlassStyle) = updateAppearance { it.copy(glass = change(it.glass)) }
@@ -983,7 +1089,9 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val glass = layout.appearance.glass
         SectionHeader(stringResource(R.string.glass))
-        ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }) { k -> updateGlass { it.copy(kind = k) } }
+        ChoiceRow(stringResource(R.string.glass_kind), GlassKind.entries, glass.kind, { it.label }, Modifier.settingAnchor(SettingId.GlassKind)) { k ->
+            updateGlass { it.copy(kind = k) }
+        }
         if (glass.kind == GlassKind.Off) {
             Hint(stringResource(R.string.glass_hint))
             // The drawer may be glass on its own; blur and tint then still count.
@@ -1001,10 +1109,19 @@ class SettingsActivity : ComponentActivity() {
         } else if (wallpaper == WallpaperState.Live) {
             Hint(stringResource(R.string.glass_live_wallpaper))
         }
-        ValueSlider(stringResource(R.string.blur), glass.blurPercent, DefaultAppearance.glass.blurPercent, 0..100, 5, percent) { v -> updateGlass { it.copy(blurPercent = v) } }
-        SectionHeader(stringResource(R.string.tint))
-        ChoiceRow(stringResource(R.string.color), PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
-        ValueSlider(stringResource(R.string.opacity), glass.tintOpacity, DefaultAppearance.glass.tintOpacity, 0..100, 5, percent) { v -> updateGlass { it.copy(tintOpacity = v) } }
+        ValueSlider(
+            stringResource(R.string.blur), glass.blurPercent, DefaultAppearance.glass.blurPercent, 0..100, 5, percent,
+            Modifier.settingAnchor(SettingId.GlassBlur),
+        ) { v -> updateGlass { it.copy(blurPercent = v) } }
+        // The tint's header belongs to its colour row, so a jump there shows both.
+        Column(Modifier.settingAnchor(SettingId.GlassTint)) {
+            SectionHeader(stringResource(R.string.tint))
+            ChoiceRow(stringResource(R.string.color), PanelColor.entries, glass.tint, { it.label }) { c -> updateGlass { it.copy(tint = c) } }
+        }
+        ValueSlider(
+            stringResource(R.string.opacity), glass.tintOpacity, DefaultAppearance.glass.tintOpacity, 0..100, 5, percent,
+            Modifier.settingAnchor(SettingId.GlassOpacity),
+        ) { v -> updateGlass { it.copy(tintOpacity = v) } }
         Hint(stringResource(R.string.glass_dock_hint))
     }
 
@@ -1023,24 +1140,31 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.background))
-        ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }) { b ->
+        ChoiceRow(stringResource(R.string.background), DrawerBackground.entries, a.drawerBackground, { it.label }, Modifier.settingAnchor(SettingId.DrawerBackground)) { b ->
             updateAppearance { it.copy(drawerBackground = b) }
         }
         if (a.drawerGlass() != GlassKind.Off) {
-            ValueSlider(stringResource(R.string.drawer_dim), a.drawerDim, DefaultAppearance.drawerDim, 0..100, 5, percent) { v -> updateAppearance { it.copy(drawerDim = v) } }
+            ValueSlider(
+                stringResource(R.string.drawer_dim), a.drawerDim, DefaultAppearance.drawerDim, 0..100, 5, percent,
+                Modifier.settingAnchor(SettingId.DrawerDim),
+            ) { v -> updateAppearance { it.copy(drawerDim = v) } }
             Hint(stringResource(R.string.drawer_glass_hint))
         }
         // The colour also counts when "wie Glas-Einstellung" finds glass switched off.
         if (a.drawerGlass() == GlassKind.Off) {
-            ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }) { c ->
+            ChoiceRow(stringResource(R.string.color), DrawerColor.entries, a.drawerColor, { it.label }, Modifier.settingAnchor(SettingId.DrawerColor)) { c ->
                 updateAppearance { it.copy(drawerColor = c) }
             }
-            ValueSlider(stringResource(R.string.opacity), a.drawerOpacity, DefaultAppearance.drawerOpacity, 10..100, 5, percent) { v ->
-                updateAppearance { it.copy(drawerOpacity = v) }
-            }
+            ValueSlider(
+                stringResource(R.string.opacity), a.drawerOpacity, DefaultAppearance.drawerOpacity, 10..100, 5, percent,
+                Modifier.settingAnchor(SettingId.DrawerOpacity),
+            ) { v -> updateAppearance { it.copy(drawerOpacity = v) } }
         }
         SectionHeader(stringResource(R.string.drawer_grid))
-        SwitchRow(stringResource(R.string.like_homescreen), stringResource(R.string.drawer_like_home_summary), a.drawerSameAsHome) { on ->
+        SwitchRow(
+            stringResource(R.string.like_homescreen), stringResource(R.string.drawer_like_home_summary), a.drawerSameAsHome,
+            modifier = Modifier.settingAnchor(SettingId.DrawerLikeHome),
+        ) { on ->
             // Switching off starts the drawer's own values from what it shows now, so nothing jumps.
             updateAppearance {
                 it.copy(
@@ -1053,41 +1177,52 @@ class SettingsActivity : ComponentActivity() {
         if (!a.drawerSameAsHome) {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
             val own = a.drawer
-            StepperRow(stringResource(R.string.columns), own.columns) { c -> setOwn { it.copy(columns = c) } }
-            ValueSlider(stringResource(R.string.icon_size), own.icons.sizePercent, DefaultAppearance.drawer.icons.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent) { p ->
-                setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) }
+            StepperRow(stringResource(R.string.columns), own.columns, modifier = Modifier.settingAnchor(SettingId.DrawerColumns)) { c -> setOwn { it.copy(columns = c) } }
+            ValueSlider(
+                stringResource(R.string.icon_size), own.icons.sizePercent, DefaultAppearance.drawer.icons.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
+                Modifier.settingAnchor(SettingId.DrawerIconSize),
+            ) { p -> setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) } }
+            ShapePicker(own.iconShape, stringResource(R.string.shape_scope_drawer), Modifier.settingAnchor(SettingId.DrawerIconShape)) { s ->
+                setOwn { it.copy(iconShape = s) }
             }
-            ShapePicker(own.iconShape, stringResource(R.string.shape_scope_drawer)) { s -> setOwn { it.copy(iconShape = s) } }
             LabelSwitchRow(
-                "drawer", stringResource(R.string.labels_drawer_summary), own.icons.labels, a.drawerLabel,
+                SettingId.DrawerLabels, "drawer", stringResource(R.string.labels_drawer_summary), own.icons.labels, a.drawerLabel,
                 onCheck = { on -> setOwn { it.copy(icons = it.icons.copy(labels = on)) } },
                 onStyle = { l -> updateAppearance { it.copy(drawerLabel = l) } },
             )
         } else if (a.home.labels) {
             // Following the homescreen: its labels with the drawer's own shadow and colour.
-            LabelDetailsRow("drawer-like-home", a.drawerLabel) { l ->
+            LabelDetailsRow(SettingId.DrawerLabelDetails, "drawer-like-home", a.drawerLabel) { l ->
                 updateAppearance { it.copy(drawerLabel = it.drawerLabel.copy(shadow = l.shadow, color = l.color)) }
             }
         }
         SectionHeader(stringResource(R.string.drawer_search))
-        SwitchRow(stringResource(R.string.drawer_keyboard), stringResource(R.string.drawer_keyboard_summary), a.drawerKeyboard) { on ->
+        SwitchRow(
+            stringResource(R.string.drawer_keyboard), stringResource(R.string.drawer_keyboard_summary), a.drawerKeyboard,
+            modifier = Modifier.settingAnchor(SettingId.DrawerKeyboard),
+        ) { on ->
             updateAppearance { it.copy(drawerKeyboard = on) }
         }
         SectionHeader(stringResource(R.string.apps))
         NavigationRow(
             stringResource(R.string.apps_hide),
             if (layout.drawerHidden.isEmpty()) stringResource(R.string.apps_hidden_none) else stringResource(R.string.apps_hidden, layout.drawerHidden.size),
+            modifier = Modifier.settingAnchor(SettingId.AppsHide),
         ) { screen = Screen.HiddenApps }
         SwitchRow(
             stringResource(R.string.apps_hide_home),
             stringResource(R.string.apps_hide_home_summary),
             layout.hideHomeApps,
+            modifier = Modifier.settingAnchor(SettingId.AppsHideHome),
         ) { on -> model.store.update { it.copy(hideHomeApps = on) } }
-        NavigationRow(stringResource(R.string.apps_private), stringResource(R.string.apps_private_summary)) {
-            DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.private_apps)) { screen = Screen.SecretApps }
+        NavigationRow(stringResource(R.string.apps_private), stringResource(R.string.apps_private_summary), modifier = Modifier.settingAnchor(SettingId.AppsPrivate)) {
+            DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.private_apps)) {
+                secretBack = Screen.Look
+                screen = Screen.SecretApps
+            }
         }
         var confirmReset by remember { mutableStateOf(false) }
-        NavigationRow(stringResource(R.string.apps_reset), stringResource(R.string.apps_reset_summary)) {
+        NavigationRow(stringResource(R.string.apps_reset), stringResource(R.string.apps_reset_summary), modifier = Modifier.settingAnchor(SettingId.AppsReset)) {
             confirmReset = true
         }
         if (confirmReset) {
@@ -1155,7 +1290,7 @@ private fun ConfirmDialog(
 }
 
 /** Colour of a row's symbol, one per entry like in Smart Launcher; lighter on dark, deeper on light. */
-private enum class Accent(private val dark: Long, private val light: Long) {
+internal enum class Accent(private val dark: Long, private val light: Long) {
     Green(0xFF81C995, 0xFF188038),
     Orange(0xFFFCAD70, 0xFFB45309),
     Blue(0xFF8AB4F8, 0xFF1A73E8),
@@ -1196,10 +1331,11 @@ private fun NavigationRow(
     summary: String,
     symbol: ImageVector? = null,
     accent: Accent? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -1223,9 +1359,9 @@ private fun NavigationRow(
 
 /** A fact that cannot be changed, laid out like [NavigationRow]; with [onClick] it opens a link. */
 @Composable
-private fun InfoRow(title: String, value: String, symbol: ImageVector, onClick: (() -> Unit)? = null) {
+private fun InfoRow(title: String, value: String, symbol: ImageVector, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -1241,9 +1377,16 @@ private fun InfoRow(title: String, value: String, symbol: ImageVector, onClick: 
 }
 
 @Composable
-internal fun SwitchRow(title: String, summary: String, checked: Boolean, symbol: ImageVector? = null, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    symbol: ImageVector? = null,
+    modifier: Modifier = Modifier,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clickable { onChange(!checked) }
             .padding(horizontal = 24.dp, vertical = 14.dp),
@@ -1264,9 +1407,16 @@ internal fun SwitchRow(title: String, summary: String, checked: Boolean, symbol:
 
 /** Whole number from [min] to [max] with − and + buttons. */
 @Composable
-private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int = MAX_GRID, onChange: (Int) -> Unit) {
+private fun StepperRow(
+    title: String,
+    value: Int,
+    min: Int = MIN_GRID,
+    max: Int = MAX_GRID,
+    modifier: Modifier = Modifier,
+    onChange: (Int) -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
@@ -1288,9 +1438,16 @@ private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int 
 
 /** A choice between a few named options, as chips in one row. */
 @Composable
-internal fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> Int, onChoose: (T) -> Unit) {
+internal fun <T> ChoiceRow(
+    title: String,
+    options: List<T>,
+    current: T,
+    label: (T) -> Int,
+    modifier: Modifier = Modifier,
+    onChoose: (T) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
@@ -1305,9 +1462,9 @@ internal fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (
 
 /** Three drawn tiles (grid, stack, line) for the folder preview; the chosen one is highlighted. */
 @Composable
-private fun FolderPreviewPicker(current: FolderPreview, onChoose: (FolderPreview) -> Unit) {
+private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Modifier, onChoose: (FolderPreview) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
             stringResource(R.string.preview),
             style = MaterialTheme.typography.titleMedium,
@@ -1363,9 +1520,9 @@ private fun FolderPreviewPicker(current: FolderPreview, onChoose: (FolderPreview
 
 /** Tiles in each icon shape; the chosen one is highlighted. [scope] says where the shape applies. */
 @Composable
-private fun ShapePicker(current: IconShape, scope: String, onChoose: (IconShape) -> Unit) {
+private fun ShapePicker(current: IconShape, scope: String, modifier: Modifier = Modifier, onChoose: (IconShape) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
             stringResource(R.string.icon_shape),
             style = MaterialTheme.typography.titleMedium,

@@ -185,6 +185,7 @@ fun WallpaperSettings(
             val colors = MaterialTheme.colorScheme
             Row(
                 Modifier
+                    .settingAnchor(SettingId.WallpaperOther)
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
                     .clip(RoundedCornerShape(20.dp))

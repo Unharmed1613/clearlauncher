@@ -1,5 +1,7 @@
 package eu.clearlauncher.app.text
 
+import eu.clearlauncher.app.R
+import eu.clearlauncher.app.settings.SettingId
 import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,5 +44,17 @@ class StringFilesTest {
         assertEquals("15:05", FileText(Locale.US, is24h = true).time(LocalTime.of(15, 5)))
         assertEquals(listOf("0", "15"), listOf(0, 15).map(de::hour))
         assertEquals(listOf("12 AM", "3 PM"), listOf(0, 15).map(en::hour))
+    }
+
+    @Test
+    fun everySettingHasSearchWords() {
+        for (id in SettingId.entries) {
+            val name = "search_" + id.name.replace(Regex("(?<=[a-z0-9])([A-Z])"), "_$1").lowercase()
+            assertEquals(name, R.string::class.java.getField(name).getInt(null), id.keywords)
+            for (file in listOf(en, de)) {
+                val words = file.strings[name].orEmpty().split(",").map { it.trim() }
+                assertTrue("$name in ${file.locale}", words.isNotEmpty() && words.none { it.isEmpty() })
+            }
+        }
     }
 }

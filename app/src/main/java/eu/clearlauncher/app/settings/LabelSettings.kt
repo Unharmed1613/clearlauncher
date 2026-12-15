@@ -64,10 +64,11 @@ private fun DetailsArrow(expanded: Boolean, onToggle: () -> Unit) {
 
 /**
  * The label switch of one area with an arrow beside it that opens [LabelDetails] below.
- * [key] keeps each area's arrow open or closed on its own.
+ * [key] keeps each area's arrow open or closed on its own; a search result for [id] opens it.
  */
 @Composable
 internal fun LabelSwitchRow(
+    id: SettingId,
     key: String,
     summary: String,
     checked: Boolean,
@@ -75,9 +76,11 @@ internal fun LabelSwitchRow(
     onCheck: (Boolean) -> Unit,
     onStyle: (LabelStyle) -> Unit,
 ) {
-    var expanded by rememberSaveable(key) { mutableStateOf(false) }
+    val jump = LocalSettingJump.current
+    var expanded by rememberSaveable(key) { mutableStateOf(jump.target == id) }
     Row(
         Modifier
+            .settingAnchor(id)
             .fillMaxWidth()
             .clickable { onCheck(!checked) }
             .padding(horizontal = 24.dp, vertical = 14.dp),
@@ -97,12 +100,15 @@ internal fun LabelSwitchRow(
 /**
  * Label details without a switch of their own: for the drawer while it follows the homescreen,
  * where only shadow and colour can be set (size and lines come from the homescreen).
+ * A search result for [id] opens them.
  */
 @Composable
-internal fun LabelDetailsRow(key: String, style: LabelStyle, onStyle: (LabelStyle) -> Unit) {
-    var expanded by rememberSaveable(key) { mutableStateOf(false) }
+internal fun LabelDetailsRow(id: SettingId, key: String, style: LabelStyle, onStyle: (LabelStyle) -> Unit) {
+    val jump = LocalSettingJump.current
+    var expanded by rememberSaveable(key) { mutableStateOf(jump.target == id) }
     Row(
         Modifier
+            .settingAnchor(id)
             .fillMaxWidth()
             .clickable { expanded = !expanded }
             .padding(horizontal = 24.dp, vertical = 14.dp),

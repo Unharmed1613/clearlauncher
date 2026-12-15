@@ -140,9 +140,13 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             stringResource(R.string.agenda_page),
             stringResource(R.string.agenda_page_summary),
             pageEnabled,
+            modifier = Modifier.settingAnchor(SettingId.AgendaPage),
         ) { agenda.setPageEnabled(it) }
 
-        SwitchRow(stringResource(R.string.lock_agenda), stringResource(R.string.lock_agenda_summary), lockOn) { on ->
+        SwitchRow(
+            stringResource(R.string.lock_agenda), stringResource(R.string.lock_agenda_summary), lockOn,
+            modifier = Modifier.settingAnchor(SettingId.LockAgenda),
+        ) { on ->
             when {
                 !on -> setLock(false)
                 lockNeeds.isEmpty() -> turnOnLock()
@@ -167,13 +171,15 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
 
         SectionDivider()
         // Above the calendars: their list can be long, and "show tasks" on the agenda page leads here.
-        SectionHeader("Google Tasks")
-        Hint(status)
-        Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            if (needsSignIn) {
-                FilledTonalButton(onClick = ::signIn, enabled = !syncing) { Text(stringResource(R.string.tasks_sign_in)) }
-            } else {
-                FilledTonalButton(onClick = { agenda.syncTasks() }, enabled = !syncing) { Text(stringResource(R.string.tasks_sync_now)) }
+        Column(Modifier.settingAnchor(SettingId.GoogleTasks)) {
+            SectionHeader(stringResource(R.string.google_tasks))
+            Hint(status)
+            Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                if (needsSignIn) {
+                    FilledTonalButton(onClick = ::signIn, enabled = !syncing) { Text(stringResource(R.string.tasks_sign_in)) }
+                } else {
+                    FilledTonalButton(onClick = { agenda.syncTasks() }, enabled = !syncing) { Text(stringResource(R.string.tasks_sync_now)) }
+                }
             }
         }
         if (!needsSignIn) {
@@ -187,14 +193,18 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         }
 
         SectionDivider()
-        SectionHeader(stringResource(R.string.calendars))
-        if (!permitted) {
-            ActionRow(
-                stringResource(R.string.calendar_access_needed),
-                stringResource(R.string.calendar_allow),
-            ) { permission.launch(Manifest.permission.READ_CALENDAR) }
-        } else {
-            Hint(stringResource(R.string.calendars_hint))
+        Column(Modifier.settingAnchor(SettingId.Calendars)) {
+            SectionHeader(stringResource(R.string.calendars))
+            if (!permitted) {
+                ActionRow(
+                    stringResource(R.string.calendar_access_needed),
+                    stringResource(R.string.calendar_allow),
+                ) { permission.launch(Manifest.permission.READ_CALENDAR) }
+            } else {
+                Hint(stringResource(R.string.calendars_hint))
+            }
+        }
+        if (permitted) {
             calendars.forEach { cal ->
                 ColorSwitchRow(cal.name, cal.account, Color(cal.color), cal.visible) { on ->
                     agenda.calendarSelection.setShown(cal.id, on)
