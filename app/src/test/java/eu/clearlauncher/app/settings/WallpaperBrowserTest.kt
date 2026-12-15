@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.settings
 
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import eu.clearlauncher.app.data.UnsplashClient
 import eu.clearlauncher.app.data.WallpaperCategory
 import kotlinx.coroutines.runBlocking
@@ -118,5 +119,26 @@ class WallpaperBrowserTest {
         assertEquals(WallpaperCategory.Nature, browser.category)
         assertEquals(listOf("nature-tall"), ids())
         assertEquals(listOf("nature", "search:berge"), asked)
+    }
+
+    @Test
+    fun closingSearchGivesBackTheGridPosition() {
+        val deep = WallpaperBrowser(UnsplashClient(http), LazyGridState(40, 12))
+        deep.openSearch()
+        deep.query = "Berge"
+        deep.submitSearch("de")
+        assertEquals(null, deep.takePosition())
+        deep.closeSearch()
+        assertEquals(40 to 12, deep.takePosition())
+        assertEquals(null, deep.takePosition())
+    }
+
+    @Test
+    fun fieldTakesFocusOnlyBeforeTheFirstSearch() {
+        browser.openSearch()
+        assertEquals(true, browser.focusField)
+        browser.query = "Berge"
+        browser.submitSearch("de")
+        assertEquals(false, browser.focusField)
     }
 }

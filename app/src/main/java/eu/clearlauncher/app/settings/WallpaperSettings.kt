@@ -141,9 +141,11 @@ class WallpaperFeed(private val client: UnsplashClient, val source: WallpaperSou
  * The Unsplash suggestions by category. A ViewModel, so switching categories, going into a photo
  * and back or turning the phone does not load again.
  */
-class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
+class WallpaperBrowser(
+    val client: UnsplashClient,
     /** Kept here so the grid is where it was after looking at a photo. */
-    val grid = LazyGridState()
+    val grid: LazyGridState = LazyGridState(),
+) : ViewModel() {
     private val feeds = WallpaperCategory.entries.associateWith { WallpaperFeed(client, WallpaperSource.Topic(it)) }
     var category by mutableStateOf(WallpaperCategory.Curated)
     /** Whether the title bar is the search field; the chips are hidden meanwhile. */
@@ -155,8 +157,13 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
     var search by mutableStateOf<WallpaperFeed?>(null)
         private set
     val feed: WallpaperFeed get() = search ?: feeds.getValue(category)
+    /** Where the category's grid was when the search opened; handed back once it closes. */
+    private var position: Pair<Int, Int>? = null
+    /** Opening the search brings up the keyboard, coming back from a photo of the hits does not. */
+    val focusField: Boolean get() = searching && search == null
 
     fun openSearch() {
+        position = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset
         searching = true
     }
 
@@ -165,6 +172,9 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
         query = ""
         search = null
     }
+
+    /** The grid position to go back to after a search, once; null while searching or if already taken. */
+    fun takePosition(): Pair<Int, Int>? = if (searching) null else position.also { position = null }
 
     /** Searches for [query] in [lang]; false if there is nothing to search for. The same term again keeps its hits. */
     fun submitSearch(lang: String): Boolean {
@@ -192,16 +202,24 @@ fun WallpaperSettings(
     val grid = browser.grid
     val feed = browser.feed
     LaunchedEffect(feed) { if (feed.photos.isEmpty()) feed.loadMore() }
+    // Back from a search: the category where it was, before the grid decides it is near its end.
+    var restoring by remember { mutableStateOf(false) }
+    LaunchedEffect(browser.searching) {
+        val (index, offset) = browser.takePosition() ?: return@LaunchedEffect
+        restoring = true
+        grid.scrollToItem(index, offset)
+        restoring = false
+    }
     val nearEnd by remember {
         derivedStateOf {
             val last = grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             last >= grid.layoutInfo.totalItemsCount - 6
         }
     }
-    LaunchedEffect(feed, nearEnd, feed.nextPage) {
+    LaunchedEffect(feed, nearEnd, feed.nextPage, restoring) {
         // Wait until new photos are laid out; before that the grid still looks like its end is near.
         withFrameNanos {}
-        if (nearEnd && feed.nextPage > 1 && feed.problem == null) feed.loadMore()
+        if (nearEnd && !restoring && feed.nextPage > 1 && feed.problem == null) feed.loadMore()
     }
 
     LazyVerticalGrid(
@@ -285,7 +303,7 @@ fun WallpaperSettings(
 fun WallpaperSearchBar(browser: WallpaperBrowser, scope: CoroutineScope) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { if (browser.focusField) focus.requestFocus() }
     val clear = Color.Transparent
     TextField(
         value = browser.query,
