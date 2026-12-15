@@ -344,6 +344,9 @@
     <string name="unsplash_limit">Limite di Unsplash raggiunto. Riprova più tardi.</string>
     <string name="unsplash_offline">Nessuna connessione a Unsplash.</string>
     <string name="unsplash_failed">Unsplash non risponde (errore %1$d).</string>
+    <string name="wallpaper_search">Cerca foto</string>
+    <string name="wallpaper_search_close">Chiudi ricerca</string>
+    <string name="wallpaper_search_none">Nessuna foto per «%1$s»</string>
     <string name="retry">Riprova</string>
     <string name="wallpaper_set">Imposta come sfondo</string>
     <string name="wallpaper_set_for">Imposta sfondo per</string>

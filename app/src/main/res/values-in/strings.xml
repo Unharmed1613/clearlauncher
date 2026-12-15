@@ -338,6 +338,9 @@
     <string name="unsplash_limit">Batas Unsplash tercapai. Coba lagi nanti.</string>
     <string name="unsplash_offline">Tidak ada koneksi ke Unsplash.</string>
     <string name="unsplash_failed">Unsplash tidak merespons (error %1$d).</string>
+    <string name="wallpaper_search">Cari foto</string>
+    <string name="wallpaper_search_close">Tutup pencarian</string>
+    <string name="wallpaper_search_none">Tidak ada foto untuk “%1$s”</string>
     <string name="retry">Coba lagi</string>
     <string name="wallpaper_set">Pasang sebagai wallpaper</string>
     <string name="wallpaper_set_for">Pasang wallpaper untuk</string>

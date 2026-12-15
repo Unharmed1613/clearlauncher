@@ -338,6 +338,9 @@
     <string name="unsplash_limit">已達 Unsplash 的使用上限。請稍後再試。</string>
     <string name="unsplash_offline">無法連線至 Unsplash。</string>
     <string name="unsplash_failed">Unsplash 沒有回應（錯誤 %1$d）。</string>
+    <string name="wallpaper_search">搜尋相片</string>
+    <string name="wallpaper_search_close">關閉搜尋</string>
+    <string name="wallpaper_search_none">沒有與「%1$s」相關的相片</string>
     <string name="retry">重試</string>
     <string name="wallpaper_set">設為桌布</string>
     <string name="wallpaper_set_for">將桌布設定於</string>

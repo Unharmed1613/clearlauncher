@@ -81,6 +81,16 @@ import eu.clearlauncher.app.data.WallpaperTarget
 import eu.clearlauncher.app.data.setUnsplashWallpaper
 import eu.clearlauncher.app.data.CuratedWallpapers
 import androidx.lifecycle.ViewModel
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -238,14 +248,14 @@ fun WallpaperSettings(
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
             )
         }
-        stickyHeader {
+        if (!browser.searching) stickyHeader {
             CategoryChips(browser.category) { category ->
                 browser.category = category
                 // Deep in one category, start the next one at its first photos.
                 if (grid.firstVisibleItemIndex >= CHIPS_INDEX) scope.launch { grid.scrollToItem(CHIPS_INDEX) }
             }
         }
-        if (browser.category == WallpaperCategory.Curated) {
+        if (!browser.searching && browser.category == WallpaperCategory.Curated) {
             items(CuratedWallpapers.photos, key = { "curated-" + it.id }) { photo ->
                 PhotoTile(photo) { browser.selected = photo }
             }
@@ -258,10 +268,51 @@ fun WallpaperSettings(
                 when {
                     feed.loading -> CircularProgressIndicator(Modifier.size(32.dp))
                     feed.problem != null -> Problem(feed.problem!!) { scope.launch { feed.loadMore() } }
+                    feed.end && feed.photos.isEmpty() && feed.source is WallpaperSource.Search -> Text(
+                        stringResource(R.string.wallpaper_search_none, (feed.source as WallpaperSource.Search).query),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                 }
             }
         }
     }
+}
+
+/** The search field that takes the place of the title while searching. */
+@Composable
+fun WallpaperSearchBar(browser: WallpaperBrowser, scope: CoroutineScope) {
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val clear = Color.Transparent
+    TextField(
+        value = browser.query,
+        onValueChange = { browser.query = it.take(Unsplash.MAX_QUERY) },
+        placeholder = { Text(stringResource(R.string.wallpaper_search)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = {
+            if (browser.submitSearch(Unsplash.searchLanguage(Locale.getDefault()))) {
+                keyboard?.hide()
+                // The hits start right below the heading, where the chips were.
+                scope.launch { browser.grid.scrollToItem(CHIPS_INDEX) }
+            }
+        }),
+        trailingIcon = {
+            IconButton(onClick = { if (browser.query.isEmpty()) browser.closeSearch() else browser.query = "" }) {
+                Icon(Icons.Filled.Close, stringResource(R.string.wallpaper_search_close))
+            }
+        },
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = clear,
+            unfocusedContainerColor = clear,
+            focusedIndicatorColor = clear,
+            unfocusedIndicatorColor = clear,
+        ),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+    )
 }
 
 /** The categories as chips in one row; stays visible while scrolling, so it needs a background. */

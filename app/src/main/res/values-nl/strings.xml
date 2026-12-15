@@ -341,6 +341,9 @@
     <string name="unsplash_limit">Limiet van Unsplash bereikt. Probeer het later opnieuw.</string>
     <string name="unsplash_offline">Geen verbinding met Unsplash.</string>
     <string name="unsplash_failed">Unsplash reageert niet (fout %1$d).</string>
+    <string name="wallpaper_search">Foto\'s zoeken</string>
+    <string name="wallpaper_search_close">Zoeken sluiten</string>
+    <string name="wallpaper_search_none">Geen foto\'s voor “%1$s”</string>
     <string name="retry">Opnieuw proberen</string>
     <string name="wallpaper_set">Instellen als achtergrond</string>
     <string name="wallpaper_set_for">Achtergrond instellen voor</string>

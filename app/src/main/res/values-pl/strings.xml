@@ -347,6 +347,9 @@
     <string name="unsplash_limit">Osiągnięto limit Unsplash. Spróbuj ponownie później.</string>
     <string name="unsplash_offline">Brak połączenia z Unsplash.</string>
     <string name="unsplash_failed">Unsplash nie odpowiada (błąd %1$d).</string>
+    <string name="wallpaper_search">Szukaj zdjęć</string>
+    <string name="wallpaper_search_close">Zamknij wyszukiwanie</string>
+    <string name="wallpaper_search_none">Brak zdjęć dla „%1$s”</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="wallpaper_set">Ustaw jako tapetę</string>
     <string name="wallpaper_set_for">Ustaw tapetę na</string>

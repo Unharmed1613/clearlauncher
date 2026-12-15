@@ -338,6 +338,9 @@
     <string name="unsplash_limit">已达到 Unsplash 的访问上限。请稍后再试。</string>
     <string name="unsplash_offline">无法连接到 Unsplash。</string>
     <string name="unsplash_failed">Unsplash 没有响应（错误 %1$d）。</string>
+    <string name="wallpaper_search">搜索照片</string>
+    <string name="wallpaper_search_close">关闭搜索</string>
+    <string name="wallpaper_search_none">没有与“%1$s”相关的照片</string>
     <string name="retry">重试</string>
     <string name="wallpaper_set">设为壁纸</string>
     <string name="wallpaper_set_for">将壁纸设置到</string>

@@ -43,11 +43,15 @@ android {
         all {
             // Whether the settings ask clearlauncher.eu for a new version. Never for Google Play.
             buildConfigField("boolean", "UPDATE_CHECK", "true")
+            // Searching Unsplash from the wallpaper settings. Off in what users get until Unsplash
+            // grants the production rate limit; then true everywhere (demo: 50 requests an hour for all).
+            buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            buildConfigField("boolean", "WALLPAPER_SEARCH", "false")
             // -PdebugKey: installs over older builds, which had the debug key. Never publish such an APK.
             signingConfig = if (providers.gradleProperty("debugKey").isPresent) signingConfigs.getByName("debug") else appKey
         }
@@ -63,6 +67,7 @@ android {
         create("playTest") {
             initWith(getByName("play"))
             applicationIdSuffix = ".playtest"
+            buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }

@@ -347,6 +347,9 @@
     <string name="unsplash_limit">Досягнуто ліміту Unsplash. Спробуй пізніше.</string>
     <string name="unsplash_offline">Немає з’єднання з Unsplash.</string>
     <string name="unsplash_failed">Unsplash не відповідає (помилка %1$d).</string>
+    <string name="wallpaper_search">Пошук фото</string>
+    <string name="wallpaper_search_close">Закрити пошук</string>
+    <string name="wallpaper_search_none">Немає фото за запитом «%1$s»</string>
     <string name="retry">Повторити</string>
     <string name="wallpaper_set">Встановити як шпалери</string>
     <string name="wallpaper_set_for">Встановити шпалери для</string>
