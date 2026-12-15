@@ -65,6 +65,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -79,6 +80,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.UndoKind
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
@@ -105,7 +107,8 @@ fun LauncherScreen(
     val layout by model.store.layout.collectAsState()
     val pageCount = layout.pageCount + if (ui.dragging) 1 else 0
     val pager = rememberPagerState { pageCount }
-    val drag = remember(pager) { DragController(ui, model, pager) }
+    val context = LocalContext.current
+    val drag = remember(pager) { DragController(ui, model, pager, context) }
     val drawer = ui.drawer
 
     BackHandler {
@@ -258,6 +261,8 @@ fun LauncherScreen(
 
         AppDrawer(ui, drag, actions, heightPx)
 
+        UndoHost(ui, dockShown = layout.appearance.dock.enabled)
+
         ui.openFolderId?.let { id ->
             layout.folder(id)?.let { FolderOverlay(it, ui, drag) }
                 ?: run { ui.openFolderId = null }
@@ -296,7 +301,7 @@ fun LauncherScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         ui.confirmRemovePage = null
-                        model.store.update { it.removePage(page) }
+                        model.store.updateUndoable(UndoKind.PageRemoved, null, page = page) { it.removePage(page) }
                         ui.pageRequest = (page - 1).coerceAtLeast(0)
                     }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
                 },

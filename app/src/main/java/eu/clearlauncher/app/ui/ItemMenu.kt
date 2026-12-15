@@ -72,6 +72,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.drop
 import eu.clearlauncher.app.model.removeItem
+import eu.clearlauncher.app.model.UndoKind
 import eu.clearlauncher.app.model.item
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
@@ -119,6 +120,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
     var tip by remember(request) { mutableStateOf(Tip(0f, true)) }
     val position = remember(request) { BubblePosition(request.anchor, gap, tipInset) { if (it != tip) tip = it } }
     val bounds = request.anchor.toAndroidRect()
+    val context = LocalContext.current
     val shape = BubbleShape(BubbleCorner, tip)
 
     Popup(popupPositionProvider = position, onDismissRequest = dismiss, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
@@ -182,12 +184,12 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             } else {
                                 MenuRow(HideSymbol, stringResource(R.string.hide_in_drawer)) {
                                     dismiss()
-                                    model.store.update { it.hideInDrawer(kind.key) }
+                                    model.store.updateUndoable(UndoKind.Hidden, model.appName(kind.key)) { it.hideInDrawer(kind.key) }
                                 }
                             }
                             MenuRow(Icons.Outlined.Lock, stringResource(R.string.make_private)) {
                                 dismiss()
-                                model.store.update { it.makeSecret(kind.key) }
+                                model.store.updateUndoable(UndoKind.Secret, null) { it.makeSecret(kind.key) }
                             }
                             if (model.apps.find(kind.key)?.isSystem == false) {
                                 DangerSection {
@@ -201,7 +203,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             DangerSection {
                                 MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                     dismiss()
-                                    model.store.update { it.drop(kind.source, DropTarget.Remove) }
+                                    val layout = model.store.layout.value
+                                    model.store.updateUndoable(UndoKind.Removed, model.removedName(context, layout, kind.source)) {
+                                        it.drop(kind.source, DropTarget.Remove)
+                                    }
                                 }
                             }
                         }
@@ -259,7 +264,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             MenuRow(RemoveSymbol, stringResource(R.string.page_remove)) {
                                 dismiss()
                                 if (layout.itemsOnPage(kind.page).isEmpty()) {
-                                    model.store.update { it.removePage(kind.page) }
+                                    model.store.updateUndoable(UndoKind.PageRemoved, null, page = kind.page) { it.removePage(kind.page) }
                                     ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
                                 } else {
                                     ui.confirmRemovePage = kind.page
@@ -298,14 +303,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                 dismiss()
                                 ui.resizingWidgetId = null
-                                model.store.update { it.removeItem(kind.itemId) }
+                                val name = appName.ifEmpty { model.store.layout.value.item(kind.itemId)?.let { model.itemName(context, it) } }
+                                model.store.updateUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
                     }
                     is MenuKind.Builtin -> {
                         val layout by model.store.layout.collectAsState()
                         val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
-                        val context = LocalContext.current
                         val clock = builtin?.kind == BuiltinKind.Clock
                         val agenda = builtin?.kind == BuiltinKind.Agenda
                         MenuHeader(
@@ -344,7 +349,8 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                 dismiss()
                                 ui.resizingWidgetId = null
-                                model.store.update { it.removeItem(kind.itemId) }
+                                val name = builtin?.let { model.itemName(context, it) }
+                                model.store.updateUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
                         if (!clock && !agenda) {

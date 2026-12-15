@@ -381,4 +381,9 @@
     <string name="wallpaper_hint_why">डॉक, फ़ोल्डर और ड्रॉअर आपके वॉलपेपर के ऊपर ग्लास जैसे दिखते हैं। “तस्वीर लें” इसकी एक तस्वीर आपके फ़ोन पर सेव करता है।</string>
     <string name="glass_needs_picture">ग्लास के लिए clearlauncher को आपके वॉलपेपर की तस्वीर चाहिए। तब तक पैनल रंगीन ही रहते हैं।</string>
     <string name="reset_value">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="undo">पहले जैसा करें</string>
+    <string name="undo_removed">%1$s हटाया गया</string>
+    <string name="undo_page_removed">पेज हटाया गया</string>
+    <string name="undo_hidden">%1$s छिपाया गया</string>
+    <string name="undo_secret">निजी बनाया गया</string>
 </resources>

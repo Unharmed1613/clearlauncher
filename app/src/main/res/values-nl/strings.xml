@@ -381,4 +381,9 @@
     <string name="wallpaper_hint_why">Het dock, de mappen en de app-lade zien eruit als glas over je achtergrond. ‘Foto maken’ slaat er één afbeelding van op je telefoon op.</string>
     <string name="glass_needs_picture">Voor glas heeft clearlauncher een afbeelding van je achtergrond nodig. Tot dan blijven de vlakken gekleurd.</string>
     <string name="reset_value">Terugzetten naar standaard</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="undo_removed">%1$s verwijderd</string>
+    <string name="undo_page_removed">Pagina verwijderd</string>
+    <string name="undo_hidden">%1$s verborgen</string>
+    <string name="undo_secret">Privé gemaakt</string>
 </resources>

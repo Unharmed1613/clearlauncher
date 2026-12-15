@@ -389,4 +389,9 @@
     <string name="wallpaper_hint_why">Le dock, les dossiers et le tiroir ressemblent à du verre posé sur votre fond d’écran. « Prendre l’image » en enregistre une image sur votre téléphone.</string>
     <string name="glass_needs_picture">Pour le verre, clearlauncher a besoin d’une image de votre fond d’écran. En attendant, les panneaux restent colorés.</string>
     <string name="reset_value">Rétablir la valeur par défaut</string>
+    <string name="undo">Annuler</string>
+    <string name="undo_removed">Retiré\u00A0: %1$s</string>
+    <string name="undo_page_removed">Page supprimée</string>
+    <string name="undo_hidden">Masqué\u00A0: %1$s</string>
+    <string name="undo_secret">Rendue privée</string>
 </resources>

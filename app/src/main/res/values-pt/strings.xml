@@ -389,4 +389,9 @@
     <string name="wallpaper_hint_why">O dock, as pastas e a gaveta parecem vidro sobre o seu plano de fundo. “Tirar foto” salva uma imagem dele no seu celular.</string>
     <string name="glass_needs_picture">Para o vidro, o clearlauncher precisa de uma imagem do seu plano de fundo. Até lá, os painéis ficam coloridos.</string>
     <string name="reset_value">Restaurar o valor padrão</string>
+    <string name="undo">Desfazer</string>
+    <string name="undo_removed">Removido: %1$s</string>
+    <string name="undo_page_removed">Página removida</string>
+    <string name="undo_hidden">Ocultado: %1$s</string>
+    <string name="undo_secret">Tornado privado</string>
 </resources>

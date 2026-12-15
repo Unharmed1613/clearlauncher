@@ -373,4 +373,9 @@
     <string name="wallpaper_hint_why">程序坞、文件夹和抽屉像玻璃一样覆盖在壁纸上。“拍摄图片”会把壁纸的一张图片保存在你的手机上。</string>
     <string name="glass_needs_picture">要使用玻璃效果，clearlauncher 需要一张你的壁纸图片。在此之前，面板将保持纯色。</string>
     <string name="reset_value">恢复默认值</string>
+    <string name="undo">撤消</string>
+    <string name="undo_removed">已移除%1$s</string>
+    <string name="undo_page_removed">已移除页面</string>
+    <string name="undo_hidden">已隐藏%1$s</string>
+    <string name="undo_secret">已设为私密</string>
 </resources>

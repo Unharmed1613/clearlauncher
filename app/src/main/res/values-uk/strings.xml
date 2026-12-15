@@ -397,4 +397,9 @@
     <string name="wallpaper_hint_why">Док, папки й меню застосунків виглядають як скло поверх шпалер. «Зробити знімок» зберігає один знімок шпалер на телефоні.</string>
     <string name="glass_needs_picture">Для скла clearlauncher потрібен знімок твоїх шпалер. Доти панелі залишаються кольоровими.</string>
     <string name="reset_value">Скинути до типового значення</string>
+    <string name="undo">Скасувати</string>
+    <string name="undo_removed">Прибрано: %1$s</string>
+    <string name="undo_page_removed">Сторінку видалено</string>
+    <string name="undo_hidden">Приховано: %1$s</string>
+    <string name="undo_secret">Зроблено особистим</string>
 </resources>

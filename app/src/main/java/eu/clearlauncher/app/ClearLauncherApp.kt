@@ -64,7 +64,8 @@ class LauncherModel(app: Application) {
                 if (layout.dockInitialized) null else layout.firstStart(apps.defaultDock(layout.dock.size), apps.ownApp(), apps.defaultHomeApps())
             }
         }
-        // Widget ids that were allocated but never placed (e.g. aborted configuration).
+        // Widget ids that were allocated but never placed (e.g. aborted configuration), or held for
+        // undo when Android ended the app: the saved layout no longer has them.
         val known = store.layout.value.widgetIds()
         widgetHost.appWidgetIds.filter { it !in known }.forEach(widgetHost::deleteAppWidgetId)
     }

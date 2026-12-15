@@ -373,4 +373,9 @@
     <string name="wallpaper_hint_why">Dok, folder, dan laci tampak seperti kaca di atas wallpaper-mu. “Ambil gambar” menyimpan satu gambarnya di ponselmu.</string>
     <string name="glass_needs_picture">Untuk efek kaca, clearlauncher butuh gambar wallpaper-mu. Sampai saat itu, panel tetap berwarna.</string>
     <string name="reset_value">Setel ulang ke default</string>
+    <string name="undo">Urungkan</string>
+    <string name="undo_removed">%1$s dihapus</string>
+    <string name="undo_page_removed">Halaman dihapus</string>
+    <string name="undo_hidden">%1$s disembunyikan</string>
+    <string name="undo_secret">Dijadikan pribadi</string>
 </resources>

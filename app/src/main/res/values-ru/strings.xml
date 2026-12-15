@@ -397,4 +397,9 @@
     <string name="wallpaper_hint_why">Док, папки и меню приложений выглядят как стекло поверх обоев. «Сделать снимок» сохраняет один снимок обоев на телефоне.</string>
     <string name="glass_needs_picture">Для стекла clearlauncher нужен снимок твоих обоев. До тех пор панели остаются цветными.</string>
     <string name="reset_value">Сбросить до значения по умолчанию</string>
+    <string name="undo">Отменить</string>
+    <string name="undo_removed">Убрано: %1$s</string>
+    <string name="undo_page_removed">Страница удалена</string>
+    <string name="undo_hidden">Скрыто: %1$s</string>
+    <string name="undo_secret">Сделано личным</string>
 </resources>

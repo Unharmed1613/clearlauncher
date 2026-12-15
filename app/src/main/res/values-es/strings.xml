@@ -389,4 +389,9 @@
     <string name="wallpaper_hint_why">El dock, las carpetas y el cajón parecen de cristal sobre tu fondo de pantalla. “Hacer imagen” guarda una imagen de él en tu móvil.</string>
     <string name="glass_needs_picture">Para el cristal, clearlauncher necesita una imagen de tu fondo de pantalla. Hasta entonces, los paneles se quedan de color.</string>
     <string name="reset_value">Restablecer al valor predeterminado</string>
+    <string name="undo">Deshacer</string>
+    <string name="undo_removed">Se quitó %1$s</string>
+    <string name="undo_page_removed">Página quitada</string>
+    <string name="undo_hidden">Se ocultó %1$s</string>
+    <string name="undo_secret">Ahora es privada</string>
 </resources>

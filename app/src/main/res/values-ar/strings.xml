@@ -413,4 +413,9 @@
     <string name="wallpaper_hint_why">يبدو شريط الإرساء والمجلدات والدرج كالزجاج فوق خلفيتك. يحفظ «التقاط صورة» صورة واحدة لها على هاتفك.</string>
     <string name="glass_needs_picture">يحتاج clearlauncher إلى صورة لخلفيتك من أجل الزجاج. وحتى ذلك الحين تبقى اللوحات ملوّنة.</string>
     <string name="reset_value">إعادة التعيين إلى الافتراضي</string>
+    <string name="undo">تراجع</string>
+    <string name="undo_removed">تمت إزالة %1$s</string>
+    <string name="undo_page_removed">تمت إزالة الصفحة</string>
+    <string name="undo_hidden">تم إخفاء %1$s</string>
+    <string name="undo_secret">أصبح خاصًا</string>
 </resources>

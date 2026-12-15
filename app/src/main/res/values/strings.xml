@@ -382,4 +382,9 @@
     <string name="wallpaper_hint_why">The dock, folders and drawer look like glass over your wallpaper. “Take picture” saves one picture of it on your phone.</string>
     <string name="glass_needs_picture">For glass, clearlauncher needs a picture of your wallpaper. Until then the panels stay colored.</string>
     <string name="reset_value">Reset to default</string>
+    <string name="undo">Undo</string>
+    <string name="undo_removed">%1$s removed</string>
+    <string name="undo_page_removed">Page removed</string>
+    <string name="undo_hidden">%1$s hidden</string>
+    <string name="undo_secret">Made private</string>
 </resources>

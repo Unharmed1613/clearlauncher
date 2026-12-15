@@ -389,4 +389,9 @@
     <string name="wallpaper_hint_why">Dock, cartelle e drawer sembrano vetro sopra lo sfondo. “Scatta immagine” ne salva un’immagine sul telefono.</string>
     <string name="glass_needs_picture">Per il vetro, clearlauncher ha bisogno di un’immagine dello sfondo. Fino ad allora i pannelli restano colorati.</string>
     <string name="reset_value">Ripristina il valore predefinito</string>
+    <string name="undo">Annulla</string>
+    <string name="undo_removed">Rimosso: %1$s</string>
+    <string name="undo_page_removed">Pagina rimossa</string>
+    <string name="undo_hidden">Nascosta: %1$s</string>
+    <string name="undo_secret">Resa privata</string>
 </resources>
