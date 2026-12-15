@@ -394,4 +394,14 @@
     <string name="undo_page_removed">Página removida</string>
     <string name="undo_hidden">Ocultado: %1$s</string>
     <string name="undo_secret">Tornado privado</string>
+    <string name="label_details">Detalhes dos rótulos</string>
+    <string name="label_details_like_home">Sombra e cor do texto; tamanho e linhas como na tela inicial</string>
+    <string name="font_size">Tamanho da fonte</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Linhas</string>
+    <string name="lines_one">Uma</string>
+    <string name="lines_two">Duas</string>
+    <string name="label_shadow">Sombra</string>
+    <string name="label_shadow_summary">Sombra suave atrás dos nomes</string>
+    <string name="text_color">Cor do texto</string>
 </resources>

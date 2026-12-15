@@ -47,6 +47,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -183,6 +185,10 @@ fun LauncherScreen(
         val agendaEnabled by model.agenda.pageEnabled.collectAsState()
         val agendaScroll = rememberAgendaScroll(ui, pager, widthPx, agendaEnabled)
 
+        // Label colour "Auto" follows the wallpaper behind the grid.
+        var gridRows by remember { mutableStateOf<ScreenRows?>(null) }
+        val gridLabels = homeLabels(layout.appearance, gridRows)
+
         // Homescreen: pages, indicator and dock; swipe up opens the drawer.
         Column(
             Modifier
@@ -226,9 +232,10 @@ fun LauncherScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
                     .nestedScroll(agendaScroll)
-                    .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() },
+                    .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() }
+                    .screenRows(null) { gridRows = it },
             ) { page ->
-                HomePage(page, layout, ui, drag)
+                HomePage(page, layout, ui, drag, gridLabels)
             }
             if (layout.appearance.pageIndicator) {
                 PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
@@ -320,7 +327,7 @@ fun LauncherScreen(
 }
 
 @Composable
-private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragController) {
+private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragController, labels: AreaLabels) {
     val model = LocalLauncherModel.current
     BoxWithConstraints(
         Modifier
@@ -346,7 +353,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
         val style = layout.appearance.home
-        val iconSize = fittedIconSize(style, cellW, cellH)
+        val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel)
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {
@@ -359,8 +366,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     contentAlignment = Alignment.Center,
                 ) {
                     when (item) {
-                        is AppItem -> HomeApp(item, drag, ui, iconSize, style.labels)
-                        is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, style.labels)
+                        is AppItem -> HomeApp(item, drag, ui, iconSize, labels)
+                        is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, labels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                         is BuiltinWidgetItem -> when (item.kind) {
                             BuiltinKind.Weather -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
@@ -392,14 +399,13 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
 }
 
 @Composable
-private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState, iconSize: Dp, labels: Boolean) {
+private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState, iconSize: Dp, labels: AreaLabels) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val label = remember(apps, item.app) { model.apps.find(item.app)?.label ?: "" }
     LabeledIcon(
         label = label,
-        labelStyle = HomeLabelStyle,
-        showLabel = labels,
+        labels = labels,
         modifier = Modifier.itemGestures(item.id, appCallbacks(item.app, DragSource.Home(item.id), ui, drag)),
     ) { AppIconImage(item.app, iconSize) }
 }
@@ -411,7 +417,7 @@ private fun HomeFolder(
     drag: DragController,
     ui: LauncherUiState,
     iconSize: Dp,
-    labels: Boolean,
+    labels: AreaLabels,
     modifier: Modifier = Modifier,
 ) {
     val callbacks = object : ItemGestureCallbacks {
@@ -428,8 +434,7 @@ private fun HomeFolder(
     }
     LabeledIcon(
         label = item.displayName(),
-        labelStyle = HomeLabelStyle,
-        showLabel = labels,
+        labels = labels,
         modifier = modifier.itemGestures(item.id, callbacks),
     ) { FolderIcon(item, iconSize) }
 }
@@ -459,8 +464,7 @@ fun appCallbacks(
 private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modifier: Modifier) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
-    val labels = layout.appearance.dockLabels
-    DockRow(layout, modifier, Modifier.onGloballyPositioned { ui.dockBounds = it.boundsInWindow() }) { slot, iconSize ->
+    DockRow(layout, modifier, Modifier.onGloballyPositioned { ui.dockBounds = it.boundsInWindow() }) { slot, iconSize, labels ->
         val hidden = (ui.dragSource as? DragSource.Dock)?.slot == slot
         val app = layout.dock.getOrNull(slot)
         val folder = layout.dockFolderAt(slot)
@@ -468,8 +472,7 @@ private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modi
             val label = remember(apps, app) { model.apps.find(app)?.label ?: "" }
             LabeledIcon(
                 label = label,
-                labelStyle = HomeLabelStyle,
-                showLabel = labels,
+                labels = labels,
                 modifier = Modifier
                     .alpha(if (hidden) 0f else 1f)
                     .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),

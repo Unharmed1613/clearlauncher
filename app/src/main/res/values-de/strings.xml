@@ -386,4 +386,14 @@
     <string name="undo_page_removed">Seite entfernt</string>
     <string name="undo_hidden">%1$s ausgeblendet</string>
     <string name="undo_secret">Versteckt</string>
+    <string name="label_details">Beschriftung im Detail</string>
+    <string name="label_details_like_home">Schatten und Schriftfarbe; Größe und Zeilen wie auf dem Startbildschirm</string>
+    <string name="font_size">Schriftgröße</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Zeilen</string>
+    <string name="lines_one">Eine</string>
+    <string name="lines_two">Zwei</string>
+    <string name="label_shadow">Schatten</string>
+    <string name="label_shadow_summary">Weicher Schatten hinter den Namen</string>
+    <string name="text_color">Schriftfarbe</string>
 </resources>

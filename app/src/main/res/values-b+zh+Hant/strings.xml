@@ -378,4 +378,14 @@
     <string name="undo_page_removed">已移除頁面</string>
     <string name="undo_hidden">已隱藏%1$s</string>
     <string name="undo_secret">已設為私密</string>
+    <string name="label_details">標籤詳細資料</string>
+    <string name="label_details_like_home">陰影和文字顏色；大小和行數與主畫面相同</string>
+    <string name="font_size">字型大小</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">行數</string>
+    <string name="lines_one">一行</string>
+    <string name="lines_two">兩行</string>
+    <string name="label_shadow">陰影</string>
+    <string name="label_shadow_summary">名稱後的柔和陰影</string>
+    <string name="text_color">文字顏色</string>
 </resources>

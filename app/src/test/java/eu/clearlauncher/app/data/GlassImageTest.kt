@@ -96,4 +96,18 @@ class GlassImageTest {
         val white = argb(255, 255, 255)
         assertFalse(darkContentOn(darken(white, 100), 0.2f, darken(white, 100)))
     }
+
+    @Test
+    fun averageOfRowsTakesOnlyTheBand() {
+        // 2 × 4: two white rows on top, two black rows below.
+        val white = argb(255, 255, 255)
+        val black = argb(0, 0, 0)
+        val pixels = intArrayOf(white, white, white, white, black, black, black, black)
+        assertEquals(white, averageOfRows(pixels, 2, 4, 0f, 0.5f))
+        assertEquals(black, averageOfRows(pixels, 2, 4, 0.5f, 1f))
+        assertEquals(127, red(averageOfRows(pixels, 2, 4, 0f, 1f)))
+        // Outside the picture or empty: clamped to at least one row.
+        assertEquals(black, averageOfRows(pixels, 2, 4, 1.2f, 1.5f))
+        assertEquals(white, averageOfRows(pixels, 2, 4, -1f, 0f))
+    }
 }

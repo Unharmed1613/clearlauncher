@@ -51,6 +51,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -98,6 +99,8 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DrawerSort
 import eu.clearlauncher.app.model.DrawerStyle
 import eu.clearlauncher.app.model.drawerStyle
+import eu.clearlauncher.app.model.drawerLabelStyle
+import eu.clearlauncher.app.model.DefaultAppearance
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -267,7 +270,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         )
     }
 
-    CompositionLocalProvider(LocalIconShape provides style.iconShape) {
+    CompositionLocalProvider(LocalIconShape provides style.iconShape, LocalDrawerLabel provides appearance.drawerLabelStyle()) {
     DrawerContentColors(darkContent) {
     Box(
         Modifier
@@ -533,15 +536,20 @@ private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController, s
     }
 }
 
+/** Label details of the drawer being drawn ([drawerLabelStyle]). */
+val LocalDrawerLabel = staticCompositionLocalOf { DefaultAppearance.drawerLabel }
+
 /** One cell of the drawer grid, also used by the settings preview. */
 @Composable
 fun DrawerCell(label: String, style: DrawerStyle, modifier: Modifier = Modifier, icon: @Composable (Dp) -> Unit) {
     val width = LocalConfiguration.current.screenWidthDp.dp
-    val size = fittedIconSize(style.icons, (width - 16.dp) / style.columns)
+    val labelStyle = LocalDrawerLabel.current
+    val size = fittedIconSize(style.icons, (width - 16.dp) / style.columns, label = labelStyle)
     LabeledIcon(
         label = label,
-        labelStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
+        labelStyle = labelStyle.panelTextStyle(),
         showLabel = style.icons.labels,
+        lines = labelStyle.clamped().lines,
         modifier = modifier.padding(vertical = 10.dp),
     ) { icon(size) }
 }

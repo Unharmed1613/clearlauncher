@@ -402,4 +402,14 @@
     <string name="undo_page_removed">Страница удалена</string>
     <string name="undo_hidden">Скрыто: %1$s</string>
     <string name="undo_secret">Сделано личным</string>
+    <string name="label_details">Подробнее о подписях</string>
+    <string name="label_details_like_home">Тень и цвет текста; размер и строки как на главном экране</string>
+    <string name="font_size">Размер шрифта</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Строки</string>
+    <string name="lines_one">Одна</string>
+    <string name="lines_two">Две</string>
+    <string name="label_shadow">Тень</string>
+    <string name="label_shadow_summary">Мягкая тень за названиями</string>
+    <string name="text_color">Цвет текста</string>
 </resources>

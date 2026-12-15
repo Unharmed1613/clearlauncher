@@ -402,4 +402,14 @@
     <string name="undo_page_removed">Usunięto stronę</string>
     <string name="undo_hidden">Ukryto: %1$s</string>
     <string name="undo_secret">Ustawiono jako prywatną</string>
+    <string name="label_details">Szczegóły etykiet</string>
+    <string name="label_details_like_home">Cień i kolor tekstu; rozmiar i wiersze jak na ekranie głównym</string>
+    <string name="font_size">Rozmiar czcionki</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Wiersze</string>
+    <string name="lines_one">Jeden</string>
+    <string name="lines_two">Dwa</string>
+    <string name="label_shadow">Cień</string>
+    <string name="label_shadow_summary">Delikatny cień za nazwami</string>
+    <string name="text_color">Kolor tekstu</string>
 </resources>

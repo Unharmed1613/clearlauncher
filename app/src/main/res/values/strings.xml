@@ -387,4 +387,14 @@
     <string name="undo_page_removed">Page removed</string>
     <string name="undo_hidden">%1$s hidden</string>
     <string name="undo_secret">Made private</string>
+    <string name="label_details">Label details</string>
+    <string name="label_details_like_home">Shadow and text color; size and lines as on the home screen</string>
+    <string name="font_size">Font size</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Lines</string>
+    <string name="lines_one">One</string>
+    <string name="lines_two">Two</string>
+    <string name="label_shadow">Shadow</string>
+    <string name="label_shadow_summary">Soft shadow behind the names</string>
+    <string name="text_color">Text color</string>
 </resources>

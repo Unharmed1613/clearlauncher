@@ -162,6 +162,7 @@ import eu.clearlauncher.app.model.MAX_ICON_PERCENT
 import eu.clearlauncher.app.model.MIN_GRID
 import eu.clearlauncher.app.model.MIN_ICON_PERCENT
 import eu.clearlauncher.app.model.drawerStyle
+import eu.clearlauncher.app.model.drawerLabelStyle
 import eu.clearlauncher.app.model.hideInDrawer
 import eu.clearlauncher.app.model.makeSecret
 import eu.clearlauncher.app.model.resetDockLook
@@ -180,6 +181,7 @@ import eu.clearlauncher.app.ui.FolderSettingsPreview
 import eu.clearlauncher.app.ui.HomePreview
 import eu.clearlauncher.app.ui.IconsPreview
 import eu.clearlauncher.app.ui.LocalPreviewWallpaper
+import eu.clearlauncher.app.ui.ProvideWallpaperShade
 import eu.clearlauncher.app.ui.centerWallpaper
 import eu.clearlauncher.app.ui.rememberWallpaper
 import eu.clearlauncher.app.data.WallpaperCopy
@@ -716,6 +718,7 @@ class SettingsActivity : ComponentActivity() {
                 val glassFrame = remember { GlassFrame() }
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
                   ProvideGlass(layout.appearance, glassFrame) {
+                  ProvideWallpaperShade {
                     val shown = glassActive(a.glass.kind)
                     SideEffect { glassShown = shown }
                     when (area) {
@@ -729,6 +732,7 @@ class SettingsActivity : ComponentActivity() {
                         // Glass shows on a folder: its tile and the opened folder.
                         Area.Glass -> FolderSettingsPreview(layout, previewModifier)
                     }
+                  }
                   }
                 }
                 if (wallpaperState == WallpaperState.Changed) {
@@ -877,9 +881,11 @@ class SettingsActivity : ComponentActivity() {
             a.iconShape,
             if (a.drawerSameAsHome) stringResource(R.string.shape_scope_all) else stringResource(R.string.shape_scope_home),
         ) { s -> updateAppearance { it.copy(iconShape = s) } }
-        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_home_summary), a.home.labels) { on ->
-            updateAppearance { it.copy(home = it.home.copy(labels = on)) }
-        }
+        LabelSwitchRow(
+            "home", stringResource(R.string.labels_home_summary), a.home.labels, a.homeLabel,
+            onCheck = { on -> updateAppearance { it.copy(home = it.home.copy(labels = on)) } },
+            onStyle = { l -> updateAppearance { it.copy(homeLabel = l) } },
+        )
         SectionHeader(stringResource(R.string.panels))
         ValueSlider(
             stringResource(R.string.corner_radius), a.panelRadius(), DEFAULT_PANEL_RADIUS, MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, { "$it dp" },
@@ -930,9 +936,11 @@ class SettingsActivity : ComponentActivity() {
                 onReset = { updateDock { it.copy(iconPercent = null) } },
             ) { p -> updateDock { it.copy(iconPercent = p) } }
         }
-        SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_dock_summary), a.dockLabels) { on ->
-            updateAppearance { it.copy(dockLabels = on) }
-        }
+        LabelSwitchRow(
+            "dock", stringResource(R.string.labels_dock_summary), a.dockLabels, a.dockLabel,
+            onCheck = { on -> updateAppearance { it.copy(dockLabels = on) } },
+            onStyle = { l -> updateAppearance { it.copy(dockLabel = l) } },
+        )
         SectionHeader(stringResource(R.string.background))
         SwitchRow(stringResource(R.string.background), stringResource(R.string.dock_background_summary), dock.background) { on ->
             updateDock { it.copy(background = on) }
@@ -1032,7 +1040,13 @@ class SettingsActivity : ComponentActivity() {
         SectionHeader(stringResource(R.string.drawer_grid))
         SwitchRow(stringResource(R.string.like_homescreen), stringResource(R.string.drawer_like_home_summary), a.drawerSameAsHome) { on ->
             // Switching off starts the drawer's own values from what it shows now, so nothing jumps.
-            updateAppearance { it.copy(drawerSameAsHome = on, drawer = if (on) it.drawer else layout.drawerStyle()) }
+            updateAppearance {
+                it.copy(
+                    drawerSameAsHome = on,
+                    drawer = if (on) it.drawer else layout.drawerStyle(),
+                    drawerLabel = if (on) it.drawerLabel else it.drawerLabelStyle(),
+                )
+            }
         }
         if (!a.drawerSameAsHome) {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
@@ -1042,8 +1056,15 @@ class SettingsActivity : ComponentActivity() {
                 setOwn { it.copy(icons = it.icons.copy(sizePercent = p)) }
             }
             ShapePicker(own.iconShape, stringResource(R.string.shape_scope_drawer)) { s -> setOwn { it.copy(iconShape = s) } }
-            SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_drawer_summary), own.icons.labels) { on ->
-                setOwn { it.copy(icons = it.icons.copy(labels = on)) }
+            LabelSwitchRow(
+                "drawer", stringResource(R.string.labels_drawer_summary), own.icons.labels, a.drawerLabel,
+                onCheck = { on -> setOwn { it.copy(icons = it.icons.copy(labels = on)) } },
+                onStyle = { l -> updateAppearance { it.copy(drawerLabel = l) } },
+            )
+        } else if (a.home.labels) {
+            // Following the homescreen: its labels with the drawer's own shadow and colour.
+            LabelDetailsRow("drawer-like-home", a.drawerLabel) { l ->
+                updateAppearance { it.copy(drawerLabel = it.drawerLabel.copy(shadow = l.shadow, color = l.color)) }
             }
         }
         SectionHeader(stringResource(R.string.drawer_search))
@@ -1265,7 +1286,7 @@ private fun StepperRow(title: String, value: Int, min: Int = MIN_GRID, max: Int 
 
 /** A choice between a few named options, as chips in one row. */
 @Composable
-private fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> Int, onChoose: (T) -> Unit) {
+internal fun <T> ChoiceRow(title: String, options: List<T>, current: T, label: (T) -> Int, onChoose: (T) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.padding(horizontal = 24.dp))

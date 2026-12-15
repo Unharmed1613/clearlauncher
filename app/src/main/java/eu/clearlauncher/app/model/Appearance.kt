@@ -52,6 +52,38 @@ data class IconStyle(
     fun clamped() = copy(sizePercent = sizePercent.coerceIn(MIN_ICON_PERCENT, MAX_ICON_PERCENT))
 }
 
+const val MIN_LABEL_SP = 10
+const val MAX_LABEL_SP = 18
+
+/** Colour of icon labels. */
+@Serializable
+enum class LabelColor(@param:StringRes val label: Int) {
+    /** Dark or light after the background of the area, decided once for the whole area. */
+    Auto(R.string.automatic),
+    Light(R.string.light),
+    Dark(R.string.dark);
+
+    /** Whether the text is dark; [autoDark] is what [Auto] found for the area. */
+    fun dark(autoDark: Boolean): Boolean = when (this) {
+        Auto -> autoDark
+        Light -> false
+        Dark -> true
+    }
+}
+
+/** How icon labels look in one area. The defaults are the labels as they always were. */
+@Serializable
+data class LabelStyle(
+    val sizeSp: Int = 12,
+    /** One or two lines. */
+    val lines: Int = 1,
+    val shadow: Boolean = true,
+    val color: LabelColor = LabelColor.Auto,
+) {
+    /** Within the sizes and lines the settings offer, whatever a file says. */
+    fun clamped() = copy(sizeSp = sizeSp.coerceIn(MIN_LABEL_SP, MAX_LABEL_SP), lines = lines.coerceIn(1, 2))
+}
+
 /** The drawer's own grid and icons, used when it does not follow the homescreen. */
 @Serializable
 data class DrawerStyle(
@@ -197,7 +229,20 @@ data class Appearance(
     val iconPackFallback: Boolean = true,
     /** One background for all app icons, in all areas. */
     val iconBackground: IconBackground = IconBackground.App,
+    /** Label details per area; [home] and [dockLabels] still switch the labels on and off. */
+    val homeLabel: LabelStyle = LabelStyle(),
+    val dockLabel: LabelStyle = LabelStyle(),
+    /** Without shadow, as the drawer's labels always were. */
+    val drawerLabel: LabelStyle = LabelStyle(shadow = false),
 )
+
+/** The drawer's labels: following the homescreen, size and lines are the homescreen's; shadow and colour stay the drawer's. */
+fun Appearance.drawerLabelStyle(): LabelStyle =
+    if (drawerSameAsHome) drawerLabel.copy(sizeSp = homeLabel.sizeSp, lines = homeLabel.lines) else drawerLabel
+
+/** Labels in opened folders: size and lines of the homescreen, colour after the folder, no shadow. */
+fun Appearance.folderLabelStyle(): LabelStyle =
+    LabelStyle(sizeSp = homeLabel.sizeSp, lines = homeLabel.lines, shadow = false, color = LabelColor.Auto)
 
 /** Corner radius in dp shared by the dock's background and clearlauncher's own widgets. */
 fun Appearance.panelRadius(): Int = (cornerRadius ?: dock.cornerRadius).coerceIn(MIN_PANEL_RADIUS, MAX_PANEL_RADIUS)
@@ -360,11 +405,12 @@ fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
 
 internal val DefaultAppearance = Appearance()
 
-/** Homescreen look back to the defaults: grid, icon size, shape, labels, page indicator and corner radius. Items reflow from [base]. */
+/** Homescreen look back to the defaults: grid, icon size, shape, labels with their details, page indicator and corner radius. Items reflow from [base]. */
 fun Layout.resetHomeLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
         iconShape = DefaultAppearance.iconShape,
         home = DefaultAppearance.home,
+        homeLabel = DefaultAppearance.homeLabel,
         pageIndicator = DefaultAppearance.pageIndicator,
         cornerRadius = DEFAULT_PANEL_RADIUS,
     ),
@@ -375,6 +421,7 @@ fun Layout.resetDockLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
         dock = DefaultAppearance.dock,
         dockLabels = DefaultAppearance.dockLabels,
+        dockLabel = DefaultAppearance.dockLabel,
         // Shared with the widgets, so it stays.
         cornerRadius = appearance.panelRadius(),
     ),
@@ -392,6 +439,7 @@ fun Layout.resetDrawerLook(): Layout = copy(
         drawerColor = DefaultAppearance.drawerColor,
         drawerOpacity = DefaultAppearance.drawerOpacity,
         drawerDim = DefaultAppearance.drawerDim,
+        drawerLabel = DefaultAppearance.drawerLabel,
     ),
 )
 

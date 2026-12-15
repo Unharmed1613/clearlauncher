@@ -418,4 +418,14 @@
     <string name="undo_page_removed">تمت إزالة الصفحة</string>
     <string name="undo_hidden">تم إخفاء %1$s</string>
     <string name="undo_secret">أصبح خاصًا</string>
+    <string name="label_details">تفاصيل التسميات</string>
+    <string name="label_details_like_home">الظل ولون النص؛ الحجم والأسطر كما في الشاشة الرئيسية</string>
+    <string name="font_size">حجم الخط</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">الأسطر</string>
+    <string name="lines_one">سطر واحد</string>
+    <string name="lines_two">سطران</string>
+    <string name="label_shadow">الظل</string>
+    <string name="label_shadow_summary">ظل ناعم خلف الأسماء</string>
+    <string name="text_color">لون النص</string>
 </resources>

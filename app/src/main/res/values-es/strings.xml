@@ -394,4 +394,14 @@
     <string name="undo_page_removed">Página quitada</string>
     <string name="undo_hidden">Se ocultó %1$s</string>
     <string name="undo_secret">Ahora es privada</string>
+    <string name="label_details">Detalles de las etiquetas</string>
+    <string name="label_details_like_home">Sombra y color del texto; tamaño y líneas como en la pantalla de inicio</string>
+    <string name="font_size">Tamaño de letra</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Líneas</string>
+    <string name="lines_one">Una</string>
+    <string name="lines_two">Dos</string>
+    <string name="label_shadow">Sombra</string>
+    <string name="label_shadow_summary">Sombra suave detrás de los nombres</string>
+    <string name="text_color">Color del texto</string>
 </resources>

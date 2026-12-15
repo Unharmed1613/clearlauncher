@@ -386,4 +386,14 @@
     <string name="undo_page_removed">पेज हटाया गया</string>
     <string name="undo_hidden">%1$s छिपाया गया</string>
     <string name="undo_secret">निजी बनाया गया</string>
+    <string name="label_details">लेबल का विवरण</string>
+    <string name="label_details_like_home">छाया और टेक्स्ट का रंग; आकार और पंक्तियाँ होम स्क्रीन जैसी</string>
+    <string name="font_size">फ़ॉन्ट का आकार</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">पंक्तियाँ</string>
+    <string name="lines_one">एक</string>
+    <string name="lines_two">दो</string>
+    <string name="label_shadow">छाया</string>
+    <string name="label_shadow_summary">नामों के पीछे हल्की छाया</string>
+    <string name="text_color">टेक्स्ट का रंग</string>
 </resources>

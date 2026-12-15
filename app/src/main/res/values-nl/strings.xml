@@ -386,4 +386,14 @@
     <string name="undo_page_removed">Pagina verwijderd</string>
     <string name="undo_hidden">%1$s verborgen</string>
     <string name="undo_secret">Privé gemaakt</string>
+    <string name="label_details">Labeldetails</string>
+    <string name="label_details_like_home">Schaduw en tekstkleur; grootte en regels zoals op het startscherm</string>
+    <string name="font_size">Tekstgrootte</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Regels</string>
+    <string name="lines_one">Eén</string>
+    <string name="lines_two">Twee</string>
+    <string name="label_shadow">Schaduw</string>
+    <string name="label_shadow_summary">Zachte schaduw achter de namen</string>
+    <string name="text_color">Tekstkleur</string>
 </resources>

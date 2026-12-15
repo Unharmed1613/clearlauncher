@@ -378,4 +378,14 @@
     <string name="undo_page_removed">Halaman dihapus</string>
     <string name="undo_hidden">%1$s disembunyikan</string>
     <string name="undo_secret">Dijadikan pribadi</string>
+    <string name="label_details">Detail label</string>
+    <string name="label_details_like_home">Bayangan dan warna teks; ukuran dan baris seperti di layar utama</string>
+    <string name="font_size">Ukuran huruf</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="label_lines">Baris</string>
+    <string name="lines_one">Satu</string>
+    <string name="lines_two">Dua</string>
+    <string name="label_shadow">Bayangan</string>
+    <string name="label_shadow_summary">Bayangan lembut di belakang nama</string>
+    <string name="text_color">Warna teks</string>
 </resources>

@@ -49,6 +49,9 @@ import eu.clearlauncher.app.model.FolderStyle
 import eu.clearlauncher.app.model.PanelColor
 import eu.clearlauncher.app.model.IconShape
 import eu.clearlauncher.app.model.IconStyle
+import eu.clearlauncher.app.model.LabelColor
+import eu.clearlauncher.app.model.LabelStyle
+import androidx.compose.ui.graphics.luminance
 
 val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("LauncherModel missing") }
 
@@ -58,11 +61,23 @@ val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("Launch
  */
 val IconSize = 54.dp
 
-/** Icon size for [style], made smaller if needed so icon (and label) fit into a cell. */
-fun fittedIconSize(style: IconStyle, cellWidth: Dp, cellHeight: Dp = Dp.Infinity, base: Dp = IconSize): Dp {
+/**
+ * Height a cell needs below the icon for [label]: the gap above it, a little air and its lines.
+ * With the default label 26 dp, the room labels always had.
+ */
+fun labelRoom(label: LabelStyle): Dp {
+    val l = label.clamped()
+    return 10.dp + (l.sizeSp * 4 / 3).dp * l.lines
+}
+
+/**
+ * Icon size for [style], made smaller if needed so icon (and [label]) fit into a cell. All
+ * icons of an area get the same size, so a larger label shrinks them all alike.
+ */
+fun fittedIconSize(style: IconStyle, cellWidth: Dp, cellHeight: Dp = Dp.Infinity, base: Dp = IconSize, label: LabelStyle = LabelStyle()): Dp {
     val wanted = base * (style.sizePercent / 100f)
-    val labelRoom = if (style.labels) 26.dp else 6.dp
-    return minOf(wanted, cellWidth - 6.dp, cellHeight - labelRoom).coerceAtLeast(16.dp)
+    val room = if (style.labels) labelRoom(label) else 6.dp
+    return minOf(wanted, cellWidth - 6.dp, cellHeight - room).coerceAtLeast(16.dp)
 }
 
 /** Compose outline of [IconShape], for folder previews and other icon-like tiles. */
@@ -78,12 +93,48 @@ val LocalIconShape = staticCompositionLocalOf { IconShape.System }
 @Composable
 fun currentIconShape(): Shape = rememberIconShape(LocalIconShape.current)
 
-/** Label style on the wallpaper: white with a soft shadow, like the Pixel launcher. */
-val HomeLabelStyle = TextStyle(
-    color = Color.White,
-    fontSize = 12.sp,
-    shadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 4f),
-)
+/** Dark label text, the same near-black as text on light panels ([OnPanel]). */
+private val DarkLabel = Color(0xFF1B1B1F)
+
+/**
+ * Label text on the wallpaper. Light: white with a soft shadow, like the Pixel launcher (the
+ * default, as labels always were); dark: near-black with a light shadow.
+ */
+fun LabelStyle.textStyle(dark: Boolean): TextStyle {
+    val l = clamped()
+    return TextStyle(
+        color = if (dark) DarkLabel else Color.White,
+        fontSize = l.sizeSp.sp,
+        shadow = when {
+            !l.shadow -> null
+            dark -> Shadow(Color.White.copy(alpha = 0.5f), Offset(0f, 1f), 4f)
+            else -> Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 4f)
+        },
+    )
+}
+
+/**
+ * Label text on a panel with the theme's text colours (drawer, opened folder): the theme's small
+ * body text, by default in the panel's text colour and without shadow, as these labels always were.
+ */
+@Composable
+fun LabelStyle.panelTextStyle(): TextStyle {
+    val l = clamped()
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val color = when (l.color) {
+        LabelColor.Auto -> onSurface
+        LabelColor.Light -> Color.White
+        LabelColor.Dark -> DarkLabel
+    }
+    val shadow = if (!l.shadow) null else textStyle(dark = color.luminance() > 0.5f).shadow
+    // Line height as the small body text has it at 12 sp (16 sp), growing with the size.
+    return MaterialTheme.typography.bodySmall.copy(
+        color = color,
+        fontSize = l.sizeSp.sp,
+        lineHeight = (l.sizeSp * 4 / 3).sp,
+        shadow = shadow,
+    )
+}
 
 @Composable
 fun AppIconImage(key: AppKey, size: Dp, modifier: Modifier = Modifier) {
@@ -107,6 +158,8 @@ fun LabeledIcon(
     labelStyle: TextStyle,
     modifier: Modifier = Modifier,
     showLabel: Boolean = true,
+    /** Lines the label may take; longer names end in "…". */
+    lines: Int = 1,
     icon: @Composable () -> Unit,
 ) {
     Column(
@@ -120,7 +173,7 @@ fun LabeledIcon(
         Text(
             text = label,
             style = labelStyle,
-            maxLines = 1,
+            maxLines = lines.coerceIn(1, 2),
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
