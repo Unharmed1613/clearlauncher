@@ -1,7 +1,7 @@
 package eu.clearlauncher.app.settings
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +30,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** One step from [value] up ([delta] = 1) or down (-1): lands on a multiple of [step], inside [range]. */
 fun stepValue(value: Int, delta: Int, step: Int, range: IntRange): Int {
@@ -84,7 +86,7 @@ fun ValueSlider(
     }
 }
 
-/** Round button: a click steps once; held for 400 ms it steps every 80 ms until released. */
+/** Round button that steps at once when pressed and, held for 400 ms, again every 80 ms. */
 @Composable
 private fun StepButton(
     label: String,
@@ -96,27 +98,46 @@ private fun StepButton(
     onChange: (Int) -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
     // The loop outlives recompositions, so it reads the newest value and callback.
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
-    // Set once the hold has stepped on its own; the click that ends the hold must not step again.
-    // Every press start, release, cancel and disable resets it, so it never reaches a later click.
-    val repeated = remember { booleanArrayOf(false) }
-    LaunchedEffect(pressed, enabled) {
-        repeated[0] = false
-        if (!pressed || !enabled) return@LaunchedEffect
-        delay(REPEAT_DELAY_MS)
-        while (true) {
-            repeated[0] = true
-            change(stepValue(current, delta, step, range))
-            delay(REPEAT_INTERVAL_MS)
+    // True from a press that already stepped until the click that ends it. The release is only
+    // seen here after the gesture emitted it, and the click follows it in the same event, so
+    // Release must leave the flag alone: onClick consumes it. Cancel (drag-off) and a disabled
+    // button clear it, since no click follows; a new press sets it again anyway.
+    val stepped = remember { booleanArrayOf(false) }
+    LaunchedEffect(source, enabled) {
+        if (!enabled) {
+            stepped[0] = false
+            return@LaunchedEffect
+        }
+        var hold: Job? = null
+        source.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    hold?.cancel()
+                    stepped[0] = true
+                    change(stepValue(current, delta, step, range))
+                    hold = launch {
+                        delay(REPEAT_DELAY_MS)
+                        while (true) {
+                            change(stepValue(current, delta, step, range))
+                            delay(REPEAT_INTERVAL_MS)
+                        }
+                    }
+                }
+                is PressInteraction.Release -> hold?.cancel()
+                is PressInteraction.Cancel -> {
+                    hold?.cancel()
+                    stepped[0] = false
+                }
+            }
         }
     }
     FilledTonalIconButton(
         onClick = {
-            // A tap or an accessibility click steps once; the release of a hold that repeated does not.
-            if (repeated[0]) repeated[0] = false else change(stepValue(current, delta, step, range))
+            // A touch press already stepped; a click without a press (accessibility) steps once.
+            if (stepped[0]) stepped[0] = false else change(stepValue(current, delta, step, range))
         },
         enabled = enabled,
         interactionSource = source,
