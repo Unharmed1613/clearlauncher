@@ -154,12 +154,39 @@ class UndoTest {
     fun uninstallWhileTheBarShowsEndsItAndUndoOverwritesNothing() {
         val store = store()
         store.updateUndoable(UndoKind.Removed, "Widget") { it.removeItem(widget.id) }
-        assertTrue(store.update { it.removePackage("com.d", 0) })
+        assertTrue(store.removePackage("com.d", 0))
         assertNull(store.undo.value)
         assertEquals(listOf(setOf(42)), released)
         val afterUninstall = store.layout.value
         assertNull(store.undo())
         assertEquals(afterUninstall, store.layout.value)
+    }
+
+    @Test
+    fun uninstallOfTheRemovedAppEndsTheOfferThoughTheLayoutStaysTheSame() {
+        // com.a only on the homescreen: once removed, uninstalling it changes nothing in the layout.
+        val start = before.copy(dock = listOf(null, b, null, null))
+        val store = UndoableLayout(start) { released += it }
+        store.updateUndoable(UndoKind.Removed, "A") { it.drop(DragSource.Home(homeApp.id), DropTarget.Remove) }
+        val after = store.layout.value
+        assertTrue(!store.removePackage("com.a", 0))
+        assertNull(store.undo.value)
+        assertNull(store.undo())
+        assertEquals(after, store.layout.value)
+        assertNull(store.layout.value.item(homeApp.id))
+    }
+
+    @Test
+    fun uninstallOfARemovedWidgetsProviderEndsTheOfferAndReleasesIt() {
+        val store = store()
+        store.updateUndoable(UndoKind.Removed, "Widget") { it.removeItem(widget.id) }
+        val after = store.layout.value
+        assertTrue(!store.removePackage("com.w", 0))
+        assertEquals(after, store.layout.value)
+        assertNull(store.undo.value)
+        assertNull(store.undo())
+        assertEquals(after, store.layout.value)
+        assertEquals(listOf(setOf(42)), released)
     }
 
     @Test

@@ -261,12 +261,13 @@ fun LauncherScreen(
 
         AppDrawer(ui, drag, actions, heightPx)
 
-        UndoHost(ui, dockShown = layout.appearance.dock.enabled)
-
         ui.openFolderId?.let { id ->
             layout.folder(id)?.let { FolderOverlay(it, ui, drag) }
                 ?: run { ui.openFolderId = null }
         }
+
+        // Above an open folder (removing an app from it), below the dragged item and menus.
+        UndoHost(ui, dockShown = layout.appearance.dock.enabled)
 
         DragShadow(ui, IconSize * (layout.appearance.home.sizePercent / 100f))
 

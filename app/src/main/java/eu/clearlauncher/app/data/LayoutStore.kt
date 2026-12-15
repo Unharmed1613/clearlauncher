@@ -43,6 +43,10 @@ class LayoutStore(
     fun update(transform: (Layout) -> Layout?): Boolean =
         memory.update(transform).also { if (it) save(layout.value) }
 
+    /** Drops an uninstalled package everywhere and ends the undo offer. */
+    fun removePackage(packageName: String, userSerial: Long): Boolean =
+        memory.removePackage(packageName, userSerial).also { if (it) save(layout.value) }
+
     /**
      * Like [update], but offers to take the step back. Widgets it removes stay allocated until the
      * offer ends; if Android ends the app before, the cleanup at start releases them.

@@ -47,6 +47,13 @@ class UndoableLayout(initial: Layout, private val onWidgetsRemoved: (Set<Int>) -
         return true
     }
 
+    /**
+     * Drops an uninstalled package. Always ends the offer, even when the layout no longer holds the
+     * package: taking the step back must not bring the app or its widget back.
+     */
+    fun removePackage(packageName: String, userSerial: Long): Boolean =
+        update { it.removePackage(packageName, userSerial) }.also { dismissUndo() }
+
     /** Like [update], but the step can be taken back; it replaces an earlier offer. */
     fun updateUndoable(kind: UndoKind, name: String?, page: Int? = null, transform: (Layout) -> Layout?): Boolean {
         val old = _layout.value

@@ -52,7 +52,7 @@ class LauncherModel(app: Application) {
                     .filter { it.app.packageName == pkg && it.app.userSerial == serial }
                     .mapNotNull { (it.icon as? CustomIcon.Image)?.file }
                     .forEach(apps.customIcons::delete)
-                store.update { it.removePackage(pkg, serial) }
+                store.removePackage(pkg, serial)
             }
         }
         scope.launch {

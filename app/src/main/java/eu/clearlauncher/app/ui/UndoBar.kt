@@ -161,8 +161,9 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
 @Composable
 fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
     val store = LocalLauncherModel.current.store
-    val offer = store.undo.collectAsState().value ?: return
+    val offer = store.undo.collectAsState().value
     val density = LocalDensity.current
+    // Measured even without an offer, so a new bar starts at its place above the dock.
     var host by remember { mutableStateOf(Rect.Zero) }
     val inDrawer by remember { derivedStateOf { ui.drawer.progress > 0.5f } }
     val dockTop = ui.dockBounds.top.takeIf { dockShown && ui.dockBounds != Rect.Zero }
@@ -183,9 +184,13 @@ fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
             .graphicsLayer { translationX = if (inDrawer) 0f else ui.agenda.progress * size.width },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        if (offer == null) return@Box
         UndoBar(
             offer,
-            onUndo = { store.undo()?.page?.let { ui.pageRequest = it } },
+            onUndo = {
+                // Back to a removed page only if it really came back.
+                store.undo()?.takeIf { store.layout.value == it.before }?.page?.let { ui.pageRequest = it }
+            },
             onDismiss = store::dismissUndo,
             modifier = place.padding(horizontal = 16.dp),
         )
