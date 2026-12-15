@@ -110,7 +110,7 @@
     <string name="welcome_title">Willkommen bei clearlauncher</string>
     <string name="welcome_text">clearlauncher braucht ein paar Rechte. Nach jeder Freigabe geht es hier weiter. Was du jetzt auslässt, kannst du später erteilen.</string>
     <string name="welcome_wallpaper">Hintergrundbild</string>
-    <string name="welcome_wallpaper_why">Ersetzt dein jetziges Bild auf dem Homescreen. Ausschalten, um es zu behalten.</string>
+    <string name="welcome_wallpaper_why">Einschalten, um dieses Bild statt deines jetzigen auf dem Homescreen zu nutzen.</string>
     <string name="welcome_wallpaper_credit">Foto von Pawel Czerwinski auf Unsplash</string>
     <string name="welcome_skip">Weiter ohne die übrigen</string>
     <string name="granted">Erteilt</string>
@@ -369,12 +369,12 @@
     <string name="settings_privacy_summary">Welche Daten clearlauncher nutzt</string>
     <string name="continue_button">Weiter</string>
     <string name="wallpaper_take">Hintergrund übernehmen</string>
-    <string name="wallpaper_take_button">Übernehmen</string>
+    <string name="wallpaper_take_button">Bild aufnehmen</string>
     <string name="wallpaper_take_explain">Android fragt gleich, ob du den Bildschirm teilen willst. clearlauncher nimmt ein einziges Bild von deinem leeren Hintergrund auf. Es bleibt auf dem Handy.</string>
     <string name="wallpaper_take_failed">Das Bild konnte nicht aufgenommen werden. Bitte versuch es noch einmal.</string>
     <string name="wallpaper_changed">Hintergrund geändert</string>
     <string name="wallpaper_changed_take">Hintergrund geändert – Übernehmen</string>
-    <string name="wallpaper_hint_first">Glas für deinen Hintergrund</string>
-    <string name="wallpaper_hint_why">Für Glas braucht clearlauncher ein Bild davon.</string>
+    <string name="wallpaper_hint_first">Glas braucht deinen Hintergrund</string>
+    <string name="wallpaper_hint_why">Dock, Ordner und App-Drawer liegen wie Glas über deinem Hintergrundbild. „Bild aufnehmen“ speichert ein Bild davon auf dem Handy.</string>
     <string name="glass_needs_picture">Für Glas braucht clearlauncher ein Bild deines Hintergrunds. Bis dahin bleiben die Flächen farbig.</string>
 </resources>

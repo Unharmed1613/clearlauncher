@@ -84,7 +84,8 @@ enum class LauncherPermission(
  * The welcome page after installation: every right clearlauncher needs in one list, each with
  * its purpose and an "Erlauben" button; granted ones show a tick. [granted] has no entry for a
  * right that cannot be asked for on this device (no widget or no Google services installed).
- * Above them clearlauncher's own wallpaper, switched on; [onDone] tells whether to set it.
+ * Above them clearlauncher's own wallpaper, switched off so nobody loses their own picture by
+ * tapping straight through; [onDone] tells whether to set it.
  */
 @Composable
 fun OnboardingScreen(
@@ -93,7 +94,7 @@ fun OnboardingScreen(
     onDone: (useWallpaper: Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    var useWallpaper by rememberSaveable { mutableStateOf(true) }
+    var useWallpaper by rememberSaveable { mutableStateOf(false) }
     // A launcher has nowhere to go back to; leaving is "Fertig".
     BackHandler {}
     Surface(Modifier.fillMaxSize(), color = colors.surface) {
