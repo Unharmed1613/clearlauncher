@@ -397,6 +397,8 @@
     <string name="wallpaper_hint_why">Док, папки и меню приложений выглядят как стекло поверх обоев. «Сделать снимок» сохраняет один снимок обоев на телефоне.</string>
     <string name="glass_needs_picture">Для стекла clearlauncher нужен снимок твоих обоев. До тех пор панели остаются цветными.</string>
     <string name="reset_value">Сбросить до значения по умолчанию</string>
+    <string name="value_decrease">Уменьшить: %1$s</string>
+    <string name="value_increase">Увеличить: %1$s</string>
     <string name="undo">Отменить</string>
     <string name="undo_removed">Убрано: %1$s</string>
     <string name="undo_page_removed">Страница удалена</string>
@@ -437,7 +439,7 @@
     <string name="search_icon_background">фон, подложка, панель</string>
     <string name="search_icon_size">размер, большой, маленький, масштаб, zoom</string>
     <string name="search_icon_shape">форма, круглый, квадрат, круг, маска</string>
-    <string name="search_icon_labels">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
+    <string name="search_icon_labels">текст, названия, подписи</string>
     <string name="search_icons_apply">применить, скопировать, везде, все разделы</string>
     <string name="search_home_columns">столбцы, колонки, ширина, сетка, раскладка, строки</string>
     <string name="search_home_rows">строки, ряды, высота, сетка, раскладка, столбцы</string>

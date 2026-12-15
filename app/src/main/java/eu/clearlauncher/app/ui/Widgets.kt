@@ -290,8 +290,8 @@ fun WidgetPicker(
         PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
         PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
     )
-    // Installed providers with their labels, loaded once off the main thread.
-    val providerGroups by produceState(emptyList<WidgetGroup<PickerEntry>>()) {
+    // Installed providers with their labels, loaded once off the main thread; null while loading.
+    val providerGroups by produceState<List<WidgetGroup<PickerEntry>>?>(null) {
         value = withContext(Dispatchers.Default) {
             val pm = context.packageManager
             val launcherApps = context.getSystemService(android.content.pm.LauncherApps::class.java)
@@ -313,7 +313,7 @@ fun WidgetPicker(
     }
     var query by remember { mutableStateOf("") }
     val shown = remember(providerGroups, query, builtins) {
-        filterWidgetGroups(listOf(WidgetGroup("builtin", "clearlauncher", builtins)) + providerGroups, query) { it.label }
+        filterWidgetGroups(listOf(WidgetGroup("builtin", "clearlauncher", builtins)) + providerGroups.orEmpty(), query) { it.label }
     }
     val kind = model.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
@@ -347,7 +347,8 @@ fun WidgetPicker(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        if (shown.isEmpty()) {
+        // Only once the providers are loaded: before that, an empty result just means "not yet".
+        if (shown.isEmpty() && providerGroups != null) {
             Text(
                 stringResource(R.string.widget_search_empty),
                 style = MaterialTheme.typography.bodyLarge,

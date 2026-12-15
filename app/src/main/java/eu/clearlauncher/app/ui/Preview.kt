@@ -204,7 +204,7 @@ fun HomePreview(
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
-                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel)
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
                 if (!showBottom) GridLines(layout.columns, layout.rows)
                 for ((cell, app) in examples) {
                     Box(
@@ -289,7 +289,7 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.
                 val cellH = maxHeight / (layout.rows + 1)
-                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel)
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
                 Column {
                     sample.chunked(layout.columns).forEach { row ->
                         Row(Modifier.fillMaxWidth().height(cellH)) {

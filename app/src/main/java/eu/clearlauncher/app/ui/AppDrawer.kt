@@ -109,6 +109,7 @@ import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.homeApps
@@ -544,7 +545,7 @@ val LocalDrawerLabel = staticCompositionLocalOf { DefaultAppearance.drawerLabel 
 fun DrawerCell(label: String, style: DrawerStyle, modifier: Modifier = Modifier, icon: @Composable (Dp) -> Unit) {
     val width = LocalConfiguration.current.screenWidthDp.dp
     val labelStyle = LocalDrawerLabel.current
-    val size = fittedIconSize(style.icons, (width - 16.dp) / style.columns, label = labelStyle)
+    val size = fittedIconSize(style.icons, (width - 16.dp) / style.columns, label = labelStyle, fontScale = LocalDensity.current.fontScale)
     LabeledIcon(
         label = label,
         labelStyle = labelStyle.panelTextStyle(),

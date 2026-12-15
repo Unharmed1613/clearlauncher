@@ -17,6 +17,19 @@ class LabelRoomTest {
         assertEquals(34.dp, labelRoom(LabelStyle(sizeSp = 18)))
     }
 
+    @Test
+    fun roomFollowsSystemFontScale() {
+        // At scale 1 exactly the room labels always had.
+        assertEquals(26.dp, labelRoom(LabelStyle(), fontScale = 1f))
+        // Lines are sp, so they grow with the font scale; the gap above them is dp and stays.
+        assertEquals(10f + 16f * 1.3f, labelRoom(LabelStyle(), fontScale = 1.3f).value, 0.001f)
+        assertEquals(10f + 32f * 1.3f, labelRoom(LabelStyle(lines = 2), fontScale = 1.3f).value, 0.001f)
+        // A cell 80 dp high keeps less room for the icon with large system fonts.
+        val scaled = fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, label = LabelStyle(lines = 2), fontScale = 1.3f)
+        assertEquals(80f - (10f + 32f * 1.3f), scaled.value, 0.001f)
+        assertEquals(fittedIconSize(IconStyle(110, true), 90.dp, 80.dp), fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, fontScale = 1f))
+    }
+
     /** fittedIconSize as it was before label details: 26 dp with labels, 6 dp without. */
     private fun before(style: IconStyle, cellWidth: Dp, cellHeight: Dp): Dp {
         val wanted = IconSize * (style.sizePercent / 100f)

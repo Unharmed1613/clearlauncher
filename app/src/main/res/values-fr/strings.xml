@@ -389,11 +389,13 @@
     <string name="wallpaper_hint_why">Le dock, les dossiers et le tiroir ressemblent à du verre posé sur votre fond d’écran. « Prendre l’image » en enregistre une image sur votre téléphone.</string>
     <string name="glass_needs_picture">Pour le verre, clearlauncher a besoin d’une image de votre fond d’écran. En attendant, les panneaux restent colorés.</string>
     <string name="reset_value">Rétablir la valeur par défaut</string>
+    <string name="value_decrease">Diminuer\u00A0: %1$s</string>
+    <string name="value_increase">Augmenter\u00A0: %1$s</string>
     <string name="undo">Annuler</string>
     <string name="undo_removed">Retiré\u00A0: %1$s</string>
     <string name="undo_page_removed">Page supprimée</string>
     <string name="undo_hidden">Masqué\u00A0: %1$s</string>
-    <string name="undo_secret">Rendue privée</string>
+    <string name="undo_secret">Rendu privé</string>
     <string name="label_details">Détails des libellés</string>
     <string name="label_details_like_home">Ombre et couleur du texte ; taille et lignes comme sur l’écran d’accueil</string>
     <string name="font_size">Taille du texte</string>
@@ -429,7 +431,7 @@
     <string name="search_icon_background">fond, arrière-plan, panneau</string>
     <string name="search_icon_size">taille, grand, petit, échelle, zoom</string>
     <string name="search_icon_shape">forme, rond, carré, cercle, masque</string>
-    <string name="search_icon_labels">texte, noms, libellés, taille de police, lignes, ombre, couleur du texte</string>
+    <string name="search_icon_labels">texte, noms, libellés</string>
     <string name="search_icons_apply">appliquer, copier, partout, toutes les zones</string>
     <string name="search_home_columns">colonnes, largeur, grille, disposition, lignes</string>
     <string name="search_home_rows">lignes, hauteur, grille, disposition, colonnes</string>

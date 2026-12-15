@@ -353,7 +353,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
         val style = layout.appearance.home
-        val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel)
+        val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {

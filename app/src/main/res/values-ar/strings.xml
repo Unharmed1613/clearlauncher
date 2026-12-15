@@ -413,6 +413,8 @@
     <string name="wallpaper_hint_why">يبدو شريط الإرساء والمجلدات والدرج كالزجاج فوق خلفيتك. يحفظ «التقاط صورة» صورة واحدة لها على هاتفك.</string>
     <string name="glass_needs_picture">يحتاج clearlauncher إلى صورة لخلفيتك من أجل الزجاج. وحتى ذلك الحين تبقى اللوحات ملوّنة.</string>
     <string name="reset_value">إعادة التعيين إلى الافتراضي</string>
+    <string name="value_decrease">تقليل %1$s</string>
+    <string name="value_increase">زيادة %1$s</string>
     <string name="undo">تراجع</string>
     <string name="undo_removed">تمت إزالة %1$s</string>
     <string name="undo_page_removed">تمت إزالة الصفحة</string>
@@ -453,7 +455,7 @@
     <string name="search_icon_background">خلفية, لوحة, قاعدة</string>
     <string name="search_icon_size">حجم, كبير, صغير, مقياس, تكبير</string>
     <string name="search_icon_shape">شكل, دائري, مربع, دائرة, قناع</string>
-    <string name="search_icon_labels">نص, أسماء, تسميات, حجم الخط, أسطر, ظل, لون النص</string>
+    <string name="search_icon_labels">نص, أسماء, تسميات</string>
     <string name="search_icons_apply">تطبيق, نسخ, في كل مكان, كل الأقسام</string>
     <string name="search_home_columns">أعمدة, عرض, شبكة, تخطيط, صفوف</string>
     <string name="search_home_rows">صفوف, ارتفاع, شبكة, تخطيط, أعمدة</string>

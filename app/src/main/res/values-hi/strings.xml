@@ -381,6 +381,8 @@
     <string name="wallpaper_hint_why">डॉक, फ़ोल्डर और ड्रॉअर आपके वॉलपेपर के ऊपर ग्लास जैसे दिखते हैं। “तस्वीर लें” इसकी एक तस्वीर आपके फ़ोन पर सेव करता है।</string>
     <string name="glass_needs_picture">ग्लास के लिए clearlauncher को आपके वॉलपेपर की तस्वीर चाहिए। तब तक पैनल रंगीन ही रहते हैं।</string>
     <string name="reset_value">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="value_decrease">%1$s घटाएँ</string>
+    <string name="value_increase">%1$s बढ़ाएँ</string>
     <string name="undo">पहले जैसा करें</string>
     <string name="undo_removed">%1$s हटाया गया</string>
     <string name="undo_page_removed">पेज हटाया गया</string>
@@ -421,7 +423,7 @@
     <string name="search_icon_background">बैकग्राउंड, पैनल, प्लेट</string>
     <string name="search_icon_size">आकार, बड़ा, छोटा, स्केल, ज़ूम</string>
     <string name="search_icon_shape">आकृति, गोल, चौकोर, वृत्त, मास्क</string>
-    <string name="search_icon_labels">टेक्स्ट, नाम, लेबल, फ़ॉन्ट आकार, पंक्तियाँ, छाया, टेक्स्ट रंग</string>
+    <string name="search_icon_labels">टेक्स्ट, नाम, लेबल</string>
     <string name="search_icons_apply">लागू करें, कॉपी, हर जगह, सभी हिस्से</string>
     <string name="search_home_columns">कॉलम, चौड़ाई, ग्रिड, लेआउट, पंक्तियाँ</string>
     <string name="search_home_rows">पंक्तियाँ, ऊंचाई, ग्रिड, लेआउट, कॉलम</string>

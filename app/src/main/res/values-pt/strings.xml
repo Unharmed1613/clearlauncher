@@ -389,6 +389,8 @@
     <string name="wallpaper_hint_why">O dock, as pastas e a gaveta parecem vidro sobre o seu plano de fundo. “Tirar foto” salva uma imagem dele no seu celular.</string>
     <string name="glass_needs_picture">Para o vidro, o clearlauncher precisa de uma imagem do seu plano de fundo. Até lá, os painéis ficam coloridos.</string>
     <string name="reset_value">Restaurar o valor padrão</string>
+    <string name="value_decrease">Diminuir %1$s</string>
+    <string name="value_increase">Aumentar %1$s</string>
     <string name="undo">Desfazer</string>
     <string name="undo_removed">Removido: %1$s</string>
     <string name="undo_page_removed">Página removida</string>
@@ -429,7 +431,7 @@
     <string name="search_icon_background">fundo, painel, placa</string>
     <string name="search_icon_size">tamanho, grande, pequeno, escala, zoom</string>
     <string name="search_icon_shape">formato, forma, redondo, quadrado, círculo, máscara</string>
-    <string name="search_icon_labels">texto, nomes, rótulos, tamanho da fonte, linhas, sombra, cor do texto</string>
+    <string name="search_icon_labels">texto, nomes, rótulos</string>
     <string name="search_icons_apply">aplicar, copiar, em todo lugar, todas as áreas</string>
     <string name="search_home_columns">colunas, largura, grade, layout, linhas</string>
     <string name="search_home_rows">linhas, altura, grade, layout, colunas</string>

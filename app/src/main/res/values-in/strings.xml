@@ -373,6 +373,8 @@
     <string name="wallpaper_hint_why">Dok, folder, dan laci tampak seperti kaca di atas wallpaper-mu. “Ambil gambar” menyimpan satu gambarnya di ponselmu.</string>
     <string name="glass_needs_picture">Untuk efek kaca, clearlauncher butuh gambar wallpaper-mu. Sampai saat itu, panel tetap berwarna.</string>
     <string name="reset_value">Setel ulang ke default</string>
+    <string name="value_decrease">Kurangi %1$s</string>
+    <string name="value_increase">Tambah %1$s</string>
     <string name="undo">Urungkan</string>
     <string name="undo_removed">%1$s dihapus</string>
     <string name="undo_page_removed">Halaman dihapus</string>
@@ -413,7 +415,7 @@
     <string name="search_icon_background">latar, panel, alas</string>
     <string name="search_icon_size">ukuran, besar, kecil, skala, zoom</string>
     <string name="search_icon_shape">bentuk, bulat, persegi, lingkaran, masker</string>
-    <string name="search_icon_labels">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
+    <string name="search_icon_labels">teks, nama, label</string>
     <string name="search_icons_apply">terapkan, salin, di mana saja, semua area</string>
     <string name="search_home_columns">kolom, lebar, kisi, grid, tata letak, baris</string>
     <string name="search_home_rows">baris, tinggi, kisi, grid, tata letak, kolom</string>

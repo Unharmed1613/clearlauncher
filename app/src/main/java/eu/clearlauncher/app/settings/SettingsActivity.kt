@@ -1520,7 +1520,7 @@ private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Mod
                                 }
                             }
                             FolderPreview.Stack -> {
-                                // Back to front: later circles are drawn on top and slightly larger.
+                                // Back to front: later circles are drawn on top and more opaque, all the same size.
                                 for (i in 0..2) {
                                     drawCircle(dot.copy(alpha = 0.45f + 0.275f * i), w * 0.2f, Offset(w * (0.28f + 0.22f * i), w * (0.28f + 0.22f * i)))
                                 }
@@ -1532,7 +1532,12 @@ private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Mod
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(preview.label), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                    Text(
+                        stringResource(preview.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

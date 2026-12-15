@@ -389,6 +389,8 @@
     <string name="wallpaper_hint_why">El dock, las carpetas y el cajón parecen de cristal sobre tu fondo de pantalla. “Hacer imagen” guarda una imagen de él en tu móvil.</string>
     <string name="glass_needs_picture">Para el cristal, clearlauncher necesita una imagen de tu fondo de pantalla. Hasta entonces, los paneles se quedan de color.</string>
     <string name="reset_value">Restablecer al valor predeterminado</string>
+    <string name="value_decrease">Reducir %1$s</string>
+    <string name="value_increase">Aumentar %1$s</string>
     <string name="undo">Deshacer</string>
     <string name="undo_removed">Se quitó %1$s</string>
     <string name="undo_page_removed">Página quitada</string>
@@ -429,7 +431,7 @@
     <string name="search_icon_background">fondo, panel, placa</string>
     <string name="search_icon_size">tamaño, grande, pequeño, escala, zoom</string>
     <string name="search_icon_shape">forma, redondo, cuadrado, círculo, máscara</string>
-    <string name="search_icon_labels">texto, nombres, etiquetas, tamaño de letra, líneas, sombra, color de texto</string>
+    <string name="search_icon_labels">texto, nombres, etiquetas</string>
     <string name="search_icons_apply">aplicar, copiar, en todas partes, todas las áreas</string>
     <string name="search_home_columns">columnas, ancho, cuadrícula, rejilla, diseño, filas</string>
     <string name="search_home_rows">filas, alto, cuadrícula, rejilla, diseño, columnas</string>

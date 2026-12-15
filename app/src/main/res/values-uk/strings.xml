@@ -397,6 +397,8 @@
     <string name="wallpaper_hint_why">Док, папки й меню застосунків виглядають як скло поверх шпалер. «Зробити знімок» зберігає один знімок шпалер на телефоні.</string>
     <string name="glass_needs_picture">Для скла clearlauncher потрібен знімок твоїх шпалер. Доти панелі залишаються кольоровими.</string>
     <string name="reset_value">Скинути до типового значення</string>
+    <string name="value_decrease">Зменшити: %1$s</string>
+    <string name="value_increase">Збільшити: %1$s</string>
     <string name="undo">Скасувати</string>
     <string name="undo_removed">Прибрано: %1$s</string>
     <string name="undo_page_removed">Сторінку видалено</string>
@@ -437,7 +439,7 @@
     <string name="search_icon_background">фон, підкладка, панель</string>
     <string name="search_icon_size">розмір, великий, малий, масштаб, zoom</string>
     <string name="search_icon_shape">форма, круглий, квадрат, коло, маска</string>
-    <string name="search_icon_labels">текст, назви, підписи, розмір шрифту, рядки, тінь, колір тексту</string>
+    <string name="search_icon_labels">текст, назви, підписи</string>
     <string name="search_icons_apply">застосувати, скопіювати, всюди, усі розділи</string>
     <string name="search_home_columns">стовпці, колонки, ширина, сітка, розкладка, рядки</string>
     <string name="search_home_rows">рядки, ряди, висота, сітка, розкладка, стовпці</string>

@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.model.Layout
@@ -41,7 +42,7 @@ fun DockRow(
     val frame = LocalGlass.current?.frame
     val labels = dockLabels(layout.appearance, rows)
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 8.dp).then(inner).screenRows(frame) { rows = it }) {
-        val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight, label = layout.appearance.dockLabel)
+        val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight, label = layout.appearance.dockLabel, fontScale = LocalDensity.current.fontScale)
         if (style.background) {
             // Glass instead of the colour when glass is on.
             val kind = layout.appearance.glass.kind

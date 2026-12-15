@@ -50,10 +50,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
 import kotlinx.coroutines.coroutineScope
@@ -98,19 +102,56 @@ fun ValueSlider(
             Text(format(value), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            StepButton("−", enabled = value > range.first, value = value, delta = -1, step = step, range = range, onChange = onChange)
+            StepButton(
+                "−", stringResource(R.string.value_decrease, title),
+                enabled = value > range.first, value = value, delta = -1, step = step, range = range, onChange = onChange,
+            )
             // No `steps`: those make the track draw a dot for every step. Snapping happens here, and the
             // shown value always comes from the settings, so the thumb still jumps from step to step.
             Slider(
                 value = value.toFloat(),
                 onValueChange = { v -> onChange((Math.round(v / step) * step).coerceIn(range)) },
                 valueRange = range.first.toFloat()..range.last.toFloat(),
-                modifier = Modifier.weight(1f),
+                // Without `steps` TalkBack would move by a twentieth of the range (less than one step for
+                // small ranges, so nothing changes) and read a percentage. These outer semantics replace
+                // the slider's own: it reads the shown value, and every swipe moves exactly one step.
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = title
+                    stateDescription = format(value)
+                    setProgress { target ->
+                        val next = stepValue(value, accessibilityStepDirection(value, target), step, range)
+                        if (next == value) {
+                            false
+                        } else {
+                            onChange(next)
+                            true
+                        }
+                    }
+                },
             )
-            StepButton("+", enabled = value < range.last, value = value, delta = 1, step = step, range = range, onChange = onChange)
+            StepButton(
+                "+", stringResource(R.string.value_increase, title),
+                enabled = value < range.last, value = value, delta = 1, step = step, range = range, onChange = onChange,
+            )
         }
     }
 }
+
+/**
+ * Direction (1, -1 or 0) of one accessibility step from [value] toward the [target] the screen reader
+ * asks for; whatever the distance, the slider moves at most one step.
+ */
+internal fun accessibilityStepDirection(value: Int, target: Float): Int = when {
+    target > value -> 1
+    target < value -> -1
+    else -> 0
+}
+
+/** Share of the touch slop a finger may have moved by the tap timeout and still count as holding the button. */
+internal const val HOLD_SLOP_FRACTION = 0.25f
+
+/** Whether a finger that moved [movedPx] since touch-down still holds the button (see [HOLD_SLOP_FRACTION]). */
+internal fun holdsStill(movedPx: Float, touchSlopPx: Float): Boolean = movedPx < touchSlopPx * HOLD_SLOP_FRACTION
 
 /** What the first part of a touch on a step button turned out to be. */
 internal enum class TouchStart {
@@ -120,19 +161,28 @@ internal enum class TouchStart {
     /** Taken over (a page scroll consumed it, or it left the button) before the tap timeout: no step at all. */
     Cancelled,
 
-    /** Still down and unconsumed at the tap timeout: one step now, the repeat may follow. */
+    /** Still down, unconsumed and (nearly) unmoved at the tap timeout: one step now, the repeat may follow. */
     Held,
 }
 
 /**
  * [ended] says whether the wait for up-or-cancellation finished before the tap timeout,
- * [lifted] whether it finished with an unconsumed lift (rather than a cancellation).
+ * [lifted] whether it finished with an unconsumed lift (rather than a cancellation), [still] whether a
+ * finger still down at the timeout has hardly moved ([holdsStill]). One that has moved is probably the
+ * slow start of a scroll: no step.
  */
-internal fun touchStart(ended: Boolean, lifted: Boolean): TouchStart = when {
-    !ended -> TouchStart.Held
+internal fun touchStart(ended: Boolean, lifted: Boolean, still: Boolean): TouchStart = when {
+    !ended -> if (still) TouchStart.Held else TouchStart.Cancelled
     lifted -> TouchStart.Tap
     else -> TouchStart.Cancelled
 }
+
+/**
+ * Whether a hold that ended after [stepsDone] steps takes its first step back: only when a scroll took the
+ * gesture over ([takenOver]) before the first repeat, so a slow scroll that started on the button leaves
+ * the value as it was. Once the repeat has run, a takeover just stops it.
+ */
+internal fun undoesFirstStep(takenOver: Boolean, stepsDone: Int): Boolean = takenOver && stepsDone <= 1
 
 /**
  * Time after touch-down at which a held finger makes its next step, given the [done] steps so far
@@ -145,8 +195,9 @@ internal fun nextHoldStepAt(done: Int): Long = REPEAT_DELAY_MS + (done - 1).coer
  *
  * Touch: like `clickable` inside a scrolling page, nothing happens on touch-down. Whichever comes first,
  * a lift (tap: one step) or the tap timeout (hold: one step, then from 400 ms after down every 80 ms),
- * counts only while no scroll has consumed the gesture; a scroll that starts on the button changes
- * nothing, and one that takes over during a hold stops the repeat. A lift never adds a step.
+ * counts only while no scroll has consumed the gesture and, for the hold, the finger has hardly moved.
+ * A scroll that starts on the button changes nothing: one that takes over before the first repeat takes
+ * the hold's first step back, one that takes over later stops the repeat. A lift never adds a step.
  * Accessibility clicks and Enter / D-pad centre are separate paths that step exactly once; no state is
  * shared between the paths. Press interactions are emitted only for committed steps, so the ripple
  * never flashes for a scroll.
@@ -154,6 +205,7 @@ internal fun nextHoldStepAt(done: Int): Long = REPEAT_DELAY_MS + (done - 1).coer
 @Composable
 private fun StepButton(
     label: String,
+    description: String,
     enabled: Boolean,
     value: Int,
     delta: Int,
@@ -187,6 +239,7 @@ private fun StepButton(
             .indication(interactions, ripple(color = content))
             .semantics(mergeDescendants = true) {
                 role = Role.Button
+                contentDescription = description
                 if (enabled) onClick { stepOnce(); true } else disabled()
             }
             .onKeyEvent { event ->
@@ -215,7 +268,10 @@ private fun StepButton(
                         val down = awaitFirstDown()
                         var ended = false
                         val early = withTimeoutOrNull(tapTimeout) { waitForUpOrCancellation().also { ended = true } }
-                        when (touchStart(ended, lifted = early != null)) {
+                        // Where the finger is now: the last event seen, before or at the timeout.
+                        val now = currentEvent.changes.firstOrNull { it.id == down.id }?.position ?: down.position
+                        val still = holdsStill((now - down.position).getDistance(), viewConfiguration.touchSlop)
+                        when (touchStart(ended, lifted = early != null, still = still)) {
                             TouchStart.Cancelled -> Unit
                             TouchStart.Tap -> {
                                 early?.consume()
@@ -223,11 +279,13 @@ private fun StepButton(
                                 flash(down.position)
                             }
                             TouchStart.Held -> {
+                                val before = current
                                 stepOnce()
                                 val press = PressInteraction.Press(down.position)
                                 interactions.tryEmit(press)
+                                // Steps made so far; read after the gesture to decide on taking the first back.
+                                var done = 1
                                 val repeat = launch {
-                                    var done = 1
                                     while (true) {
                                         val wait = down.uptimeMillis + nextHoldStepAt(done) - SystemClock.uptimeMillis()
                                         delay(wait.coerceAtLeast(0))
@@ -236,14 +294,20 @@ private fun StepButton(
                                     }
                                 }
                                 var released = false
+                                var takenOver = false
                                 try {
                                     val up = waitForUpOrCancellation()
                                     if (up != null) {
                                         up.consume()
                                         released = true
+                                    } else {
+                                        takenOver = true
                                     }
                                 } finally {
                                     repeat.cancel()
+                                    // Not when the gesture was cancelled by a restart (range end reached):
+                                    // that press was real.
+                                    if (undoesFirstStep(takenOver, done)) change(before)
                                     interactions.tryEmit(
                                         if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press),
                                     )
@@ -255,7 +319,8 @@ private fun StepButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.titleLarge, color = content)
+        // The button reads its description, not the bare "−" / "+".
+        Text(label, style = MaterialTheme.typography.titleLarge, color = content, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 

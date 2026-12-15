@@ -381,6 +381,8 @@
     <string name="wallpaper_hint_why">Dock, Ordner und App-Drawer liegen wie Glas über deinem Hintergrundbild. „Bild aufnehmen“ speichert ein Bild davon auf dem Handy.</string>
     <string name="glass_needs_picture">Für Glas braucht clearlauncher ein Bild deines Hintergrunds. Bis dahin bleiben die Flächen farbig.</string>
     <string name="reset_value">Auf Standard zurücksetzen</string>
+    <string name="value_decrease">%1$s verringern</string>
+    <string name="value_increase">%1$s erhöhen</string>
     <string name="undo">Rückgängig</string>
     <string name="undo_removed">%1$s entfernt</string>
     <string name="undo_page_removed">Seite entfernt</string>
@@ -421,7 +423,7 @@
     <string name="search_icon_background">hintergrund, fläche, platte, unterlage</string>
     <string name="search_icon_size">größe, groß, klein, skalierung, zoom</string>
     <string name="search_icon_shape">form, rund, eckig, kreis, quadrat, maske</string>
-    <string name="search_icon_labels">text, namen, app-namen, schrift, schriftgröße, zeilen, schatten, schriftfarbe</string>
+    <string name="search_icon_labels">text, namen, app-namen</string>
     <string name="search_icons_apply">übernehmen, kopieren, überall, alle bereiche</string>
     <string name="search_home_columns">spalten, breite, raster, gitter, layout, zeilen</string>
     <string name="search_home_rows">zeilen, höhe, raster, gitter, layout, spalten</string>

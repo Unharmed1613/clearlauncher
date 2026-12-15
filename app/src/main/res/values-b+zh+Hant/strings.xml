@@ -373,6 +373,8 @@
     <string name="wallpaper_hint_why">Dock、資料夾和應用程式匣會像玻璃一樣覆蓋在桌布上。「拍攝圖片」會將桌布的一張圖片儲存在你的手機上。</string>
     <string name="glass_needs_picture">如要使用玻璃效果，clearlauncher 需要一張你的桌布圖片。在此之前，面板會維持純色。</string>
     <string name="reset_value">恢復預設值</string>
+    <string name="value_decrease">減小%1$s</string>
+    <string name="value_increase">增大%1$s</string>
     <string name="undo">復原</string>
     <string name="undo_removed">已移除%1$s</string>
     <string name="undo_page_removed">已移除頁面</string>
@@ -413,7 +415,7 @@
     <string name="search_icon_background">背景, 底板, 面板</string>
     <string name="search_icon_size">大小, 尺寸, 大, 小, 縮放</string>
     <string name="search_icon_shape">形狀, 圓形, 方形, 圓, 遮罩</string>
-    <string name="search_icon_labels">文字, 名稱, 標籤, 字型大小, 行數, 陰影, 文字顏色</string>
+    <string name="search_icon_labels">文字, 名稱, 標籤</string>
     <string name="search_icons_apply">套用到全部, 複製, 所有區域</string>
     <string name="search_home_columns">欄, 欄數, 寬度, 格線, 版面, 列</string>
     <string name="search_home_rows">列, 列數, 高度, 格線, 版面, 欄</string>

@@ -397,6 +397,8 @@
     <string name="wallpaper_hint_why">Dok, foldery i szuflada wyglądają jak szkło na tapecie. „Zrób zdjęcie” zapisuje jedno jej zdjęcie na telefonie.</string>
     <string name="glass_needs_picture">Do szkła clearlauncher potrzebuje zdjęcia tapety. Do tego czasu panele pozostają kolorowe.</string>
     <string name="reset_value">Przywróć domyślną wartość</string>
+    <string name="value_decrease">Zmniejsz: %1$s</string>
+    <string name="value_increase">Zwiększ: %1$s</string>
     <string name="undo">Cofnij</string>
     <string name="undo_removed">Usunięto: %1$s</string>
     <string name="undo_page_removed">Usunięto stronę</string>
@@ -437,7 +439,7 @@
     <string name="search_icon_background">tło, panel, podkład</string>
     <string name="search_icon_size">rozmiar, duży, mały, skala, zoom</string>
     <string name="search_icon_shape">kształt, okrągły, kwadrat, koło, maska</string>
-    <string name="search_icon_labels">tekst, nazwy, etykiety, rozmiar czcionki, wiersze, cień, kolor tekstu</string>
+    <string name="search_icon_labels">tekst, nazwy, etykiety</string>
     <string name="search_icons_apply">zastosuj, kopiuj, wszędzie, wszystkie obszary</string>
     <string name="search_home_columns">kolumny, szerokość, siatka, układ, wiersze</string>
     <string name="search_home_rows">wiersze, wysokość, siatka, układ, kolumny</string>

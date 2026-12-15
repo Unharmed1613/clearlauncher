@@ -63,20 +63,28 @@ val IconSize = 54.dp
 
 /**
  * Height a cell needs below the icon for [label]: the gap above it, a little air and its lines.
- * With the default label 26 dp, the room labels always had.
+ * With the default label 26 dp, the room labels always had. The lines are in sp, so they grow with
+ * the system [fontScale] (`LocalDensity.current.fontScale`); at 1 the room is exactly as before.
  */
-fun labelRoom(label: LabelStyle): Dp {
+fun labelRoom(label: LabelStyle, fontScale: Float = 1f): Dp {
     val l = label.clamped()
-    return 10.dp + (l.sizeSp * 4 / 3).dp * l.lines
+    return 10.dp + (l.sizeSp * 4 / 3).dp * fontScale * l.lines
 }
 
 /**
  * Icon size for [style], made smaller if needed so icon (and [label]) fit into a cell. All
  * icons of an area get the same size, so a larger label shrinks them all alike.
  */
-fun fittedIconSize(style: IconStyle, cellWidth: Dp, cellHeight: Dp = Dp.Infinity, base: Dp = IconSize, label: LabelStyle = LabelStyle()): Dp {
+fun fittedIconSize(
+    style: IconStyle,
+    cellWidth: Dp,
+    cellHeight: Dp = Dp.Infinity,
+    base: Dp = IconSize,
+    label: LabelStyle = LabelStyle(),
+    fontScale: Float = 1f,
+): Dp {
     val wanted = base * (style.sizePercent / 100f)
-    val room = if (style.labels) labelRoom(label) else 6.dp
+    val room = if (style.labels) labelRoom(label, fontScale) else 6.dp
     return minOf(wanted, cellWidth - 6.dp, cellHeight - room).coerceAtLeast(16.dp)
 }
 
