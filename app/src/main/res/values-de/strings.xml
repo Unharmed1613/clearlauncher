@@ -73,6 +73,7 @@
     <string name="widget_unavailable">Widget nicht verfügbar</string>
     <string name="app_info">App-Info</string>
     <string name="unpin">Lösen</string>
+    <string name="add_to_home">Zum Startbildschirm</string>
     <string name="pin">Oben anheften</string>
     <string name="show_in_drawer">Einblenden</string>
     <string name="hide_in_drawer">Ausblenden</string>
@@ -91,6 +92,7 @@
     <string name="sort_newest">Zuletzt installiert</string>
     <string name="sort_oldest">Zuerst installiert</string>
     <string name="sort_most_used">Meist verwendet</string>
+    <string name="sort_colour">Nach Farbe</string>
     <string name="usage_access_needed">Für diese Sortierung braucht clearlauncher Zugriff auf die Nutzungsdaten</string>
     <!-- App bearbeiten -->
     <string name="edit_name">Name</string>

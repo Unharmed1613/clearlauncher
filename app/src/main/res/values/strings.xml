@@ -74,6 +74,7 @@
     <string name="widget_unavailable">Widget not available</string>
     <string name="app_info">App info</string>
     <string name="unpin">Unpin</string>
+    <string name="add_to_home">Add to home screen</string>
     <string name="pin">Pin to top</string>
     <string name="show_in_drawer">Show</string>
     <string name="hide_in_drawer">Hide</string>
@@ -92,6 +93,7 @@
     <string name="sort_newest">Recently installed</string>
     <string name="sort_oldest">First installed</string>
     <string name="sort_most_used">Most used</string>
+    <string name="sort_colour">By colour</string>
     <string name="usage_access_needed">To sort this way, clearlauncher needs access to your usage data</string>
     <!-- App bearbeiten -->
     <string name="edit_name">Name</string>

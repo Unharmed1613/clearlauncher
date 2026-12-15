@@ -11,6 +11,8 @@ enum class DrawerSort(@param:StringRes val label: Int) {
     NewestFirst(R.string.sort_newest),
     OldestFirst(R.string.sort_oldest),
     MostUsed(R.string.sort_most_used),
+    /** By icon colour, see [iconColorKey]. */
+    Colour(R.string.sort_colour),
 }
 
 /**
@@ -24,6 +26,7 @@ fun <T> sortForDrawer(
     installedAt: (T) -> Long,
     usage: (T) -> Long,
     collator: Comparator<in String>,
+    colour: (T) -> Float = { 0f },
 ): List<T> {
     val alphabetical = compareBy(collator, label)
     val order = when (sort) {
@@ -31,6 +34,7 @@ fun <T> sortForDrawer(
         DrawerSort.NewestFirst -> compareByDescending(installedAt).then(alphabetical)
         DrawerSort.OldestFirst -> compareBy(installedAt).then(alphabetical)
         DrawerSort.MostUsed -> compareByDescending(usage).then(alphabetical)
+        DrawerSort.Colour -> compareBy(colour).then(alphabetical)
     }
     return items.sortedWith(order)
 }

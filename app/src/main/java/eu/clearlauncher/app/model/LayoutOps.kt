@@ -236,6 +236,10 @@ fun Layout.addWidget(
 fun Layout.addBuiltinWidget(kind: BuiltinKind, w: Int, h: Int, preferredPage: Int): Pair<Layout, Long> =
     placeWidget(w, h, preferredPage) { id, rect -> BuiltinWidgetItem(id, rect, kind) } to nextId
 
+/** Puts [app] on the first free cell of [preferredPage] or the next page with room; adds a page if needed. */
+fun Layout.addAppToHome(app: AppKey, preferredPage: Int): Layout =
+    placeWidget(1, 1, preferredPage.coerceIn(0, pageCount - 1)) { id, rect -> AppItem(id, rect, app) }
+
 private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long, CellRect) -> HomeItem): Layout {
     val width = w.coerceIn(1, columns)
     val height = h.coerceIn(1, rows)

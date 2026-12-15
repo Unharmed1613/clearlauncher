@@ -20,6 +20,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.addAppToHome
 import eu.clearlauncher.app.model.drop
 import eu.clearlauncher.app.model.drawerStyle
 import eu.clearlauncher.app.model.dragSize
@@ -280,6 +281,14 @@ class DragController(
     }
 
     fun cancel() = clear()
+
+    /** "Add to home screen": the app goes to the first free cell from the current page on, and the user sees it land. */
+    fun addToHome(app: AppKey) {
+        var page: Int? = null
+        model.store.update { old -> old.addAppToHome(app, pager.currentPage).also { page = it.items.last().rect.page } }
+        ui.drawer.close()
+        page?.takeIf { it != pager.currentPage }?.let { ui.pageRequest = it }
+    }
 
     private fun clear() {
         if (ui.dragSource is DragSource.Folder) ui.openFolderId = null

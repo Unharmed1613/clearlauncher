@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -158,6 +159,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                         if (kind.source is DragSource.Drawer) {
                             val layout by model.store.layout.collectAsState()
+                            MenuRow(Icons.Outlined.Home, stringResource(R.string.add_to_home)) {
+                                dismiss()
+                                drag.addToHome(kind.key)
+                            }
                             if (kind.key in layout.drawerPinned) {
                                 MenuRow(PushPinSymbol, stringResource(R.string.unpin)) {
                                     dismiss()

@@ -135,7 +135,9 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val keyboardOnOpen = layout.appearance.drawerKeyboard
 
     LaunchedEffect(drawer) {
-        snapshotFlow { drawer.progress == 0f }.distinctUntilChanged().filter { it }.collect {
+        // Not while an app from the drawer is dragged: scrolling the list or clearing the search
+        // would drop the dragged cell, whose position the drag still reads (it flew off the top).
+        snapshotFlow { drawer.progress == 0f && !ui.dragging }.distinctUntilChanged().filter { it }.collect {
             query = ""
             focus.clearFocus()
             ui.lockSecret()
@@ -175,8 +177,16 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val usage by model.apps.usage.collectAsState()
     val usageAccess by model.apps.usageAccess.collectAsState()
     val sort = layout.drawerSort
-    val sorted = remember(apps, sort, usage) {
-        sortForDrawer(apps, sort, { it.label }, { it.installedAt }, { usage[it.key.packageName] ?: 0L }, Collator.getInstance())
+    val colourKeys by model.apps.colourKeys.collectAsState()
+    val iconVersion by model.apps.iconVersion.collectAsState()
+    if (sort == DrawerSort.Colour) {
+        LaunchedEffect(apps, style.iconShape, iconVersion) { model.apps.loadColourKeys(apps, style.iconShape) }
+    }
+    val sorted = remember(apps, sort, usage, colourKeys) {
+        sortForDrawer(
+            apps, sort, { it.label }, { it.installedAt }, { usage[it.key.packageName] ?: 0L }, Collator.getInstance(),
+            colour = { colourKeys[it.key] ?: Float.MAX_VALUE },
+        )
     }
     val needsUsageAccess = sort == DrawerSort.MostUsed && !usageAccess && query.isBlank()
 
