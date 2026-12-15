@@ -227,6 +227,14 @@ internal fun searchSettings(entries: List<SettingEntry>, query: String): List<Se
 @Stable
 internal class SettingJump {
     var target by mutableStateOf<SettingId?>(null)
+    /** Height of the scrolling part of the page shown now ([settingViewport]), 0 if unknown. */
+    var viewport = 0
+}
+
+/** Marks the scrolling part of a page, so a jump knows how much room there is around the row. */
+internal fun Modifier.settingViewport(): Modifier = composed {
+    val jump = LocalSettingJump.current
+    onSizeChanged { jump.viewport = it.height }
 }
 
 internal val LocalSettingJump = staticCompositionLocalOf { SettingJump() }
@@ -234,8 +242,9 @@ internal val LocalSettingJump = staticCompositionLocalOf { SettingJump() }
 private class AnchorSize(var size: IntSize = IntSize.Zero)
 
 /**
- * Marks the row of [id]: when a search result leads to it, the page scrolls to it (with some
- * room below, so what belongs to it shows too) and it lights up briefly.
+ * Marks the row of [id]: when a search result leads to it, the page scrolls to it and it lights
+ * up briefly. The row itself always comes fully into view; below it some room for what belongs
+ * to it, but only as much as fits in the page's scrolling part ([settingViewport]).
  */
 internal fun Modifier.settingAnchor(id: SettingId): Modifier = composed {
     val jump = LocalSettingJump.current
@@ -251,7 +260,9 @@ internal fun Modifier.settingAnchor(id: SettingId): Modifier = composed {
             // Wait for the page to be laid out.
             withFrameNanos {}
             val size = measured.size
-            requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
+            requester.bringIntoView()
+            val room = below.coerceAtMost((jump.viewport - size.height).toFloat()).coerceAtLeast(0f)
+            if (room > 0f) requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + room))
             glow.animateTo(1f, tween(200))
             delay(800)
             glow.animateTo(0f, tween(1000))

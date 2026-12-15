@@ -135,7 +135,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         )
     }
 
-    Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().padding(padding).settingViewport().verticalScroll(rememberScrollState())) {
         SwitchRow(
             stringResource(R.string.agenda_page),
             stringResource(R.string.agenda_page_summary),

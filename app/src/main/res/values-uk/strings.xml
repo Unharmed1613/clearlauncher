@@ -415,7 +415,7 @@
     <string name="widget_search_empty">Віджетів не знайдено</string>
     <string name="settings_search">Пошук налаштувань</string>
     <string name="settings_search_empty">Налаштування не знайдено</string>
-    <string name="google_tasks">Google Завдання</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">шпалери, фон, картинка, фото, unsplash, wallpaper</string>
     <string name="search_icons">застосунки, іконки, значки, вигляд</string>
@@ -481,7 +481,7 @@
     <string name="search_wallpaper_other">галерея, живі шпалери, власні фото, стилі, шпалери, фон, картинка, фото, unsplash, wallpaper</string>
     <string name="search_agenda_page">календар, зустрічі, події, завдання</string>
     <string name="search_lock_agenda">екран блокування, сповіщення, блокування</string>
-    <string name="search_google_tasks">завдання, справи, to-do, синхронізація, google</string>
+    <string name="search_google_tasks">Google Завдання, завдання, справи, to-do, синхронізація, google</string>
     <string name="search_calendars">календар, зустрічі, події</string>
     <string name="search_backup_save">резервна копія, бекап, зберегти, експорт, файл</string>
     <string name="search_backup_restore">відновити, імпорт, завантажити, файл</string>

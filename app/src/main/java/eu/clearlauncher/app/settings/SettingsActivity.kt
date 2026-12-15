@@ -60,6 +60,7 @@ import android.widget.Toast
 import eu.clearlauncher.app.ui.BackupSymbol
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.rememberWallpaperColor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -116,6 +117,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -309,7 +311,14 @@ class SettingsActivity : ComponentActivity() {
                     LocalWallpaperColor provides rememberWallpaperColor(),
                     LocalSettingJump provides jump,
                 ) {
-                    BackHandler(screen != Screen.Main || queryBeforeJump != null) { back() }
+                    BackHandler(screen != Screen.Main || queryBeforeJump != null || searchQuery.isNotEmpty()) { back() }
+                    // A row that never appears (e.g. not shown any more) must not light up later.
+                    LaunchedEffect(jump.target) {
+                        if (jump.target != null) {
+                            delay(2000)
+                            jump.target = null
+                        }
+                    }
                     when (screen) {
                         Screen.Main -> ListScreen(Screen.Main) { MainSettings(it) }
                         Screen.Wallpaper -> {
@@ -333,10 +342,18 @@ class SettingsActivity : ComponentActivity() {
 
     private fun back() {
         jump.target = null
+        // Coming back from another page: a search kept from a jump on the main page is over.
+        if (screen != Screen.Main) queryBeforeJump = null
         screen = when (screen) {
             Screen.Main -> {
-                // A search result led to a row of this page: back shows the results again.
-                queryBeforeJump?.let { searchQuery = it } ?: return finish()
+                val before = queryBeforeJump
+                when {
+                    // A search result led to a row of this page: back shows the results again.
+                    before != null -> searchQuery = before
+                    // Back on the results clears the search before it leaves the settings.
+                    searchQuery.isNotEmpty() -> searchQuery = ""
+                    else -> return finish()
+                }
                 queryBeforeJump = null
                 return
             }
@@ -474,7 +491,7 @@ class SettingsActivity : ComponentActivity() {
         val isDefault = remember(resumed) {
             getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
         }
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().padding(padding).settingViewport().verticalScroll(rememberScrollState())) {
             SettingSearchField(searchQuery) {
                 searchQuery = it
                 queryBeforeJump = null
@@ -574,7 +591,7 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun BackupSettings(padding: PaddingValues) {
         val last by model.backup.lastBackup.collectAsState()
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().padding(padding).settingViewport().verticalScroll(rememberScrollState())) {
             NavigationRow(
                 stringResource(R.string.backup_save),
                 if (last == 0L) stringResource(R.string.backup_none) else stringResource(R.string.backup_last, backupTime(last)),
@@ -819,7 +836,7 @@ class SettingsActivity : ComponentActivity() {
             }
             Column(Modifier.fillMaxWidth().weight(2f)) {
                 AreaTabs()
-                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+                Column(Modifier.fillMaxWidth().weight(1f).settingViewport().verticalScroll(rememberScrollState())) {
                     when (area) {
                         Area.Icons -> GlobalIconSettings(layout)
                         Area.Home -> HomeSettings(layout, base) { showPanels = true }
@@ -849,7 +866,11 @@ class SettingsActivity : ComponentActivity() {
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .background(if (selected) colors.surfaceContainerHighest else Color.Transparent)
-                        .selectable(selected = selected, role = Role.Tab) { area = entry }
+                        .selectable(selected = selected, role = Role.Tab) {
+                            // A jump that has not reached its row yet ends with another area.
+                            jump.target = null
+                            area = entry
+                        }
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

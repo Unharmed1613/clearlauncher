@@ -431,7 +431,7 @@
     <string name="widget_search_empty">لم يتم العثور على أي أداة</string>
     <string name="settings_search">البحث في الإعدادات</string>
     <string name="settings_search_empty">لم يتم العثور على أي إعداد</string>
-    <string name="google_tasks">مهام Google</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
     <string name="search_icons">تطبيقات, أيقونات, رموز, مظهر</string>
@@ -497,7 +497,7 @@
     <string name="search_wallpaper_other">المعرض, خلفية حية, صوري, أنماط, خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
     <string name="search_agenda_page">تقويم, مواعيد, أحداث, مهام</string>
     <string name="search_lock_agenda">شاشة القفل, إشعار, قفل</string>
-    <string name="search_google_tasks">مهام, قائمة المهام, to-do, مزامنة, google</string>
+    <string name="search_google_tasks">مهام Google, مهام, قائمة المهام, to-do, مزامنة, google</string>
     <string name="search_calendars">تقويم, مواعيد, أحداث</string>
     <string name="search_backup_save">نسخة احتياطية, حفظ, تصدير, ملف</string>
     <string name="search_backup_restore">استعادة, استيراد, تحميل, ملف</string>

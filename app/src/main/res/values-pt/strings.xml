@@ -407,7 +407,7 @@
     <string name="widget_search_empty">Nenhum widget encontrado</string>
     <string name="settings_search">Pesquisar configurações</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
-    <string name="google_tasks">Google Tarefas</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">papel de parede, wallpaper, imagem, foto, unsplash</string>
     <string name="search_icons">apps, ícones, símbolos, aparência</string>
@@ -473,7 +473,7 @@
     <string name="search_wallpaper_other">galeria, papel de parede animado, minhas fotos, estilos, papel de parede, wallpaper, imagem, foto, unsplash</string>
     <string name="search_agenda_page">calendário, compromissos, eventos, tarefas</string>
     <string name="search_lock_agenda">tela de bloqueio, notificação, bloqueio</string>
-    <string name="search_google_tasks">tarefas, pendências, to-do, sincronizar, google</string>
+    <string name="search_google_tasks">Google Tarefas, tarefas, pendências, to-do, sincronizar, google</string>
     <string name="search_calendars">calendário, compromissos, eventos</string>
     <string name="search_backup_save">backup, salvar, exportar, arquivo</string>
     <string name="search_backup_restore">restaurar, importar, carregar, arquivo</string>

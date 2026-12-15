@@ -415,7 +415,7 @@
     <string name="widget_search_empty">Виджеты не найдены</string>
     <string name="settings_search">Поиск настроек</string>
     <string name="settings_search_empty">Настройка не найдена</string>
-    <string name="google_tasks">Google Задачи</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">обои, фон, картинка, фото, unsplash, wallpaper</string>
     <string name="search_icons">приложения, иконки, значки, вид</string>
@@ -481,7 +481,7 @@
     <string name="search_wallpaper_other">галерея, живые обои, свои фото, стили, обои, фон, картинка, фото, unsplash, wallpaper</string>
     <string name="search_agenda_page">календарь, встречи, события, задачи</string>
     <string name="search_lock_agenda">экран блокировки, уведомление, блокировка</string>
-    <string name="search_google_tasks">задачи, дела, to-do, синхронизация, google</string>
+    <string name="search_google_tasks">Google Задачи, задачи, дела, to-do, синхронизация, google</string>
     <string name="search_calendars">календарь, встречи, события</string>
     <string name="search_backup_save">резервная копия, бэкап, сохранить, экспорт, файл</string>
     <string name="search_backup_restore">восстановить, импорт, загрузить, файл</string>

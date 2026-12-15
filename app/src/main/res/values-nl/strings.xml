@@ -399,7 +399,7 @@
     <string name="widget_search_empty">Geen widget gevonden</string>
     <string name="settings_search">Instellingen doorzoeken</string>
     <string name="settings_search_empty">Geen instelling gevonden</string>
-    <string name="google_tasks">Google Taken</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">achtergrond, wallpaper, afbeelding, foto, unsplash</string>
     <string name="search_icons">apps, pictogrammen, symbolen, uiterlijk</string>
@@ -465,7 +465,7 @@
     <string name="search_wallpaper_other">galerij, live-achtergrond, eigen foto\'s, stijlen, achtergrond, wallpaper, afbeelding, foto, unsplash</string>
     <string name="search_agenda_page">kalender, afspraken, gebeurtenissen, taken</string>
     <string name="search_lock_agenda">vergrendelscherm, melding, vergrendeling</string>
-    <string name="search_google_tasks">taken, to-do, takenlijst, synchroniseren, google</string>
+    <string name="search_google_tasks">Google Taken, taken, to-do, takenlijst, synchroniseren, google</string>
     <string name="search_calendars">kalender, afspraken, gebeurtenissen</string>
     <string name="search_backup_save">back-up, opslaan, exporteren, bestand</string>
     <string name="search_backup_restore">herstellen, importeren, laden, bestand</string>

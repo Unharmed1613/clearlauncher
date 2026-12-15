@@ -171,7 +171,7 @@ fun WallpaperSettings(
         columns = GridCells.Fixed(2),
         state = grid,
         // Padding outside the grid at the top, so the chips stick below the title bar, not behind it.
-        modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+        modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).settingViewport(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,

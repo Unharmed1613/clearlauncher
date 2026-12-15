@@ -391,7 +391,7 @@
     <string name="widget_search_empty">未找到小组件</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_search_empty">未找到设置</string>
-    <string name="google_tasks">Google 任务</string>
+    <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">壁纸, 背景, 图片, 照片, unsplash, wallpaper</string>
     <string name="search_icons">应用, 图标, 外观</string>
@@ -457,7 +457,7 @@
     <string name="search_wallpaper_other">图库, 动态壁纸, 我的照片, 风格, 壁纸, 背景, 图片, 照片, unsplash, wallpaper</string>
     <string name="search_agenda_page">日历, 日程, 事件, 任务</string>
     <string name="search_lock_agenda">锁屏, 通知, 锁定</string>
-    <string name="search_google_tasks">任务, 待办, to-do, 同步, google</string>
+    <string name="search_google_tasks">Google 任务, 任务, 待办, to-do, 同步, google</string>
     <string name="search_calendars">日历, 日程, 事件</string>
     <string name="search_backup_save">备份, 保存, 导出, 文件</string>
     <string name="search_backup_restore">恢复, 导入, 载入, 文件</string>

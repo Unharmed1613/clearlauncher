@@ -2,6 +2,7 @@ package eu.clearlauncher.app.text
 
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.settings.SettingId
+import eu.clearlauncher.app.settings.place
 import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,6 +53,9 @@ class StringFilesTest {
             val name = "search_" + id.name.replace(Regex("(?<=[a-z0-9])([A-Z])"), "_$1").lowercase()
             assertEquals(name, R.string::class.java.getField(name).getInt(null), id.keywords)
             for (file in listOf(en, de)) {
+                // Name and place (area or page) are shown in the results.
+                assertTrue("${id.name} title in ${file.locale}", file.get(id.title).isNotBlank())
+                assertTrue("${id.name} place in ${file.locale}", file.get(id.place).isNotBlank())
                 val words = file.strings[name].orEmpty().split(",").map { it.trim() }
                 assertTrue("$name in ${file.locale}", words.isNotEmpty() && words.none { it.isEmpty() })
             }
