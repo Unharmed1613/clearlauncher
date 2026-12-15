@@ -111,7 +111,7 @@
     <string name="welcome_title">Welcome to clearlauncher</string>
     <string name="welcome_text">clearlauncher needs a few permissions. After each one you come back here. You can grant anything you skip now later.</string>
     <string name="welcome_wallpaper">Wallpaper</string>
-    <string name="welcome_wallpaper_why">Replaces the current picture on your homescreen. Switch it off to keep yours.</string>
+    <string name="welcome_wallpaper_why">Switch it on to use this picture on your homescreen instead of your current one.</string>
     <string name="welcome_wallpaper_credit">Photo by Pawel Czerwinski on Unsplash</string>
     <string name="welcome_skip">Continue without the rest</string>
     <string name="granted">Granted</string>
@@ -348,12 +348,12 @@
     <string name="settings_privacy_summary">What data clearlauncher uses</string>
     <string name="continue_button">Continue</string>
     <string name="wallpaper_take">Use this wallpaper</string>
-    <string name="wallpaper_take_button">Use it</string>
+    <string name="wallpaper_take_button">Take picture</string>
     <string name="wallpaper_take_explain">Android will ask whether you want to share your screen. clearlauncher takes a single picture of your empty wallpaper. It stays on your phone.</string>
     <string name="wallpaper_take_failed">Could not take the picture. Please try again.</string>
     <string name="wallpaper_changed">Wallpaper changed</string>
     <string name="wallpaper_changed_take">Wallpaper changed – use it</string>
-    <string name="wallpaper_hint_first">Glass for your wallpaper</string>
-    <string name="wallpaper_hint_why">Glass needs a picture of it.</string>
+    <string name="wallpaper_hint_first">Glass needs your wallpaper</string>
+    <string name="wallpaper_hint_why">The dock, folders and drawer look like glass over your wallpaper. “Take picture” saves one picture of it on your phone.</string>
     <string name="glass_needs_picture">For glass, clearlauncher needs a picture of your wallpaper. Until then the panels stay colored.</string>
 </resources>
