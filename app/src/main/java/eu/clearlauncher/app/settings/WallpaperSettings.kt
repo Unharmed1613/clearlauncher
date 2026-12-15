@@ -235,8 +235,11 @@ fun WallpaperSettings(
             }
         }
         if (browser.category == WallpaperCategory.Curated) {
-            items(CuratedWallpapers.all, key = { "curated-" + it.unsplashId }) { wallpaper ->
+            items(CuratedWallpapers.bundled, key = { "curated-" + it.unsplashId }) { wallpaper ->
                 BundledTile(wallpaper) { browser.selected = WallpaperPick.Bundled(wallpaper) }
+            }
+            items(CuratedWallpapers.photos, key = { "curated-" + it.id }) { photo ->
+                PhotoTile(photo) { browser.selected = WallpaperPick.Photo(photo) }
             }
         }
         items(feed.photos, key = { it.id }) { photo ->
