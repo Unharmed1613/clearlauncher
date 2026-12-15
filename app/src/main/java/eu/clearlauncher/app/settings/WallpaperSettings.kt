@@ -78,6 +78,17 @@ import eu.clearlauncher.app.data.UnsplashResult
 import eu.clearlauncher.app.data.WallpaperCategory
 import eu.clearlauncher.app.data.WallpaperTarget
 import eu.clearlauncher.app.data.setUnsplashWallpaper
+import eu.clearlauncher.app.data.setBundledWallpaper
+import eu.clearlauncher.app.data.BundledWallpaper
+import eu.clearlauncher.app.data.CuratedWallpapers
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalResources
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -97,6 +108,11 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
 
     suspend fun loadMore() {
         if (loading || end) return
+        if (category.topic == null) {
+            // clearlauncher's own pictures come with the app; there is nothing to load.
+            end = true
+            return
+        }
         loading = true
         problem = null
         try {
@@ -104,7 +120,10 @@ class WallpaperFeed(private val client: UnsplashClient, private val category: Wa
                 is UnsplashResult.Page -> {
                     val known = photos.mapTo(HashSet()) { it.id }
                     // Unsplash is asked for portrait only; this keeps out anything that slips through.
-                    photos += result.photos.filter { it.height > it.width && it.id !in known }
+                    // The curated ones are already shown under their own category.
+                    photos += result.photos.filter {
+                        it.height > it.width && it.id !in known && it.id !in CuratedWallpapers.unsplashIds
+                    }
                     nextPage++
                     if (result.photos.size < Unsplash.PAGE_SIZE) end = true
                 }
@@ -125,11 +144,17 @@ class WallpaperBrowser(val client: UnsplashClient) : ViewModel() {
     /** Kept here so the grid is where it was after looking at a photo. */
     val grid = LazyGridState()
     private val feeds = WallpaperCategory.entries.associateWith { WallpaperFeed(client, it) }
-    var category by mutableStateOf(WallpaperCategory.Wallpapers)
+    var category by mutableStateOf(WallpaperCategory.Curated)
     val feed: WallpaperFeed get() = feeds.getValue(category)
-    /** The photo shown full screen, or null for the grid. */
-    var selected by mutableStateOf<UnsplashPhoto?>(null)
+    /** The picture shown full screen, or null for the grid. */
+    var selected by mutableStateOf<WallpaperPick?>(null)
     var setting by mutableStateOf(false)
+}
+
+/** A picture to look at full screen and set: one of clearlauncher's own or one from Unsplash. */
+sealed interface WallpaperPick {
+    data class Bundled(val wallpaper: BundledWallpaper) : WallpaperPick
+    data class Photo(val photo: UnsplashPhoto) : WallpaperPick
 }
 
 /** Position of the category chips in the grid: after the card and the heading. */
@@ -209,8 +234,13 @@ fun WallpaperSettings(
                 if (grid.firstVisibleItemIndex >= CHIPS_INDEX) scope.launch { grid.scrollToItem(CHIPS_INDEX) }
             }
         }
+        if (browser.category == WallpaperCategory.Curated) {
+            items(CuratedWallpapers.all, key = { "curated-" + it.unsplashId }) { wallpaper ->
+                BundledTile(wallpaper) { browser.selected = WallpaperPick.Bundled(wallpaper) }
+            }
+        }
         items(feed.photos, key = { it.id }) { photo ->
-            PhotoTile(photo) { browser.selected = photo }
+            PhotoTile(photo) { browser.selected = WallpaperPick.Photo(photo) }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
@@ -241,21 +271,45 @@ private fun CategoryChips(current: WallpaperCategory, onChoose: (WallpaperCatego
 
 @Composable
 private fun PhotoTile(photo: UnsplashPhoto, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .aspectRatio(9f / 16f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(photo.placeholder())
-            .clickable(onClick = onClick),
-    ) {
+    Tile(photo.user.name, photo.placeholder(), onClick) {
         AsyncImage(
             model = photo.urls.small,
             contentDescription = stringResource(R.string.photo_by, photo.user.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+@Composable
+private fun BundledTile(wallpaper: BundledWallpaper, onClick: () -> Unit) {
+    // A quarter of the size is plenty for a tile.
+    val picture = rememberBundledPicture(wallpaper, sampleSize = 4)
+    Tile(wallpaper.photographer, BUNDLED_PLACEHOLDER, onClick) {
+        if (picture != null) {
+            Image(
+                picture,
+                contentDescription = stringResource(R.string.photo_by, wallpaper.photographer),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+/** A portrait tile with the photographer's name at the bottom. */
+@Composable
+private fun Tile(photographer: String, placeholder: Color, onClick: () -> Unit, picture: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .aspectRatio(9f / 16f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(placeholder)
+            .clickable(onClick = onClick),
+    ) {
+        picture()
         Text(
-            photo.user.name,
+            photographer,
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
             maxLines = 1,
@@ -284,16 +338,35 @@ private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
     }
 }
 
-/** One photo full screen, with credit and the button to set it as wallpaper. */
+/** One picture full screen, with credit and the button to set it as wallpaper. */
 @Composable
-fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: CoroutineScope) {
+fun WallpaperPhotoView(pick: WallpaperPick, browser: WallpaperBrowser, scope: CoroutineScope) {
     val context = LocalContext.current
     var choosing by remember { mutableStateOf(false) }
+    val (photographer, profile) = when (pick) {
+        is WallpaperPick.Bundled -> pick.wallpaper.photographer to pick.wallpaper.profile
+        is WallpaperPick.Photo -> pick.photo.user.name to pick.photo.user.links.html
+    }
+    val placeholder = when (pick) {
+        is WallpaperPick.Bundled -> BUNDLED_PLACEHOLDER
+        is WallpaperPick.Photo -> pick.photo.placeholder()
+    }
 
-    Box(Modifier.fillMaxSize().background(photo.placeholder())) {
-        // The small picture from the grid is cached and shows at once; the sharper one covers it.
-        AsyncImage(photo.urls.small, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        AsyncImage(photo.urls.regular, stringResource(R.string.photo_by, photo.user.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    Box(Modifier.fillMaxSize().background(placeholder)) {
+        when (pick) {
+            is WallpaperPick.Bundled -> {
+                // Half the size still covers the screen sharply.
+                val picture = rememberBundledPicture(pick.wallpaper, sampleSize = 2)
+                if (picture != null) {
+                    Image(picture, stringResource(R.string.photo_by, photographer), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+            }
+            is WallpaperPick.Photo -> {
+                // The small picture from the grid is cached and shows at once; the sharper one covers it.
+                AsyncImage(pick.photo.urls.small, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                AsyncImage(pick.photo.urls.regular, stringResource(R.string.photo_by, photographer), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+        }
 
         IconButton(
             onClick = { browser.selected = null },
@@ -315,7 +388,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
                 .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(credit(photo), style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(credit(photographer, profile), style = MaterialTheme.typography.bodyMedium, color = Color.White)
             Spacer(Modifier.height(16.dp))
             Button(onClick = { choosing = true }, enabled = !browser.setting, modifier = Modifier.fillMaxWidth()) {
                 if (browser.setting) {
@@ -339,7 +412,11 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
                                 choosing = false
                                 browser.setting = true
                                 scope.launch {
-                                    val ok = setUnsplashWallpaper(context.applicationContext, browser.client, photo, target)
+                                    val app = context.applicationContext
+                                    val ok = when (pick) {
+                                        is WallpaperPick.Bundled -> setBundledWallpaper(app, pick.wallpaper, target)
+                                        is WallpaperPick.Photo -> setUnsplashWallpaper(app, browser.client, pick.photo, target)
+                                    }
                                     browser.setting = false
                                     val message = if (ok) R.string.wallpaper_set_done else R.string.wallpaper_set_failed
                                     Toast.makeText(context.applicationContext, message, Toast.LENGTH_SHORT).show()
@@ -360,13 +437,13 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
 
 /** "Foto von <Name> auf Unsplash", both linked as Unsplash's guidelines ask. */
 @Composable
-private fun credit(photo: UnsplashPhoto): AnnotatedString {
+private fun credit(photographer: String, profile: String): AnnotatedString {
     // The sentence is cut at the two names, so each of them can be a link.
     val (before, between, after) = stringResource(R.string.photo_credit, CUT, CUT).split(CUT)
     val link = TextLinkStyles(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline))
     return buildAnnotatedString {
         append(before)
-        withLink(LinkAnnotation.Url(Unsplash.withReferral(photo.user.links.html), link)) { append(photo.user.name) }
+        withLink(LinkAnnotation.Url(Unsplash.withReferral(profile), link)) { append(photographer) }
         append(between)
         withLink(LinkAnnotation.Url(Unsplash.withReferral(Unsplash.HOME), link)) { append("Unsplash") }
         append(after)
@@ -374,6 +451,22 @@ private fun credit(photo: UnsplashPhoto): AnnotatedString {
 }
 
 private const val CUT = "\n"
+
+/** Shown until a bundled picture is decoded; close to the default wallpaper's colours. */
+private val BUNDLED_PLACEHOLDER = Color(0xFF2B2350)
+
+/** Decodes a bundled picture off the main thread, at 1/[sampleSize] of its size. */
+@Composable
+private fun rememberBundledPicture(wallpaper: BundledWallpaper, sampleSize: Int): ImageBitmap? {
+    val resources = LocalResources.current
+    val picture by produceState<ImageBitmap?>(null, wallpaper, sampleSize) {
+        value = withContext(Dispatchers.IO) {
+            val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            resources.openRawResource(wallpaper.picture).use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
+        }
+    }
+    return picture
+}
 
 private fun UnsplashPhoto.placeholder(): Color =
     color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: Color.Gray

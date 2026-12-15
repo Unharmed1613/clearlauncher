@@ -27,9 +27,19 @@ class WallpaperBrowserTest {
             .code(200).message("OK").body(body.toResponseBody()).build()
     }.build()
 
-    private val browser = WallpaperBrowser(UnsplashClient(http))
+    private val browser = WallpaperBrowser(UnsplashClient(http)).apply { category = WallpaperCategory.Wallpapers }
 
     private fun ids() = browser.feed.photos.map { it.id }
+
+    @Test
+    fun startsWithTheCuratedPicturesWithoutAskingTheWebsite() = runBlocking {
+        val fresh = WallpaperBrowser(UnsplashClient(http))
+        assertEquals(WallpaperCategory.Curated, fresh.category)
+        fresh.feed.loadMore()
+        assertEquals(emptyList<String>(), fresh.feed.photos.map { it.id })
+        assertEquals(true, fresh.feed.end)
+        assertEquals(emptyList<String>(), asked)
+    }
 
     @Test
     fun keepsOnlyPortraitPhotos() = runBlocking {
