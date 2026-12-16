@@ -502,4 +502,17 @@
     <string name="search_dock_margin_v">відступ, поля, край, відстань, проміжок, padding, margin</string>
     <string name="search_drawer_margin_h">відступ, поля, край, відстань, проміжок, padding, margin</string>
     <string name="search_drawer_margin_v">відступ, поля, край, відстань, проміжок, padding, margin</string>
+    <string name="add_apps">Додати застосунки</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Додати %1$d</item>
+        <item quantity="few">Додати %1$d</item>
+        <item quantity="many">Додати %1$d</item>
+        <item quantity="other">Додати %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">Додано %1$d застосунок</item>
+        <item quantity="few">Додано %1$d застосунки</item>
+        <item quantity="many">Додано %1$d застосунків</item>
+        <item quantity="other">Додано %1$d застосунку</item>
+    </plurals>
 </resources>

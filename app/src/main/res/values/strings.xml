@@ -487,4 +487,13 @@
     <string name="search_dock_margin_v">margin, padding, edge, spacing, space, border, gap</string>
     <string name="search_drawer_margin_h">margin, padding, edge, spacing, space, border, gap</string>
     <string name="search_drawer_margin_v">margin, padding, edge, spacing, space, border, gap</string>
+    <string name="add_apps">Add apps</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Add %1$d</item>
+        <item quantity="other">Add %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d app added</item>
+        <item quantity="other">%1$d apps added</item>
+    </plurals>
 </resources>

@@ -478,4 +478,11 @@
     <string name="search_dock_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
     <string name="search_drawer_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
     <string name="search_drawer_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="add_apps">添加应用</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="other">添加 %1$d 个</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="other">已添加 %1$d 个应用</item>
+    </plurals>
 </resources>

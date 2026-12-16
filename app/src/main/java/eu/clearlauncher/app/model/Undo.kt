@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** What the undo bar says was done. */
-enum class UndoKind { Removed, PageRemoved, Hidden, Secret }
+enum class UndoKind { Removed, PageRemoved, Hidden, Secret, Added }
 
 /**
  * The last step that can be taken back: the layout [before] and [after] it. [name] is the

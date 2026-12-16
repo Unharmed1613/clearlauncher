@@ -287,6 +287,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             dismiss()
                             ui.widgetPickerOpen = true
                         }
+                        MenuRow(Icons.Outlined.Home, stringResource(R.string.add_apps)) {
+                            dismiss()
+                            ui.addAppsPage = kind.page
+                            ui.addAppsOpen = true
+                        }
                         MenuRow(AddPageSymbol, stringResource(R.string.page_add)) {
                             dismiss()
                             var page = kind.page + 1

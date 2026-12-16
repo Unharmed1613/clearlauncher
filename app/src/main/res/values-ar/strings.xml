@@ -518,4 +518,21 @@
     <string name="search_dock_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
     <string name="search_drawer_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>
     <string name="search_drawer_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="add_apps">إضافة تطبيقات</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="zero">إضافة %1$d</item>
+        <item quantity="one">إضافة %1$d</item>
+        <item quantity="two">إضافة %1$d</item>
+        <item quantity="few">إضافة %1$d</item>
+        <item quantity="many">إضافة %1$d</item>
+        <item quantity="other">إضافة %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="zero">لم تُضَف تطبيقات</item>
+        <item quantity="one">أُضيف تطبيق واحد</item>
+        <item quantity="two">أُضيف تطبيقان</item>
+        <item quantity="few">أُضيفت %1$d تطبيقات</item>
+        <item quantity="many">أُضيف %1$d تطبيقًا</item>
+        <item quantity="other">أُضيف %1$d تطبيق</item>
+    </plurals>
 </resources>

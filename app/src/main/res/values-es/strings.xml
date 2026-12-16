@@ -494,4 +494,15 @@
     <string name="search_dock_margin_v">margen, relleno, borde, espacio, separación, padding</string>
     <string name="search_drawer_margin_h">margen, relleno, borde, espacio, separación, padding</string>
     <string name="search_drawer_margin_v">margen, relleno, borde, espacio, separación, padding</string>
+    <string name="add_apps">Añadir apps</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Añadir %1$d</item>
+        <item quantity="many">Añadir %1$d</item>
+        <item quantity="other">Añadir %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d app añadida</item>
+        <item quantity="many">%1$d apps añadidas</item>
+        <item quantity="other">%1$d apps añadidas</item>
+    </plurals>
 </resources>

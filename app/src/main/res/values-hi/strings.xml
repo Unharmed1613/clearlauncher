@@ -486,4 +486,13 @@
     <string name="search_dock_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
     <string name="search_drawer_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
     <string name="search_drawer_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="add_apps">ऐप्स जोड़ें</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d जोड़ें</item>
+        <item quantity="other">%1$d जोड़ें</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d ऐप जोड़ा गया</item>
+        <item quantity="other">%1$d ऐप्स जोड़े गए</item>
+    </plurals>
 </resources>

@@ -486,4 +486,13 @@
     <string name="search_dock_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
     <string name="search_drawer_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
     <string name="search_drawer_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="add_apps">Apps hinzufügen</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d hinzufügen</item>
+        <item quantity="other">%1$d hinzufügen</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d App hinzugefügt</item>
+        <item quantity="other">%1$d Apps hinzugefügt</item>
+    </plurals>
 </resources>

@@ -502,4 +502,17 @@
     <string name="search_dock_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
     <string name="search_drawer_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
     <string name="search_drawer_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="add_apps">Dodaj aplikacje</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Dodaj %1$d</item>
+        <item quantity="few">Dodaj %1$d</item>
+        <item quantity="many">Dodaj %1$d</item>
+        <item quantity="other">Dodaj %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">Dodano %1$d aplikację</item>
+        <item quantity="few">Dodano %1$d aplikacje</item>
+        <item quantity="many">Dodano %1$d aplikacji</item>
+        <item quantity="other">Dodano %1$d aplikacji</item>
+    </plurals>
 </resources>

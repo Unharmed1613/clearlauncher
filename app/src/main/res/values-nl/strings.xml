@@ -486,4 +486,13 @@
     <string name="search_dock_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
     <string name="search_drawer_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
     <string name="search_drawer_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="add_apps">Apps toevoegen</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d toevoegen</item>
+        <item quantity="other">%1$d toevoegen</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d app toegevoegd</item>
+        <item quantity="other">%1$d apps toegevoegd</item>
+    </plurals>
 </resources>

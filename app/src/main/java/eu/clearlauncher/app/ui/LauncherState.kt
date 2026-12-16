@@ -177,6 +177,9 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    /** The "Apps hinzufügen" sheet, and the page it was opened from (new apps start there). */
+    var addAppsOpen by mutableStateOf(false)
+    var addAppsPage by mutableIntStateOf(0)
     /** Raised to make all widget views again, so they receive updates (see LauncherWidgetHost). */
     var widgetViews by mutableIntStateOf(0)
     /** Id of the weather widget whose settings sheet is open. */
@@ -239,6 +242,7 @@ class LauncherUiState(scope: CoroutineScope) {
         menu = null
         resizingWidgetId = null
         widgetPickerOpen = false
+        addAppsOpen = false
         confirmRemovePage = null
         openFolderId = null
     }

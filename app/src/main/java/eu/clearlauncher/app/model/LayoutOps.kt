@@ -240,6 +240,10 @@ fun Layout.addBuiltinWidget(kind: BuiltinKind, w: Int, h: Int, preferredPage: In
 fun Layout.addAppToHome(app: AppKey, preferredPage: Int): Layout =
     placeWidget(1, 1, preferredPage.coerceIn(0, pageCount - 1)) { id, rect -> AppItem(id, rect, app) }
 
+/** Puts [apps] one after the other, in list order, like [addAppToHome]: the first on [preferredPage] or later. */
+fun Layout.addAppsToHome(apps: List<AppKey>, preferredPage: Int): Layout =
+    apps.fold(this) { layout, app -> layout.addAppToHome(app, preferredPage) }
+
 private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long, CellRect) -> HomeItem): Layout {
     val width = w.coerceIn(1, columns)
     val height = h.coerceIn(1, rows)

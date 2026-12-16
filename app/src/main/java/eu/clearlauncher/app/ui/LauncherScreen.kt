@@ -89,6 +89,7 @@ import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.UndoKind
+import eu.clearlauncher.app.model.addAppsToHome
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
@@ -124,6 +125,7 @@ fun LauncherScreen(
             ui.menu != null -> ui.menu = null
             ui.resizingWidgetId != null -> ui.resizingWidgetId = null
             ui.widgetPickerOpen -> ui.widgetPickerOpen = false
+            ui.addAppsOpen -> ui.addAppsOpen = false
             ui.openFolderId != null -> ui.openFolderId = null
             ui.secretOpen -> ui.lockSecret()
             drawer.progress > 0f -> drawer.close()
@@ -133,7 +135,7 @@ fun LauncherScreen(
 
     LaunchedEffect(homeEvents) {
         homeEvents.collect { alreadyOnHome ->
-            val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen ||
+            val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen || ui.addAppsOpen ||
                 ui.resizingWidgetId != null || drawer.progress > 0f || ui.agenda.progress > 0f
             ui.closeAll()
             if (alreadyOnHome && !somethingOpen && pager.currentPage != 0) pager.animateScrollToPage(0)
@@ -299,6 +301,23 @@ fun LauncherScreen(
                     actions.addBuiltinWidget(kind, pager.currentPage)
                 },
                 onDismiss = { ui.widgetPickerOpen = false },
+            )
+        }
+
+        if (ui.addAppsOpen) {
+            AddAppsSheet(
+                onConfirm = { keys ->
+                    ui.addAppsOpen = false
+                    val page = pager.currentPage
+                    var first: Int? = null
+                    model.store.updateUndoable(UndoKind.Added, keys.size.toString()) { old ->
+                        val new = old.addAppsToHome(keys, ui.addAppsPage)
+                        first = new.items.getOrNull(old.items.size)?.rect?.page
+                        new
+                    }
+                    first?.takeIf { it != page }?.let { ui.pageRequest = it }
+                },
+                onDismiss = { ui.addAppsOpen = false },
             )
         }
 

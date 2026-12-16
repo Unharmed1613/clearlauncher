@@ -478,4 +478,11 @@
     <string name="search_dock_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
     <string name="search_drawer_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>
     <string name="search_drawer_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="add_apps">Tambah aplikasi</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="other">Tambah %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="other">%1$d aplikasi ditambahkan</item>
+    </plurals>
 </resources>
