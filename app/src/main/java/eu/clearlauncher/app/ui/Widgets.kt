@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -334,7 +336,13 @@ fun WidgetPicker(
       Column(
           // Always as tall as the sheet may be, so the title and the search field stay at the top however
           // short the results get, and are not left behind the keyboard by a sheet shrinking to its content.
-          (if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind).navigationBarsPadding() else Modifier)
+          // The insets are applied here as well (the glass variant has none from the sheet), so the handle
+          // and title stay below the status bar and the list ends above the keyboard; where the sheet
+          // has applied them already, these add nothing.
+          (if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind) else Modifier)
+              .statusBarsPadding()
+              .navigationBarsPadding()
+              .imePadding()
               .fillMaxHeight(),
       ) {
         if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
