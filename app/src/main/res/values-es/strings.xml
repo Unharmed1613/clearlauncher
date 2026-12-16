@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Restablecer aspecto</string>
     <string name="reset_look_title">%1$s: ¿restablecer aspecto?</string>
+    <string name="reset_all_look_summary">Iconos, pantalla de inicio, dock, carpetas, cajón y cristal con los valores predeterminados</string>
+    <string name="reset_all_look_title">¿Restablecer todo el aspecto?</string>
+    <string name="reset_all_look_text">Los iconos, la cuadrícula de la pantalla de inicio, el dock, las carpetas, el aspecto del cajón de aplicaciones y el cristal vuelven a los valores predeterminados. Las aplicaciones, carpetas y widgets de la pantalla de inicio, la agenda, las aplicaciones ocultas y privadas y el fondo de pantalla no cambian.</string>
     <string name="reset_icons">El paquete de iconos, el fondo, el tamaño y la forma de los iconos y los nombres de esta página vuelven a sus valores predeterminados. La pantalla de inicio, el dock y el cajón mantienen sus ajustes.</string>
     <string name="reset_home">La cuadrícula de 4 × 8, el tamaño y la forma de los iconos, los nombres, el radio de esquina y el indicador de página vuelven a sus valores predeterminados. Las aplicaciones y los widgets que ya no quepan se mueven a espacios libres.</string>
     <string name="reset_dock">La visibilidad, las posiciones, el tamaño de los iconos, los nombres y el fondo del dock vuelven a sus valores predeterminados. Las aplicaciones del dock se quedan.</string>
@@ -466,6 +469,7 @@
     <string name="search_apps_hide_home">ocultar, quitar, invisible</string>
     <string name="search_apps_private">privado, secreto, bloqueo, contraseña, huella</string>
     <string name="search_apps_reset">restablecer, predeterminado, deshacer</string>
+    <string name="search_reset_appearance">restablecer, predeterminado, goma de borrar, borrador, deshacer, aspecto</string>
     <string name="search_glass_kind">vidrio, cristal, esmerilado, desenfoque, liquid, transparencia</string>
     <string name="search_glass_blur">desenfoque, borroso, difuminar, intensidad</string>
     <string name="search_glass_tint">tinte, color, tono, matiz</string>

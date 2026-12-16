@@ -209,6 +209,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Reset appearance</string>
     <string name="reset_look_title">%1$s: reset appearance?</string>
+    <string name="reset_all_look_summary">Icons, homescreen, dock, folders, drawer and glass back to the defaults</string>
+    <string name="reset_all_look_title">Reset the whole appearance?</string>
+    <string name="reset_all_look_text">Icons, homescreen grid, dock, folders, the look of the app drawer and glass go back to the defaults. Apps, folders and widgets on the homescreen, the agenda, hidden and private apps and the wallpaper stay as they are.</string>
     <string name="reset_icons">The icon pack, background, icon size, icon shape and labels on this page go back to their defaults. The home screen, dock and drawer keep their settings.</string>
     <string name="reset_home">The 4 × 8 grid, icon size, icon shape, labels, corner radius and page indicator go back to their defaults. Apps and widgets that no longer fit move to free spaces.</string>
     <string name="reset_dock">The dock’s visibility, slots, icon size, labels and background go back to their defaults. The apps in the dock stay.</string>
@@ -459,6 +462,7 @@
     <string name="search_apps_hide_home">hide, remove, invisible</string>
     <string name="search_apps_private">private, secret, lock, hidden, password, fingerprint</string>
     <string name="search_apps_reset">reset, default, undo</string>
+    <string name="search_reset_appearance">reset, default, eraser, erase, undo, appearance, look</string>
     <string name="search_glass_kind">frosted, blur, liquid, translucent, transparency</string>
     <string name="search_glass_blur">blur, frosted, soft, strength</string>
     <string name="search_glass_tint">tint, color, colour</string>

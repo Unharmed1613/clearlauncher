@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Weergave resetten</string>
     <string name="reset_look_title">%1$s: weergave resetten?</string>
+    <string name="reset_all_look_summary">Pictogrammen, startscherm, dock, mappen, app-lade en glas terug naar de standaard</string>
+    <string name="reset_all_look_title">De hele weergave resetten?</string>
+    <string name="reset_all_look_text">Pictogrammen, het raster van het startscherm, de dock, mappen, de weergave van de app-lade en glas gaan terug naar de standaardwaarden. Apps, mappen en widgets op het startscherm, de agenda, verborgen en privé-apps en de achtergrond blijven zoals ze zijn.</string>
     <string name="reset_icons">Het pictogrampakket, de achtergrond, pictogramgrootte, pictogramvorm en labels op deze pagina gaan terug naar de standaard. Startscherm, dock en app-lade houden hun instellingen.</string>
     <string name="reset_home">Het raster van 4 × 8, de pictogramgrootte, pictogramvorm, labels, hoekradius en pagina-indicator gaan terug naar de standaard. Apps en widgets die niet meer passen, gaan naar vrije plekken.</string>
     <string name="reset_dock">Zichtbaarheid, plekken, pictogramgrootte, labels en achtergrond van het dock gaan terug naar de standaard. De apps in het dock blijven.</string>
@@ -458,6 +461,7 @@
     <string name="search_apps_hide_home">verbergen, verwijderen, onzichtbaar</string>
     <string name="search_apps_private">privé, geheim, vergrendeling, wachtwoord, vingerafdruk</string>
     <string name="search_apps_reset">resetten, standaard, ongedaan maken</string>
+    <string name="search_reset_appearance">resetten, standaard, gum, wissen, ongedaan maken, weergave</string>
     <string name="search_glass_kind">glas, matglas, vervaging, liquid, transparantie</string>
     <string name="search_glass_blur">vervagen, wazig, matglas, sterkte</string>
     <string name="search_glass_tint">tint, kleur</string>

@@ -71,13 +71,15 @@ internal enum class SettingId(
 ) {
     // Entries of the main page
     Wallpaper(Screen.Wallpaper, null, R.string.wallpaper, R.string.search_wallpaper, page = true),
+    Agenda(Screen.Agenda, null, R.string.agenda, R.string.search_agenda, page = true),
     Icons(Screen.Look, Area.Icons, R.string.icons, R.string.search_icons, page = true),
     Homescreen(Screen.Look, Area.Home, R.string.homescreen, R.string.search_homescreen, page = true),
     Dock(Screen.Look, Area.Dock, R.string.dock, R.string.search_dock, page = true),
     Folders(Screen.Look, Area.Folder, R.string.folders, R.string.search_folders, page = true),
     Drawer(Screen.Look, Area.Drawer, R.string.app_drawer, R.string.search_drawer, page = true),
     Glass(Screen.Look, Area.Glass, R.string.glass, R.string.search_glass, page = true),
-    Agenda(Screen.Agenda, null, R.string.agenda, R.string.search_agenda, page = true),
+    // Not a page: a row of the main page itself, which asks before it resets.
+    ResetAppearance(Screen.Main, null, R.string.reset_look, R.string.search_reset_appearance),
     Backup(Screen.Backup, null, R.string.backup, R.string.search_backup, page = true),
     UpdateCheck(Screen.Main, null, R.string.update_check, R.string.search_update_check),
     Version(Screen.Main, null, R.string.settings_version, R.string.search_version),
@@ -183,7 +185,11 @@ internal val SettingId.place: Int
         Area.Folder -> R.string.folders
         Area.Drawer -> R.string.app_drawer
         Area.Glass -> R.string.glass
-        null -> if (screen == Screen.Main) R.string.settings_about else screen.title
+        null -> when {
+            this == SettingId.ResetAppearance -> R.string.settings
+            screen == Screen.Main -> R.string.settings_about
+            else -> screen.title
+        }
     }
 
 internal data class SettingEntry(val id: SettingId, val title: String, val area: String, val keywords: List<String>)
@@ -291,7 +297,7 @@ internal fun SettingSearchField(query: String, onQuery: (String) -> Unit) {
 
 /** Symbol and colour of the place a row is in, as on the main page. */
 private val SettingId.symbol: ImageVector
-    get() = area?.symbol ?: when (screen) {
+    get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else when (screen) {
         Screen.Wallpaper -> WallpaperSymbol
         Screen.Agenda -> Icons.Outlined.DateRange
         Screen.Backup -> BackupSymbol
@@ -299,7 +305,7 @@ private val SettingId.symbol: ImageVector
     }
 
 private val SettingId.accent: Accent?
-    get() = area?.accent ?: when (screen) {
+    get() = area?.accent ?: if (this == SettingId.ResetAppearance) Accent.Orange else when (screen) {
         Screen.Wallpaper -> Accent.Green
         Screen.Agenda -> Accent.Red
         Screen.Backup -> Accent.Pink

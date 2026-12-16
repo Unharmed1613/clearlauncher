@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Redefinir aparência</string>
     <string name="reset_look_title">%1$s: redefinir aparência?</string>
+    <string name="reset_all_look_summary">Ícones, tela inicial, dock, pastas, gaveta e vidro voltam ao padrão</string>
+    <string name="reset_all_look_title">Redefinir toda a aparência?</string>
+    <string name="reset_all_look_text">Ícones, grade da tela inicial, dock, pastas, a aparência da gaveta de apps e o vidro voltam ao padrão. Apps, pastas e widgets da tela inicial, a agenda, os apps ocultos e privados e o plano de fundo permanecem como estão.</string>
     <string name="reset_icons">O pacote de ícones, o fundo, o tamanho e o formato dos ícones e os nomes desta página voltam ao padrão. A tela inicial, o dock e a gaveta mantêm suas configurações.</string>
     <string name="reset_home">A grade 4 × 8, o tamanho e o formato dos ícones, os nomes, o raio dos cantos e o indicador de página voltam ao padrão. Apps e widgets que não couberem mais vão para espaços livres.</string>
     <string name="reset_dock">A visibilidade, os espaços, o tamanho dos ícones, os nomes e o fundo do dock voltam ao padrão. Os apps do dock continuam lá.</string>
@@ -466,6 +469,7 @@
     <string name="search_apps_hide_home">ocultar, esconder, remover, invisível</string>
     <string name="search_apps_private">privado, secreto, bloqueio, senha, digital</string>
     <string name="search_apps_reset">redefinir, padrão, desfazer</string>
+    <string name="search_reset_appearance">redefinir, padrão, borracha, apagar, desfazer, aparência</string>
     <string name="search_glass_kind">vidro, fosco, desfoque, liquid, transparência</string>
     <string name="search_glass_blur">desfoque, borrado, fosco, intensidade</string>
     <string name="search_glass_tint">tonalidade, cor, tom, matiz</string>

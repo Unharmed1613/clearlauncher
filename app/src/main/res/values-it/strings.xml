@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Ripristina aspetto</string>
     <string name="reset_look_title">%1$s: ripristinare l’aspetto?</string>
+    <string name="reset_all_look_summary">Icone, schermata Home, dock, cartelle, drawer e vetro ai valori predefiniti</string>
+    <string name="reset_all_look_title">Ripristinare tutto l’aspetto?</string>
+    <string name="reset_all_look_text">Icone, griglia della schermata Home, dock, cartelle, aspetto del drawer delle app e vetro tornano ai valori predefiniti. App, cartelle e widget della schermata Home, l’agenda, le app nascoste e private e lo sfondo restano invariati.</string>
     <string name="reset_icons">Pacchetto di icone, sfondo, dimensione e forma delle icone ed etichette di questa pagina tornano ai valori predefiniti. Schermata Home, dock e drawer mantengono le loro impostazioni.</string>
     <string name="reset_home">Griglia 4 × 8, dimensione e forma delle icone, etichette, raggio degli angoli e indicatore di pagina tornano ai valori predefiniti. App e widget che non ci stanno più vanno negli spazi liberi.</string>
     <string name="reset_dock">Visibilità, posti, dimensione delle icone, etichette e sfondo del dock tornano ai valori predefiniti. Le app nel dock restano.</string>
@@ -466,6 +469,7 @@
     <string name="search_apps_hide_home">nascondi, rimuovi, invisibile</string>
     <string name="search_apps_private">privato, segreto, blocco, password, impronta</string>
     <string name="search_apps_reset">ripristina, predefinito, annulla</string>
+    <string name="search_reset_appearance">ripristina, predefinito, gomma, cancella, annulla, aspetto</string>
     <string name="search_glass_kind">vetro, smerigliato, sfocatura, liquid, trasparenza</string>
     <string name="search_glass_blur">sfocatura, sfocato, smerigliato, intensità</string>
     <string name="search_glass_tint">tinta, colore, tonalità</string>

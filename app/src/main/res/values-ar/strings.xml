@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">إعادة ضبط المظهر</string>
     <string name="reset_look_title">%1$s: هل تريد إعادة ضبط المظهر؟</string>
+    <string name="reset_all_look_summary">الرموز والشاشة الرئيسية وشريط الإرساء والمجلدات ودرج التطبيقات والزجاج تعود إلى الإعدادات الافتراضية</string>
+    <string name="reset_all_look_title">هل تريد إعادة ضبط المظهر بالكامل؟</string>
+    <string name="reset_all_look_text">تعود الرموز وشبكة الشاشة الرئيسية وشريط الإرساء والمجلدات ومظهر درج التطبيقات والزجاج إلى الإعدادات الافتراضية. تبقى التطبيقات والمجلدات والأدوات على الشاشة الرئيسية والأجندة والتطبيقات المخفية والخاصة والخلفية كما هي.</string>
     <string name="reset_icons">تعود حزمة الرموز والخلفية وحجم الرموز وشكلها والأسماء في هذه الصفحة إلى قيمها التلقائية. وتحتفظ الشاشة الرئيسية وشريط الإرساء والدرج بإعداداتها.</string>
     <string name="reset_home">تعود الشبكة 4 × 8 وحجم الرموز وشكلها والأسماء ونصف قطر الزوايا ومؤشر الصفحات إلى قيمها التلقائية. وتنتقل التطبيقات والتطبيقات المصغّرة التي لم تعد تتسع إلى أماكن فارغة.</string>
     <string name="reset_dock">يعود ظهور شريط الإرساء وخاناته وحجم الرموز والأسماء والخلفية إلى القيم التلقائية. وتبقى التطبيقات في شريط الإرساء.</string>
@@ -490,6 +493,7 @@
     <string name="search_apps_hide_home">إخفاء, إزالة, مخفي</string>
     <string name="search_apps_private">خاص, سري, قفل, كلمة المرور, بصمة</string>
     <string name="search_apps_reset">إعادة تعيين, افتراضي, تراجع</string>
+    <string name="search_reset_appearance">إعادة ضبط, افتراضي, ممحاة, مسح, تراجع, مظهر</string>
     <string name="search_glass_kind">زجاج, ضبابي, تمويه, liquid, شفافية</string>
     <string name="search_glass_blur">تمويه, ضبابية, غشاوة, قوة</string>
     <string name="search_glass_tint">صبغة, لون, درجة اللون</string>

@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Resetuj wygląd</string>
     <string name="reset_look_title">%1$s: zresetować wygląd?</string>
+    <string name="reset_all_look_summary">Ikony, ekran główny, dok, foldery, szuflada i szkło wracają do ustawień domyślnych</string>
+    <string name="reset_all_look_title">Zresetować cały wygląd?</string>
+    <string name="reset_all_look_text">Ikony, siatka ekranu głównego, dok, foldery, wygląd szuflady aplikacji i szkło wrócą do ustawień domyślnych. Aplikacje, foldery i widżety na ekranie głównym, agenda, ukryte i prywatne aplikacje oraz tapeta pozostaną bez zmian.</string>
     <string name="reset_icons">Pakiet ikon, tło, rozmiar ikon, kształt ikon i podpisy na tej stronie wrócą do ustawień domyślnych. Ekran główny, dok i szuflada zachowają swoje ustawienia.</string>
     <string name="reset_home">Siatka 4 × 8, rozmiar ikon, kształt ikon, podpisy, promień narożników i wskaźnik stron wrócą do ustawień domyślnych. Aplikacje i widżety, które się już nie mieszczą, przejdą na wolne miejsca.</string>
     <string name="reset_dock">Widoczność, miejsca, rozmiar ikon, podpisy i tło doku wrócą do ustawień domyślnych. Aplikacje w doku zostaną.</string>
@@ -474,6 +477,7 @@
     <string name="search_apps_hide_home">ukryj, usuń, niewidoczny</string>
     <string name="search_apps_private">prywatne, sekret, blokada, hasło, odcisk palca</string>
     <string name="search_apps_reset">resetuj, domyślne, cofnij</string>
+    <string name="search_reset_appearance">reset, resetuj, domyślne, gumka, wymazać, cofnij, wygląd</string>
     <string name="search_glass_kind">szkło, matowe, rozmycie, liquid, przezroczystość</string>
     <string name="search_glass_blur">rozmycie, rozmyty, matowy, siła</string>
     <string name="search_glass_tint">odcień, kolor, barwa</string>

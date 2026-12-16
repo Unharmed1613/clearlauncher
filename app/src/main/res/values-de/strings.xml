@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Aussehen zurücksetzen</string>
     <string name="reset_look_title">%1$s: Aussehen zurücksetzen?</string>
+    <string name="reset_all_look_summary">Icons, Homescreen, Dock, Ordner, Apps und Glas zurück auf Standard</string>
+    <string name="reset_all_look_title">Das gesamte Aussehen zurücksetzen?</string>
+    <string name="reset_all_look_text">Icons, Homescreen-Raster, Dock, Ordner, das Aussehen von „Alle Apps“ und Glas gehen auf den Standard zurück. Apps, Ordner und Widgets auf dem Homescreen, die Agenda, ausgeblendete und versteckte Apps und der Hintergrund bleiben, wie sie sind.</string>
     <string name="reset_icons">Icon-Pack, Hintergrund, Icongröße, Icon-Form und Beschriftung dieser Seite gehen auf den Standard zurück. Homescreen, Dock und Drawer behalten ihre Einstellungen.</string>
     <string name="reset_home">Raster 4 × 8, Icongröße, Icon-Form, Beschriftung, Eckenradius und Seitenanzeige gehen auf den Standard zurück. Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze.</string>
     <string name="reset_dock">Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks gehen auf den Standard zurück. Die Apps im Dock bleiben.</string>
@@ -458,6 +461,7 @@
     <string name="search_apps_hide_home">verstecken, ausblenden, entfernen, unsichtbar</string>
     <string name="search_apps_private">privat, geheim, sperre, passwort, fingerabdruck</string>
     <string name="search_apps_reset">zurücksetzen, standard, rückgängig</string>
+    <string name="search_reset_appearance">zurücksetzen, reset, standard, radiergummi, rückgängig, aussehen, darstellung</string>
     <string name="search_glass_kind">milchglas, blur, liquid, durchscheinend, transparenz</string>
     <string name="search_glass_blur">weichzeichnen, verschwommen, milchig, stärke</string>
     <string name="search_glass_tint">tönung, farbe, farbton, färbung</string>

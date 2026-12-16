@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">重設外觀</string>
     <string name="reset_look_title">%1$s：要重設外觀嗎？</string>
+    <string name="reset_all_look_summary">圖示、主畫面、Dock、資料夾、應用程式匣和玻璃恢復為預設值</string>
+    <string name="reset_all_look_title">要重設全部外觀嗎？</string>
+    <string name="reset_all_look_text">圖示、主畫面格線、Dock、資料夾、應用程式匣的外觀和玻璃將恢復為預設值。主畫面上的應用程式、資料夾和小工具、行程、隱藏和私密應用程式以及桌布維持不變。</string>
     <string name="reset_icons">這個頁面上的圖示包、背景、圖示大小、圖示形狀和應用程式名稱會恢復預設值。主畫面、Dock 和應用程式匣保留各自的設定。</string>
     <string name="reset_home">4 × 8 格線、圖示大小、圖示形狀、應用程式名稱、圓角和頁面指示器會恢復預設值。放不下的應用程式和小工具會移到空位。</string>
     <string name="reset_dock">Dock 的顯示、位置數、圖示大小、應用程式名稱和背景會恢復預設值。Dock 中的應用程式維持不變。</string>
@@ -450,6 +453,7 @@
     <string name="search_apps_hide_home">隱藏, 移除, 不可見</string>
     <string name="search_apps_private">私密, 秘密, 鎖定, 密碼, 指紋</string>
     <string name="search_apps_reset">重設, 預設, 復原</string>
+    <string name="search_reset_appearance">重設, 預設, 橡皮擦, 清除, 復原, 外觀</string>
     <string name="search_glass_kind">玻璃, 霧面, 模糊, liquid, 透明</string>
     <string name="search_glass_blur">模糊, 霧面, 柔化, 強度</string>
     <string name="search_glass_tint">色調, 顏色, 著色</string>

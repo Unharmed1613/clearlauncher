@@ -5,6 +5,8 @@ import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
 import eu.clearlauncher.app.model.DefaultAppearance
+import eu.clearlauncher.app.model.GRID_COLUMNS
+import eu.clearlauncher.app.model.GRID_ROWS
 import eu.clearlauncher.app.model.GlassKind
 import eu.clearlauncher.app.model.GlassStyle
 import eu.clearlauncher.app.model.DrawerBackground
@@ -176,6 +178,7 @@ import eu.clearlauncher.app.model.resetDrawerLook
 import eu.clearlauncher.app.model.resetFolderLook
 import eu.clearlauncher.app.model.resetGlobalIcons
 import eu.clearlauncher.app.model.resetHomeLook
+import eu.clearlauncher.app.model.resetAppearance
 import eu.clearlauncher.app.model.revealSecret
 import eu.clearlauncher.app.model.showInDrawer
 import eu.clearlauncher.app.model.withGlobalIcons
@@ -193,7 +196,6 @@ import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.WallpaperState
 import eu.clearlauncher.app.wallpaper.takeWallpaper
 import eu.clearlauncher.app.ui.LocalLauncherModel
-import eu.clearlauncher.app.ui.ResetSymbol
 import eu.clearlauncher.app.ui.rememberIconShape
 
 internal enum class Screen(@param:StringRes val title: Int) {
@@ -259,6 +261,8 @@ class SettingsActivity : ComponentActivity() {
     private val jump = SettingJump()
     /** A backup read from a file, waiting for the user to confirm the restore. */
     private var pendingRestore by mutableStateOf<eu.clearlauncher.app.model.Backup?>(null)
+    /** The confirmation of "Reset appearance" on the main page is open. */
+    private var confirmResetAppearance by mutableStateOf(false)
 
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -523,6 +527,9 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(stringResource(R.string.wallpaper), stringResource(R.string.settings_wallpaper_summary), WallpaperSymbol, Accent.Green) {
                 screen = Screen.Wallpaper
             }
+            NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
+                screen = Screen.Agenda
+            }
             NavigationRow(stringResource(R.string.icons), iconsSummary(layout), ShapesSymbol, Accent.Orange) {
                 area = Area.Icons
                 screen = Screen.Look
@@ -547,9 +554,10 @@ class SettingsActivity : ComponentActivity() {
                 area = Area.Glass
                 screen = Screen.Look
             }
-            NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
-                screen = Screen.Agenda
-            }
+            NavigationRow(
+                stringResource(R.string.reset_look), stringResource(R.string.reset_all_look_summary), EraserSymbol, Accent.Orange,
+                Modifier.settingAnchor(SettingId.ResetAppearance),
+            ) { confirmResetAppearance = true }
             NavigationRow(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupSymbol, Accent.Pink) {
                 screen = Screen.Backup
             }
@@ -577,6 +585,13 @@ class SettingsActivity : ComponentActivity() {
                 // Legal texts exist in English only, so both languages open the same page.
                 openUrl("https://clearlauncher.eu/app-privacy.html")
             }
+        }
+        if (confirmResetAppearance) {
+            ConfirmDialog(
+                title = stringResource(R.string.reset_all_look_title),
+                text = stringResource(R.string.reset_all_look_text),
+                onDismiss = { confirmResetAppearance = false },
+            ) { model.store.update { it.resetAppearance() } }
         }
     }
 
@@ -777,7 +792,7 @@ class SettingsActivity : ComponentActivity() {
                     onClick = { confirmLookReset = true },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.padding(end = 8.dp).size(48.dp),
-                ) { Icon(ResetSymbol, stringResource(R.string.reset_look)) }
+                ) { Icon(EraserSymbol, stringResource(R.string.reset_look)) }
             }
             Text(
                 stringResource(Screen.Look.title),
@@ -964,10 +979,10 @@ class SettingsActivity : ComponentActivity() {
         val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.grid))
-        StepperRow(stringResource(R.string.columns), layout.columns, modifier = Modifier.settingAnchor(SettingId.HomeColumns)) { c ->
+        StepperRow(stringResource(R.string.columns), layout.columns, default = GRID_COLUMNS, modifier = Modifier.settingAnchor(SettingId.HomeColumns)) { c ->
             model.store.update { it.withGridFrom(base, c, it.rows) }
         }
-        StepperRow(stringResource(R.string.rows), layout.rows, modifier = Modifier.settingAnchor(SettingId.HomeRows)) { r ->
+        StepperRow(stringResource(R.string.rows), layout.rows, default = GRID_ROWS, modifier = Modifier.settingAnchor(SettingId.HomeRows)) { r ->
             model.store.update { it.withGridFrom(base, it.columns, r) }
         }
         SectionHeader(stringResource(R.string.icons))
@@ -1029,7 +1044,7 @@ class SettingsActivity : ComponentActivity() {
             updateDockPlaces(base) { it.copy(followGrid = on, places = if (on) it.places else layout.dock.size) }
         }
         if (!dock.followGrid) {
-            StepperRow(stringResource(R.string.slots), dock.places, modifier = Modifier.settingAnchor(SettingId.DockSlots)) { n ->
+            StepperRow(stringResource(R.string.slots), dock.places, default = DefaultAppearance.dock.places, modifier = Modifier.settingAnchor(SettingId.DockSlots)) { n ->
                 updateDockPlaces(base) { it.copy(places = n) }
             }
         }
@@ -1092,7 +1107,7 @@ class SettingsActivity : ComponentActivity() {
             Modifier.settingAnchor(SettingId.FolderOpacity),
         ) { v -> updateFolder { it.copy(opacity = v) } }
         SectionHeader(stringResource(R.string.folder_open))
-        StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS, Modifier.settingAnchor(SettingId.FolderColumns)) { c ->
+        StepperRow(stringResource(R.string.columns), folder.columns, MIN_FOLDER_COLUMNS, MAX_FOLDER_COLUMNS, DefaultAppearance.folder.columns, Modifier.settingAnchor(SettingId.FolderColumns)) { c ->
             updateFolder { it.copy(columns = c) }
         }
     }
@@ -1193,7 +1208,7 @@ class SettingsActivity : ComponentActivity() {
         if (!a.drawerSameAsHome) {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
             val own = a.drawer
-            StepperRow(stringResource(R.string.columns), own.columns, modifier = Modifier.settingAnchor(SettingId.DrawerColumns)) { c -> setOwn { it.copy(columns = c) } }
+            StepperRow(stringResource(R.string.columns), own.columns, default = DefaultAppearance.drawer.columns, modifier = Modifier.settingAnchor(SettingId.DrawerColumns)) { c -> setOwn { it.copy(columns = c) } }
             ValueSlider(
                 stringResource(R.string.icon_size), own.icons.sizePercent, DefaultAppearance.drawer.icons.sizePercent, MIN_ICON_PERCENT..MAX_ICON_PERCENT, 5, percent,
                 Modifier.settingAnchor(SettingId.DrawerIconSize),
@@ -1421,13 +1436,14 @@ internal fun SwitchRow(
     }
 }
 
-/** Whole number from [min] to [max] with − and + buttons. */
+/** Whole number from [min] to [max] with − and + buttons and, while it differs from [default], an eraser that sets it back. */
 @Composable
 private fun StepperRow(
     title: String,
     value: Int,
     min: Int = MIN_GRID,
     max: Int = MAX_GRID,
+    default: Int? = null,
     modifier: Modifier = Modifier,
     onChange: (Int) -> Unit,
 ) {
@@ -1436,6 +1452,11 @@ private fun StepperRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        if (default != null && value != default) {
+            IconButton(onClick = { onChange(default) }) {
+                Icon(EraserSymbol, stringResource(R.string.reset_value), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         FilledTonalIconButton(onClick = { onChange(value - 1) }, enabled = value > min) {
             Text("−", style = MaterialTheme.typography.titleLarge)
         }

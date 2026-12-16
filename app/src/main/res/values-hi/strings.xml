@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">थीम रीसेट करें</string>
     <string name="reset_look_title">%1$s: थीम रीसेट करनी है?</string>
+    <string name="reset_all_look_summary">आइकॉन, होम स्क्रीन, डॉक, फ़ोल्डर, ऐप ड्रॉअर और ग्लास डिफ़ॉल्ट पर लौटेंगे</string>
+    <string name="reset_all_look_title">पूरी थीम रीसेट करनी है?</string>
+    <string name="reset_all_look_text">आइकॉन, होम स्क्रीन की ग्रिड, डॉक, फ़ोल्डर, ऐप ड्रॉअर का रूप और ग्लास डिफ़ॉल्ट पर लौट जाएंगे। होम स्क्रीन के ऐप, फ़ोल्डर और विजेट, एजेंडा, छिपे और निजी ऐप तथा वॉलपेपर जैसे हैं वैसे ही रहेंगे।</string>
     <string name="reset_icons">इस पेज पर आइकॉन पैक, बैकग्राउंड, आइकॉन का साइज़, आइकॉन का आकार और नाम डिफ़ॉल्ट पर लौट आते हैं। होम स्क्रीन, डॉक और ड्रॉअर की सेटिंग वैसी ही रहती हैं।</string>
     <string name="reset_home">4 × 8 ग्रिड, आइकॉन का साइज़, आइकॉन का आकार, नाम, कोनों की गोलाई और पेज इंडिकेटर डिफ़ॉल्ट पर लौट आते हैं। जो ऐप और विजेट अब फ़िट नहीं होते, वे खाली जगहों पर चले जाते हैं।</string>
     <string name="reset_dock">डॉक का दिखना, स्लॉट, आइकॉन का साइज़, नाम और बैकग्राउंड डिफ़ॉल्ट पर लौट आते हैं। डॉक के ऐप बने रहते हैं।</string>
@@ -458,6 +461,7 @@
     <string name="search_apps_hide_home">छिपाएँ, हटाएँ, अदृश्य</string>
     <string name="search_apps_private">निजी, गुप्त, लॉक, पासवर्ड, फ़िंगरप्रिंट</string>
     <string name="search_apps_reset">रीसेट, डिफ़ॉल्ट, पूर्ववत</string>
+    <string name="search_reset_appearance">रीसेट, डिफ़ॉल्ट, रबर, मिटाएं, पहले जैसा, थीम, रूप</string>
     <string name="search_glass_kind">कांच, फ्रॉस्टेड, धुंधला, liquid, पारदर्शिता</string>
     <string name="search_glass_blur">धुंधलापन, ब्लर, धुंधला, तीव्रता</string>
     <string name="search_glass_tint">टिंट, रंग, शेड</string>

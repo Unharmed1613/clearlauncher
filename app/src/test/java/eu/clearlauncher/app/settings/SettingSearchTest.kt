@@ -14,6 +14,22 @@ class SettingSearchTest {
         searchSettings(settingEntries(layout, glassShown, updateCheck = true) { de.get(it) }, query).map { it.id }
 
     @Test
+    fun resetAppearanceIsFoundByItsWords() {
+        for (word in listOf("zurücksetzen", "radiergummi", "standard", "reset")) {
+            assertTrue(word, SettingId.ResetAppearance in find(word))
+        }
+    }
+
+    @Test
+    fun mainPageEntriesAreInThePagesOrder() {
+        val order = SettingId.entries.filter { it.page }.map { it.name }
+        assertEquals(listOf("Wallpaper", "Agenda", "Icons"), order.take(3))
+        val all = SettingId.entries
+        assertEquals(SettingId.Backup, all[all.indexOf(SettingId.ResetAppearance) + 1])
+        assertEquals(SettingId.Glass, all[all.indexOf(SettingId.ResetAppearance) - 1])
+    }
+
+    @Test
     fun emptySearchFindsNothing() {
         assertEquals(emptyList<SettingId>(), find(""))
         assertEquals(emptyList<SettingId>(), find("   "))

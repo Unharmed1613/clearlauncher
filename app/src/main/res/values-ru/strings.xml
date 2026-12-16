@@ -208,6 +208,9 @@
     <!-- Einstellungen: Darstellung -->
     <string name="reset_look">Сбросить оформление</string>
     <string name="reset_look_title">%1$s: сбросить оформление?</string>
+    <string name="reset_all_look_summary">Значки, главный экран, док, папки, меню приложений и стекло — по умолчанию</string>
+    <string name="reset_all_look_title">Сбросить всё оформление?</string>
+    <string name="reset_all_look_text">Значки, сетка главного экрана, док, папки, оформление меню приложений и стекло вернутся к значениям по умолчанию. Приложения, папки и виджеты на главном экране, агенда, скрытые и личные приложения и обои останутся без изменений.</string>
     <string name="reset_icons">Набор значков, фон, размер и форма значков и подписи на этой странице вернутся к исходным. Главный экран, док и меню приложений сохранят свои настройки.</string>
     <string name="reset_home">Сетка 4 × 8, размер и форма значков, подписи, радиус углов и индикатор страниц вернутся к исходным. Приложения и виджеты, которые больше не помещаются, переместятся на свободные места.</string>
     <string name="reset_dock">Видимость дока, места, размер значков, подписи и фон вернутся к исходным. Приложения в доке останутся.</string>
@@ -474,6 +477,7 @@
     <string name="search_apps_hide_home">скрыть, убрать, невидимый</string>
     <string name="search_apps_private">личные, секретные, блокировка, пароль, отпечаток</string>
     <string name="search_apps_reset">сбросить, по умолчанию, отменить</string>
+    <string name="search_reset_appearance">сбросить, сброс, по умолчанию, ластик, стереть, отменить, оформление</string>
     <string name="search_glass_kind">стекло, матовое, размытие, liquid, прозрачность</string>
     <string name="search_glass_blur">размытие, размыть, матовый, сила</string>
     <string name="search_glass_tint">оттенок, цвет, тонировка</string>
