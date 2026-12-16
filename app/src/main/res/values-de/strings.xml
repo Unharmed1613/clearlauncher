@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">Homescreen, Dock und „Alle Apps“ zeigen die Icons so wie hier eingestellt.</string>
     <string name="icons_apply_hint">Homescreen, Dock oder „Alle Apps“ weichen davon ab. Danach lässt sich jeder Bereich wieder einzeln anpassen.</string>
     <string name="icons_apply_title">In alle Bereiche übernehmen?</string>
-    <string name="icons_apply_labels">Homescreen und Dock bekommen Icongröße %1$d %%, Form „%2$s“ und Beschriftung. Raster, Plätze und Hintergründe bleiben.</string>
+    <string name="icons_apply_labels">Homescreen und Dock bekommen Icongröße %1$d %%, Form „%2$s“. Beschriftungen gibt es überall außer im Dock. Raster, Plätze und Hintergründe bleiben.</string>
     <string name="icons_apply_no_labels">Homescreen und Dock bekommen Icongröße %1$d %%, Form „%2$s“ und keine Beschriftung. Raster, Plätze und Hintergründe bleiben.</string>
-    <string name="icons_apply_drawer_labels">Homescreen, Dock und „Alle Apps“ bekommen Icongröße %1$d %%, Form „%2$s“ und Beschriftung. Raster, Plätze und Hintergründe bleiben.</string>
+    <string name="icons_apply_drawer_labels">Homescreen, Dock und „Alle Apps“ bekommen Icongröße %1$d %%, Form „%2$s“. Beschriftungen gibt es überall außer im Dock. Raster, Plätze und Hintergründe bleiben.</string>
     <string name="icons_apply_drawer_no_labels">Homescreen, Dock und „Alle Apps“ bekommen Icongröße %1$d %%, Form „%2$s“ und keine Beschriftung. Raster, Plätze und Hintergründe bleiben.</string>
     <string name="apply">Übernehmen</string>
     <string name="icon_size">Icongröße</string>

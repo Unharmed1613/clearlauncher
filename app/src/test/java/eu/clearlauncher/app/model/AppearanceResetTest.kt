@@ -51,10 +51,19 @@ class AppearanceResetTest {
     @Test
     fun lookIsBackToTheDefaultsExceptTheKeyboardSetting() {
         val reset = layout.resetAppearance()
-        assertEquals(Appearance().copy(drawerKeyboard = true, cornerRadius = DEFAULT_PANEL_RADIUS), reset.appearance)
-        assertEquals(GRID_COLUMNS, reset.columns)
-        assertEquals(GRID_ROWS, reset.rows)
-        assertEquals(GRID_COLUMNS, reset.dock.size)
+        val kept = DockStyle(followGrid = false, places = 6)
+        assertEquals(Appearance().copy(drawerKeyboard = true, cornerRadius = DEFAULT_PANEL_RADIUS, dock = kept), reset.appearance)
+    }
+
+    @Test
+    fun gridAndItemPositionsStay() {
+        val reset = layout.resetAppearance()
+        assertEquals(6, reset.columns)
+        assertEquals(7, reset.rows)
+        assertEquals(layout.items, reset.items)
+        assertEquals(layout.dock, reset.dock)
+        assertEquals(layout.dockFolders, reset.dockFolders)
+        assertEquals(layout.pageCount, reset.pageCount)
     }
 
     @Test

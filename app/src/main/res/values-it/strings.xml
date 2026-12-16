@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">Schermata Home, dock e drawer mostrano le icone come impostate qui.</string>
     <string name="icons_apply_hint">La schermata Home, il dock o il drawer hanno un aspetto diverso. Dopo averle applicate puoi ancora modificare ogni area separatamente.</string>
     <string name="icons_apply_title">Applicare a tutte le aree?</string>
-    <string name="icons_apply_labels">Schermata Home e dock ricevono dimensione icone %1$d%%, forma “%2$s” ed etichette. Griglie, posti e sfondi restano.</string>
+    <string name="icons_apply_labels">Schermata Home e dock ricevono dimensione icone %1$d%%, forma “%2$s”. Le etichette sono visibili ovunque tranne nel dock. Griglie, posti e sfondi restano.</string>
     <string name="icons_apply_no_labels">Schermata Home e dock ricevono dimensione icone %1$d%%, forma “%2$s” e nessuna etichetta. Griglie, posti e sfondi restano.</string>
-    <string name="icons_apply_drawer_labels">Schermata Home, dock e drawer ricevono dimensione icone %1$d%%, forma “%2$s” ed etichette. Griglie, posti e sfondi restano.</string>
+    <string name="icons_apply_drawer_labels">Schermata Home, dock e drawer ricevono dimensione icone %1$d%%, forma “%2$s”. Le etichette sono visibili ovunque tranne nel dock. Griglie, posti e sfondi restano.</string>
     <string name="icons_apply_drawer_no_labels">Schermata Home, dock e drawer ricevono dimensione icone %1$d%%, forma “%2$s” e nessuna etichetta. Griglie, posti e sfondi restano.</string>
     <string name="apply">Applica</string>
     <string name="icon_size">Dimensione icone</string>

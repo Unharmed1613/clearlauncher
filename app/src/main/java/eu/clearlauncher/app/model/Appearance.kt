@@ -445,16 +445,19 @@ fun Layout.resetDrawerLook(): Layout = copy(
 fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DefaultAppearance.glass))
 
 /**
- * All of the look back to the factory defaults: icons, homescreen grid and icons, dock, folders,
- * drawer look and glass. Items reflow into the default grid, but none is removed. Everything that
- * is not purely visual stays: the opened drawer's keyboard setting (the only such option in
- * [Appearance]), and all of the layout outside [Appearance], so apps, folders and widgets, pinned,
- * hidden and secret apps, sort order and edits. The wallpaper and the agenda are not part of the layout.
+ * All of the look back to the factory defaults: icons, homescreen icons, dock, folders, drawer look
+ * and glass. Nothing that would move an item is reset: the grid ([Layout.columns] x
+ * [Layout.rows]) and the dock's number of places ([DockStyle.followGrid], [DockStyle.places]) are
+ * kept, so apps, folders and widgets stay where they are. Also kept: the opened drawer's keyboard
+ * setting (the only non-visual option in [Appearance]) and all of the layout outside [Appearance]:
+ * pinned, hidden and secret apps, sort order and edits. The wallpaper and the agenda are not part
+ * of the layout.
  */
 fun Layout.resetAppearance(): Layout = copy(
     appearance = DefaultAppearance.copy(
         drawerKeyboard = appearance.drawerKeyboard,
         // As the homescreen's own reset: the radius the panels show now, set explicitly.
         cornerRadius = DEFAULT_PANEL_RADIUS,
+        dock = DefaultAppearance.dock.copy(followGrid = appearance.dock.followGrid, places = appearance.dock.places),
     ),
-).withGrid(GRID_COLUMNS, GRID_ROWS)
+)

@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">主屏幕、程序坞和抽屉都按这里的设置显示图标。</string>
     <string name="icons_apply_hint">主屏幕、程序坞或抽屉的外观与这里不同。应用后，你仍可以单独调整每个区域。</string>
     <string name="icons_apply_title">要应用到所有区域吗？</string>
-    <string name="icons_apply_labels">主屏幕和程序坞将使用图标大小 %1$d%%、形状“%2$s”，并显示应用名称。网格、位置数和背景保持不变。</string>
+    <string name="icons_apply_labels">主屏幕和程序坞将使用图标大小 %1$d%%、形状“%2$s”。除程序坞外，其他位置都会显示应用名称。网格、位置数和背景保持不变。</string>
     <string name="icons_apply_no_labels">主屏幕和程序坞将使用图标大小 %1$d%%、形状“%2$s”，不显示应用名称。网格、位置数和背景保持不变。</string>
-    <string name="icons_apply_drawer_labels">主屏幕、程序坞和抽屉将使用图标大小 %1$d%%、形状“%2$s”，并显示应用名称。网格、位置数和背景保持不变。</string>
+    <string name="icons_apply_drawer_labels">主屏幕、程序坞和抽屉将使用图标大小 %1$d%%、形状“%2$s”。除程序坞外，其他位置都会显示应用名称。网格、位置数和背景保持不变。</string>
     <string name="icons_apply_drawer_no_labels">主屏幕、程序坞和抽屉将使用图标大小 %1$d%%、形状“%2$s”，不显示应用名称。网格、位置数和背景保持不变。</string>
     <string name="apply">应用</string>
     <string name="icon_size">图标大小</string>

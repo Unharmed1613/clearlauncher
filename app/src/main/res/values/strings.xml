@@ -230,9 +230,9 @@
     <string name="icons_applied_hint">The home screen, dock and drawer show the icons as set here.</string>
     <string name="icons_apply_hint">The home screen, dock or drawer looks different. After applying, you can still change each area on its own.</string>
     <string name="icons_apply_title">Apply to all areas?</string>
-    <string name="icons_apply_labels">The home screen and dock get icon size %1$d%%, shape “%2$s” and labels. Grids, slots and backgrounds stay.</string>
+    <string name="icons_apply_labels">The home screen and dock get icon size %1$d%%, shape “%2$s”. Labels show everywhere except in the dock. Grids, slots and backgrounds stay.</string>
     <string name="icons_apply_no_labels">The home screen and dock get icon size %1$d%%, shape “%2$s” and no labels. Grids, slots and backgrounds stay.</string>
-    <string name="icons_apply_drawer_labels">The home screen, dock and drawer get icon size %1$d%%, shape “%2$s” and labels. Grids, slots and backgrounds stay.</string>
+    <string name="icons_apply_drawer_labels">The home screen, dock and drawer get icon size %1$d%%, shape “%2$s”. Labels show everywhere except in the dock. Grids, slots and backgrounds stay.</string>
     <string name="icons_apply_drawer_no_labels">The home screen, dock and drawer get icon size %1$d%%, shape “%2$s” and no labels. Grids, slots and backgrounds stay.</string>
     <string name="apply">Apply</string>
     <string name="icon_size">Icon size</string>

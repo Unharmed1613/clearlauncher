@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">主畫面、Dock 和應用程式匣都依這裡的設定顯示圖示。</string>
     <string name="icons_apply_hint">主畫面、Dock 或應用程式匣的外觀與這裡不同。套用後，你仍然可以個別調整每個區域。</string>
     <string name="icons_apply_title">要套用到所有區域嗎？</string>
-    <string name="icons_apply_labels">主畫面和 Dock 將使用圖示大小 %1$d%%、形狀「%2$s」，並顯示應用程式名稱。格線、位置數和背景維持不變。</string>
+    <string name="icons_apply_labels">主畫面和 Dock 將使用圖示大小 %1$d%%、形狀「%2$s」。除 Dock 外，其他位置都會顯示應用程式名稱。格線、位置數和背景維持不變。</string>
     <string name="icons_apply_no_labels">主畫面和 Dock 將使用圖示大小 %1$d%%、形狀「%2$s」，不顯示應用程式名稱。格線、位置數和背景維持不變。</string>
-    <string name="icons_apply_drawer_labels">主畫面、Dock 和應用程式匣將使用圖示大小 %1$d%%、形狀「%2$s」，並顯示應用程式名稱。格線、位置數和背景維持不變。</string>
+    <string name="icons_apply_drawer_labels">主畫面、Dock 和應用程式匣將使用圖示大小 %1$d%%、形狀「%2$s」。除 Dock 外，其他位置都會顯示應用程式名稱。格線、位置數和背景維持不變。</string>
     <string name="icons_apply_drawer_no_labels">主畫面、Dock 和應用程式匣將使用圖示大小 %1$d%%、形狀「%2$s」，不顯示應用程式名稱。格線、位置數和背景維持不變。</string>
     <string name="apply">套用</string>
     <string name="icon_size">圖示大小</string>

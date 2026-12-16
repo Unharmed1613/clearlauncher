@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">Ekran główny, dok i szuflada pokazują ikony tak, jak ustawiono tutaj.</string>
     <string name="icons_apply_hint">Ekran główny, dok lub szuflada wyglądają inaczej. Po zastosowaniu nadal możesz zmienić każdy obszar osobno.</string>
     <string name="icons_apply_title">Zastosować do wszystkich obszarów?</string>
-    <string name="icons_apply_labels">Ekran główny i dok dostaną rozmiar ikon %1$d%%, kształt „%2$s” i podpisy. Siatki, miejsca i tła zostaną.</string>
+    <string name="icons_apply_labels">Ekran główny i dok dostaną rozmiar ikon %1$d%%, kształt „%2$s”. Podpisy są wszędzie poza dokiem. Siatki, miejsca i tła zostaną.</string>
     <string name="icons_apply_no_labels">Ekran główny i dok dostaną rozmiar ikon %1$d%%, kształt „%2$s” i brak podpisów. Siatki, miejsca i tła zostaną.</string>
-    <string name="icons_apply_drawer_labels">Ekran główny, dok i szuflada dostaną rozmiar ikon %1$d%%, kształt „%2$s” i podpisy. Siatki, miejsca i tła zostaną.</string>
+    <string name="icons_apply_drawer_labels">Ekran główny, dok i szuflada dostaną rozmiar ikon %1$d%%, kształt „%2$s”. Podpisy są wszędzie poza dokiem. Siatki, miejsca i tła zostaną.</string>
     <string name="icons_apply_drawer_no_labels">Ekran główny, dok i szuflada dostaną rozmiar ikon %1$d%%, kształt „%2$s” i brak podpisów. Siatki, miejsca i tła zostaną.</string>
     <string name="apply">Zastosuj</string>
     <string name="icon_size">Rozmiar ikon</string>

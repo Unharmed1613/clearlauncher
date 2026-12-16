@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">Startscherm, dock en app-lade tonen de pictogrammen zoals hier ingesteld.</string>
     <string name="icons_apply_hint">Startscherm, dock of app-lade zien er anders uit. Na het toepassen kun je elk onderdeel nog apart aanpassen.</string>
     <string name="icons_apply_title">Toepassen op alle onderdelen?</string>
-    <string name="icons_apply_labels">Startscherm en dock krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’ en labels. Rasters, plekken en achtergronden blijven.</string>
+    <string name="icons_apply_labels">Startscherm en dock krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’. Labels staan overal behalve in de dock. Rasters, plekken en achtergronden blijven.</string>
     <string name="icons_apply_no_labels">Startscherm en dock krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’ en geen labels. Rasters, plekken en achtergronden blijven.</string>
-    <string name="icons_apply_drawer_labels">Startscherm, dock en app-lade krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’ en labels. Rasters, plekken en achtergronden blijven.</string>
+    <string name="icons_apply_drawer_labels">Startscherm, dock en app-lade krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’. Labels staan overal behalve in de dock. Rasters, plekken en achtergronden blijven.</string>
     <string name="icons_apply_drawer_no_labels">Startscherm, dock en app-lade krijgen pictogramgrootte %1$d%%, vorm ‘%2$s’ en geen labels. Rasters, plekken en achtergronden blijven.</string>
     <string name="apply">Toepassen</string>
     <string name="icon_size">Pictogramgrootte</string>

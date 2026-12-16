@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">A tela inicial, o dock e a gaveta mostram os ícones como definidos aqui.</string>
     <string name="icons_apply_hint">A tela inicial, o dock ou a gaveta estão diferentes. Depois de aplicar, você ainda pode mudar cada área separadamente.</string>
     <string name="icons_apply_title">Aplicar a todas as áreas?</string>
-    <string name="icons_apply_labels">A tela inicial e o dock recebem ícones em %1$d%%, formato “%2$s” e nomes. Grades, espaços e fundos continuam.</string>
+    <string name="icons_apply_labels">A tela inicial e o dock recebem ícones em %1$d%%, formato “%2$s”. Os nomes aparecem em todo lugar, menos no dock. Grades, espaços e fundos continuam.</string>
     <string name="icons_apply_no_labels">A tela inicial e o dock recebem ícones em %1$d%%, formato “%2$s” e nenhum nome. Grades, espaços e fundos continuam.</string>
-    <string name="icons_apply_drawer_labels">A tela inicial, o dock e a gaveta recebem ícones em %1$d%%, formato “%2$s” e nomes. Grades, espaços e fundos continuam.</string>
+    <string name="icons_apply_drawer_labels">A tela inicial, o dock e a gaveta recebem ícones em %1$d%%, formato “%2$s”. Os nomes aparecem em todo lugar, menos no dock. Grades, espaços e fundos continuam.</string>
     <string name="icons_apply_drawer_no_labels">A tela inicial, o dock e a gaveta recebem ícones em %1$d%%, formato “%2$s” e nenhum nome. Grades, espaços e fundos continuam.</string>
     <string name="apply">Aplicar</string>
     <string name="icon_size">Tamanho dos ícones</string>

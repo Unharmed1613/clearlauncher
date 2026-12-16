@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">La pantalla de inicio, el dock y el cajón muestran los iconos como se configuran aquí.</string>
     <string name="icons_apply_hint">La pantalla de inicio, el dock o el cajón tienen otro aspecto. Después de aplicarlo, puedes seguir cambiando cada área por separado.</string>
     <string name="icons_apply_title">¿Aplicar a todas las áreas?</string>
-    <string name="icons_apply_labels">La pantalla de inicio y el dock tendrán iconos al %1$d %%, forma “%2$s” y nombres. Las cuadrículas, posiciones y fondos se mantienen.</string>
+    <string name="icons_apply_labels">La pantalla de inicio y el dock tendrán iconos al %1$d %%, forma “%2$s”. Los nombres se muestran en todas partes salvo en el dock. Las cuadrículas, posiciones y fondos se mantienen.</string>
     <string name="icons_apply_no_labels">La pantalla de inicio y el dock tendrán iconos al %1$d %%, forma “%2$s” y sin nombres. Las cuadrículas, posiciones y fondos se mantienen.</string>
-    <string name="icons_apply_drawer_labels">La pantalla de inicio, el dock y el cajón tendrán iconos al %1$d %%, forma “%2$s” y nombres. Las cuadrículas, posiciones y fondos se mantienen.</string>
+    <string name="icons_apply_drawer_labels">La pantalla de inicio, el dock y el cajón tendrán iconos al %1$d %%, forma “%2$s”. Los nombres se muestran en todas partes salvo en el dock. Las cuadrículas, posiciones y fondos se mantienen.</string>
     <string name="icons_apply_drawer_no_labels">La pantalla de inicio, el dock y el cajón tendrán iconos al %1$d %%, forma “%2$s” y sin nombres. Las cuadrículas, posiciones y fondos se mantienen.</string>
     <string name="apply">Aplicar</string>
     <string name="icon_size">Tamaño de los iconos</string>

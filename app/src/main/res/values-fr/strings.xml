@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">L’écran d’accueil, le dock et le tiroir affichent les icônes réglées ici.</string>
     <string name="icons_apply_hint">L’écran d’accueil, le dock ou le tiroir a un aspect différent. Après l’application, vous pouvez encore modifier chaque zone séparément.</string>
     <string name="icons_apply_title">Appliquer à toutes les zones ?</string>
-    <string name="icons_apply_labels">L’écran d’accueil et le dock reçoivent la taille d’icône %1$d %%, la forme « %2$s » et les libellés. Les grilles, emplacements et arrière-plans restent.</string>
+    <string name="icons_apply_labels">L’écran d’accueil et le dock reçoivent la taille d’icône %1$d %%, la forme « %2$s ». Les libellés s’affichent partout sauf dans le dock. Les grilles, emplacements et arrière-plans restent.</string>
     <string name="icons_apply_no_labels">L’écran d’accueil et le dock reçoivent la taille d’icône %1$d %%, la forme « %2$s » et aucun libellé. Les grilles, emplacements et arrière-plans restent.</string>
-    <string name="icons_apply_drawer_labels">L’écran d’accueil, le dock et le tiroir reçoivent la taille d’icône %1$d %%, la forme « %2$s » et les libellés. Les grilles, emplacements et arrière-plans restent.</string>
+    <string name="icons_apply_drawer_labels">L’écran d’accueil, le dock et le tiroir reçoivent la taille d’icône %1$d %%, la forme « %2$s ». Les libellés s’affichent partout sauf dans le dock. Les grilles, emplacements et arrière-plans restent.</string>
     <string name="icons_apply_drawer_no_labels">L’écran d’accueil, le dock et le tiroir reçoivent la taille d’icône %1$d %%, la forme « %2$s » et aucun libellé. Les grilles, emplacements et arrière-plans restent.</string>
     <string name="apply">Appliquer</string>
     <string name="icon_size">Taille des icônes</string>

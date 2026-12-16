@@ -229,9 +229,9 @@
     <string name="icons_applied_hint">Layar utama, dok, dan laci menampilkan ikon sesuai setelan di sini.</string>
     <string name="icons_apply_hint">Tampilan layar utama, dok, atau laci berbeda. Setelah diterapkan, kamu tetap bisa mengubah setiap area secara terpisah.</string>
     <string name="icons_apply_title">Terapkan ke semua area?</string>
-    <string name="icons_apply_labels">Layar utama dan dok mendapat ukuran ikon %1$d%%, bentuk “%2$s”, dan label. Kisi, slot, dan latar tetap.</string>
+    <string name="icons_apply_labels">Layar utama dan dok mendapat ukuran ikon %1$d%%, bentuk “%2$s”. Label tampil di mana-mana kecuali di dok. Kisi, slot, dan latar tetap.</string>
     <string name="icons_apply_no_labels">Layar utama dan dok mendapat ukuran ikon %1$d%%, bentuk “%2$s”, dan tanpa label. Kisi, slot, dan latar tetap.</string>
-    <string name="icons_apply_drawer_labels">Layar utama, dok, dan laci mendapat ukuran ikon %1$d%%, bentuk “%2$s”, dan label. Kisi, slot, dan latar tetap.</string>
+    <string name="icons_apply_drawer_labels">Layar utama, dok, dan laci mendapat ukuran ikon %1$d%%, bentuk “%2$s”. Label tampil di mana-mana kecuali di dok. Kisi, slot, dan latar tetap.</string>
     <string name="icons_apply_drawer_no_labels">Layar utama, dok, dan laci mendapat ukuran ikon %1$d%%, bentuk “%2$s”, dan tanpa label. Kisi, slot, dan latar tetap.</string>
     <string name="apply">Terapkan</string>
     <string name="icon_size">Ukuran ikon</string>
