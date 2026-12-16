@@ -279,20 +279,42 @@ fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
 @Composable
 fun FolderItem.displayName(): String = name.ifBlank { stringResource(R.string.folder) }
 
+/** Scripts written without spaces between words: a line may break between any two of their characters. */
+private val UnspacedScripts = setOf(
+    Character.UnicodeScript.HAN,
+    Character.UnicodeScript.HIRAGANA,
+    Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.THAI,
+    Character.UnicodeScript.LAO,
+    Character.UnicodeScript.KHMER,
+    Character.UnicodeScript.MYANMAR,
+)
+
+private fun Int.isUnspaced(): Boolean = runCatching { Character.UnicodeScript.of(this) in UnspacedScripts }.getOrDefault(false)
+
 /**
  * Whether a label laid out with its lines ending at [lineEnds] (character offsets where each line but
- * the last one stops) is broken inside a word. A break at a space or after a hyphen is fine.
+ * the last one stops) is broken inside a word. A break at a space, after a hyphen or next to a
+ * character of a script without spaces (Chinese, Japanese, Thai, ...) is fine.
  */
 internal fun breaksInsideWord(text: String, lineEnds: List<Int>): Boolean = lineEnds.any { end ->
-    end in 1 until text.length && !text[end - 1].isWhitespace() && text[end - 1] != '-' && !text[end].isWhitespace()
+    if (end !in 1 until text.length) return@any false
+    val before = text.codePointBefore(end)
+    val after = text.codePointAt(end)
+    !Character.isWhitespace(before) && before != '-'.code && !Character.isWhitespace(after) &&
+        !before.isUnspaced() && !after.isUnspaced()
 }
+
+/** Runs of characters that may not be broken: no spaces and no characters of scripts without spaces. */
+private val UnbreakableRun = Regex("[^\\s\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsThai}\\p{IsLao}\\p{IsKhmer}\\p{IsMyanmar}]+")
 
 /**
  * [text] with every word wider than [maxWidth] ([widthOf] measures a piece of text) cut down to the
- * part that fits plus "…", so no word has to be broken across lines. Spacing between words stays.
+ * part that fits plus "…", so no word has to be broken across lines. Spacing between words stays,
+ * and text in scripts without spaces is left alone: it may break anywhere.
  */
 internal fun ellipsizeLongWords(text: String, maxWidth: Float, widthOf: (String) -> Float): String =
-    Regex("\\S+").replace(text) { match ->
+    UnbreakableRun.replace(text) { match ->
         val word = match.value
         if (widthOf(word) <= maxWidth) {
             word

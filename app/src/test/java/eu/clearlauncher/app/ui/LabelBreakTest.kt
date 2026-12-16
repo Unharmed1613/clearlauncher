@@ -55,4 +55,31 @@ class LabelBreakTest {
     fun noRoomForEvenOneCharacterLeavesTheEllipsis() {
         assertEquals("…", ellipsizeLongWords("Kalender", 5f, tenPerChar))
     }
+
+    @Test
+    fun chineseAndJapaneseMayBreakBetweenAnyCharacters() {
+        assertFalse(breaksInsideWord("日历应用设置", listOf(3)))
+        assertFalse(breaksInsideWord("カレンダー設定", listOf(4)))
+        assertFalse(breaksInsideWord("ひらがなのことば", listOf(2, 5)))
+        // Latin next to Han: the break is at the Han character, so it is fine.
+        assertFalse(breaksInsideWord("Kalender日本", listOf(8)))
+    }
+
+    @Test
+    fun aLongGermanWordBrokenInTheMiddleIsFound() {
+        assertTrue(breaksInsideWord("Donaudampfschifffahrt", listOf(10)))
+        assertTrue(breaksInsideWord("Kalender日本", listOf(4)))
+    }
+
+    @Test
+    fun chineseAndJapaneseTextIsNeverCut() {
+        assertEquals("日历应用设置", ellipsizeLongWords("日历应用设置", 20f, tenPerChar))
+        assertEquals("カレンダー設定", ellipsizeLongWords("カレンダー設定", 20f, tenPerChar))
+    }
+
+    @Test
+    fun onlyTheLatinPartOfAMixedLabelIsCut() {
+        assertEquals("Kale…日本", ellipsizeLongWords("Kalender日本", 50f, tenPerChar))
+        assertEquals("Donaud…", ellipsizeLongWords("Donaudampfschifffahrt", 70f, tenPerChar))
+    }
 }
