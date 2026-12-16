@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -331,8 +332,10 @@ fun WidgetPicker(
     ) {
       GlassContent(kind) {
       Column(
-          if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind).navigationBarsPadding()
-          else Modifier,
+          // Always as tall as the sheet may be, so the title and the search field stay at the top however
+          // short the results get, and are not left behind the keyboard by a sheet shrinking to its content.
+          (if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind).navigationBarsPadding() else Modifier)
+              .fillMaxHeight(),
       ) {
         if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
