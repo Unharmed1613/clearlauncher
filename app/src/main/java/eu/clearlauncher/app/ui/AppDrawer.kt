@@ -141,7 +141,12 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val gridState = rememberLazyGridState()
     var gridOrigin by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(ui.drawerSortRequest) {
-        if (ui.drawerSortRequest) gridState.animateScrollToItem(0)
+        if (ui.drawerSortRequest) {
+            // To the end first, so the dropdown opens under a fully visible header.
+            gridState.animateScrollToItem(0)
+            ui.drawerSortOpen = true
+            ui.drawerSortRequest = false
+        }
     }
     val searchFocus = remember { FocusRequester() }
     val style = layout.drawerStyle()
@@ -152,6 +157,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         // would drop the dragged cell, whose position the drag still reads (it flew off the top).
         snapshotFlow { drawer.progress == 0f && !ui.dragging }.distinctUntilChanged().filter { it }.collect {
             query = ""
+            ui.drawerSortRequest = false
+            ui.drawerSortOpen = false
             focus.clearFocus()
             ui.lockSecret()
             gridState.scrollToItem(0)
@@ -461,14 +468,7 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
 
 @Composable
 private fun SortButton(current: DrawerSort, ui: LauncherUiState, onChoose: (DrawerSort) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    // From the drawer's menu; the header is composed again once the list has scrolled up.
-    LaunchedEffect(ui.drawerSortRequest) {
-        if (ui.drawerSortRequest) {
-            ui.drawerSortRequest = false
-            open = true
-        }
-    }
+    var open by ui::drawerSortOpen
     Box {
         HeaderButton(SortSymbol, stringResource(R.string.sort)) { open = true }
         val kind = LocalLauncherModel.current.store.layout.collectAsState().value.appearance.glass.kind

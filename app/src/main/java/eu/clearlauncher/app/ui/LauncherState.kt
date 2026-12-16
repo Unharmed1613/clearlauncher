@@ -199,6 +199,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var drawerQuery by mutableStateOf("")
     /** Set by "Sortieren" in the drawer's menu: the drawer scrolls to its header and opens the sort menu. */
     var drawerSortRequest by mutableStateOf(false)
+    /** The drawer's sort dropdown is open. */
+    var drawerSortOpen by mutableStateOf(false)
     /** Whether the open drawer shows dark text, if its background is not the theme's; for the status bar. */
     var drawerDarkContent by mutableStateOf<Boolean?>(null)
 

@@ -335,7 +335,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             dismiss()
                             context.startActivity(
                                 Intent(context, SettingsActivity::class.java)
-                                    .putExtra(SettingsActivity.EXTRA_SETTING, "Calendars"),
+                                    .putExtra(SettingsActivity.EXTRA_SETTING, eu.clearlauncher.app.settings.SettingId.Calendars.name),
                             )
                         }
                         MenuRow(Icons.Outlined.Settings, stringResource(R.string.agenda_settings)) {

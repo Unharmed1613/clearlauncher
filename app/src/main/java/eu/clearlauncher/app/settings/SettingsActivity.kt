@@ -314,6 +314,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val requestedSetting = SettingId.entries.find { it.name == intent.getStringExtra(EXTRA_SETTING) }
         if (savedInstanceState != null) {
             screen = savedInstanceState.getString(STATE_SCREEN)?.let { name -> Screen.entries.find { it.name == name } } ?: Screen.Main
             openedDirectly = savedInstanceState.getBoolean(STATE_DIRECT)
@@ -336,8 +337,8 @@ class SettingsActivity : ComponentActivity() {
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_HIDDEN_APPS) {
             screen = Screen.HiddenApps
             openedDirectly = true
-        } else if (intent.getStringExtra(EXTRA_SETTING)?.let { name -> SettingId.entries.find { it.name == name } } != null) {
-            val id = SettingId.entries.first { it.name == intent.getStringExtra(EXTRA_SETTING) }
+        } else if (requestedSetting != null) {
+            val id = requestedSetting
             id.area?.let { area = it }
             if (!id.page) jump.target = id
             screen = id.screen
