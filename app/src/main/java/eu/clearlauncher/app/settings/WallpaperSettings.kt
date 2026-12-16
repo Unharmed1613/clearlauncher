@@ -123,9 +123,10 @@ class WallpaperFeed(private val client: UnsplashClient, val source: WallpaperSou
                 is UnsplashResult.Page -> {
                     val known = photos.mapTo(HashSet()) { it.id }
                     // Unsplash is asked for portrait only; this keeps out anything that slips through.
-                    // The curated ones are already shown under their own category.
+                    // In the categories, the curated ones are already shown under their own; a search shows them like any hit.
+                    val hideCurated = source is WallpaperSource.Topic
                     photos += result.photos.filter {
-                        it.height > it.width && it.id !in known && it.id !in CuratedWallpapers.unsplashIds
+                        it.height > it.width && it.id !in known && !(hideCurated && it.id in CuratedWallpapers.unsplashIds)
                     }
                     nextPage++
                     if (result.photos.size < Unsplash.PAGE_SIZE) end = true
@@ -161,6 +162,8 @@ class WallpaperBrowser(
     val feed: WallpaperFeed get() = search ?: feeds.getValue(category)
     /** Where the category's grid was when the search opened; handed back once it closes. */
     private var position: Pair<Int, Int>? = null
+    /** False while the search field is open but nothing searched yet: the category's photos would look like hits. */
+    val showsPhotos: Boolean get() = !searching || search != null
     /** Opening the search brings up the keyboard, coming back from a photo of the hits does not. */
     val focusField: Boolean get() = searching && search == null
 
@@ -218,10 +221,11 @@ fun WallpaperSettings(
             last >= grid.layoutInfo.totalItemsCount - 6
         }
     }
-    LaunchedEffect(feed, nearEnd, feed.nextPage, restoring) {
+    LaunchedEffect(feed, nearEnd, feed.nextPage, restoring, browser.showsPhotos) {
         // Wait until new photos are laid out; before that the grid still looks like its end is near.
         withFrameNanos {}
-        if (nearEnd && !restoring && feed.nextPage > 1 && feed.problem == null) feed.loadMore()
+        // With nothing shown under the open search field, the short grid must not page through the category.
+        if (nearEnd && !restoring && browser.showsPhotos && feed.nextPage > 1 && feed.problem == null) feed.loadMore()
     }
 
     LazyVerticalGrid(
@@ -285,12 +289,13 @@ fun WallpaperSettings(
                 PhotoTile(photo) { browser.selected = photo }
             }
         }
-        items(feed.photos, key = { it.id }) { photo ->
+        items(if (browser.showsPhotos) feed.photos else emptyList(), key = { it.id }) { photo ->
             PhotoTile(photo) { browser.selected = photo }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
                 when {
+                    !browser.showsPhotos -> {}
                     feed.loading -> CircularProgressIndicator(Modifier.size(32.dp))
                     feed.problem != null -> Problem(feed.problem!!) { scope.launch { feed.loadMore() } }
                     feed.end && feed.photos.isEmpty() && feed.source is WallpaperSource.Search -> Text(
@@ -314,7 +319,7 @@ private fun WallpaperSearchField(browser: WallpaperBrowser, scope: CoroutineScop
     val clear = Color.Transparent
     TextField(
         value = browser.query,
-        onValueChange = { browser.query = it.take(Unsplash.MAX_QUERY) },
+        onValueChange = { browser.query = Unsplash.limitQuery(it) },
         placeholder = { Text(stringResource(R.string.wallpaper_search)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

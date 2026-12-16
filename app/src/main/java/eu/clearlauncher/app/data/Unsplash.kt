@@ -107,6 +107,12 @@ object Unsplash {
         text.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
             .takeIf { it.isNotEmpty() && it.codePointCount(0, it.length) <= MAX_QUERY }
 
+    /** What the search field keeps of [text]: at most [MAX_QUERY] characters, never half an emoji. */
+    fun limitQuery(text: String): String {
+        val count = text.codePointCount(0, text.length)
+        return if (count <= MAX_QUERY) text else text.substring(0, text.offsetByCodePoints(0, MAX_QUERY))
+    }
+
     /** The phone's language for Unsplash's search, which wants two letters; Java still says "in" for Indonesian. */
     fun searchLanguage(locale: Locale): String = when (val language = locale.language) {
         "in" -> "id"

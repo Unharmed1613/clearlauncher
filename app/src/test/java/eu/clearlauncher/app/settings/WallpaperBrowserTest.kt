@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.settings
 
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import eu.clearlauncher.app.data.CuratedWallpapers
 import eu.clearlauncher.app.data.UnsplashClient
 import eu.clearlauncher.app.data.WallpaperCategory
 import kotlinx.coroutines.runBlocking
@@ -22,7 +23,8 @@ class WallpaperBrowserTest {
         asked += if (search != null) "search:$search" else topic
         val body = if (search == "nichts") "[]" else listOf("tall" to (2000 to 3000), "wide" to (3000 to 2000), "square" to (2000 to 2000))
             .joinToString(",", "[", "]") { (id, size) ->
-                """{"id":"$topic-$id","width":${size.first},"height":${size.second},
+                val photoId = if (search == "kuratiert" && id == "tall") CuratedWallpapers.photos.first().id else "$topic-$id"
+                """{"id":"$photoId","width":${size.first},"height":${size.second},
                     "urls":{"raw":"r","full":"f","regular":"r","small":"s"},
                     "links":{"html":"h","download_location":"d"},"user":{"name":"N"}}"""
             }
@@ -140,5 +142,26 @@ class WallpaperBrowserTest {
         browser.query = "Berge"
         browser.submitSearch("de")
         assertEquals(false, browser.focusField)
+    }
+
+    @Test
+    fun openFieldShowsNoPhotosBeforeTheFirstSearch() {
+        assertEquals(true, browser.showsPhotos)
+        browser.openSearch()
+        assertEquals(false, browser.showsPhotos)
+        browser.query = "Berge"
+        browser.submitSearch("de")
+        assertEquals(true, browser.showsPhotos)
+        browser.closeSearch()
+        assertEquals(true, browser.showsPhotos)
+    }
+
+    @Test
+    fun searchFindsCuratedPhotosToo() = runBlocking {
+        browser.openSearch()
+        browser.query = "kuratiert"
+        browser.submitSearch("de")
+        browser.feed.loadMore()
+        assertEquals(listOf(CuratedWallpapers.photos.first().id), ids())
     }
 }

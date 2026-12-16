@@ -86,6 +86,16 @@ class UnsplashTest {
     }
 
     @Test
+    fun fieldIsCutAtWholeCharacters() {
+        assertEquals("a".repeat(60), Unsplash.limitQuery("a".repeat(70)))
+        // An emoji is two chars; at the limit it is dropped whole, never halved.
+        val text = "a".repeat(59) + "🌊b"
+        assertEquals("a".repeat(59) + "🌊", Unsplash.limitQuery(text))
+        assertEquals("berge 🌊", Unsplash.limitQuery("berge 🌊"))
+        assertEquals(Unsplash.MAX_QUERY, Unsplash.limitQuery("🌊".repeat(70)).codePointCount(0, Unsplash.limitQuery("🌊".repeat(70)).length))
+    }
+
+    @Test
     fun languageForUnsplash() {
         assertEquals("de", Unsplash.searchLanguage(Locale.GERMANY))
         assertEquals("id", Unsplash.searchLanguage(Locale("in", "ID")))
