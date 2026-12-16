@@ -762,19 +762,14 @@ class SettingsActivity : ComponentActivity() {
         val colors = MaterialTheme.colorScheme
         // Grid lines in the preview while a setting that moves the grid is adjusted, and a moment after.
         val gridHint = remember { GridHint() }
-        var gridStamp by remember { mutableLongStateOf(0L) }
-        var gridLines by remember { mutableStateOf(false) }
-        LaunchedEffect(gridStamp) {
-            if (gridStamp == 0L) return@LaunchedEffect
-            gridLines = gridHint.visible(gridStamp)
+        // The hint is the only state; the clock only makes the lines go out once the hold is over.
+        var gridClock by remember { mutableLongStateOf(0L) }
+        LaunchedEffect(gridHint.stamp) {
+            gridClock = android.os.SystemClock.uptimeMillis()
             delay(gridHint.holdMillis)
-            gridLines = gridHint.visible(android.os.SystemClock.uptimeMillis())
+            gridClock = android.os.SystemClock.uptimeMillis()
         }
-        val touchGrid = {
-            val now = android.os.SystemClock.uptimeMillis()
-            gridHint.touched(now)
-            gridStamp = now
-        }
+        val gridLines = gridHint.visible(gridClock)
         var confirmLookReset by remember { mutableStateOf(false) }
         if (confirmLookReset) {
             val text = when (area) {
@@ -894,10 +889,10 @@ class SettingsActivity : ComponentActivity() {
                 Column(Modifier.fillMaxWidth().weight(1f).settingViewport().verticalScroll(rememberScrollState())) {
                     when (area) {
                         Area.Icons -> GlobalIconSettings(layout)
-                        Area.Home -> HomeSettings(layout, base, onGrid = touchGrid) { showPanels = true }
-                        Area.Dock -> DockSettings(layout, base, glassShown, touchGrid)
+                        Area.Home -> HomeSettings(layout, base, grid = gridHint) { showPanels = true }
+                        Area.Dock -> DockSettings(layout, base, glassShown, gridHint)
                         Area.Folder -> FolderSettings(layout)
-                        Area.Drawer -> DrawerSettings(layout, touchGrid)
+                        Area.Drawer -> DrawerSettings(layout, gridHint)
                         Area.Glass -> GlassSettings(layout, wallpaperState)
                     }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -1029,19 +1024,19 @@ class SettingsActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun HomeSettings(layout: Layout, base: Layout, onGrid: () -> Unit, onRadius: () -> Unit) {
+    private fun HomeSettings(layout: Layout, base: Layout, grid: GridHint, onRadius: () -> Unit) {
         val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.grid))
-        StepperRow(stringResource(R.string.columns), layout.columns, default = GRID_COLUMNS, modifier = Modifier.settingAnchor(SettingId.HomeColumns)) { c ->
-            onGrid()
+        StepperRow(stringResource(R.string.columns), layout.columns, default = GRID_COLUMNS, modifier = Modifier.settingAnchor(SettingId.HomeColumns), onPress = { grid.pressNow(it) }) { c ->
+            grid.touchNow()
             model.store.update { it.withGridFrom(base, c, it.rows) }
         }
-        StepperRow(stringResource(R.string.rows), layout.rows, default = GRID_ROWS, modifier = Modifier.settingAnchor(SettingId.HomeRows)) { r ->
-            onGrid()
+        StepperRow(stringResource(R.string.rows), layout.rows, default = GRID_ROWS, modifier = Modifier.settingAnchor(SettingId.HomeRows), onPress = { grid.pressNow(it) }) { r ->
+            grid.touchNow()
             model.store.update { it.withGridFrom(base, it.columns, r) }
         }
-        MarginSliders(a.homeMargins.coerced(), SettingId.HomeMarginH, SettingId.HomeMarginV, DEFAULT_HOME_MARGINS, onGrid) { m ->
+        MarginSliders(a.homeMargins.coerced(), SettingId.HomeMarginH, SettingId.HomeMarginV, DEFAULT_HOME_MARGINS, grid) { m ->
             updateAppearance { it.copy(homeMargins = m) }
         }
         SectionHeader(stringResource(R.string.icons))
@@ -1078,6 +1073,10 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    private fun GridHint.touchNow() = touched(android.os.SystemClock.uptimeMillis())
+
+    private fun GridHint.pressNow(down: Boolean) = pressed(down, android.os.SystemClock.uptimeMillis())
+
     /** The two margin sliders of an area (0 to 48 dp); a change also shows the preview's grid lines. */
     @Composable
     private fun MarginSliders(
@@ -1085,17 +1084,17 @@ class SettingsActivity : ComponentActivity() {
         horizontalId: SettingId,
         verticalId: SettingId,
         default: Margins,
-        onGrid: () -> Unit,
+        grid: GridHint,
         onChange: (Margins) -> Unit,
     ) {
         ValueSlider(
             stringResource(R.string.margin_horizontal), margins.horizontal, default.horizontal, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, { "$it dp" },
-            Modifier.settingAnchor(horizontalId),
-        ) { v -> onGrid(); onChange(margins.copy(horizontal = v)) }
+            Modifier.settingAnchor(horizontalId), onPress = { grid.pressNow(it) },
+        ) { v -> grid.touchNow(); onChange(margins.copy(horizontal = v)) }
         ValueSlider(
             stringResource(R.string.margin_vertical), margins.vertical, default.vertical, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, { "$it dp" },
-            Modifier.settingAnchor(verticalId),
-        ) { v -> onGrid(); onChange(margins.copy(vertical = v)) }
+            Modifier.settingAnchor(verticalId), onPress = { grid.pressNow(it) },
+        ) { v -> grid.touchNow(); onChange(margins.copy(vertical = v)) }
     }
 
     /** Changes that alter the dock's places reflow from [base], like grid changes. */
@@ -1106,7 +1105,7 @@ class SettingsActivity : ComponentActivity() {
     private fun updateDock(change: (DockStyle) -> DockStyle) = updateAppearance { it.copy(dock = change(it.dock)) }
 
     @Composable
-    private fun DockSettings(layout: Layout, base: Layout, glassShown: Boolean, onGrid: () -> Unit) {
+    private fun DockSettings(layout: Layout, base: Layout, glassShown: Boolean, grid: GridHint) {
         val percent = percentFormat()
         val a = layout.appearance
         val dock = a.dock
@@ -1120,16 +1119,16 @@ class SettingsActivity : ComponentActivity() {
             modifier = Modifier.settingAnchor(SettingId.DockFollowGrid),
         ) { on ->
             // Switching off starts the own number from the current one, so nothing jumps.
-            onGrid()
+            grid.touchNow()
             updateDockPlaces(base) { it.copy(followGrid = on, places = if (on) it.places else layout.dock.size) }
         }
         if (!dock.followGrid) {
-            StepperRow(stringResource(R.string.slots), dock.places, default = DefaultAppearance.dock.places, modifier = Modifier.settingAnchor(SettingId.DockSlots)) { n ->
-                onGrid()
+            StepperRow(stringResource(R.string.slots), dock.places, default = DefaultAppearance.dock.places, modifier = Modifier.settingAnchor(SettingId.DockSlots), onPress = { grid.pressNow(it) }) { n ->
+                grid.touchNow()
                 updateDockPlaces(base) { it.copy(places = n) }
             }
         }
-        MarginSliders(a.dockMargins.coerced(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, onGrid) { m ->
+        MarginSliders(a.dockMargins.coerced(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, grid) { m ->
             updateAppearance { it.copy(dockMargins = m) }
         }
         SectionHeader(stringResource(R.string.icons))
@@ -1251,7 +1250,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun DrawerSettings(layout: Layout, onGrid: () -> Unit) {
+    private fun DrawerSettings(layout: Layout, grid: GridHint) {
         val percent = percentFormat()
         val a = layout.appearance
         SectionHeader(stringResource(R.string.background))
@@ -1292,8 +1291,8 @@ class SettingsActivity : ComponentActivity() {
         if (!a.drawerSameAsHome) {
             fun setOwn(change: (DrawerStyle) -> DrawerStyle) = updateAppearance { it.copy(drawer = change(it.drawer)) }
             val own = a.drawer
-            StepperRow(stringResource(R.string.columns), own.columns, default = DefaultAppearance.drawer.columns, modifier = Modifier.settingAnchor(SettingId.DrawerColumns)) { c ->
-                onGrid()
+            StepperRow(stringResource(R.string.columns), own.columns, default = DefaultAppearance.drawer.columns, modifier = Modifier.settingAnchor(SettingId.DrawerColumns), onPress = { grid.pressNow(it) }) { c ->
+                grid.touchNow()
                 setOwn { it.copy(columns = c) }
             }
             ValueSlider(
@@ -1314,7 +1313,7 @@ class SettingsActivity : ComponentActivity() {
                 updateAppearance { it.copy(drawerLabel = it.drawerLabel.copy(shadow = l.shadow, color = l.color)) }
             }
         }
-        MarginSliders(a.drawerMargins.coerced(), SettingId.DrawerMarginH, SettingId.DrawerMarginV, DEFAULT_DRAWER_MARGINS, onGrid) { m ->
+        MarginSliders(a.drawerMargins.coerced(), SettingId.DrawerMarginH, SettingId.DrawerMarginV, DEFAULT_DRAWER_MARGINS, grid) { m ->
             updateAppearance { it.copy(drawerMargins = m) }
         }
         SectionHeader(stringResource(R.string.drawer_search))
@@ -1535,10 +1534,12 @@ private fun StepperRow(
     max: Int = MAX_GRID,
     default: Int? = null,
     modifier: Modifier = Modifier,
+    /** A finger goes down on (true) or lifts from (false) the row. */
+    onPress: ((Boolean) -> Unit)? = null,
     onChange: (Int) -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+        modifier.fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))

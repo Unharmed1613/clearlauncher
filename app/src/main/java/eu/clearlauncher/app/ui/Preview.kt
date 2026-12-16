@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -255,7 +256,7 @@ fun HomePreview(
                 DockRow(layout, Modifier.weight(1f)) { slot, iconSize, dockLabels ->
                     val app = layout.dock.getOrNull(slot)
                     val folder = layout.dockFolderAt(slot)
-                    Box(Modifier.fillMaxSize().cellLines(gridLines), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().cellLines(gridLines, if (layout.appearance.dock.background) layout.appearance.dockMargins.coerced().vertical.dp else 0.dp), contentAlignment = Alignment.Center) {
                         if (app != null) {
                             LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
                         } else if (folder != null) {
@@ -395,12 +396,14 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
 }
 
 /** Faint outline of one cell of the grid, when [show]; the same look as [GridLines]. */
-private fun Modifier.cellLines(show: Boolean): Modifier = if (!show) this else drawBehind {
+/** [vertical] is space above and below that the cell does not use (the dock's inner margin). */
+private fun Modifier.cellLines(show: Boolean, vertical: Dp = 0.dp): Modifier = if (!show) this else drawBehind {
     val inset = 4.dp.toPx()
+    val extra = vertical.toPx()
     drawRoundRect(
         Color.White.copy(alpha = 0.22f),
-        topLeft = Offset(inset, inset),
-        size = Size(size.width - 2 * inset, size.height - 2 * inset),
+        topLeft = Offset(inset, inset + extra),
+        size = Size(size.width - 2 * inset, size.height - 2 * inset - 2 * extra),
         cornerRadius = CornerRadius(12.dp.toPx()),
         style = Stroke(1.dp.toPx()),
     )

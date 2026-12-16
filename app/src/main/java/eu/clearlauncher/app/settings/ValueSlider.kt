@@ -45,6 +45,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -96,10 +98,12 @@ fun ValueSlider(
     format: (Int) -> String,
     modifier: Modifier = Modifier,
     onReset: (() -> Unit)? = null,
+    /** A finger goes down on (true) or lifts from (false) the slider or its buttons. */
+    onPress: ((Boolean) -> Unit)? = null,
     onChange: (Int) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp)) {
         // 48 dp is the eraser button's size, so the header keeps its height with or without it and nothing below moves.
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
@@ -158,6 +162,24 @@ fun ValueSlider(
                 "+", stringResource(R.string.value_increase, title),
                 enabled = value < range.last, value = value, delta = 1, step = step, range = range, onChange = onChange,
             )
+        }
+    }
+}
+
+/** Reports whether any finger is down inside, without consuming anything (looks at the initial pass). */
+internal fun Modifier.pressWatch(onPress: (Boolean) -> Unit): Modifier = composed {
+    val current by rememberUpdatedState(onPress)
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            var down = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val any = event.changes.any { it.pressed }
+                if (any != down) {
+                    down = any
+                    current(any)
+                }
+            }
         }
     }
 }
