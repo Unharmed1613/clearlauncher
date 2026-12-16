@@ -84,6 +84,8 @@ import androidx.lifecycle.ViewModel
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import eu.clearlauncher.app.BuildConfig
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.focus.FocusRequester
@@ -266,11 +268,16 @@ fun WallpaperSettings(
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
             )
         }
-        if (!browser.searching) stickyHeader {
-            CategoryChips(browser.category) { category ->
-                browser.category = category
-                // Deep in one category, start the next one at its first photos.
-                if (grid.firstVisibleItemIndex >= CHIPS_INDEX) scope.launch { grid.scrollToItem(CHIPS_INDEX) }
+        stickyHeader {
+            // While searching, the row of chips is the search field.
+            if (browser.searching) {
+                WallpaperSearchField(browser, scope)
+            } else {
+                CategoryChips(browser.category, onSearch = browser::openSearch.takeIf { BuildConfig.WALLPAPER_SEARCH }) { category ->
+                    browser.category = category
+                    // Deep in one category, start the next one at its first photos.
+                    if (grid.firstVisibleItemIndex >= CHIPS_INDEX) scope.launch { grid.scrollToItem(CHIPS_INDEX) }
+                }
             }
         }
         if (!browser.searching && browser.category == WallpaperCategory.Curated) {
@@ -298,9 +305,9 @@ fun WallpaperSettings(
     }
 }
 
-/** The search field that takes the place of the title while searching. */
+/** The search field that takes the place of the category chips while searching. */
 @Composable
-fun WallpaperSearchBar(browser: WallpaperBrowser, scope: CoroutineScope) {
+private fun WallpaperSearchField(browser: WallpaperBrowser, scope: CoroutineScope) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { if (browser.focusField) focus.requestFocus() }
@@ -314,28 +321,41 @@ fun WallpaperSearchBar(browser: WallpaperBrowser, scope: CoroutineScope) {
         keyboardActions = KeyboardActions(onSearch = {
             if (browser.submitSearch(Unsplash.searchLanguage(Locale.getDefault()))) {
                 keyboard?.hide()
-                // The hits start right below the heading, where the chips were.
+                // The hits start right below the field, which stays at the top.
                 scope.launch { browser.grid.scrollToItem(CHIPS_INDEX) }
             }
         }),
+        leadingIcon = {
+            IconButton(onClick = browser::closeSearch) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.wallpaper_search_close))
+            }
+        },
         trailingIcon = {
             IconButton(onClick = { if (browser.query.isEmpty()) browser.closeSearch() else browser.query = "" }) {
                 Icon(Icons.Filled.Close, stringResource(R.string.wallpaper_search_close))
             }
         },
+        shape = RoundedCornerShape(28.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = clear,
-            unfocusedContainerColor = clear,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             focusedIndicatorColor = clear,
             unfocusedIndicatorColor = clear,
         ),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        modifier = Modifier
+            .fillMaxWidth()
+            // Stays visible while scrolling like the chips, so it needs the same background.
+            .background(MaterialTheme.colorScheme.background)
+            .focusRequester(focus),
     )
 }
 
-/** The categories as chips in one row; stays visible while scrolling, so it needs a background. */
+/**
+ * The categories as chips in one row, led by a magnifier for searching if [onSearch] is given;
+ * stays visible while scrolling, so it needs a background.
+ */
 @Composable
-private fun CategoryChips(current: WallpaperCategory, onChoose: (WallpaperCategory) -> Unit) {
+private fun CategoryChips(current: WallpaperCategory, onSearch: (() -> Unit)?, onChoose: (WallpaperCategory) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -343,6 +363,13 @@ private fun CategoryChips(current: WallpaperCategory, onChoose: (WallpaperCatego
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (onSearch != null) {
+            FilterChip(
+                selected = false,
+                onClick = onSearch,
+                label = { Icon(Icons.Filled.Search, stringResource(R.string.wallpaper_search), Modifier.size(18.dp)) },
+            )
+        }
         WallpaperCategory.entries.forEach { category ->
             FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(stringResource(category.label)) })
         }

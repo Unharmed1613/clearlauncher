@@ -20,7 +20,7 @@ In Einstellungen → „Hintergrund“ soll man neben den festen Kategorien nach
 
 ## Was gebaut wird
 
-**Bedienung (entschieden):** Rechts in der Kopfzeile „Hintergrund“ eine Lupe. Ein Tipp darauf macht die Kopfzeile zum Suchfeld mit ✕ und öffnet die Tastatur, die Chipreihe verschwindet. Bestätigen per Enter sucht, das Raster zeigt die Treffer. Zurück oder ✕ schließt die Suche, die zuletzt gewählte Kategorie steht wieder da.
+**Bedienung (entschieden, geändert am 16.12.2026):** Eine Lupe als erster Chip vor „Kuratiert“. Ein Tipp darauf macht die Chipreihe zum Suchfeld mit Zurück-Pfeil und ✕ und öffnet die Tastatur; das Feld bleibt beim Scrollen oben stehen. Bestätigen per Enter sucht, das Raster zeigt die Treffer. Zurück oder ✕ schließt die Suche, die zuletzt gewählte Kategorie steht wieder da.
 
 **Schalter (entschieden: B):** `buildConfigField("boolean", "WALLPAPER_SEARCH", …)`, nach dem Muster von `UPDATE_CHECK`: `true` in `all` (Debug) und `playTest`, `false` in `release` und `play`. Nach der Freigabe kommt der Schalter überall auf `true`.
 

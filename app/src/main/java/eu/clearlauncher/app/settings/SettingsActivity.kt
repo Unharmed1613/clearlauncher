@@ -91,8 +91,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -297,17 +295,7 @@ class SettingsActivity : ComponentActivity() {
                             if (photo != null) {
                                 WallpaperPhotoView(photo, wallpapers, scope)
                             } else {
-                                ListScreen(
-                                    Screen.Wallpaper,
-                                    actions = {
-                                        if (BuildConfig.WALLPAPER_SEARCH && !wallpapers.searching) {
-                                            IconButton(onClick = wallpapers::openSearch) {
-                                                Icon(Icons.Filled.Search, stringResource(R.string.wallpaper_search))
-                                            }
-                                        }
-                                    },
-                                    bar = if (wallpapers.searching) ({ WallpaperSearchBar(wallpapers, scope) }) else null,
-                                ) { WallpaperSettings(it, wallpapers, scope, ::openOtherWallpapers) }
+                                ListScreen(Screen.Wallpaper) { WallpaperSettings(it, wallpapers, scope, ::openOtherWallpapers) }
                             }
                         }
                         Screen.Look -> LookScreen()
@@ -386,13 +374,7 @@ class SettingsActivity : ComponentActivity() {
      */
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    private fun ListScreen(
-        screen: Screen,
-        actions: @Composable RowScope.() -> Unit = {},
-        /** Replaces the title bar with a plain one holding this, such as a search field. */
-        bar: (@Composable () -> Unit)? = null,
-        content: @Composable (PaddingValues) -> Unit,
-    ) {
+    private fun ListScreen(screen: Screen, content: @Composable (PaddingValues) -> Unit) {
         val colors = MaterialTheme.colorScheme
         val barColors = TopAppBarDefaults.topAppBarColors(
             containerColor = colors.surface,
@@ -417,21 +399,12 @@ class SettingsActivity : ComponentActivity() {
                         expandedHeight = 88.dp,
                         scrollBehavior = scroll,
                     )
-                } else if (bar != null) {
-                    TopAppBar(
-                        title = bar,
-                        navigationIcon = {
-                            IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                        },
-                        colors = barColors,
-                    )
                 } else {
                     LargeTopAppBar(
                         title = { Text(stringResource(screen.title), maxLines = 1, fontWeight = FontWeight.SemiBold) },
                         navigationIcon = {
                             IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                         },
-                        actions = actions,
                         colors = barColors,
                         expandedHeight = 128.dp,
                         scrollBehavior = scroll,
