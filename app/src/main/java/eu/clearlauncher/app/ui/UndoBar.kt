@@ -1,7 +1,7 @@
 package eu.clearlauncher.app.ui
 
 import android.content.Context
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -71,6 +72,7 @@ import eu.clearlauncher.app.model.UndoOffer
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.item
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -78,6 +80,16 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 
 private const val UndoMillis = 6000L
+
+/**
+ * Where a released swipe ends: 0 (back in place) or the pill's [width] to the side it was pulled to
+ * (out, then dismissed). Out when pulled further than a third of the width or flung fast.
+ */
+internal fun undoSwipeTarget(offset: Float, velocity: Float, width: Int): Float {
+    if (abs(offset) <= width * 0.35f && abs(velocity) <= 1000f) return 0f
+    val direction = if (offset != 0f) sign(offset) else sign(velocity)
+    return direction * width
+}
 
 /**
  * The pill that offers to take the last removing or hiding step back. It goes after six seconds
@@ -98,9 +110,12 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
     val kind = LocalLauncherModel.current.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
     val scope = rememberCoroutineScope()
-    val swipe = remember(offer) { Animatable(0f) }
+    // The offset is set synchronously while dragging (no queued coroutine that could land after the
+    // release and cancel the settling animation) and animated only on release, by one job that a new touch cancels.
+    var swipe by remember(offer) { mutableFloatStateOf(0f) }
+    var settle by remember(offer) { mutableStateOf<Job?>(null) }
     var width by remember { mutableIntStateOf(1) }
-    val dragState = rememberDraggableState { delta -> scope.launch { swipe.snapTo(swipe.value + delta) } }
+    val dragState = rememberDraggableState { delta -> swipe += delta }
 
     Surface(
         shape = CircleShape,
@@ -108,8 +123,8 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
         border = bubbleBorder(),
         shadowElevation = if (glass) 0.dp else 6.dp,
         modifier = modifier
-            .offset { IntOffset(swipe.value.roundToInt(), 0) }
-            .graphicsLayer { alpha = (1f - abs(swipe.value) / width).coerceIn(0f, 1f) }
+            .offset { IntOffset(swipe.roundToInt(), 0) }
+            .graphicsLayer { alpha = (1f - abs(swipe) / width).coerceIn(0f, 1f) }
             .onSizeChanged { width = it.width.coerceAtLeast(1) }
             .widthIn(max = 480.dp)
             .heightIn(min = 52.dp)
@@ -117,14 +132,12 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
             .draggable(
                 dragState,
                 Orientation.Horizontal,
+                onDragStarted = { settle?.cancel() },
                 onDragStopped = { velocity ->
-                    val gone = abs(swipe.value) > width * 0.35f || abs(velocity) > 1000f
-                    if (gone) {
-                        val direction = if (swipe.value != 0f) sign(swipe.value) else sign(velocity)
-                        swipe.animateTo(direction * width)
-                        onDismiss()
-                    } else {
-                        swipe.animateTo(0f)
+                    val target = undoSwipeTarget(swipe, velocity, width)
+                    settle = scope.launch {
+                        animate(swipe, target) { value, _ -> swipe = value }
+                        if (target != 0f) dismiss()
                     }
                 },
             )
