@@ -48,6 +48,8 @@ interface LauncherActions {
     fun openSettings()
     /** Asks for the device lock (biometrics or PIN); runs [onSuccess] only when it passes. */
     fun authenticate(title: String, onSuccess: () -> Unit)
+    /** Lifts a lock: the device lock, or without one a question with [confirmText]; runs [onSuccess] when it passes. */
+    fun unlock(title: String, confirmText: String, onSuccess: () -> Unit)
 }
 
 sealed interface MenuKind {
@@ -257,8 +259,13 @@ class DragController(
     private val context: Context,
 ) {
     private val layout: Layout get() = model.store.layout.value
+    private val homeLocked: Boolean get() = model.locks.homeLocked.value
 
     fun start(source: DragSource, visual: DragVisual, pointer: Offset, bounds: Rect) {
+        // A pinned app is first reordered inside the drawer; other apps go to the homescreen.
+        val pinnedVisible = source is DragSource.Drawer && ui.drawerQuery.isBlank() && source.app in layout.drawerPinned
+        // Locked: nothing lifts, so nothing on the homescreen can move. The menu stays open.
+        if (!canStartDrag(source, homeLocked, pinnedVisible)) return
         ui.menu = null
         ui.resizingWidgetId = null
         ui.dragSource = source
@@ -267,8 +274,6 @@ class DragController(
         ui.dragGrab = pointer - bounds.topLeft
         ui.dragSize = bounds.size
         if (source is DragSource.Drawer) {
-            // A pinned app is first reordered inside the drawer; other apps go to the homescreen.
-            val pinnedVisible = ui.drawerQuery.isBlank() && source.app in layout.drawerPinned
             ui.reorderingPinned = pinnedVisible
             if (!pinnedVisible) ui.drawer.close()
         }
@@ -277,6 +282,8 @@ class DragController(
     fun move(pointer: Offset) {
         ui.dragPointer = pointer
         if (ui.reorderingPinned && !ui.pinnedBounds.contains(pointer)) {
+            // Locked: the app may not go onto the homescreen, the drag ends here.
+            if (homeLocked) return cancel()
             // Dragged out of the pinned section: continue as a drag onto the homescreen.
             ui.reorderingPinned = false
             ui.drawer.close()
@@ -288,10 +295,12 @@ class DragController(
         ui.dragPointer = pointer
         when (val target = target()) {
             UiTarget.Uninstall -> appOf(source)?.let(model.apps::uninstall)
-            is UiTarget.Drop -> if (target.target == DropTarget.Remove) {
-                model.store.updateUndoable(UndoKind.Removed, model.removedName(context, layout, source)) { it.drop(source, target.target) }
-            } else {
-                model.store.update { it.drop(source, target.target) }
+            is UiTarget.Drop -> when (target.target) {
+                DropTarget.Remove ->
+                    model.homeEdits.editUndoable(UndoKind.Removed, model.removedName(context, layout, source)) { it.drop(source, target.target) }
+                // Reordering the drawer's pinned apps: a drawer action, open also while the homescreen is locked.
+                is DropTarget.PinnedSlot -> model.store.update { it.drop(source, target.target) }
+                else -> model.homeEdits.edit { it.drop(source, target.target) }
             }
             null -> Unit
         }
@@ -303,7 +312,7 @@ class DragController(
     /** "Add to home screen": the app goes to the first free cell from the current page on, and the user sees it land. */
     fun addToHome(app: AppKey) {
         var page: Int? = null
-        model.store.update { old -> old.addAppToHome(app, pager.currentPage).also { page = it.items.last().rect.page } }
+        if (!model.homeEdits.edit { old -> old.addAppToHome(app, pager.currentPage).also { page = it.items.last().rect.page } }) return
         ui.drawer.close()
         page?.takeIf { it != pager.currentPage }?.let { ui.pageRequest = it }
     }

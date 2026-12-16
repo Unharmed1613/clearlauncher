@@ -505,4 +505,12 @@
         <item quantity="many">%1$d applis ajoutées</item>
         <item quantity="other">%1$d applis ajoutées</item>
     </plurals>
+    <string name="locks">Verrouillages</string>
+    <string name="lock_home">Verrouiller l’écran d’accueil</string>
+    <string name="lock_home_summary">Rien ne peut être déplacé, retiré ou ajouté sur l’écran d’accueil ni dans le dock</string>
+    <string name="locks_hint">Chaque verrouillage protège sa propre zone. Activez les deux pour tout protéger.</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="unlock_home">Déverrouiller l’écran d’accueil</string>
+    <string name="unlock_home_confirm">Déverrouiller l’écran d’accueil ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
+    <string name="search_lock_home">verrouiller, verrouillage, protéger, protection, figer, enfants, écran d’accueil, lock</string>
 </resources>

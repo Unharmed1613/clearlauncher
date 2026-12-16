@@ -5,11 +5,13 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import eu.clearlauncher.app.data.AppRepository
 import eu.clearlauncher.app.data.LayoutStore
+import eu.clearlauncher.app.data.Locks
 import eu.clearlauncher.app.data.iconSettings
 import eu.clearlauncher.app.model.CustomIcon
 import eu.clearlauncher.app.model.firstStart
 import eu.clearlauncher.app.model.removePackage
 import eu.clearlauncher.app.model.widgetIds
+import eu.clearlauncher.app.ui.HomeEdits
 import eu.clearlauncher.app.widget.LauncherWidgetHost
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -39,6 +41,14 @@ class LauncherModel(app: Application) {
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
+    /** Homescreen and settings locks; not part of the layout or the backup. */
+    val locks = Locks(app)
+    /** Every change the user makes on the homescreen goes through here: refused while it is locked. */
+    val homeEdits = HomeEdits(
+        locked = { locks.homeLocked.value },
+        update = store::update,
+        updateUndoable = store::updateUndoable,
+    )
     /** Null in the build for Google Play. */
     val updates = eu.clearlauncher.app.update.updateChecker(app)
 
@@ -68,6 +78,15 @@ class LauncherModel(app: Application) {
         // undo when Android ended the app: the saved layout no longer has them.
         val known = store.layout.value.widgetIds()
         widgetHost.appWidgetIds.filter { it !in known }.forEach(widgetHost::deleteAppWidgetId)
+    }
+
+    /**
+     * Locks the homescreen. An offer to undo a step made on it ends, so "Rückgängig" cannot
+     * change the locked homescreen; steps taken in the drawer later can still be undone.
+     */
+    fun lockHome() {
+        if (store.undo.value != null) store.dismissUndo()
+        locks.setHomeLocked(true)
     }
 
     fun widgetInfo(appWidgetId: Int): AppWidgetProviderInfo? = widgetManager.getAppWidgetInfo(appWidgetId)

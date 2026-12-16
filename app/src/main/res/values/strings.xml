@@ -496,4 +496,12 @@
         <item quantity="one">%1$d app added</item>
         <item quantity="other">%1$d apps added</item>
     </plurals>
+    <string name="locks">Locks</string>
+    <string name="lock_home">Lock home screen</string>
+    <string name="lock_home_summary">Nothing on the home screen or in the dock can be moved, removed or added</string>
+    <string name="locks_hint">Each lock protects its own area. Turn on both to protect everything.</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_home">Unlock home screen</string>
+    <string name="unlock_home_confirm">Unlock the home screen? Set up a screen lock in Android settings for better protection.</string>
+    <string name="search_lock_home">lock, protect, protection, secure, freeze, children, kids, home screen</string>
 </resources>

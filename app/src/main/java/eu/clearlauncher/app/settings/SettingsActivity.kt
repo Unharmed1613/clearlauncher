@@ -583,6 +583,24 @@ class SettingsActivity : ComponentActivity() {
                 stringResource(R.string.reset_look), stringResource(R.string.reset_all_look_summary), EraserSymbol, Accent.Orange,
                 Modifier.settingAnchor(SettingId.ResetAppearance),
             ) { confirmResetAppearance = true }
+            SectionDivider()
+            SectionHeader(stringResource(R.string.locks))
+            val homeLocked by model.locks.homeLocked.collectAsState()
+            SwitchRow(
+                stringResource(R.string.lock_home), stringResource(R.string.lock_home_summary), homeLocked, Icons.Outlined.Lock,
+                Modifier.settingAnchor(SettingId.LockHome),
+            ) { on ->
+                // Locking needs no question; unlocking asks for the device lock (or, without one, asks once).
+                if (on) {
+                    model.lockHome()
+                } else {
+                    DeviceAuth.unlock(this@SettingsActivity, getString(R.string.unlock_home), getString(R.string.unlock_home_confirm)) {
+                        model.locks.setHomeLocked(false)
+                    }
+                }
+            }
+            Hint(stringResource(R.string.locks_hint))
+            SectionDivider()
             NavigationRow(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupSymbol, Accent.Pink) {
                 screen = Screen.Backup
             }

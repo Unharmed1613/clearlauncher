@@ -495,4 +495,12 @@
         <item quantity="one">%1$d ऐप जोड़ा गया</item>
         <item quantity="other">%1$d ऐप्स जोड़े गए</item>
     </plurals>
+    <string name="locks">लॉक</string>
+    <string name="lock_home">होम स्क्रीन लॉक करें</string>
+    <string name="lock_home_summary">होम स्क्रीन और डॉक पर कुछ भी हटाया, जोड़ा या खिसकाया नहीं जा सकता</string>
+    <string name="locks_hint">हर लॉक अपने हिस्से की सुरक्षा करता है। सब कुछ सुरक्षित रखने के लिए दोनों चालू करें।</string>
+    <string name="unlock">अनलॉक करें</string>
+    <string name="unlock_home">होम स्क्रीन अनलॉक करें</string>
+    <string name="unlock_home_confirm">होम स्क्रीन अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
+    <string name="search_lock_home">लॉक, सुरक्षा, सुरक्षित, बच्चे, होम स्क्रीन, lock</string>
 </resources>

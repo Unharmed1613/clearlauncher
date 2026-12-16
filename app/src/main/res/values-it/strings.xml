@@ -505,4 +505,12 @@
         <item quantity="many">%1$d app aggiunte</item>
         <item quantity="other">%1$d app aggiunte</item>
     </plurals>
+    <string name="locks">Blocchi</string>
+    <string name="lock_home">Blocca schermata Home</string>
+    <string name="lock_home_summary">Nella schermata Home e nel dock non si può spostare, rimuovere o aggiungere nulla</string>
+    <string name="locks_hint">Ogni blocco protegge la propria area. Attivali entrambi per proteggere tutto.</string>
+    <string name="unlock">Sblocca</string>
+    <string name="unlock_home">Sblocca schermata Home</string>
+    <string name="unlock_home_confirm">Sbloccare la schermata Home? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
+    <string name="search_lock_home">blocca, blocco, proteggi, protezione, bambini, schermata home, lock</string>
 </resources>

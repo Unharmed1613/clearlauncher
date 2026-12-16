@@ -485,4 +485,12 @@
     <plurals name="apps_added">
         <item quantity="other">已新增 %1$d 個應用程式</item>
     </plurals>
+    <string name="locks">鎖定</string>
+    <string name="lock_home">鎖定主畫面</string>
+    <string name="lock_home_summary">主畫面和 Dock 上的內容無法移動、移除或新增</string>
+    <string name="locks_hint">每種鎖定只保護自己的區域。兩項都開啟即可保護全部內容。</string>
+    <string name="unlock">解鎖</string>
+    <string name="unlock_home">解鎖主畫面</string>
+    <string name="unlock_home_confirm">要解鎖主畫面嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
+    <string name="search_lock_home">鎖定, 鎖, 保護, 安全, 固定, 兒童, 小孩, 主畫面, lock</string>
 </resources>

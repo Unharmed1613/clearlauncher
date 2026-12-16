@@ -515,4 +515,12 @@
         <item quantity="many">Додано %1$d застосунків</item>
         <item quantity="other">Додано %1$d застосунку</item>
     </plurals>
+    <string name="locks">Блокування</string>
+    <string name="lock_home">Заблокувати головний екран</string>
+    <string name="lock_home_summary">На головному екрані й у доку нічого не можна перемістити, вилучити чи додати</string>
+    <string name="locks_hint">Кожне блокування захищає свою область. Увімкни обидва, щоб захистити все.</string>
+    <string name="unlock">Розблокувати</string>
+    <string name="unlock_home">Розблокувати головний екран</string>
+    <string name="unlock_home_confirm">Розблокувати головний екран? Налаштуй блокування екрана в налаштуваннях Android для кращого захисту.</string>
+    <string name="search_lock_home">блокування, заблокувати, захист, захистити, діти, головний екран, lock</string>
 </resources>

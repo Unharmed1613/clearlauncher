@@ -485,4 +485,12 @@
     <plurals name="apps_added">
         <item quantity="other">已添加 %1$d 个应用</item>
     </plurals>
+    <string name="locks">锁定</string>
+    <string name="lock_home">锁定主屏幕</string>
+    <string name="lock_home_summary">主屏幕和程序坞上的内容无法移动、移除或添加</string>
+    <string name="locks_hint">每种锁定只保护自己的区域。两项都开启即可保护全部内容。</string>
+    <string name="unlock">解锁</string>
+    <string name="unlock_home">解锁主屏幕</string>
+    <string name="unlock_home_confirm">要解锁主屏幕吗？在 Android 设置中设置屏幕锁定可获得更好的保护。</string>
+    <string name="search_lock_home">锁定, 锁, 保护, 安全, 固定, 儿童, 孩子, 主屏幕, lock</string>
 </resources>

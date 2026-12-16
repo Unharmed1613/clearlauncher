@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +81,8 @@ internal enum class SettingId(
     Glass(Screen.Look, Area.Glass, R.string.glass, R.string.search_glass, page = true),
     // Not a page: a row of the main page itself, which asks before it resets.
     ResetAppearance(Screen.Main, null, R.string.reset_look, R.string.search_reset_appearance),
+    // Section "Sperren" of the main page, above "Sichern & Wiederherstellen".
+    LockHome(Screen.Main, null, R.string.lock_home, R.string.search_lock_home),
     Backup(Screen.Backup, null, R.string.backup, R.string.search_backup, page = true),
     UpdateCheck(Screen.Main, null, R.string.update_check, R.string.search_update_check),
     Version(Screen.Main, null, R.string.settings_version, R.string.search_version),
@@ -193,6 +196,7 @@ internal val SettingId.place: Int
         Area.Glass -> R.string.glass
         null -> when {
             this == SettingId.ResetAppearance -> R.string.settings
+            this == SettingId.LockHome -> R.string.locks
             screen == Screen.Main -> R.string.settings_about
             else -> screen.title
         }
@@ -303,7 +307,7 @@ internal fun SettingSearchField(query: String, onQuery: (String) -> Unit) {
 
 /** Symbol and colour of the place a row is in, as on the main page. */
 private val SettingId.symbol: ImageVector
-    get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else when (screen) {
+    get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else if (this == SettingId.LockHome) Icons.Outlined.Lock else when (screen) {
         Screen.Wallpaper -> WallpaperSymbol
         Screen.Agenda -> Icons.Outlined.DateRange
         Screen.Backup -> BackupSymbol

@@ -495,4 +495,12 @@
         <item quantity="one">%1$d App hinzugefügt</item>
         <item quantity="other">%1$d Apps hinzugefügt</item>
     </plurals>
+    <string name="locks">Sperren</string>
+    <string name="lock_home">Homescreen sperren</string>
+    <string name="lock_home_summary">Auf dem Homescreen und im Dock lässt sich nichts verschieben, entfernen oder hinzufügen</string>
+    <string name="locks_hint">Jede Sperre schützt ihren eigenen Bereich. Schalte beide ein, um alles zu schützen.</string>
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_home">Homescreen entsperren</string>
+    <string name="unlock_home_confirm">Homescreen entsperren? Mit einer Displaysperre in den Android-Einstellungen ist er besser geschützt.</string>
+    <string name="search_lock_home">sperren, sperre, schützen, schutz, fixieren, kinder, homescreen, startbildschirm, lock</string>
 </resources>

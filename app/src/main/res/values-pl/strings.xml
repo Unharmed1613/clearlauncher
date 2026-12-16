@@ -515,4 +515,12 @@
         <item quantity="many">Dodano %1$d aplikacji</item>
         <item quantity="other">Dodano %1$d aplikacji</item>
     </plurals>
+    <string name="locks">Blokady</string>
+    <string name="lock_home">Zablokuj ekran główny</string>
+    <string name="lock_home_summary">Na ekranie głównym i w doku nie można niczego przenieść, usunąć ani dodać</string>
+    <string name="locks_hint">Każda blokada chroni swój obszar. Włącz obie, aby chronić wszystko.</string>
+    <string name="unlock">Odblokuj</string>
+    <string name="unlock_home">Odblokuj ekran główny</string>
+    <string name="unlock_home_confirm">Odblokować ekran główny? Ustaw blokadę ekranu w ustawieniach Androida, aby lepiej go chronić.</string>
+    <string name="search_lock_home">zablokuj, blokada, chroń, ochrona, dzieci, ekran główny, lock</string>
 </resources>

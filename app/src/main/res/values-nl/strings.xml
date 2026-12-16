@@ -495,4 +495,12 @@
         <item quantity="one">%1$d app toegevoegd</item>
         <item quantity="other">%1$d apps toegevoegd</item>
     </plurals>
+    <string name="locks">Vergrendelingen</string>
+    <string name="lock_home">Startscherm vergrendelen</string>
+    <string name="lock_home_summary">Op het startscherm en in het dock kan niets worden verplaatst, verwijderd of toegevoegd</string>
+    <string name="locks_hint">Elke vergrendeling beschermt een eigen deel. Zet beide aan om alles te beschermen.</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="unlock_home">Startscherm ontgrendelen</string>
+    <string name="unlock_home_confirm">Startscherm ontgrendelen? Stel een schermvergrendeling in via de Android-instellingen voor betere bescherming.</string>
+    <string name="search_lock_home">vergrendelen, vergrendeling, beschermen, bescherming, kinderen, startscherm, lock</string>
 </resources>

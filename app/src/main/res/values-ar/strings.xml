@@ -535,4 +535,12 @@
         <item quantity="many">أُضيف %1$d تطبيقًا</item>
         <item quantity="other">أُضيف %1$d تطبيق</item>
     </plurals>
+    <string name="locks">الأقفال</string>
+    <string name="lock_home">قفل الشاشة الرئيسية</string>
+    <string name="lock_home_summary">لا يمكن نقل أي شيء أو إزالته أو إضافته على الشاشة الرئيسية أو في شريط التطبيقات</string>
+    <string name="locks_hint">كل قفل يحمي منطقته الخاصة. فعّل القفلين لحماية كل شيء.</string>
+    <string name="unlock">إلغاء القفل</string>
+    <string name="unlock_home">إلغاء قفل الشاشة الرئيسية</string>
+    <string name="unlock_home_confirm">هل تريد إلغاء قفل الشاشة الرئيسية؟ اضبط قفل الشاشة في إعدادات Android لحماية أفضل.</string>
+    <string name="search_lock_home">قفل, حماية, تأمين, تثبيت, أطفال, الشاشة الرئيسية, lock</string>
 </resources>

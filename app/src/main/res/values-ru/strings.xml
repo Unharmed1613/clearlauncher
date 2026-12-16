@@ -515,4 +515,12 @@
         <item quantity="many">Добавлено %1$d приложений</item>
         <item quantity="other">Добавлено %1$d приложения</item>
     </plurals>
+    <string name="locks">Блокировки</string>
+    <string name="lock_home">Заблокировать главный экран</string>
+    <string name="lock_home_summary">На главном экране и в доке ничего нельзя переместить, удалить или добавить</string>
+    <string name="locks_hint">Каждая блокировка защищает свою область. Включи обе, чтобы защитить всё.</string>
+    <string name="unlock">Разблокировать</string>
+    <string name="unlock_home">Разблокировать главный экран</string>
+    <string name="unlock_home_confirm">Разблокировать главный экран? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
+    <string name="search_lock_home">блокировка, заблокировать, защита, защитить, дети, главный экран, lock</string>
 </resources>

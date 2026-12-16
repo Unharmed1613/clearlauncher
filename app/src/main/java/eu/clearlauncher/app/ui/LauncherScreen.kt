@@ -310,7 +310,7 @@ fun LauncherScreen(
                     ui.addAppsOpen = false
                     val page = pager.currentPage
                     var first: Int? = null
-                    model.store.updateUndoable(UndoKind.Added, keys.size.toString()) { old ->
+                    model.homeEdits.editUndoable(UndoKind.Added, keys.size.toString()) { old ->
                         val new = old.addAppsToHome(keys, ui.addAppsPage)
                         first = new.items.getOrNull(old.items.size)?.rect?.page
                         new
@@ -334,8 +334,9 @@ fun LauncherScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         ui.confirmRemovePage = null
-                        model.store.updateUndoable(UndoKind.PageRemoved, null, page = page) { it.removePage(page) }
-                        ui.pageRequest = (page - 1).coerceAtLeast(0)
+                        if (model.homeEdits.editUndoable(UndoKind.PageRemoved, null, page = page) { it.removePage(page) }) {
+                            ui.pageRequest = (page - 1).coerceAtLeast(0)
+                        }
                     }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
                 },
                 dismissButton = { TextButton(onClick = { ui.confirmRemovePage = null }) { Text(stringResource(R.string.cancel)) } },
@@ -407,7 +408,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
             }
         }
 
-        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId }?.takeIf { it is WidgetItem || it is BuiltinWidgetItem }
+        val locked by model.locks.homeLocked.collectAsState()
+        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId }?.takeIf { !locked && (it is WidgetItem || it is BuiltinWidgetItem) }
         if (resizing != null) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { ui.resizingWidgetId = null } })
             ResizeFrame(
@@ -420,7 +422,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     is WidgetItem -> remember(resizing.appWidgetId) { model.widgetInfo(resizing.appWidgetId)?.resizeMode ?: 0 }
                     else -> android.appwidget.AppWidgetProviderInfo.RESIZE_BOTH
                 },
-                onCommit = { rect: CellRect -> model.store.update { it.resize(resizing.id, rect) } },
+                onCommit = { rect: CellRect -> model.homeEdits.edit { it.resize(resizing.id, rect) } },
             )
         }
     }

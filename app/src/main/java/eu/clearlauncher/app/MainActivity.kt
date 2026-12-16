@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun addBuiltinWidget(kind: BuiltinKind, page: Int) {
         val (w, h) = kind.defaultSize()
-        model.store.update { it.addBuiltinWidget(kind, w, h, page).first }
+        if (!model.homeEdits.edit { it.addBuiltinWidget(kind, w, h, page).first }) return
         // A new weather widget follows the location: ask once; without it the widget asks for a place.
         if (kind == BuiltinKind.Weather && !model.location.hasPermission()) {
             requestLocation { granted -> if (granted) model.refreshWeather(setOf(WeatherPlace.Device)) }
@@ -313,9 +313,11 @@ class MainActivity : ComponentActivity(), LauncherActions {
     private fun place(p: PendingWidget) {
         pending = null
         val serial = model.apps.serialOf(p.info.profile)
-        model.store.update {
+        val placed = model.homeEdits.edit {
             it.addWidget(p.id, p.info.provider.flattenToString(), serial, p.spanX, p.spanY, p.page)
         }
+        // Locked while the widget was being set up: it is not placed, its id not kept.
+        if (!placed) model.widgetHost.deleteAppWidgetId(p.id)
     }
 
     private fun discardPending() {
@@ -435,6 +437,9 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun openSettings() = model.apps.openSettings()
 
     override fun authenticate(title: String, onSuccess: () -> Unit) = DeviceAuth.authenticate(this, title, onSuccess)
+
+    override fun unlock(title: String, confirmText: String, onSuccess: () -> Unit) =
+        DeviceAuth.unlock(this, title, confirmText, onSuccess)
 
     override fun openWallpaperPicker() =
         model.apps.openSettings(eu.clearlauncher.app.settings.SettingsActivity.SCREEN_WALLPAPER)

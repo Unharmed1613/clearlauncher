@@ -74,6 +74,8 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
     val iconSize = minOf(IconSize, (windowWidth * 0.88f - 24.dp) / columns - 10.dp)
     val layout by model.store.layout.collectAsState()
     val folderLabel = layout.appearance.folderLabelStyle().clamped()
+    // Locked: the name can be read, not changed.
+    val locked by model.locks.homeLocked.collectAsState()
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (draggingOut) 0f else 1f }) {
         Box(
@@ -103,9 +105,12 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                 BasicTextField(
                     value = name,
                     onValueChange = { text ->
-                        name = text
-                        model.store.update { it.renameFolder(folder.id, text.trim()) }
+                        if (!locked) {
+                            name = text
+                            model.homeEdits.edit { it.renameFolder(folder.id, text.trim()) }
+                        }
                     },
+                    readOnly = locked,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.titleLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,

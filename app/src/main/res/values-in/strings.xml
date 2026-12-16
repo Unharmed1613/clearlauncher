@@ -485,4 +485,12 @@
     <plurals name="apps_added">
         <item quantity="other">%1$d aplikasi ditambahkan</item>
     </plurals>
+    <string name="locks">Kunci</string>
+    <string name="lock_home">Kunci layar utama</string>
+    <string name="lock_home_summary">Tidak ada yang bisa dipindah, dihapus, atau ditambahkan di layar utama dan dok</string>
+    <string name="locks_hint">Setiap kunci melindungi areanya sendiri. Aktifkan keduanya untuk melindungi semuanya.</string>
+    <string name="unlock">Buka kunci</string>
+    <string name="unlock_home">Buka kunci layar utama</string>
+    <string name="unlock_home_confirm">Buka kunci layar utama? Atur kunci layar di setelan Android untuk perlindungan yang lebih baik.</string>
+    <string name="search_lock_home">kunci, lindungi, perlindungan, aman, anak, layar utama, lock</string>
 </resources>

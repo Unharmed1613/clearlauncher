@@ -505,4 +505,12 @@
         <item quantity="many">%1$d apps adicionados</item>
         <item quantity="other">%1$d apps adicionados</item>
     </plurals>
+    <string name="locks">Bloqueios</string>
+    <string name="lock_home">Bloquear tela inicial</string>
+    <string name="lock_home_summary">Nada na tela inicial ou no dock pode ser movido, removido ou adicionado</string>
+    <string name="locks_hint">Cada bloqueio protege sua própria área. Ative os dois para proteger tudo.</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="unlock_home">Desbloquear tela inicial</string>
+    <string name="unlock_home_confirm">Desbloquear a tela inicial? Configure um bloqueio de tela nas configurações do Android para mais proteção.</string>
+    <string name="search_lock_home">bloquear, bloqueio, proteger, proteção, crianças, tela inicial, lock</string>
 </resources>
