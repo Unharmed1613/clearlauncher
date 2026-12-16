@@ -448,7 +448,8 @@ fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = 
  * All of the look back to the factory defaults: icons, homescreen icons, dock, folders, drawer look
  * and glass. Nothing that would move an item is reset: the grid ([Layout.columns] x
  * [Layout.rows]) and the dock's number of places ([DockStyle.followGrid], [DockStyle.places]) are
- * kept, so apps, folders and widgets stay where they are. Also kept: the opened drawer's keyboard
+ * kept, so apps, folders and widgets stay where they are; so is whether the dock is shown ([DockStyle.enabled]),
+ * so a dock hidden on purpose stays hidden. Also kept: the opened drawer's keyboard
  * setting (the only non-visual option in [Appearance]) and all of the layout outside [Appearance]:
  * pinned, hidden and secret apps, sort order and edits. The wallpaper and the agenda are not part
  * of the layout.
@@ -458,6 +459,10 @@ fun Layout.resetAppearance(): Layout = copy(
         drawerKeyboard = appearance.drawerKeyboard,
         // As the homescreen's own reset: the radius the panels show now, set explicitly.
         cornerRadius = DEFAULT_PANEL_RADIUS,
-        dock = DefaultAppearance.dock.copy(followGrid = appearance.dock.followGrid, places = appearance.dock.places),
+        dock = DefaultAppearance.dock.copy(
+            enabled = appearance.dock.enabled,
+            followGrid = appearance.dock.followGrid,
+            places = appearance.dock.places,
+        ),
     ),
 )

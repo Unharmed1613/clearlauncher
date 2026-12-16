@@ -51,7 +51,7 @@ class AppearanceResetTest {
     @Test
     fun lookIsBackToTheDefaultsExceptTheKeyboardSetting() {
         val reset = layout.resetAppearance()
-        val kept = DockStyle(followGrid = false, places = 6)
+        val kept = DockStyle(enabled = false, followGrid = false, places = 6)
         assertEquals(Appearance().copy(drawerKeyboard = true, cornerRadius = DEFAULT_PANEL_RADIUS, dock = kept), reset.appearance)
     }
 
