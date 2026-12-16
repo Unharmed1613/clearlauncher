@@ -173,6 +173,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    /** Raised to make all widget views again, so they receive updates (see LauncherWidgetHost). */
+    var widgetViews by mutableIntStateOf(0)
     /** Id of the weather widget whose settings sheet is open. */
     var weatherSettingsFor by mutableStateOf<Long?>(null)
     /** App whose "Bearbeiten" sheet is open. */

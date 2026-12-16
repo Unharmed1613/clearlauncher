@@ -145,7 +145,8 @@ fun WidgetCell(item: WidgetItem, width: Dp, height: Dp, ui: LauncherUiState, dra
         }
     }
     // A restore gives the same item a new widget id: the view must be made again for it.
-    key(item.appWidgetId) {
+    // So must it after another launcher screen made its own views (ui.widgetViews).
+    key(item.appWidgetId, ui.widgetViews) {
         AndroidView(
             factory = { context ->
                 (model.widgetHost.createView(context, item.appWidgetId, info) as LauncherWidgetHostView)

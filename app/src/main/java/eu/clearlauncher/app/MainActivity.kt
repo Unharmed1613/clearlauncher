@@ -217,7 +217,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun onStart() {
         super.onStart()
-        runCatching { model.widgetHost.startListening() }
+        if (model.widgetHost.screenStarted(this)) launcherUi?.let { it.widgetViews++ }
         model.apps.refreshUsage()
         model.apps.refreshWallpaperTone()
         model.agenda.startWatching()
@@ -235,12 +235,13 @@ class MainActivity : ComponentActivity(), LauncherActions {
         super.onStop()
         // Leaving the launcher locks the protected folder.
         launcherUi?.lockSecret()
-        runCatching { model.widgetHost.stopListening() }
+        model.widgetHost.screenStopped(this)
         model.agenda.stopWatching()
     }
 
     override fun onDestroy() {
         WallpaperManager.getInstance(this).removeOnColorsChangedListener(colorsListener)
+        model.widgetHost.screenDestroyed(this)
         super.onDestroy()
     }
 

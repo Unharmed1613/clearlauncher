@@ -12,6 +12,25 @@ import androidx.compose.ui.geometry.Offset
 import kotlin.math.hypot
 
 class LauncherWidgetHost(context: Context) : AppWidgetHost(context, HOST_ID) {
+    private val gate = ListeningGate(
+        start = { runCatching { startListening() } },
+        stop = { runCatching { stopListening() } },
+    )
+
+    /**
+     * Call from onStart and onStop of every screen showing widgets. The host is shared by
+     * all of them, so it keeps listening until the last one stops: there can be two launcher
+     * screens (home and a normal app task), and Android starts the new one before it stops
+     * the old one. Without this the old one switched updates off for the visible one, and
+     * list widgets such as Google Calendar stayed at "Loading…".
+     *
+     * [screenStarted] returns true if the screen has to make its widget views again, because
+     * updates only reach the views made last and another screen made its own since.
+     */
+    fun screenStarted(screen: Any): Boolean = gate.started(screen)
+    fun screenStopped(screen: Any) = gate.stopped(screen)
+    fun screenDestroyed(screen: Any) = gate.destroyed(screen)
+
     override fun onCreateView(context: Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo?): AppWidgetHostView =
         LauncherWidgetHostView(context)
 
