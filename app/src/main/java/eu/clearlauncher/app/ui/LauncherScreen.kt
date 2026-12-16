@@ -225,7 +225,7 @@ fun LauncherScreen(
                         .union(WindowInsets.mandatorySystemGestures)
                         .only(WindowInsetsSides.Bottom),
                 )
-                .padding(top = 8.dp),
+                .padding(top = layout.appearance.homeMargins.vertical.dp),
         ) {
             // The dock is one more row of the grid: every row, the dock's included, is equally tall.
             HorizontalPager(
@@ -235,7 +235,7 @@ fun LauncherScreen(
                 modifier = Modifier
                     .weight(layout.rows.toFloat())
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = layout.appearance.homeMargins.horizontal.dp)
                     .nestedScroll(agendaScroll)
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() }
                     .screenRows(null) { gridRows = it },

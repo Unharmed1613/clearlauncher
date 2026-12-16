@@ -196,6 +196,24 @@ data class GlobalIcons(
     val labels: Boolean = false,
 )
 
+const val MARGIN_MIN = 0
+const val MARGIN_MAX = 48
+const val MARGIN_STEP = 4
+
+/** Space in dp at the sides and above/below an area; see [Appearance.homeMargins], [Appearance.dockMargins], [Appearance.drawerMargins]. */
+@Serializable
+data class Margins(val horizontal: Int, val vertical: Int)
+
+/** Both values limited to [MARGIN_MIN]..[MARGIN_MAX]. */
+fun Margins.coerced(): Margins = Margins(horizontal.coerceIn(MARGIN_MIN, MARGIN_MAX), vertical.coerceIn(MARGIN_MIN, MARGIN_MAX))
+
+/** Today's look: vertical is the space above the homescreen grid. */
+val DEFAULT_HOME_MARGINS = Margins(8, 8)
+/** Vertical is the dock background's inner space above and below. */
+val DEFAULT_DOCK_MARGINS = Margins(8, 4)
+/** Vertical is the drawer list's top and bottom content padding. */
+val DEFAULT_DRAWER_MARGINS = Margins(8, 0)
+
 /** Settings for how homescreen, dock and drawer look. The homescreen grid itself is [Layout.columns] × [Layout.rows]. */
 @Serializable
 data class Appearance(
@@ -215,6 +233,9 @@ data class Appearance(
     /** Opening the drawer puts the cursor into the search field and shows the keyboard. */
     val drawerKeyboard: Boolean = false,
     val dock: DockStyle = DockStyle(),
+    val homeMargins: Margins = DEFAULT_HOME_MARGINS,
+    val dockMargins: Margins = DEFAULT_DOCK_MARGINS,
+    val drawerMargins: Margins = DEFAULT_DRAWER_MARGINS,
     val folder: FolderStyle = FolderStyle(),
     val glass: GlassStyle = GlassStyle(),
     val drawerBackground: DrawerBackground = DrawerBackground.Glass,
@@ -413,6 +434,7 @@ fun Layout.resetHomeLook(base: Layout): Layout = copy(
         homeLabel = DefaultAppearance.homeLabel,
         pageIndicator = DefaultAppearance.pageIndicator,
         cornerRadius = DEFAULT_PANEL_RADIUS,
+        homeMargins = DEFAULT_HOME_MARGINS,
     ),
 ).withGridFrom(base, GRID_COLUMNS, GRID_ROWS)
 
@@ -420,6 +442,7 @@ fun Layout.resetHomeLook(base: Layout): Layout = copy(
 fun Layout.resetDockLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
         dock = DefaultAppearance.dock,
+        dockMargins = DEFAULT_DOCK_MARGINS,
         // Shared with the widgets, so it stays.
         cornerRadius = appearance.panelRadius(),
     ),
@@ -438,6 +461,7 @@ fun Layout.resetDrawerLook(): Layout = copy(
         drawerOpacity = DefaultAppearance.drawerOpacity,
         drawerDim = DefaultAppearance.drawerDim,
         drawerLabel = DefaultAppearance.drawerLabel,
+        drawerMargins = DEFAULT_DRAWER_MARGINS,
     ),
 )
 

@@ -171,7 +171,7 @@ fun HomePreview(
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).asPaddingValues().calculateBottomPadding()
     // Grid and dock share the height as rows : 1, like the column below.
     val shares = layout.rows + if (layout.appearance.dock.enabled) 1 else 0
-    val rowHeight = (screenH - statusBar - bottomInset - 8.dp) / shares
+    val rowHeight = (screenH - statusBar - bottomInset - layout.appearance.homeMargins.vertical.dp) / shares
     val skip = if (firstIconRow > 0) rowHeight * firstIconRow else 0.dp
 
     // At the bottom, example apps stand above the dock, to compare its icons with.
@@ -193,13 +193,13 @@ fun HomePreview(
                 .windowInsetsPadding(
                     WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).only(WindowInsetsSides.Bottom),
                 )
-                .padding(top = 8.dp),
+                .padding(top = layout.appearance.homeMargins.vertical.dp),
         ) {
             var gridRows by remember { mutableStateOf<ScreenRows?>(null) }
             val labels = homeLabels(layout.appearance, gridRows)
             val frame = LocalGlass.current?.frame
             BoxWithConstraints(
-                Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = 8.dp).screenRows(frame) { gridRows = it },
+                Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = layout.appearance.homeMargins.horizontal.dp).screenRows(frame) { gridRows = it },
             ) {
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
@@ -286,7 +286,7 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
             val labels = homeLabels(layout.appearance.copy(home = style), rows)
             val frame = LocalGlass.current?.frame
             BoxWithConstraints(
-                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).screenRows(frame) { rows = it },
+                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = layout.appearance.homeMargins.horizontal.dp, vertical = layout.appearance.homeMargins.vertical.dp).screenRows(frame) { rows = it },
             ) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.
@@ -475,7 +475,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind).background(drawerDimColor(appearance)) else Modifier.background(panel)),
         ) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = appearance.drawerMargins.horizontal.dp, vertical = appearance.drawerMargins.vertical.dp)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

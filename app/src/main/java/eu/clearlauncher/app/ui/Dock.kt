@@ -41,7 +41,7 @@ fun DockRow(
     var rows by remember { mutableStateOf<ScreenRows?>(null) }
     val frame = LocalGlass.current?.frame
     val labels = dockLabels(layout.appearance, rows)
-    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 8.dp).then(inner).screenRows(frame) { rows = it }) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = layout.appearance.dockMargins.horizontal.dp).then(inner).screenRows(frame) { rows = it }) {
         val iconSize = fittedIconSize(layout.appearance.dockIcons(), maxWidth / places, maxHeight, fontScale = LocalDensity.current.fontScale)
         if (style.background) {
             // Glass instead of the colour when glass is on.
@@ -50,7 +50,7 @@ fun DockRow(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .padding(vertical = 4.dp)
+                    .padding(vertical = layout.appearance.dockMargins.vertical.dp)
                     .then(
                         if (glassActive(kind)) Modifier.glass(LocalGlass.current, shape, kind)
                         else Modifier.clip(shape).background(style.backgroundColor.color(style.backgroundOpacity)),
