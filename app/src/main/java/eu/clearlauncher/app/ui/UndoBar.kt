@@ -102,6 +102,7 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
         a11y?.calculateRecommendedTimeoutMillis(UndoMillis, containsIcons = false, containsText = true, containsControls = true) ?: UndoMillis
     }
     val dismiss by rememberUpdatedState(onDismiss)
+    val latestOffer by rememberUpdatedState(offer)
     LaunchedEffect(offer) {
         delay(timeout)
         dismiss()
@@ -137,7 +138,8 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
                     val target = undoSwipeTarget(swipe, velocity, width)
                     settle = scope.launch {
                         animate(swipe, target) { value, _ -> swipe = value }
-                        if (target != 0f) dismiss()
+                        // Only the offer that was swiped: a newer one may have replaced it while it flew out.
+                        if (target != 0f && latestOffer === offer) dismiss()
                     }
                 },
             )
