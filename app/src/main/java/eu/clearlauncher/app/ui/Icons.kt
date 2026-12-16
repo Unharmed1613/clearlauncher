@@ -21,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -178,8 +181,12 @@ fun LabeledIcon(
         icon()
         if (!showLabel) return@Column
         Spacer(Modifier.height(6.dp))
+        // A word wider than the label is never broken across lines (with the largest system font "Kalender"
+        // became "Kalende" and "r"): after laying out, such a word is cut with an ellipsis instead.
+        var fitted by remember(label, labelStyle, lines) { mutableStateOf<Pair<Int, String>?>(null) }
+        val measurer = rememberTextMeasurer()
         Text(
-            text = label,
+            text = fitted?.second ?: label,
             style = labelStyle,
             // Every label takes all its lines, so icons in a row stay level and cells as high as labelRoom.
             minLines = lines.coerceIn(1, 2),
@@ -187,6 +194,16 @@ fun LabeledIcon(
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+            onTextLayout = { result ->
+                val width = result.size.width
+                val done = fitted
+                if (done != null) {
+                    // Another width (grid or font size changed): lay out the whole label again.
+                    if (done.first != width) fitted = null
+                } else if (result.lineCount > 1 && breaksInsideWord(label, (0 until result.lineCount - 1).map { result.getLineEnd(it) })) {
+                    fitted = width to ellipsizeLongWords(label, width.toFloat()) { measurer.measure(it, labelStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
+                }
+            },
         )
     }
 }
@@ -261,3 +278,25 @@ fun FolderIcon(folder: FolderItem, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 fun FolderItem.displayName(): String = name.ifBlank { stringResource(R.string.folder) }
+
+/**
+ * Whether a label laid out with its lines ending at [lineEnds] (character offsets where each line but
+ * the last one stops) is broken inside a word. A break at a space or after a hyphen is fine.
+ */
+internal fun breaksInsideWord(text: String, lineEnds: List<Int>): Boolean = lineEnds.any { end ->
+    end in 1 until text.length && !text[end - 1].isWhitespace() && text[end - 1] != '-' && !text[end].isWhitespace()
+}
+
+/**
+ * [text] with every word wider than [maxWidth] ([widthOf] measures a piece of text) cut down to the
+ * part that fits plus "…", so no word has to be broken across lines. Spacing between words stays.
+ */
+internal fun ellipsizeLongWords(text: String, maxWidth: Float, widthOf: (String) -> Float): String =
+    Regex("\\S+").replace(text) { match ->
+        val word = match.value
+        if (widthOf(word) <= maxWidth) {
+            word
+        } else {
+            (word.length - 1 downTo 1).firstNotNullOfOrNull { n -> (word.take(n) + "…").takeIf { widthOf(it) <= maxWidth } } ?: "…"
+        }
+    }
