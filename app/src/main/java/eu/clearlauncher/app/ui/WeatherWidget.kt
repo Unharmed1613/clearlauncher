@@ -65,7 +65,11 @@ import eu.clearlauncher.app.weather.WeatherTier
 import eu.clearlauncher.app.weather.conditionLabel
 import eu.clearlauncher.app.weather.dayDetail
 import eu.clearlauncher.app.weather.dayLabel
-import eu.clearlauncher.app.weather.dayRowHeightDp
+import eu.clearlauncher.app.weather.dayRows
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import eu.clearlauncher.app.weather.weatherTier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -176,7 +180,13 @@ private fun Forecast(shown: WeatherShown.Data, tier: WeatherTier, heightDp: Floa
                     Box(Modifier.fillMaxWidth().height(WeatherSizes.DAY_LIST_GAP_DP.dp), contentAlignment = Alignment.Center) {
                         HorizontalDivider(thickness = 1.dp, color = color.copy(alpha = 0.25f))
                     }
-                    DayList(forecast.days.take(tier.count), dayRowHeightDp(heightDp, tier.count).dp)
+                    // The days share what the header leaves; with a large system font the header
+                    // and the rows grow, so fewer days fit, and the rest are left out, not cut.
+                    val lineDp = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() }
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        val rows = dayRows(maxHeight.value, maxOf(WeatherSizes.DAY_ROW_DP, lineDp.value + 10f), tier.count)
+                        DayList(forecast.days.take(rows.count), rows.rowDp.dp, maxWidth)
+                    }
                 }
                 else -> Unit
             }
@@ -194,7 +204,7 @@ private fun LargeHeader(shown: WeatherShown.Data, forecast: Forecast, now: Long)
         shown.name,
         WeatherPolicy.staleSince(shown.entry, now)?.let { stringResource(R.string.weather_as_of, text.time(it.local().toLocalTime())) },
     ).joinToString(" · ")
-    Row(Modifier.fillMaxWidth().height(WeatherSizes.DAYS_HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = WeatherSizes.DAYS_HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
         WeatherIcon(forecast.now.sky, forecast.now.night, 52.dp, color)
         Spacer(Modifier.width(12.dp))
         Text(forecast.now.tempC.degrees(), fontSize = 46.sp, color = color, maxLines = 1)
@@ -231,7 +241,7 @@ private fun Header(shown: WeatherShown.Data, forecast: Forecast, now: Long) {
         today?.let { "↑${it.maxC.degrees()} ↓${it.minC.degrees()}" },
         WeatherPolicy.staleSince(shown.entry, now)?.let { stringResource(R.string.weather_as_of, text.time(it.local().toLocalTime())) },
     ).joinToString(" · ")
-    Row(Modifier.fillMaxWidth().height(WeatherSizes.HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = WeatherSizes.HEADER_DP.dp - 24.dp), verticalAlignment = Alignment.CenterVertically) {
         WeatherIcon(forecast.now.sky, forecast.now.night, 40.dp, color)
         Spacer(Modifier.width(10.dp))
         Text(forecast.now.tempC.degrees(), fontSize = 34.sp, color = color)
@@ -261,19 +271,29 @@ private fun HourStrip(hours: List<Hour>) {
 }
 
 @Composable
-private fun DayList(days: List<Day>, rowHeight: Dp) {
+private fun DayList(days: List<Day>, rowHeight: Dp, width: Dp) {
     val color = LocalContentColor.current
     val today = LocalDate.now()
     val text = rememberAppText()
+    val labels = days.map { dayLabel(LocalDate.parse(it.date), today, text) }
+    // As wide as the longest day name (it grows with the system font), but at most 40 % of the row.
+    val labelStyle = MaterialTheme.typography.bodyMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelWidth = remember(labels, labelStyle, density, width) {
+        val widest = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
+        with(density) { widest.toDp() + 8.dp }.coerceIn(56.dp, width * 0.4f)
+    }
     Column(Modifier.fillMaxWidth()) {
-        for (day in days) {
+        days.forEachIndexed { i, day ->
             Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    dayLabel(LocalDate.parse(day.date), today, text),
-                    style = MaterialTheme.typography.bodyMedium,
+                    labels[i],
+                    style = labelStyle,
                     color = color,
                     maxLines = 1,
-                    modifier = Modifier.width(100.dp),
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(labelWidth),
                 )
                 WeatherIcon(day.sky, false, 24.dp, color)
                 Spacer(Modifier.width(10.dp))

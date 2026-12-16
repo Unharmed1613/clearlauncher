@@ -59,6 +59,17 @@ class WeatherTierTest {
     }
 
     @Test
+    fun dayRowsFitTheSpaceLeftAndTheFontSize() {
+        // Normal font: all seven days, rows stretched to fill.
+        assertEquals(DayRows(7, 241f / 7), dayRows(241f, 34f, 7))
+        // Very large font: rows need 56 dp, so fewer days fit, and none is cut.
+        assertEquals(DayRows(4, 56f), dayRows(241f, 56f, 7))
+        // Never taller than the largest row, never fewer than one day.
+        assertEquals(DayRows(2, WeatherSizes.DAY_ROW_MAX_DP), dayRows(400f, 34f, 2))
+        assertEquals(DayRows(1, 60f), dayRows(20f, 60f, 7))
+    }
+
+    @Test
     fun theDayListHasTheLargeHeader() {
         assertEquals(96f, WeatherSizes.DAYS_HEADER_DP, 0f)
     }

@@ -36,6 +36,19 @@ fun weatherTier(cellsW: Int, cellsH: Int, widthDp: Float, heightDp: Float): Weat
     else -> WeatherTier.Compact
 }
 
+data class DayRows(val count: Int, val rowDp: Float)
+
+/**
+ * How many days fit into [listDp] below the header, each row at least [minRowDp] tall (more
+ * with a large system font), at most [maxCount]; the rows stretch to fill, up to
+ * [WeatherSizes.DAY_ROW_MAX_DP]. Days that do not fit are left out rather than cut.
+ */
+fun dayRows(listDp: Float, minRowDp: Float, maxCount: Int): DayRows {
+    val count = (listDp / minRowDp).toInt().coerceIn(1, maxCount.coerceAtLeast(1))
+    val row = (listDp / count).coerceAtLeast(minRowDp).coerceAtMost(maxOf(minRowDp, WeatherSizes.DAY_ROW_MAX_DP))
+    return DayRows(count, row)
+}
+
 /** Height of each of [count] day rows in a card [heightDp] tall: they share the space below the header. */
 fun dayRowHeightDp(heightDp: Float, count: Int): Float =
     ((heightDp - WeatherSizes.DAYS_HEADER_DP - WeatherSizes.DAY_LIST_GAP_DP) / count.coerceAtLeast(1))
