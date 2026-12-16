@@ -52,6 +52,17 @@ class BackupTest {
     }
 
     @Test
+    fun backupFromBeforeLabelDetailsKeepsTodaysLabels() {
+        val old = encodeBackup(sample()).replace(Regex(""",\s*"(home|dock|drawer)Label":\s*\{[^}]*\}"""), "")
+        assertEquals(false, old.contains("Label\""))
+        val restored = decodeBackup(old)!!
+        assertEquals(sample(), restored)
+        assertEquals(LabelStyle(), restored.layout.appearance.homeLabel)
+        assertEquals(LabelStyle(), restored.layout.appearance.dockLabel)
+        assertEquals(LabelStyle(shadow = false), restored.layout.appearance.drawerLabel)
+    }
+
+    @Test
     fun rejectsGarbageForeignAndNewer() {
         assertNull(decodeBackup("x"))
         assertNull(decodeBackup("{}"))

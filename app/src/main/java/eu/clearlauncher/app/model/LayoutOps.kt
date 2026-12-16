@@ -275,7 +275,7 @@ fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKe
 
 /** The size a newly placed built-in widget starts with, in cells. */
 fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
-    BuiltinKind.Weather -> 4 to 2
+    BuiltinKind.Weather -> 4 to 4
     BuiltinKind.Clock -> 4 to 2
     BuiltinKind.Agenda -> 4 to 3
 }

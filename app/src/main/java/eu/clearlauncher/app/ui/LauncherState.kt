@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.ui
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.pager.PagerState
@@ -20,6 +21,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.UndoKind
 import eu.clearlauncher.app.model.addAppToHome
 import eu.clearlauncher.app.model.drop
 import eu.clearlauncher.app.model.drawerStyle
@@ -241,6 +243,8 @@ class DragController(
     private val ui: LauncherUiState,
     val model: LauncherModel,
     private val pager: PagerState,
+    /** For the names in the undo bar. */
+    private val context: Context,
 ) {
     private val layout: Layout get() = model.store.layout.value
 
@@ -274,7 +278,11 @@ class DragController(
         ui.dragPointer = pointer
         when (val target = target()) {
             UiTarget.Uninstall -> appOf(source)?.let(model.apps::uninstall)
-            is UiTarget.Drop -> model.store.update { it.drop(source, target.target) }
+            is UiTarget.Drop -> if (target.target == DropTarget.Remove) {
+                model.store.updateUndoable(UndoKind.Removed, model.removedName(context, layout, source)) { it.drop(source, target.target) }
+            } else {
+                model.store.update { it.drop(source, target.target) }
+            }
             null -> Unit
         }
         clear()

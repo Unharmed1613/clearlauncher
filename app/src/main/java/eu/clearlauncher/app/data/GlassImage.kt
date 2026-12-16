@@ -62,6 +62,27 @@ object GlassImages {
             }
         }
 
+    /**
+     * The wallpaper sharp and four times smaller, cut to a screen of [screenW] × [screenH] pixels
+     * like the glass; null without a copy or with a live wallpaper. Shares the glass's cache.
+     */
+    suspend fun small(context: Context, screenW: Int, screenH: Int): SmallPicture? =
+        withContext(Dispatchers.IO) {
+            if (screenW <= 0 || screenH <= 0) return@withContext null
+            lock.withLock {
+                runCatching {
+                    val (id, file) = WallpaperCopy.current(context) ?: return@runCatching null
+                    val wallpaper = "$id/$screenW/$screenH"
+                    val w = (screenW / SHRINK).coerceAtLeast(1)
+                    val h = (screenH / SHRINK).coerceAtLeast(1)
+                    val pixels = sharp?.takeIf { it.first == wallpaper }?.second
+                        ?: readSmall(file, w, h)?.also { sharp = wallpaper to it }
+                        ?: return@runCatching null
+                    SmallPicture(pixels, w, h)
+                }.onFailure { Log.w("GlassImages", "Cannot read the wallpaper", it) }.getOrNull()
+            }
+        }
+
     /** The copy, [w] × [h] pixels small. */
     private fun readSmall(file: File, w: Int, h: Int): IntArray? {
         // Half the size is still twice what is needed.
@@ -136,6 +157,23 @@ fun averageColor(pixels: IntArray): Int {
     }
     val n = pixels.size
     return (0xFF shl 24) or ((r / n).toInt() shl 16) or ((g / n).toInt() shl 8) or (b / n).toInt()
+}
+
+/** A small picture of the wallpaper as one screen shows it; [pixels] must not be changed. */
+class SmallPicture(val pixels: IntArray, val width: Int, val height: Int) {
+    /** Average colour of the full-width band from [top] to [bottom], as fractions of the height. */
+    fun averageOfRows(top: Float, bottom: Float): Int = averageOfRows(pixels, width, height, top, bottom)
+}
+
+/**
+ * Average colour of the rows of a [w] × [h] picture from [top] to [bottom] (fractions of its
+ * height, clamped to the picture; at least one row).
+ */
+fun averageOfRows(pixels: IntArray, w: Int, h: Int, top: Float, bottom: Float): Int {
+    if (w <= 0 || h <= 0 || pixels.size < w * h) return averageColor(IntArray(0))
+    val from = (top.coerceIn(0f, 1f) * h).toInt().coerceIn(0, h - 1)
+    val to = (bottom.coerceIn(0f, 1f) * h).toInt().coerceIn(from + 1, h)
+    return averageColor(pixels.copyOfRange(from * w, to * w))
 }
 
 /** [argb] under a black film of [percent] opacity; its own alpha stays. */

@@ -70,7 +70,7 @@ internal fun IconPackSection(
 
     SectionHeader(stringResource(R.string.icon_pack))
     Row(
-        Modifier.fillMaxWidth().clickable { picking = true }.padding(horizontal = 24.dp, vertical = 12.dp),
+        Modifier.settingAnchor(SettingId.IconPack).fillMaxWidth().clickable { picking = true }.padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -96,6 +96,7 @@ internal fun IconPackSection(
             stringResource(R.string.icon_pack_fallback),
             stringResource(R.string.icon_pack_fallback_summary),
             fallback,
+            modifier = Modifier.settingAnchor(SettingId.IconPackFallback),
             onChange = onFallback,
         )
     }

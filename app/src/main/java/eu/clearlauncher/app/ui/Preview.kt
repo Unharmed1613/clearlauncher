@@ -47,6 +47,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,6 +81,8 @@ import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.drawerStyle
+import eu.clearlauncher.app.model.drawerLabelStyle
+import eu.clearlauncher.app.model.folderLabelStyle
 import eu.clearlauncher.app.model.homeApps
 import eu.clearlauncher.app.model.itemsOnPage
 import kotlinx.coroutines.Dispatchers
@@ -191,18 +195,25 @@ fun HomePreview(
                 )
                 .padding(top = 8.dp),
         ) {
-            BoxWithConstraints(Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = 8.dp)) {
+            var gridRows by remember { mutableStateOf<ScreenRows?>(null) }
+            val labels = homeLabels(layout.appearance, gridRows)
+            val frame = LocalGlass.current?.frame
+            BoxWithConstraints(
+                Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = 8.dp).screenRows(frame) { gridRows = it },
+            ) {
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
-                val iconSize = fittedIconSize(style, cellW, cellH)
+                val fontScale = LocalDensity.current.fontScale
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
+                val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
                 if (!showBottom) GridLines(layout.columns, layout.rows)
                 for ((cell, app) in examples) {
                     Box(
                         Modifier.offset(cellW * cell.x, cellH * cell.y).size(cellW, cellH),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LabeledIcon(label(app), HomeLabelStyle, showLabel = style.labels) { AppIconImage(app, iconSize) }
+                        LabeledIcon(label(app), cellLabels) { AppIconImage(app, iconSize) }
                     }
                 }
                 for (item in layout.itemsOnPage(0)) {
@@ -213,10 +224,10 @@ fun HomePreview(
                         contentAlignment = Alignment.Center,
                     ) {
                         when (item) {
-                            is AppItem -> LabeledIcon(label(item.app), HomeLabelStyle, showLabel = style.labels) {
+                            is AppItem -> LabeledIcon(label(item.app), labels) {
                                 AppIconImage(item.app, iconSize)
                             }
-                            is FolderItem -> LabeledIcon(item.displayName(), HomeLabelStyle, showLabel = style.labels) {
+                            is FolderItem -> LabeledIcon(item.displayName(), labels) {
                                 FolderIcon(item, iconSize)
                             }
                             is WidgetItem -> WidgetPreview(item)
@@ -236,15 +247,14 @@ fun HomePreview(
             if (layout.appearance.pageIndicator) {
                 PageIndicator(pageCount = layout.pageCount, current = 0, visible = layout.pageCount > 1)
             }
-            val dockLabels = layout.appearance.dockLabels
             if (layout.appearance.dock.enabled) {
-                DockRow(layout, Modifier.weight(1f)) { slot, iconSize ->
+                DockRow(layout, Modifier.weight(1f)) { slot, iconSize, dockLabels ->
                     val app = layout.dock.getOrNull(slot)
                     val folder = layout.dockFolderAt(slot)
                     if (app != null) {
-                        LabeledIcon(label(app), HomeLabelStyle, showLabel = dockLabels) { AppIconImage(app, iconSize) }
+                        LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
                     } else if (folder != null) {
-                        LabeledIcon(folder.displayName(), HomeLabelStyle, showLabel = dockLabels) { FolderIcon(folder, iconSize) }
+                        LabeledIcon(folder.displayName(), dockLabels) { FolderIcon(folder, iconSize) }
                     }
                 }
             }
@@ -271,17 +281,25 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
     }
     ScaledScreen(modifier) {
         CompositionLocalProvider(LocalIconShape provides icons.shape) {
-            BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
+            // The global switch with the homescreen's label details, which applying keeps.
+            var rows by remember { mutableStateOf<ScreenRows?>(null) }
+            val labels = homeLabels(layout.appearance.copy(home = style), rows)
+            val frame = LocalGlass.current?.frame
+            BoxWithConstraints(
+                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).screenRows(frame) { rows = it },
+            ) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.
                 val cellH = maxHeight / (layout.rows + 1)
-                val iconSize = fittedIconSize(style, cellW, cellH)
+                val fontScale = LocalDensity.current.fontScale
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
+                val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
                 Column {
                     sample.chunked(layout.columns).forEach { row ->
                         Row(Modifier.fillMaxWidth().height(cellH)) {
                             row.forEach { app ->
                                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    LabeledIcon(app.label, HomeLabelStyle, showLabel = style.labels) { AppIconImage(app.key, iconSize) }
+                                    LabeledIcon(app.label, cellLabels) { AppIconImage(app.key, iconSize) }
                                 }
                             }
                             repeat(layout.columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -313,11 +331,16 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
           LocalFolderStyle provides style,
           LocalFolderGlass provides layout.appearance.glass.kind,
       ) {
+        var rows by remember { mutableStateOf<ScreenRows?>(null) }
+        // The closed folder shows its label even with labels off, so it can be told apart.
+        val gridLabels = homeLabels(layout.appearance, rows).copy(shown = true)
+        val folderLabel = layout.appearance.folderLabelStyle().clamped()
+        val frame = LocalGlass.current?.frame
         Column(
             Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            LabeledIcon(folder.displayName(), HomeLabelStyle, Modifier.width(120.dp)) {
+            LabeledIcon(folder.displayName(), gridLabels, Modifier.width(120.dp).screenRows(frame) { rows = it }) {
                 FolderIcon(folder, IconSize * (layout.appearance.home.sizePercent / 100f))
             }
             Spacer(Modifier.height(24.dp))
@@ -349,8 +372,9 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
                                 val label = apps.firstOrNull { it.key == app }?.label ?: ""
                                 LabeledIcon(
                                     label,
-                                    MaterialTheme.typography.bodySmall.copy(color = colors.onSurface),
+                                    folderLabel.panelTextStyle(),
                                     Modifier.weight(1f).padding(vertical = 8.dp),
+                                    lines = folderLabel.lines,
                                 ) { AppIconImage(app, iconSize) }
                             }
                             repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -441,7 +465,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
     val panel = drawerPanelColor(appearance)
     val dark = drawerDarkContent(appearance)
     ScaledScreen(modifier) {
-      CompositionLocalProvider(LocalIconShape provides style.iconShape) {
+      CompositionLocalProvider(LocalIconShape provides style.iconShape, LocalDrawerLabel provides appearance.drawerLabelStyle()) {
       DrawerContentColors(dark) {
         val colors = MaterialTheme.colorScheme
         val glass = glassActive(glassKind)

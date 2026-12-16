@@ -40,7 +40,6 @@ class LookResetTest {
     fun dockResetRestoresDockStyleAndPlaces() {
         val reset = layout.resetDockLook(layout)
         assertEquals(defaults.dock, reset.appearance.dock)
-        assertEquals(defaults.dockLabels, reset.appearance.dockLabels)
         assertEquals(6, reset.dock.size) // follows the 6-column grid again
         assertEquals(changed.home, reset.appearance.home)
     }

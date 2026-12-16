@@ -52,6 +52,38 @@ data class IconStyle(
     fun clamped() = copy(sizePercent = sizePercent.coerceIn(MIN_ICON_PERCENT, MAX_ICON_PERCENT))
 }
 
+const val MIN_LABEL_SP = 10
+const val MAX_LABEL_SP = 18
+
+/** Colour of icon labels. */
+@Serializable
+enum class LabelColor(@param:StringRes val label: Int) {
+    /** Dark or light after the background of the area, decided once for the whole area. */
+    Auto(R.string.automatic),
+    Light(R.string.light),
+    Dark(R.string.dark);
+
+    /** Whether the text is dark; [autoDark] is what [Auto] found for the area. */
+    fun dark(autoDark: Boolean): Boolean = when (this) {
+        Auto -> autoDark
+        Light -> false
+        Dark -> true
+    }
+}
+
+/** How icon labels look in one area. The defaults are the labels as they always were. */
+@Serializable
+data class LabelStyle(
+    val sizeSp: Int = 12,
+    /** One or two lines. */
+    val lines: Int = 1,
+    val shadow: Boolean = true,
+    val color: LabelColor = LabelColor.Auto,
+) {
+    /** Within the sizes and lines the settings offer, whatever a file says. */
+    fun clamped() = copy(sizeSp = sizeSp.coerceIn(MIN_LABEL_SP, MAX_LABEL_SP), lines = lines.coerceIn(1, 2))
+}
+
 /** The drawer's own grid and icons, used when it does not follow the homescreen. */
 @Serializable
 data class DrawerStyle(
@@ -171,7 +203,7 @@ data class Appearance(
     val iconShape: IconShape = DEFAULT_ICON_SHAPE,
     /** Default without labels, like Timo's Smart Launcher homescreen. */
     val home: IconStyle = IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = false),
-    /** The dock has its own label switch. */
+    /** Not used any more: dock icons never have labels ([dockIcons]). Kept so old saved layouts and backups still load. */
     val dockLabels: Boolean = false,
     val pageIndicator: Boolean = false,
     /** Corner radius in dp of dock and own widgets; null until set: then the dock's old one ([panelRadius]). */
@@ -197,7 +229,21 @@ data class Appearance(
     val iconPackFallback: Boolean = true,
     /** One background for all app icons, in all areas. */
     val iconBackground: IconBackground = IconBackground.App,
+    /** Label details per area; [home] still switches the labels on and off. */
+    val homeLabel: LabelStyle = LabelStyle(),
+    /** Not used any more, like [dockLabels]. */
+    val dockLabel: LabelStyle = LabelStyle(),
+    /** Without shadow, as the drawer's labels always were. */
+    val drawerLabel: LabelStyle = LabelStyle(shadow = false),
 )
+
+/** The drawer's labels: following the homescreen, size and lines are the homescreen's; shadow and colour stay the drawer's. */
+fun Appearance.drawerLabelStyle(): LabelStyle =
+    if (drawerSameAsHome) drawerLabel.copy(sizeSp = homeLabel.sizeSp, lines = homeLabel.lines) else drawerLabel
+
+/** Labels in opened folders: size and lines of the homescreen, colour after the folder, no shadow. */
+fun Appearance.folderLabelStyle(): LabelStyle =
+    LabelStyle(sizeSp = homeLabel.sizeSp, lines = homeLabel.lines, shadow = false, color = LabelColor.Auto)
 
 /** Corner radius in dp shared by the dock's background and clearlauncher's own widgets. */
 fun Appearance.panelRadius(): Int = (cornerRadius ?: dock.cornerRadius).coerceIn(MIN_PANEL_RADIUS, MAX_PANEL_RADIUS)
@@ -231,12 +277,12 @@ fun Appearance.usesGlass(): Boolean = glass.kind != GlassKind.Off || drawerGlass
 fun Appearance.dockPlaces(columns: Int): Int =
     if (dock.followGrid) columns else dock.places.coerceIn(MIN_GRID, MAX_GRID)
 
-/** Size and labels of the dock's icons. */
-fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, dockLabels)
+/** Size of the dock's icons; they never have labels, whatever an old saved layout says in [dockLabels]. */
+fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, labels = false)
 
 /**
  * [icons] copied into every area: homescreen size, shape and labels, the dock (its icon size
- * follows the homescreen again, its labels are set) and the drawer's own icons when it does
+ * follows the homescreen again; it has no labels) and the drawer's own icons when it does
  * not follow the homescreen anyway. Folders use the homescreen's shape. Grid, columns and
  * backgrounds stay.
  */
@@ -245,7 +291,6 @@ fun Appearance.withGlobalIcons(): Appearance {
     return copy(
         iconShape = icons.shape,
         home = style,
-        dockLabels = icons.labels,
         dock = dock.copy(iconPercent = null),
         drawer = if (drawerSameAsHome) drawer else drawer.copy(icons = style, iconShape = icons.shape),
     )
@@ -254,9 +299,9 @@ fun Appearance.withGlobalIcons(): Appearance {
 fun Layout.resetGlobalIcons(): Layout = copy(
     appearance = appearance.copy(
         icons = GlobalIcons(),
-        iconPack = DEFAULT_APPEARANCE.iconPack,
-        iconPackFallback = DEFAULT_APPEARANCE.iconPackFallback,
-        iconBackground = DEFAULT_APPEARANCE.iconBackground,
+        iconPack = DefaultAppearance.iconPack,
+        iconPackFallback = DefaultAppearance.iconPackFallback,
+        iconBackground = DefaultAppearance.iconBackground,
     ),
 )
 
@@ -358,14 +403,15 @@ fun Layout.withGridFrom(base: Layout, columns: Int, rows: Int): Layout {
     ).trimPages()
 }
 
-private val DEFAULT_APPEARANCE = Appearance()
+internal val DefaultAppearance = Appearance()
 
-/** Homescreen look back to the defaults: grid, icon size, shape, labels, page indicator and corner radius. Items reflow from [base]. */
+/** Homescreen look back to the defaults: grid, icon size, shape, labels with their details, page indicator and corner radius. Items reflow from [base]. */
 fun Layout.resetHomeLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
-        iconShape = DEFAULT_APPEARANCE.iconShape,
-        home = DEFAULT_APPEARANCE.home,
-        pageIndicator = DEFAULT_APPEARANCE.pageIndicator,
+        iconShape = DefaultAppearance.iconShape,
+        home = DefaultAppearance.home,
+        homeLabel = DefaultAppearance.homeLabel,
+        pageIndicator = DefaultAppearance.pageIndicator,
         cornerRadius = DEFAULT_PANEL_RADIUS,
     ),
 ).withGridFrom(base, GRID_COLUMNS, GRID_ROWS)
@@ -373,27 +419,50 @@ fun Layout.resetHomeLook(base: Layout): Layout = copy(
 /** Dock look back to the defaults; its places follow the grid again (reflowed from [base]). */
 fun Layout.resetDockLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
-        dock = DEFAULT_APPEARANCE.dock,
-        dockLabels = DEFAULT_APPEARANCE.dockLabels,
+        dock = DefaultAppearance.dock,
         // Shared with the widgets, so it stays.
         cornerRadius = appearance.panelRadius(),
     ),
 ).withGridFrom(base, columns, rows)
 
-fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DEFAULT_APPEARANCE.folder))
+fun Layout.resetFolderLook(): Layout = copy(appearance = appearance.copy(folder = DefaultAppearance.folder))
 
 /** Drawer look back to the defaults; pinned, hidden and secret apps stay. */
 fun Layout.resetDrawerLook(): Layout = copy(
     appearance = appearance.copy(
-        drawerSameAsHome = DEFAULT_APPEARANCE.drawerSameAsHome,
-        drawer = DEFAULT_APPEARANCE.drawer,
-        drawerKeyboard = DEFAULT_APPEARANCE.drawerKeyboard,
-        drawerBackground = DEFAULT_APPEARANCE.drawerBackground,
-        drawerColor = DEFAULT_APPEARANCE.drawerColor,
-        drawerOpacity = DEFAULT_APPEARANCE.drawerOpacity,
-        drawerDim = DEFAULT_APPEARANCE.drawerDim,
+        drawerSameAsHome = DefaultAppearance.drawerSameAsHome,
+        drawer = DefaultAppearance.drawer,
+        drawerKeyboard = DefaultAppearance.drawerKeyboard,
+        drawerBackground = DefaultAppearance.drawerBackground,
+        drawerColor = DefaultAppearance.drawerColor,
+        drawerOpacity = DefaultAppearance.drawerOpacity,
+        drawerDim = DefaultAppearance.drawerDim,
+        drawerLabel = DefaultAppearance.drawerLabel,
     ),
 )
 
 /** Glass back to its default kind, blur and tint; the drawer's own background stays. */
-fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DEFAULT_APPEARANCE.glass))
+fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = DefaultAppearance.glass))
+
+/**
+ * All of the look back to the factory defaults: icons, homescreen icons, dock, folders, drawer look
+ * and glass. Nothing that would move an item is reset: the grid ([Layout.columns] x
+ * [Layout.rows]) and the dock's number of places ([DockStyle.followGrid], [DockStyle.places]) are
+ * kept, so apps, folders and widgets stay where they are; so is whether the dock is shown ([DockStyle.enabled]),
+ * so a dock hidden on purpose stays hidden. Also kept: the opened drawer's keyboard
+ * setting (the only non-visual option in [Appearance]) and all of the layout outside [Appearance]:
+ * pinned, hidden and secret apps, sort order and edits. The wallpaper and the agenda are not part
+ * of the layout.
+ */
+fun Layout.resetAppearance(): Layout = copy(
+    appearance = DefaultAppearance.copy(
+        drawerKeyboard = appearance.drawerKeyboard,
+        // As the homescreen's own reset: the radius the panels show now, set explicitly.
+        cornerRadius = DEFAULT_PANEL_RADIUS,
+        dock = DefaultAppearance.dock.copy(
+            enabled = appearance.dock.enabled,
+            followGrid = appearance.dock.followGrid,
+            places = appearance.dock.places,
+        ),
+    ),
+)

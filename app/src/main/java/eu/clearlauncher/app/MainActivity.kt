@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.collectAsState
 import eu.clearlauncher.app.ui.ProvideGlass
+import eu.clearlauncher.app.ui.ProvideWallpaperShade
 
 class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
@@ -199,7 +200,9 @@ class MainActivity : ComponentActivity(), LauncherActions {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)
                     ProvideGlass(appearance) {
-                        LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)
+                        ProvideWallpaperShade {
+                            LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)
+                        }
                     }
                     if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)
                 }

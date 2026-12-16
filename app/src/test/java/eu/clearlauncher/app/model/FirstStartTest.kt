@@ -16,7 +16,7 @@ class FirstStartTest {
         val layout = Layout().firstStart(dock, own)!!
         val widgets = layout.items.map { it as BuiltinWidgetItem }
         assertEquals(listOf(BuiltinKind.Clock, BuiltinKind.Weather), widgets.map { it.kind })
-        assertEquals(listOf(CellRect(0, 0, 0, 4, 2), CellRect(0, 0, 2, 4, 2)), widgets.map { it.rect })
+        assertEquals(listOf(CellRect(0, 0, 0, 4, 2), CellRect(0, 0, 2, 4, 4)), widgets.map { it.rect })
         assertTrue(widgets.first().onGlass)
         assertEquals(2, widgets.map { it.id }.toSet().size)
         assertEquals(1, layout.pageCount)

@@ -49,6 +49,7 @@ import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.renameFolder
+import eu.clearlauncher.app.model.folderLabelStyle
 
 @Composable
 fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController) {
@@ -62,6 +63,8 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
     // Narrower columns get smaller icons, so up to six fit next to each other.
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val iconSize = minOf(IconSize, (windowWidth * 0.88f - 24.dp) / columns - 10.dp)
+    val layout by model.store.layout.collectAsState()
+    val folderLabel = layout.appearance.folderLabelStyle().clamped()
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (draggingOut) 0f else 1f }) {
         Box(
@@ -124,7 +127,8 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                             val label = remember(apps, app) { model.apps.find(app)?.label ?: "" }
                             LabeledIcon(
                                 label = label,
-                                labelStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
+                                labelStyle = folderLabel.panelTextStyle(),
+                                lines = folderLabel.lines,
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(vertical = 8.dp)

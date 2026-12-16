@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -35,12 +38,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import eu.clearlauncher.app.data.searchable
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -243,7 +249,33 @@ fun widgetSpan(info: AppWidgetProviderInfo, cellWidthPx: Float, cellHeightPx: Fl
     return w.coerceIn(1, 5) to h.coerceIn(1, 5)
 }
 
-private data class ProviderGroup(val appLabel: String, val providers: List<AppWidgetProviderInfo>)
+/** An app's widgets in the picker; [key] is unique per app and profile. */
+internal data class WidgetGroup<T>(val key: String, val name: String, val items: List<T>)
+
+/** One row of the picker: one of our own widgets or an installed provider. */
+private sealed interface PickerEntry {
+    val label: String
+    data class Builtin(val kind: BuiltinKind, override val label: String) : PickerEntry
+    data class Provider(val info: AppWidgetProviderInfo, override val label: String) : PickerEntry
+}
+
+/**
+ * Filters the picker by [query] with the drawer's rules. A group whose app name matches keeps all its
+ * widgets; otherwise only the widgets whose [label] matches stay. Groups left empty drop out.
+ */
+internal fun <T> filterWidgetGroups(
+    groups: List<WidgetGroup<T>>,
+    query: String,
+    label: (T) -> String,
+): List<WidgetGroup<T>> {
+    val q = query.trim().searchable()
+    if (q.isEmpty()) return groups
+    return groups.mapNotNull { g ->
+        if (g.name.searchable().contains(q)) return@mapNotNull g
+        val hits = g.items.filter { label(it).searchable().contains(q) }
+        if (hits.isEmpty()) null else g.copy(items = hits)
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -256,7 +288,13 @@ fun WidgetPicker(
 ) {
     val model = LocalLauncherModel.current
     val context = LocalContext.current
-    val groups by produceState(emptyList<ProviderGroup>()) {
+    val builtins = listOf<PickerEntry>(
+        PickerEntry.Builtin(BuiltinKind.Weather, stringResource(R.string.weather)),
+        PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
+        PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
+    )
+    // Installed providers with their labels, loaded once off the main thread; null while loading.
+    val providerGroups by produceState<List<WidgetGroup<PickerEntry>>?>(null) {
         value = withContext(Dispatchers.Default) {
             val pm = context.packageManager
             val launcherApps = context.getSystemService(android.content.pm.LauncherApps::class.java)
@@ -266,10 +304,19 @@ fun WidgetPicker(
                 .map { (key, list) ->
                     val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(key.first, 0)).toString() }
                         .getOrDefault(key.first)
-                    ProviderGroup(label, list.sortedBy { it.loadLabel(pm) })
+                    WidgetGroup(
+                        "p-${key.first}-${key.second}",
+                        label,
+                        list.map { PickerEntry.Provider(it, it.loadLabel(pm).toString()) as PickerEntry }
+                            .sortedBy { it.label },
+                    )
                 }
-                .sortedBy { it.appLabel.lowercase() }
+                .sortedBy { it.name.lowercase() }
         }
+    }
+    var query by remember { mutableStateOf("") }
+    val shown = remember(providerGroups, query, builtins) {
+        filterWidgetGroups(listOf(WidgetGroup("builtin", "clearlauncher", builtins)) + providerGroups.orEmpty(), query) { it.label }
     }
     val kind = model.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
@@ -287,8 +334,16 @@ fun WidgetPicker(
     ) {
       GlassContent(kind) {
       Column(
-          if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind).navigationBarsPadding()
-          else Modifier,
+          // Always as tall as the sheet may be, so the title and the search field stay at the top however
+          // short the results get, and are not left behind the keyboard by a sheet shrinking to its content.
+          // The insets are applied here as well (the glass variant has none from the sheet), so the handle
+          // and title stay below the status bar and the list ends above the keyboard; where the sheet
+          // has applied them already, these add nothing.
+          (if (glass) Modifier.fillMaxWidth().glass(LocalGlass.current, sheetShape, kind) else Modifier)
+              .statusBarsPadding()
+              .navigationBarsPadding()
+              .imePadding()
+              .fillMaxHeight(),
       ) {
         if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -296,59 +351,65 @@ fun WidgetPicker(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(stringResource(R.string.drawer_search)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        )
+        // Only once the providers are loaded: before that, an empty result just means "not yet".
+        if (shown.isEmpty() && providerGroups != null) {
+            Text(
+                stringResource(R.string.widget_search_empty),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            )
+        }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
-            // clearlauncher's own widgets first.
-            item(key = "h-clearlauncher") {
-                Text(
-                    "clearlauncher",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
-                )
-            }
-            item(key = "builtin-weather") {
-                PickerRow(
-                    label = stringResource(R.string.weather),
-                    size = BuiltinKind.Weather.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Weather) }
-            }
-            item(key = "builtin-clock") {
-                PickerRow(
-                    label = stringResource(R.string.clock),
-                    size = BuiltinKind.Clock.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Clock) }
-            }
-            item(key = "builtin-agenda") {
-                PickerRow(
-                    label = stringResource(R.string.agenda),
-                    size = BuiltinKind.Agenda.defaultSize().let { (w, h) -> "$w × $h" },
-                    preview = {
-                        Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
-                    },
-                ) { onPickBuiltin(BuiltinKind.Agenda) }
-            }
-            groups.forEach { group ->
-                item(key = "h-" + group.appLabel + group.providers.first().profile) {
+            shown.forEach { group ->
+                item(key = "h-${group.key}") {
                     Text(
-                        group.appLabel,
+                        group.name,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
                     )
                 }
-                items(group.providers, key = { it.provider.flattenToString() + it.profile }) { info ->
-                    val (w, h) = widgetSpan(info, cellWidthPx, cellHeightPx)
-                    WidgetRow(info, "$w × $h") { onPick(info, w, h) }
+                items(group.items, key = { e ->
+                    when (e) {
+                        is PickerEntry.Builtin -> "builtin-" + e.kind.name
+                        is PickerEntry.Provider -> "w-" + e.info.provider.flattenToString() + e.info.profile
+                    }
+                }) { e ->
+                    when (e) {
+                        is PickerEntry.Builtin -> BuiltinRow(e.kind, e.label, onPickBuiltin)
+                        is PickerEntry.Provider -> {
+                            val (w, h) = widgetSpan(e.info, cellWidthPx, cellHeightPx)
+                            WidgetRow(e.info, "$w × $h") { onPick(e.info, w, h) }
+                        }
+                    }
                 }
             }
         }
       }
       }
     }
+}
+
+@Composable
+private fun BuiltinRow(kind: BuiltinKind, label: String, onPickBuiltin: (BuiltinKind) -> Unit) {
+    PickerRow(
+        label = label,
+        size = kind.defaultSize().let { (w, h) -> "$w × $h" },
+        preview = {
+            when (kind) {
+                BuiltinKind.Weather -> WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Clock -> Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Agenda -> Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
+            }
+        },
+    ) { onPickBuiltin(kind) }
 }
 
 @Composable
