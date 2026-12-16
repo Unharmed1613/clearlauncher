@@ -34,6 +34,9 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -875,6 +878,18 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun AreaTabs() {
         val colors = MaterialTheme.colorScheme
+        // Six tabs share the width: with a very large system font a name would be cut ("Ordn").
+        // All names then shrink together to the size the widest one needs, never above normal.
+        val baseStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+        val names = Area.entries.map { stringResource(it.tab) }
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tabWidthPx = with(density) { ((maxWidth - 24.dp - 4.dp * (names.size - 1)) / names.size).toPx() }
+        val labelSize = remember(names, baseStyle, tabWidthPx, density) {
+            val widest = names.maxOf { measurer.measure(it, baseStyle, maxLines = 1, softWrap = false).size.width }
+            baseStyle.fontSize * (tabWidthPx / widest).coerceAtMost(1f)
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -902,8 +917,9 @@ class SettingsActivity : ComponentActivity() {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        stringResource(entry.tab),
+                        names[entry.ordinal],
                         style = MaterialTheme.typography.labelMedium,
+                        fontSize = labelSize,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.onSurface else colors.onSurfaceVariant,
                         maxLines = 1,
@@ -911,6 +927,7 @@ class SettingsActivity : ComponentActivity() {
                     )
                 }
             }
+        }
         }
     }
 
