@@ -28,4 +28,13 @@ class SettingsRelockTest {
         relock.onResume()
         assertTrue(relock.onStop())
     }
+
+    @Test
+    fun screenOffRelocksEvenUnderAnExternalScreen() {
+        val relock = SettingsRelock()
+        relock.onResume()
+        relock.externalStarted()
+        relock.screenOff()
+        assertTrue(relock.onStop())
+    }
 }

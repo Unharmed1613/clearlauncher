@@ -105,13 +105,14 @@ fun ValueSlider(
 ) {
     val colors = MaterialTheme.colorScheme
     // Locked settings: grey, a tap asks for unlocking, and nothing inside changes the value.
-    val locked = settingsLocked()
+    val lock = LocalSettingsLock.current
+    val locked = lock.locked
     Column(modifier.lockable().fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp)) {
         // 48 dp is the eraser button's size, so the header keeps its height with or without it and nothing below moves.
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
             if (value != default) {
-                IconButton(onClick = { if (onReset != null) onReset() else onChange(default) }, enabled = !locked) {
+                IconButton(onClick = { if (locked) lock.requestUnlock() else if (onReset != null) onReset() else onChange(default) }) {
                     Icon(EraserSymbol, stringResource(R.string.reset_value), tint = colors.onSurfaceVariant)
                 }
             }
@@ -120,10 +121,11 @@ fun ValueSlider(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             StepButton(
                 "−", stringResource(R.string.value_decrease, title),
-                enabled = value > range.first, locked = locked, value = value, delta = -1, step = step, range = range, onChange = onChange,
+                enabled = value > range.first, locked = locked, onLocked = lock.requestUnlock, value = value, delta = -1, step = step, range = range, onChange = onChange,
             )
             val sliderFocus = remember { FocusRequester() }
             val lockedText = stringResource(R.string.locked)
+            val unlockLabel = stringResource(R.string.unlock)
             var sliderFocused by remember { mutableStateOf(false) }
             // Locked, the slider takes no touch; it keeps its colours, the whole row is greyed once.
             val sliderColors = SliderDefaults.colors().let {
@@ -164,8 +166,9 @@ fun ValueSlider(
                         range.first.toFloat()..range.last.toFloat(),
                     )
                     if (locked) {
-                        disabled()
+                        // TalkBack's double tap asks for unlocking; swipes change nothing.
                         stateDescription = format(value) + ", " + lockedText
+                        onClick(unlockLabel) { lock.requestUnlock(); true }
                     } else setProgress { target ->
                         val next = stepValue(value, accessibilityStepDirection(value, target), step, range)
                         if (next == value) {
@@ -179,7 +182,7 @@ fun ValueSlider(
             )
             StepButton(
                 "+", stringResource(R.string.value_increase, title),
-                enabled = value < range.last, locked = locked, value = value, delta = 1, step = step, range = range, onChange = onChange,
+                enabled = value < range.last, locked = locked, onLocked = lock.requestUnlock, value = value, delta = 1, step = step, range = range, onChange = onChange,
             )
         }
     }
@@ -273,8 +276,9 @@ private fun StepButton(
     label: String,
     description: String,
     enabled: Boolean,
-    /** Locked settings: drawn as [enabled] says, but it does nothing. */
+    /** Locked settings: drawn as [enabled] says, but a click only asks for unlocking ([onLocked]). */
     locked: Boolean,
+    onLocked: () -> Unit,
     value: Int,
     delta: Int,
     step: Int,
@@ -306,7 +310,11 @@ private fun StepButton(
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
-                if (active) onClick { stepOnce(); true } else disabled()
+                when {
+                    locked -> onClick { onLocked(); true }
+                    enabled -> onClick { stepOnce(); true }
+                    else -> disabled()
+                }
             }
             .minimumInteractiveComponentSize()
             .size(40.dp)

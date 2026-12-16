@@ -119,8 +119,8 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         GoogleTasksSignIn.start(
             context,
             onAsk = {
-                lock.externalStarted()
                 authLauncher.launch(IntentSenderRequest.Builder(it).build())
+                lock.externalStarted()
             },
             onSignedIn = { signInError = null; agenda.syncTasks() },
             onError = { signInError = it },
@@ -157,24 +157,24 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
                 !on -> setLock(false)
                 lockNeeds.isEmpty() -> turnOnLock()
                 else -> {
-                    lock.externalStarted()
                     askForLock.launch(lockNeeds.toTypedArray())
+                    lock.externalStarted()
                 }
             }
         }
         if (lockBlocked && !permitted) {
             ActionRow(stringResource(R.string.lock_agenda_no_calendar), stringResource(R.string.lock_agenda_open_app_info)) {
-                lock.externalStarted()
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                 )
+                lock.externalStarted()
             }
         } else if (lockBlocked) {
             ActionRow(stringResource(R.string.lock_agenda_blocked), stringResource(R.string.lock_agenda_open_settings)) {
-                lock.externalStarted()
                 context.startActivity(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
                 )
+                lock.externalStarted()
             }
         } else if (lockOn) {
             Hint(stringResource(R.string.lock_agenda_hint))
@@ -188,7 +188,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
                 if (needsSignIn) {
                     // Connecting an account changes what the agenda shows.
-                    FilledTonalButton(onClick = { if (!lock.locked) signIn() }, enabled = !syncing, modifier = Modifier.lockable()) {
+                    FilledTonalButton(onClick = { if (lock.locked) lock.requestUnlock() else signIn() }, enabled = !syncing, modifier = Modifier.lockable()) {
                         Text(stringResource(R.string.tasks_sign_in))
                     }
                 } else {
@@ -216,9 +216,11 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
                     stringResource(R.string.calendar_allow),
                     Modifier.lockable(),
                 ) {
-                    if (!lock.locked) {
-                        lock.externalStarted()
+                    if (lock.locked) {
+                        lock.requestUnlock()
+                    } else {
                         permission.launch(Manifest.permission.READ_CALENDAR)
+                        lock.externalStarted()
                     }
                 }
             } else {
@@ -261,12 +263,13 @@ private fun ActionRow(text: String, action: String, modifier: Modifier = Modifie
 /** A switch with a colour dot in front, like the calendar list in Google Calendar. */
 @Composable
 private fun ColorSwitchRow(title: String, summary: String, color: Color?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val locked = settingsLocked()
+    val lock = LocalSettingsLock.current
+    val locked = lock.locked
     Row(
         Modifier
             .lockable()
             .fillMaxWidth()
-            .clickable(enabled = !locked) { onChange(!checked) }
+            .clickable { if (locked) lock.requestUnlock() else onChange(!checked) }
             .padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -72,7 +72,7 @@ internal fun IconPackSection(
     SectionHeader(stringResource(R.string.icon_pack))
     Row(
         // Opening the list is for choosing, so it is locked with the settings.
-        Modifier.settingAnchor(SettingId.IconPack).lockable().fillMaxWidth().clickable(enabled = !lock.locked) { picking = true }
+        Modifier.settingAnchor(SettingId.IconPack).lockable().fillMaxWidth().clickable { if (lock.locked) lock.requestUnlock() else picking = true }
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -109,11 +109,12 @@ internal fun IconPackSection(
             FilledTonalButton(
                 onClick = {
                     runCatching {
-                        lock.externalStarted()
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=icon%20pack&c=apps"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
+                        // Only after a successful start: if nothing opened, the next stop must lock again.
+                        lock.externalStarted()
                     }
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),

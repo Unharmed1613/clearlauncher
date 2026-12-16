@@ -79,12 +79,14 @@ internal fun LabelSwitchRow(
     val jump = LocalSettingJump.current
     var expanded by rememberSaveable(key) { mutableStateOf(jump.target == id) }
     // Locked settings: the switch and its title are grey; the arrow still opens the details to look at.
-    val locked = settingsLocked()
+    val lock = LocalSettingsLock.current
+    val locked = lock.locked
     Row(
         Modifier
             .settingAnchor(id)
             .fillMaxWidth()
-            .clickable(enabled = !locked) { onCheck(!checked) }
+            // Locked, a tap anywhere on the row (padding and gaps too) asks for unlocking.
+            .clickable { if (locked) lock.requestUnlock() else onCheck(!checked) }
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

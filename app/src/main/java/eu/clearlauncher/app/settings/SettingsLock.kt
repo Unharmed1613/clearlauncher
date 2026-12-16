@@ -33,7 +33,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -53,20 +53,22 @@ private const val LOCKED_ALPHA = 0.38f
 
 /**
  * Marks a control that changes something. While the settings are locked it is grey, TalkBack reads it
- * as disabled and "locked", and a tap or a click key on it asks for unlocking instead. The control
- * itself must also do nothing meanwhile (its building block checks [LocalSettingsLock]): this modifier
- * only takes the tap's lift, it leaves the finger's movement alone so the page still scrolls.
+ * as "locked", and a tap, a click key or TalkBack's double tap on it asks for unlocking instead. The
+ * control itself must also do nothing but ask for unlocking meanwhile (its building block checks
+ * [LocalSettingsLock]): this modifier only takes the tap's lift, it leaves the finger's movement alone
+ * so the page still scrolls. Not `disabled()`: TalkBack could not ask for unlocking on a disabled node.
  */
 fun Modifier.lockable(): Modifier = composed {
     val lock = LocalSettingsLock.current
     if (!lock.locked) return@composed Modifier
     val text = stringResource(R.string.locked)
+    val unlockLabel = stringResource(R.string.unlock)
     val unlock by rememberUpdatedState(lock.requestUnlock)
     Modifier
         .alpha(LOCKED_ALPHA)
         .semantics {
-            disabled()
             stateDescription = text
+            onClick(unlockLabel) { unlock(); true }
         }
         .onPreviewKeyEvent { event ->
             val isClickKey = event.key == Key.Enter || event.key == Key.NumPadEnter || event.key == Key.DirectionCenter
@@ -97,17 +99,16 @@ fun Modifier.lockable(): Modifier = composed {
 
 /** Only the semantics of [lockable], for a control inside a locked row that TalkBack reaches on its own. */
 internal fun Modifier.lockedState(): Modifier = composed {
-    if (!LocalSettingsLock.current.locked) return@composed Modifier
+    val lock = LocalSettingsLock.current
+    if (!lock.locked) return@composed Modifier
     val text = stringResource(R.string.locked)
+    val unlockLabel = stringResource(R.string.unlock)
+    val unlock by rememberUpdatedState(lock.requestUnlock)
     Modifier.semantics {
-        disabled()
         stateDescription = text
+        onClick(unlockLabel) { unlock(); true }
     }
 }
-
-/** Whether the settings are locked right now. */
-@Composable
-internal fun settingsLocked(): Boolean = LocalSettingsLock.current.locked
 
 /** "Einstellungen gesperrt · Entsperren" at the top of a page while locked; a tap asks for unlocking. */
 @Composable
@@ -144,7 +145,7 @@ internal fun SettingsLockedBanner(modifier: Modifier = Modifier) {
 class SettingsRelock {
     private var external = false
 
-    /** Call right before the settings open another app's or Android's screen. */
+    /** Call once the settings have opened another app's or Android's screen (not when opening it failed). */
     fun externalStarted() {
         external = true
     }
@@ -154,6 +155,11 @@ class SettingsRelock {
 
     /** Back in the settings (or their window has the focus again): the next stop locks again. */
     fun onResume() {
+        external = false
+    }
+
+    /** The screen went off: lock now, also under a screen the settings opened themselves. */
+    fun screenOff() {
         external = false
     }
 }
