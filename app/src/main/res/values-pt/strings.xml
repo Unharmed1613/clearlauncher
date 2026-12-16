@@ -513,6 +513,13 @@
     <string name="unlock_home">Desbloquear tela inicial</string>
     <string name="unlock_home_confirm">Desbloquear a tela inicial? Configure um bloqueio de tela nas configurações do Android para mais proteção.</string>
     <string name="search_lock_home">bloquear, bloqueio, proteger, proteção, crianças, tela inicial, lock</string>
+    <string name="lock_settings">Bloquear configurações</string>
+    <string name="lock_settings_summary">As configurações podem ser vistas, mas não alteradas</string>
+    <string name="settings_locked_banner">Configurações bloqueadas</string>
+    <string name="unlock_settings">Desbloquear configurações</string>
+    <string name="unlock_settings_confirm">Desbloquear as configurações? Configure um bloqueio de tela nas configurações do Android para mais proteção.</string>
+    <string name="locked">bloqueado</string>
+    <string name="search_lock_settings">bloquear, bloqueio, proteger, proteção, crianças, configurações, alterar, lock</string>
     <string name="hidden_apps">Apps ocultos</string>
     <string name="drawer_settings">Definições da gaveta de apps</string>
     <string name="agenda_add_event">Adicionar evento</string>

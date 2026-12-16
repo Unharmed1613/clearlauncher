@@ -284,9 +284,29 @@ class SettingsActivity : ComponentActivity() {
     private var pendingRestore by mutableStateOf<eu.clearlauncher.app.model.Backup?>(null)
     /** The confirmation of "Reset appearance" on the main page is open. */
     private var confirmResetAppearance by mutableStateOf(false)
+    /** Unlocked since the settings opened; locked settings start locked every time (see [relock]). */
+    private var unlocked by mutableStateOf(false)
+    private val relock = SettingsRelock()
+
+    /** Whether the settings lock holds right now: every writer below does nothing then. */
+    private fun locked() = model.locks.settingsLocked.value && !unlocked
+
+    /** [DeviceAuth.authenticate]; its prompt does not lock the settings again (without a device lock it only shows a hint). */
+    private fun authenticate(title: String, onSuccess: () -> Unit) {
+        if (getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure) relock.externalStarted()
+        DeviceAuth.authenticate(this, title, onSuccess)
+    }
+
+    private fun requestUnlock() {
+        // The prompt (or, with a device credential, Android's own screen) must not lock again.
+        relock.externalStarted()
+        DeviceAuth.unlock(this, getString(R.string.unlock_settings), getString(R.string.unlock_settings_confirm)) {
+            unlocked = true
+        }
+    }
 
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@registerForActivityResult
+        if (uri == null || locked()) return@registerForActivityResult
         val app = applicationContext
         model.scope.launch {
             val ok = model.backup.export(uri)
@@ -295,7 +315,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@registerForActivityResult
+        if (uri == null || locked()) return@registerForActivityResult
         val app = applicationContext
         model.scope.launch {
             val backup = model.backup.read(uri)
@@ -348,11 +368,16 @@ class SettingsActivity : ComponentActivity() {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val lockOn by model.locks.settingsLocked.collectAsState()
+            val lock = remember(lockOn, unlocked) {
+                SettingsLockState(lockOn && !unlocked, relock::externalStarted, ::requestUnlock)
+            }
             MaterialTheme(colorScheme = scheme) {
                 CompositionLocalProvider(
                     LocalLauncherModel provides model,
                     LocalWallpaperColor provides rememberWallpaperColor(),
                     LocalSettingJump provides jump,
+                    LocalSettingsLock provides lock,
                 ) {
                     BackHandler(screen != Screen.Main || queryBeforeJump != null || searchQuery.isNotEmpty()) { back() }
                     // A row that never appears (e.g. not shown any more) must not light up later.
@@ -425,7 +450,7 @@ class SettingsActivity : ComponentActivity() {
     private fun openSetting(id: SettingId) {
         if (id == SettingId.AppsPrivate) {
             // The same way as from the drawer's page: the private apps need the device lock.
-            DeviceAuth.authenticate(this, getString(R.string.private_apps)) {
+            authenticate(getString(R.string.private_apps)) {
                 secretBack = Screen.Main
                 screen = Screen.SecretApps
             }
@@ -456,7 +481,9 @@ class SettingsActivity : ComponentActivity() {
 
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
     private fun openOtherWallpapers() {
+        if (locked()) return
         try {
+            relock.externalStarted()
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), getString(R.string.wallpaper)))
         } catch (e: android.content.ActivityNotFoundException) {
             Log.w("SettingsActivity", "No wallpaper picker", e)
@@ -465,19 +492,47 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        relock.onResume()
         resumed++
         model.scope.launch { WallpaperCopy.refresh(applicationContext) }
         model.scope.launch { model.updates?.check() }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Back from the unlock prompt, which does not always pause the settings: the next stop locks again.
+        if (hasFocus) relock.onResume()
     }
 
     override fun onStop() {
         super.onStop()
         // The list of secret apps needs the device lock again after leaving.
         if (screen == Screen.SecretApps) screen = secretBack
+        // Left on one's own (Home, another app, screen off): locked again on coming back.
+        if (relock.onStop()) unlocked = false
+    }
+
+    /** Every change of the layout from the settings; nothing while they are locked. */
+    private fun update(change: (Layout) -> Layout) {
+        if (locked()) return
+        model.store.update(change)
     }
 
     private fun updateAppearance(change: (Appearance) -> Appearance) =
-        model.store.update { it.copy(appearance = change(it.appearance)) }
+        update { it.copy(appearance = change(it.appearance)) }
+
+    /** Opens another app's or Android's screen; the settings stay unlocked meanwhile. */
+    private fun startExternal(intent: Intent) {
+        relock.externalStarted()
+        startActivity(intent)
+    }
+
+    /** Takes a new copy of the wallpaper for glass: a change, so not while locked. */
+    private fun takeWallpaperCopy() {
+        if (locked()) return
+        relock.externalStarted()
+        takeWallpaper()
+    }
 
     /**
      * Large title that shrinks into the bar on scrolling, like Smart Launcher's settings:
@@ -497,6 +552,7 @@ class SettingsActivity : ComponentActivity() {
         Scaffold(
             modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
             topBar = {
+              Column {
                 if (main) {
                     TopAppBar(
                         title = {
@@ -521,6 +577,8 @@ class SettingsActivity : ComponentActivity() {
                         scrollBehavior = scroll,
                     )
                 }
+                SettingsLockedBanner(Modifier.background(colors.surface))
+              }
             },
             content = content,
         )
@@ -559,7 +617,7 @@ class SettingsActivity : ComponentActivity() {
             if (!isDefault) {
                 DefaultLauncherCard {
                     try {
-                        startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                        startExternal(Intent(Settings.ACTION_HOME_SETTINGS))
                     } catch (e: android.content.ActivityNotFoundException) {
                         Log.w("SettingsActivity", "No home settings", e)
                     }
@@ -601,8 +659,8 @@ class SettingsActivity : ComponentActivity() {
             }
             NavigationRow(
                 stringResource(R.string.reset_look), stringResource(R.string.reset_all_look_summary), EraserSymbol, Accent.Orange,
-                Modifier.settingAnchor(SettingId.ResetAppearance),
-            ) { confirmResetAppearance = true }
+                Modifier.settingAnchor(SettingId.ResetAppearance).lockable(),
+            ) { if (!locked()) confirmResetAppearance = true }
             SectionDivider()
             SectionHeader(stringResource(R.string.locks))
             val homeLocked by model.locks.homeLocked.collectAsState()
@@ -610,13 +668,30 @@ class SettingsActivity : ComponentActivity() {
                 stringResource(R.string.lock_home), stringResource(R.string.lock_home_summary), homeLocked, Icons.Outlined.Lock,
                 Modifier.settingAnchor(SettingId.LockHome),
             ) { on ->
+                // A settings control like any other: locked with the settings.
+                if (locked()) return@SwitchRow
                 // Locking needs no question; unlocking asks for the device lock (or, without one, asks once).
                 if (on) {
                     model.lockHome()
                 } else {
+                    relock.externalStarted()
                     DeviceAuth.unlock(this@SettingsActivity, getString(R.string.unlock_home), getString(R.string.unlock_home_confirm)) {
                         model.locks.setHomeLocked(false)
                     }
+                }
+            }
+            val settingsLockOn by model.locks.settingsLocked.collectAsState()
+            SwitchRow(
+                stringResource(R.string.lock_settings), stringResource(R.string.lock_settings_summary), settingsLockOn, Icons.Outlined.Lock,
+                Modifier.settingAnchor(SettingId.LockSettings),
+            ) { on ->
+                // Locking works at once, also right after unlocking; switching off only while unlocked
+                // (while locked the row is grey and a tap asks for unlocking first).
+                if (on) {
+                    unlocked = false
+                    model.locks.setSettingsLocked(true)
+                } else if (!locked()) {
+                    model.locks.setSettingsLocked(false)
                 }
             }
             Hint(stringResource(R.string.locks_hint))
@@ -633,6 +708,7 @@ class SettingsActivity : ComponentActivity() {
                     stringResource(R.string.update_check), stringResource(R.string.update_check_summary), enabled, Icons.Outlined.Refresh,
                     Modifier.settingAnchor(SettingId.UpdateCheck),
                 ) { on ->
+                    if (locked()) return@SwitchRow
                     updates.setEnabled(on)
                     if (on) model.scope.launch { updates.check() }
                 }
@@ -654,13 +730,13 @@ class SettingsActivity : ComponentActivity() {
                 title = stringResource(R.string.reset_all_look_title),
                 text = stringResource(R.string.reset_all_look_text),
                 onDismiss = { confirmResetAppearance = false },
-            ) { model.store.update { it.resetAppearance() } }
+            ) { update { it.resetAppearance() } }
         }
     }
 
     private fun openUrl(url: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            startExternal(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (e: android.content.ActivityNotFoundException) {
             Log.w("SettingsActivity", "No browser for $url", e)
         }
@@ -673,19 +749,28 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(
                 stringResource(R.string.backup_save),
                 if (last == 0L) stringResource(R.string.backup_none) else stringResource(R.string.backup_last, backupTime(last)),
-                modifier = Modifier.settingAnchor(SettingId.BackupSave),
-            ) { createBackup.launch(model.backup.suggestedFileName()) }
-            NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore)) {
-                openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+                modifier = Modifier.settingAnchor(SettingId.BackupSave).lockable(),
+            ) {
+                if (!locked()) {
+                    relock.externalStarted()
+                    createBackup.launch(model.backup.suggestedFileName())
+                }
+            }
+            NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore).lockable()) {
+                if (!locked()) {
+                    relock.externalStarted()
+                    openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+                }
             }
         }
-        pendingRestore?.let { backup ->
+        pendingRestore?.takeUnless { locked() }?.let { backup ->
             ConfirmDialog(
                 title = stringResource(R.string.restore_title),
                 text = stringResource(R.string.restore_text, backupTime(backup.createdAt)),
                 confirmLabel = stringResource(R.string.restore),
                 onDismiss = { pendingRestore = null },
             ) {
+                if (locked()) return@ConfirmDialog
                 val app = applicationContext
                 model.scope.launch {
                     val message = model.backup.restore(backup)
@@ -823,7 +908,7 @@ class SettingsActivity : ComponentActivity() {
                 text = stringResource(text),
                 onDismiss = { confirmLookReset = false },
             ) {
-                model.store.update {
+                update {
                     when (area) {
                         Area.Icons -> it.resetGlobalIcons()
                         Area.Home -> it.resetHomeLook(base)
@@ -862,9 +947,9 @@ class SettingsActivity : ComponentActivity() {
                 IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.onSurface) }
                 Spacer(Modifier.weight(1f))
                 FilledTonalIconButton(
-                    onClick = { confirmLookReset = true },
+                    onClick = { if (!locked()) confirmLookReset = true },
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.padding(end = 8.dp).size(48.dp),
+                    modifier = Modifier.padding(end = 8.dp).lockable().size(48.dp),
                 ) { Icon(EraserSymbol, stringResource(R.string.reset_look)) }
             }
             Text(
@@ -874,6 +959,7 @@ class SettingsActivity : ComponentActivity() {
                 color = colors.onSurface,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
             )
+            SettingsLockedBanner(Modifier.padding(bottom = 8.dp))
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -917,7 +1003,8 @@ class SettingsActivity : ComponentActivity() {
                             .padding(bottom = 12.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color.Black.copy(alpha = 0.45f))
-                            .clickable { takeWallpaper() }
+                            .lockable()
+                            .clickable { takeWallpaperCopy() }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
@@ -1034,9 +1121,9 @@ class SettingsActivity : ComponentActivity() {
         val applied = a.withGlobalIcons() == a
         var confirmApply by remember { mutableStateOf(false) }
         FilledTonalButton(
-            onClick = { confirmApply = true },
+            onClick = { if (!locked()) confirmApply = true },
             enabled = !applied,
-            modifier = Modifier.settingAnchor(SettingId.IconsApply).fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+            modifier = Modifier.settingAnchor(SettingId.IconsApply).lockable().fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
         ) { Text(if (applied) stringResource(R.string.icons_applied) else stringResource(R.string.icons_apply)) }
         Text(
             if (applied) stringResource(R.string.icons_applied_hint)
@@ -1068,11 +1155,11 @@ class SettingsActivity : ComponentActivity() {
         SectionHeader(stringResource(R.string.grid))
         StepperRow(stringResource(R.string.columns), layout.columns, default = GRID_COLUMNS, modifier = Modifier.settingAnchor(SettingId.HomeColumns), onPress = { grid.pressNow(it) }) { c ->
             grid.touchNow()
-            model.store.update { it.withGridFrom(base, c, it.rows) }
+            update { it.withGridFrom(base, c, it.rows) }
         }
         StepperRow(stringResource(R.string.rows), layout.rows, default = GRID_ROWS, modifier = Modifier.settingAnchor(SettingId.HomeRows), onPress = { grid.pressNow(it) }) { r ->
             grid.touchNow()
-            model.store.update { it.withGridFrom(base, it.columns, r) }
+            update { it.withGridFrom(base, it.columns, r) }
         }
         MarginSliders(a.homeMargins.coerced(), SettingId.HomeMarginH, SettingId.HomeMarginV, DEFAULT_HOME_MARGINS, grid) { m ->
             updateAppearance { it.copy(homeMargins = m) }
@@ -1136,7 +1223,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     /** Changes that alter the dock's places reflow from [base], like grid changes. */
-    private fun updateDockPlaces(base: Layout, change: (DockStyle) -> DockStyle) = model.store.update {
+    private fun updateDockPlaces(base: Layout, change: (DockStyle) -> DockStyle) = update {
         it.copy(appearance = it.appearance.copy(dock = change(it.appearance.dock))).withGridFrom(base, it.columns, it.rows)
     }
 
@@ -1255,8 +1342,8 @@ class SettingsActivity : ComponentActivity() {
         if (wallpaper == WallpaperState.Changed) {
             Hint(stringResource(R.string.glass_needs_picture))
             FilledTonalButton(
-                onClick = { takeWallpaper() },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                onClick = { takeWallpaperCopy() },
+                modifier = Modifier.lockable().fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             ) { Text(stringResource(R.string.wallpaper_take)) }
         } else if (wallpaper == WallpaperState.Live) {
             Hint(stringResource(R.string.glass_live_wallpaper))
@@ -1372,16 +1459,16 @@ class SettingsActivity : ComponentActivity() {
             stringResource(R.string.apps_hide_home_summary),
             layout.hideHomeApps,
             modifier = Modifier.settingAnchor(SettingId.AppsHideHome),
-        ) { on -> model.store.update { it.copy(hideHomeApps = on) } }
+        ) { on -> update { it.copy(hideHomeApps = on) } }
         NavigationRow(stringResource(R.string.apps_private), stringResource(R.string.apps_private_summary), modifier = Modifier.settingAnchor(SettingId.AppsPrivate)) {
-            DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.private_apps)) {
+            authenticate(getString(R.string.private_apps)) {
                 secretBack = Screen.Look
                 screen = Screen.SecretApps
             }
         }
         var confirmReset by remember { mutableStateOf(false) }
-        NavigationRow(stringResource(R.string.apps_reset), stringResource(R.string.apps_reset_summary), modifier = Modifier.settingAnchor(SettingId.AppsReset)) {
-            confirmReset = true
+        NavigationRow(stringResource(R.string.apps_reset), stringResource(R.string.apps_reset_summary), modifier = Modifier.settingAnchor(SettingId.AppsReset).lockable()) {
+            if (!locked()) confirmReset = true
         }
         if (confirmReset) {
             ConfirmDialog(
@@ -1389,10 +1476,13 @@ class SettingsActivity : ComponentActivity() {
                 text = stringResource(R.string.apps_reset_text),
                 onDismiss = { confirmReset = false },
             ) {
-                val reset = { model.store.update { it.resetDrawer() } }
+                val reset = { update { it.resetDrawer() } }
                 // Resetting shows the secret apps again, so that needs the device lock.
-                if (layout.secretApps.isEmpty()) reset()
-                else DeviceAuth.authenticate(this@SettingsActivity, getString(R.string.apps_reset)) { reset() }
+                if (layout.secretApps.isEmpty()) {
+                    reset()
+                } else {
+                    authenticate(getString(R.string.apps_reset)) { reset() }
+                }
             }
         }
     }
@@ -1404,7 +1494,7 @@ class SettingsActivity : ComponentActivity() {
         // Secret apps are managed only behind the device lock.
         val shown = remember(apps, layout.secretApps) { apps.filter { it.key !in layout.secretApps } }
         AppSwitchList(padding, shown, { it.key in layout.drawerHidden }) { app, on ->
-            model.store.update { if (on) it.hideInDrawer(app.key) else it.showInDrawer(app.key) }
+            update { if (on) it.hideInDrawer(app.key) else it.showInDrawer(app.key) }
         }
     }
 
@@ -1413,7 +1503,7 @@ class SettingsActivity : ComponentActivity() {
         val apps by model.apps.apps.collectAsState()
         val layout by model.store.layout.collectAsState()
         AppSwitchList(padding, apps, { it.key in layout.secretApps }) { app, on ->
-            model.store.update { if (on) it.makeSecret(app.key) else it.revealSecret(app.key) }
+            update { if (on) it.makeSecret(app.key) else it.revealSecret(app.key) }
         }
     }
 }
@@ -1543,10 +1633,12 @@ internal fun SwitchRow(
     modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
+    val locked = settingsLocked()
     Row(
         modifier
+            .lockable()
             .fillMaxWidth()
-            .clickable { onChange(!checked) }
+            .clickable(enabled = !locked) { onChange(!checked) }
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1559,7 +1651,8 @@ internal fun SwitchRow(
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+        // Without a callback while locked: it only shows the state, in its normal colours.
+        Switch(checked = checked, onCheckedChange = if (locked) null else onChange)
     }
 }
 
@@ -1576,17 +1669,22 @@ private fun StepperRow(
     onPress: ((Boolean) -> Unit)? = null,
     onChange: (Int) -> Unit,
 ) {
+    val locked = settingsLocked()
+    // Locked, the buttons keep their look (the row is greyed once) but do nothing.
+    fun change(v: Int) {
+        if (!locked) onChange(v)
+    }
     Row(
-        modifier.fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp),
+        modifier.lockable().fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         if (default != null && value != default) {
-            IconButton(onClick = { onChange(default) }) {
+            IconButton(onClick = { change(default) }, enabled = !locked) {
                 Icon(EraserSymbol, stringResource(R.string.reset_value), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        FilledTonalIconButton(onClick = { onChange(value - 1) }, enabled = value > min) {
+        FilledTonalIconButton(onClick = { change(value - 1) }, enabled = value > min, modifier = Modifier.lockedState()) {
             Text("−", style = MaterialTheme.typography.titleLarge)
         }
         Text(
@@ -1596,7 +1694,7 @@ private fun StepperRow(
             textAlign = TextAlign.Center,
             modifier = Modifier.width(40.dp),
         )
-        FilledTonalIconButton(onClick = { onChange(value + 1) }, enabled = value < max) {
+        FilledTonalIconButton(onClick = { change(value + 1) }, enabled = value < max, modifier = Modifier.lockedState()) {
             Text("+", style = MaterialTheme.typography.titleLarge)
         }
     }
@@ -1613,14 +1711,20 @@ internal fun <T> ChoiceRow(
     onChoose: (T) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    val locked = settingsLocked()
+    Column(modifier.lockable().fillMaxWidth().padding(vertical = 6.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             options.forEach { option ->
-                FilterChip(selected = option == current, onClick = { onChoose(option) }, label = { Text(stringResource(label(option))) })
+                FilterChip(
+                    selected = option == current,
+                    onClick = { if (!locked) onChoose(option) },
+                    label = { Text(stringResource(label(option))) },
+                    modifier = Modifier.lockedState(),
+                )
             }
         }
     }
@@ -1630,7 +1734,8 @@ internal fun <T> ChoiceRow(
 @Composable
 private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Modifier, onChoose: (FolderPreview) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    val locked = settingsLocked()
+    Column(modifier.lockable().fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
             stringResource(R.string.preview),
             style = MaterialTheme.typography.titleMedium,
@@ -1651,7 +1756,7 @@ private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Mod
                         .clip(tile)
                         .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
                         .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onChoose(preview) })
+                        .selectable(selected = selected, enabled = !locked, role = Role.RadioButton, onClick = { onChoose(preview) })
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -1693,7 +1798,8 @@ private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Mod
 @Composable
 private fun ShapePicker(current: IconShape, scope: String, modifier: Modifier = Modifier, onChoose: (IconShape) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    val locked = settingsLocked()
+    Column(modifier.lockable().fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
             stringResource(R.string.icon_shape),
             style = MaterialTheme.typography.titleMedium,
@@ -1719,7 +1825,7 @@ private fun ShapePicker(current: IconShape, scope: String, modifier: Modifier = 
                         .clip(tile)
                         .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
                         .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
-                        .clickable(onClickLabel = stringResource(shape.label)) { onChoose(shape) }
+                        .clickable(enabled = !locked, onClickLabel = stringResource(shape.label)) { onChoose(shape) }
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -1744,13 +1850,15 @@ private fun AppSwitchList(
     isOn: (AppInfo) -> Boolean,
     onChange: (AppInfo, Boolean) -> Unit,
 ) {
+    val locked = settingsLocked()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
         items(apps, key = { it.key.toString() }) { app ->
             val checked = isOn(app)
             Row(
                 Modifier
+                    .lockable()
                     .fillMaxWidth()
-                    .clickable { onChange(app, !checked) }
+                    .clickable(enabled = !locked) { onChange(app, !checked) }
                     .padding(horizontal = 24.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1762,7 +1870,7 @@ private fun AppSwitchList(
                         Text(stringResource(R.string.work), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Switch(checked = checked, onCheckedChange = { onChange(app, it) })
+                Switch(checked = checked, onCheckedChange = if (locked) null else { on -> onChange(app, on) })
             }
         }
     }

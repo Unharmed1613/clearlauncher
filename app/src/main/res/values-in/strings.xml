@@ -493,6 +493,13 @@
     <string name="unlock_home">Buka kunci layar utama</string>
     <string name="unlock_home_confirm">Buka kunci layar utama? Atur kunci layar di setelan Android untuk perlindungan yang lebih baik.</string>
     <string name="search_lock_home">kunci, lindungi, perlindungan, aman, anak, layar utama, lock</string>
+    <string name="lock_settings">Kunci setelan</string>
+    <string name="lock_settings_summary">Setelan bisa dilihat, tetapi tidak bisa diubah</string>
+    <string name="settings_locked_banner">Setelan terkunci</string>
+    <string name="unlock_settings">Buka kunci setelan</string>
+    <string name="unlock_settings_confirm">Buka kunci setelan? Atur kunci layar di setelan Android untuk perlindungan yang lebih baik.</string>
+    <string name="locked">terkunci</string>
+    <string name="search_lock_settings">kunci, lindungi, perlindungan, aman, anak, setelan, ubah, lock</string>
     <string name="hidden_apps">Aplikasi tersembunyi</string>
     <string name="drawer_settings">Pengaturan laci aplikasi</string>
     <string name="agenda_add_event">Tambah acara</string>

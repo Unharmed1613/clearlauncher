@@ -206,6 +206,7 @@ fun WallpaperSettings(
 ) {
     val grid = browser.grid
     val feed = browser.feed
+    val locked = settingsLocked()
     LaunchedEffect(feed) { if (feed.photos.isEmpty()) feed.loadMore() }
     // Back from a search: the category where it was, before the grid decides it is near its end.
     var restoring by remember { mutableStateOf(false) }
@@ -247,11 +248,13 @@ fun WallpaperSettings(
             Row(
                 Modifier
                     .settingAnchor(SettingId.WallpaperOther)
+                    // Other wallpapers are set from there: locked with the settings.
+                    .lockable()
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surfaceContainerHigh)
-                    .clickable(onClick = onOtherWallpapers)
+                    .clickable(enabled = !locked, onClick = onOtherWallpapers)
                     .padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -432,6 +435,7 @@ private fun Problem(problem: UnsplashResult, onRetry: () -> Unit) {
 fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: CoroutineScope) {
     val context = LocalContext.current
     var choosing by remember { mutableStateOf(false) }
+    val locked = settingsLocked()
 
     Box(Modifier.fillMaxSize().background(photo.placeholder())) {
         // The small picture from the grid is cached and shows at once; the sharper one covers it.
@@ -448,6 +452,8 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
         }
+        // Below the back button: looking at the photo stays free, only setting it is locked.
+        SettingsLockedBanner(Modifier.statusBarsPadding().padding(top = 56.dp))
 
         Column(
             Modifier
@@ -460,7 +466,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
         ) {
             Text(credit(photo), style = MaterialTheme.typography.bodyMedium, color = Color.White)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { choosing = true }, enabled = !browser.setting, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { if (!locked) choosing = true }, enabled = !browser.setting, modifier = Modifier.lockable().fillMaxWidth()) {
                 if (browser.setting) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 } else {
@@ -470,7 +476,7 @@ fun WallpaperPhotoView(photo: UnsplashPhoto, browser: WallpaperBrowser, scope: C
         }
     }
 
-    if (choosing) {
+    if (choosing && !locked) {
         AlertDialog(
             onDismissRequest = { choosing = false },
             title = { Text(stringResource(R.string.wallpaper_set_for)) },

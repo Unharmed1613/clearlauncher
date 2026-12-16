@@ -513,6 +513,13 @@
     <string name="unlock_home">Déverrouiller l’écran d’accueil</string>
     <string name="unlock_home_confirm">Déverrouiller l’écran d’accueil ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
     <string name="search_lock_home">verrouiller, verrouillage, protéger, protection, figer, enfants, écran d’accueil, lock</string>
+    <string name="lock_settings">Verrouiller les paramètres</string>
+    <string name="lock_settings_summary">Les paramètres peuvent être consultés, mais pas modifiés</string>
+    <string name="settings_locked_banner">Paramètres verrouillés</string>
+    <string name="unlock_settings">Déverrouiller les paramètres</string>
+    <string name="unlock_settings_confirm">Déverrouiller les paramètres ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
+    <string name="locked">verrouillé</string>
+    <string name="search_lock_settings">verrouiller, verrouillage, protéger, protection, enfants, paramètres, modifier, lock</string>
     <string name="hidden_apps">Applications masquées</string>
     <string name="drawer_settings">Paramètres du tiroir d\'applications</string>
     <string name="agenda_add_event">Ajouter un événement</string>

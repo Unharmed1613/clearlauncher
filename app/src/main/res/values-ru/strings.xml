@@ -523,6 +523,13 @@
     <string name="unlock_home">Разблокировать главный экран</string>
     <string name="unlock_home_confirm">Разблокировать главный экран? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
     <string name="search_lock_home">блокировка, заблокировать, защита, защитить, дети, главный экран, lock</string>
+    <string name="lock_settings">Заблокировать настройки</string>
+    <string name="lock_settings_summary">Настройки можно просматривать, но не менять</string>
+    <string name="settings_locked_banner">Настройки заблокированы</string>
+    <string name="unlock_settings">Разблокировать настройки</string>
+    <string name="unlock_settings_confirm">Разблокировать настройки? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
+    <string name="locked">заблокировано</string>
+    <string name="search_lock_settings">блокировка, заблокировать, защита, защитить, дети, настройки, изменить, lock</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="drawer_settings">Настройки списка приложений</string>
     <string name="agenda_add_event">Добавить событие</string>

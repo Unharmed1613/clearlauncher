@@ -503,6 +503,13 @@
     <string name="unlock_home">Homescreen entsperren</string>
     <string name="unlock_home_confirm">Homescreen entsperren? Mit einer Displaysperre in den Android-Einstellungen ist er besser geschützt.</string>
     <string name="search_lock_home">sperren, sperre, schützen, schutz, fixieren, kinder, homescreen, startbildschirm, lock</string>
+    <string name="lock_settings">Einstellungen sperren</string>
+    <string name="lock_settings_summary">Einstellungen lassen sich ansehen, aber nicht ändern</string>
+    <string name="settings_locked_banner">Einstellungen gesperrt</string>
+    <string name="unlock_settings">Einstellungen entsperren</string>
+    <string name="unlock_settings_confirm">Einstellungen entsperren? Mit einer Displaysperre in den Android-Einstellungen sind sie besser geschützt.</string>
+    <string name="locked">gesperrt</string>
+    <string name="search_lock_settings">sperren, sperre, schützen, schutz, kinder, einstellungen, ändern, lock</string>
     <string name="hidden_apps">Ausgeblendete Apps</string>
     <string name="drawer_settings">Einstellungen für Alle Apps</string>
     <string name="agenda_add_event">Termin hinzufügen</string>

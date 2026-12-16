@@ -27,7 +27,8 @@ class SettingSearchTest {
         val all = SettingId.entries
         // The section "Sperren" sits between "Aussehen zurücksetzen" and "Sichern & Wiederherstellen".
         assertEquals(SettingId.LockHome, all[all.indexOf(SettingId.ResetAppearance) + 1])
-        assertEquals(SettingId.Backup, all[all.indexOf(SettingId.LockHome) + 1])
+        assertEquals(SettingId.LockSettings, all[all.indexOf(SettingId.LockHome) + 1])
+        assertEquals(SettingId.Backup, all[all.indexOf(SettingId.LockSettings) + 1])
         assertEquals(SettingId.Glass, all[all.indexOf(SettingId.ResetAppearance) - 1])
     }
 

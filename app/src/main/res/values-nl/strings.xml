@@ -503,6 +503,13 @@
     <string name="unlock_home">Startscherm ontgrendelen</string>
     <string name="unlock_home_confirm">Startscherm ontgrendelen? Stel een schermvergrendeling in via de Android-instellingen voor betere bescherming.</string>
     <string name="search_lock_home">vergrendelen, vergrendeling, beschermen, bescherming, kinderen, startscherm, lock</string>
+    <string name="lock_settings">Instellingen vergrendelen</string>
+    <string name="lock_settings_summary">Instellingen kunnen worden bekeken, maar niet gewijzigd</string>
+    <string name="settings_locked_banner">Instellingen vergrendeld</string>
+    <string name="unlock_settings">Instellingen ontgrendelen</string>
+    <string name="unlock_settings_confirm">Instellingen ontgrendelen? Stel een schermvergrendeling in via de Android-instellingen voor betere bescherming.</string>
+    <string name="locked">vergrendeld</string>
+    <string name="search_lock_settings">vergrendelen, vergrendeling, beschermen, bescherming, kinderen, instellingen, wijzigen, lock</string>
     <string name="hidden_apps">Verborgen apps</string>
     <string name="drawer_settings">Instellingen van de app-lade</string>
     <string name="agenda_add_event">Afspraak toevoegen</string>

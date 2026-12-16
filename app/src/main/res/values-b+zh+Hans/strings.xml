@@ -493,6 +493,13 @@
     <string name="unlock_home">解锁主屏幕</string>
     <string name="unlock_home_confirm">要解锁主屏幕吗？在 Android 设置中设置屏幕锁定可获得更好的保护。</string>
     <string name="search_lock_home">锁定, 锁, 保护, 安全, 固定, 儿童, 孩子, 主屏幕, lock</string>
+    <string name="lock_settings">锁定设置</string>
+    <string name="lock_settings_summary">设置可以查看，但无法更改</string>
+    <string name="settings_locked_banner">设置已锁定</string>
+    <string name="unlock_settings">解锁设置</string>
+    <string name="unlock_settings_confirm">要解锁设置吗？在 Android 设置中设置屏幕锁定可获得更好的保护。</string>
+    <string name="locked">已锁定</string>
+    <string name="search_lock_settings">锁定, 锁, 保护, 安全, 儿童, 孩子, 设置, 更改, lock</string>
     <string name="hidden_apps">已隐藏的应用</string>
     <string name="drawer_settings">应用抽屉设置</string>
     <string name="agenda_add_event">添加日程</string>

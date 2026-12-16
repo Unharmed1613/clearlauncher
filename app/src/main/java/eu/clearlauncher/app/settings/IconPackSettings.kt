@@ -56,6 +56,7 @@ internal fun IconPackSection(
     onFallback: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
+    val lock = LocalSettingsLock.current
     // Re-read the packs whenever the list of apps changes (a pack installed or removed).
     // Packs without a launcher icon do not change that list, but they do raise the icon version.
     val apps by model.apps.apps.collectAsState()
@@ -70,7 +71,9 @@ internal fun IconPackSection(
 
     SectionHeader(stringResource(R.string.icon_pack))
     Row(
-        Modifier.settingAnchor(SettingId.IconPack).fillMaxWidth().clickable { picking = true }.padding(horizontal = 24.dp, vertical = 12.dp),
+        // Opening the list is for choosing, so it is locked with the settings.
+        Modifier.settingAnchor(SettingId.IconPack).lockable().fillMaxWidth().clickable(enabled = !lock.locked) { picking = true }
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -106,6 +109,7 @@ internal fun IconPackSection(
             FilledTonalButton(
                 onClick = {
                     runCatching {
+                        lock.externalStarted()
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=icon%20pack&c=apps"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -117,7 +121,7 @@ internal fun IconPackSection(
         }
     }
 
-    if (picking) {
+    if (picking && !lock.locked) {
         AlertDialog(
             onDismissRequest = { picking = false },
             title = { Text(stringResource(R.string.icon_pack)) },
@@ -125,13 +129,13 @@ internal fun IconPackSection(
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     item {
                         PackRow(null, stringResource(R.string.system), current == null || chosen == null) {
-                            onPack(null)
+                            if (!lock.locked) onPack(null)
                             picking = false
                         }
                     }
                     items(packs, key = { it.packageName }) { pack ->
                         PackRow(pack.packageName, pack.label, pack.packageName == current) {
-                            onPack(pack.packageName)
+                            if (!lock.locked) onPack(pack.packageName)
                             picking = false
                         }
                     }
@@ -153,7 +157,7 @@ private fun PackRow(packageName: String?, label: String, selected: Boolean, onCl
         }
     }
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+        Modifier.lockable().fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start,
     ) {

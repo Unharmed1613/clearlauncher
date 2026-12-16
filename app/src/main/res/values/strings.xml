@@ -504,6 +504,13 @@
     <string name="unlock_home">Unlock home screen</string>
     <string name="unlock_home_confirm">Unlock the home screen? Set up a screen lock in Android settings for better protection.</string>
     <string name="search_lock_home">lock, protect, protection, secure, freeze, children, kids, home screen</string>
+    <string name="lock_settings">Lock settings</string>
+    <string name="lock_settings_summary">Settings can be viewed but not changed</string>
+    <string name="settings_locked_banner">Settings locked</string>
+    <string name="unlock_settings">Unlock settings</string>
+    <string name="unlock_settings_confirm">Unlock the settings? Set up a screen lock in Android settings for better protection.</string>
+    <string name="locked">locked</string>
+    <string name="search_lock_settings">lock, protect, protection, secure, children, kids, settings, change</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="drawer_settings">App drawer settings</string>
     <string name="agenda_add_event">Add event</string>

@@ -493,6 +493,13 @@
     <string name="unlock_home">解鎖主畫面</string>
     <string name="unlock_home_confirm">要解鎖主畫面嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
     <string name="search_lock_home">鎖定, 鎖, 保護, 安全, 固定, 兒童, 小孩, 主畫面, lock</string>
+    <string name="lock_settings">鎖定設定</string>
+    <string name="lock_settings_summary">設定可以檢視，但無法變更</string>
+    <string name="settings_locked_banner">設定已鎖定</string>
+    <string name="unlock_settings">解鎖設定</string>
+    <string name="unlock_settings_confirm">要解鎖設定嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
+    <string name="locked">已鎖定</string>
+    <string name="search_lock_settings">鎖定, 鎖, 保護, 安全, 兒童, 小孩, 設定, 變更, lock</string>
     <string name="hidden_apps">已隱藏的應用程式</string>
     <string name="drawer_settings">應用程式抽屜設定</string>
     <string name="agenda_add_event">新增行程</string>

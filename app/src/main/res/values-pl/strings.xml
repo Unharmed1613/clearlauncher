@@ -523,6 +523,13 @@
     <string name="unlock_home">Odblokuj ekran główny</string>
     <string name="unlock_home_confirm">Odblokować ekran główny? Ustaw blokadę ekranu w ustawieniach Androida, aby lepiej go chronić.</string>
     <string name="search_lock_home">zablokuj, blokada, chroń, ochrona, dzieci, ekran główny, lock</string>
+    <string name="lock_settings">Zablokuj ustawienia</string>
+    <string name="lock_settings_summary">Ustawienia można przeglądać, ale nie można ich zmieniać</string>
+    <string name="settings_locked_banner">Ustawienia zablokowane</string>
+    <string name="unlock_settings">Odblokuj ustawienia</string>
+    <string name="unlock_settings_confirm">Odblokować ustawienia? Ustaw blokadę ekranu w ustawieniach Androida, aby lepiej je chronić.</string>
+    <string name="locked">zablokowane</string>
+    <string name="search_lock_settings">zablokuj, blokada, chroń, ochrona, dzieci, ustawienia, zmienić, lock</string>
     <string name="hidden_apps">Ukryte aplikacje</string>
     <string name="drawer_settings">Ustawienia szuflady aplikacji</string>
     <string name="agenda_add_event">Dodaj wydarzenie</string>

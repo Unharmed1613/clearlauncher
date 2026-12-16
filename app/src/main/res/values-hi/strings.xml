@@ -503,6 +503,13 @@
     <string name="unlock_home">होम स्क्रीन अनलॉक करें</string>
     <string name="unlock_home_confirm">होम स्क्रीन अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
     <string name="search_lock_home">लॉक, सुरक्षा, सुरक्षित, बच्चे, होम स्क्रीन, lock</string>
+    <string name="lock_settings">सेटिंग लॉक करें</string>
+    <string name="lock_settings_summary">सेटिंग देखी जा सकती हैं, पर बदली नहीं जा सकतीं</string>
+    <string name="settings_locked_banner">सेटिंग लॉक हैं</string>
+    <string name="unlock_settings">सेटिंग अनलॉक करें</string>
+    <string name="unlock_settings_confirm">सेटिंग अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
+    <string name="locked">लॉक है</string>
+    <string name="search_lock_settings">लॉक, सुरक्षा, सुरक्षित, बच्चे, सेटिंग, बदलना, lock</string>
     <string name="hidden_apps">छिपे हुए ऐप</string>
     <string name="drawer_settings">ऐप ड्रॉअर की सेटिंग</string>
     <string name="agenda_add_event">इवेंट जोड़ें</string>

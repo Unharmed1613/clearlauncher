@@ -78,21 +78,23 @@ internal fun LabelSwitchRow(
 ) {
     val jump = LocalSettingJump.current
     var expanded by rememberSaveable(key) { mutableStateOf(jump.target == id) }
+    // Locked settings: the switch and its title are grey; the arrow still opens the details to look at.
+    val locked = settingsLocked()
     Row(
         Modifier
             .settingAnchor(id)
             .fillMaxWidth()
-            .clickable { onCheck(!checked) }
+            .clickable(enabled = !locked) { onCheck(!checked) }
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).lockable()) {
             Text(stringResource(R.string.labels), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DetailsArrow(expanded) { expanded = !expanded }
         Spacer(Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = onCheck)
+        Switch(checked = checked, onCheckedChange = if (locked) null else onCheck, modifier = Modifier.lockable())
     }
     AnimatedVisibility(expanded) { LabelDetails(style, onStyle) }
 }

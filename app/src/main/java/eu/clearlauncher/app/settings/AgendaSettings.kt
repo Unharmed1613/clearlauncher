@@ -61,6 +61,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     val model = LocalLauncherModel.current
     val agenda = model.agenda
     val context = LocalContext.current
+    val lock = LocalSettingsLock.current
     var version by remember { mutableIntStateOf(0) }
     val pageEnabled by agenda.pageEnabled.collectAsState()
     val syncing by agenda.syncing.collectAsState()
@@ -97,7 +98,8 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         ).filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
     }
     // Back from Android's settings with the rights granted.
-    LaunchedEffect(resumed) { if (lockBlocked && canLock()) setLock(true) }
+    // Not when the settings came back locked (left with Home meanwhile).
+    LaunchedEffect(resumed) { if (lockBlocked && canLock() && !lock.locked) setLock(true) }
 
     // Google Tasks
     val lists = remember(version, syncing) { agenda.tasks.cachedLists() }
@@ -116,7 +118,10 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     fun signIn() {
         GoogleTasksSignIn.start(
             context,
-            onAsk = { authLauncher.launch(IntentSenderRequest.Builder(it).build()) },
+            onAsk = {
+                lock.externalStarted()
+                authLauncher.launch(IntentSenderRequest.Builder(it).build())
+            },
             onSignedIn = { signInError = null; agenda.syncTasks() },
             onError = { signInError = it },
         )
@@ -141,26 +146,32 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             stringResource(R.string.agenda_page_summary),
             pageEnabled,
             modifier = Modifier.settingAnchor(SettingId.AgendaPage),
-        ) { agenda.setPageEnabled(it) }
+        ) { if (!lock.locked) agenda.setPageEnabled(it) }
 
         SwitchRow(
             stringResource(R.string.lock_agenda), stringResource(R.string.lock_agenda_summary), lockOn,
             modifier = Modifier.settingAnchor(SettingId.LockAgenda),
         ) { on ->
             when {
+                lock.locked -> Unit
                 !on -> setLock(false)
                 lockNeeds.isEmpty() -> turnOnLock()
-                else -> askForLock.launch(lockNeeds.toTypedArray())
+                else -> {
+                    lock.externalStarted()
+                    askForLock.launch(lockNeeds.toTypedArray())
+                }
             }
         }
         if (lockBlocked && !permitted) {
             ActionRow(stringResource(R.string.lock_agenda_no_calendar), stringResource(R.string.lock_agenda_open_app_info)) {
+                lock.externalStarted()
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                 )
             }
         } else if (lockBlocked) {
             ActionRow(stringResource(R.string.lock_agenda_blocked), stringResource(R.string.lock_agenda_open_settings)) {
+                lock.externalStarted()
                 context.startActivity(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
                 )
@@ -176,7 +187,10 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
             Hint(status)
             Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
                 if (needsSignIn) {
-                    FilledTonalButton(onClick = ::signIn, enabled = !syncing) { Text(stringResource(R.string.tasks_sign_in)) }
+                    // Connecting an account changes what the agenda shows.
+                    FilledTonalButton(onClick = { if (!lock.locked) signIn() }, enabled = !syncing, modifier = Modifier.lockable()) {
+                        Text(stringResource(R.string.tasks_sign_in))
+                    }
                 } else {
                     FilledTonalButton(onClick = { agenda.syncTasks() }, enabled = !syncing) { Text(stringResource(R.string.tasks_sync_now)) }
                 }
@@ -185,6 +199,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         if (!needsSignIn) {
             lists.forEach { list ->
                 ColorSwitchRow(list.title, stringResource(R.string.tasks_list), null, list.id !in hiddenLists) { on ->
+                    if (lock.locked) return@ColorSwitchRow
                     agenda.taskSettings.setGoogleListShown(list.id, on)
                     agenda.reload()
                     version++
@@ -199,7 +214,13 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
                 ActionRow(
                     stringResource(R.string.calendar_access_needed),
                     stringResource(R.string.calendar_allow),
-                ) { permission.launch(Manifest.permission.READ_CALENDAR) }
+                    Modifier.lockable(),
+                ) {
+                    if (!lock.locked) {
+                        lock.externalStarted()
+                        permission.launch(Manifest.permission.READ_CALENDAR)
+                    }
+                }
             } else {
                 Hint(stringResource(R.string.calendars_hint))
             }
@@ -207,6 +228,7 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
         if (permitted) {
             calendars.forEach { cal ->
                 ColorSwitchRow(cal.name, cal.account, Color(cal.color), cal.visible) { on ->
+                    if (lock.locked) return@ColorSwitchRow
                     agenda.calendarSelection.setShown(cal.id, on)
                     agenda.reload()
                     version++
@@ -228,8 +250,8 @@ private fun Hint(text: String) {
 }
 
 @Composable
-private fun ActionRow(text: String, action: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+private fun ActionRow(text: String, action: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.size(8.dp))
         FilledTonalButton(onClick = onClick) { Text(action) }
@@ -239,10 +261,12 @@ private fun ActionRow(text: String, action: String, onClick: () -> Unit) {
 /** A switch with a colour dot in front, like the calendar list in Google Calendar. */
 @Composable
 private fun ColorSwitchRow(title: String, summary: String, color: Color?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val locked = settingsLocked()
     Row(
         Modifier
+            .lockable()
             .fillMaxWidth()
-            .clickable { onChange(!checked) }
+            .clickable(enabled = !locked) { onChange(!checked) }
             .padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -254,6 +278,6 @@ private fun ColorSwitchRow(title: String, summary: String, color: Color?, checke
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = if (locked) null else onChange)
     }
 }

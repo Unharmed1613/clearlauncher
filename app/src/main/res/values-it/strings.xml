@@ -513,6 +513,13 @@
     <string name="unlock_home">Sblocca schermata Home</string>
     <string name="unlock_home_confirm">Sbloccare la schermata Home? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
     <string name="search_lock_home">blocca, blocco, proteggi, protezione, bambini, schermata home, lock</string>
+    <string name="lock_settings">Blocca impostazioni</string>
+    <string name="lock_settings_summary">Le impostazioni si possono vedere, ma non modificare</string>
+    <string name="settings_locked_banner">Impostazioni bloccate</string>
+    <string name="unlock_settings">Sblocca impostazioni</string>
+    <string name="unlock_settings_confirm">Sbloccare le impostazioni? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
+    <string name="locked">bloccato</string>
+    <string name="search_lock_settings">blocca, blocco, proteggi, protezione, bambini, impostazioni, modificare, lock</string>
     <string name="hidden_apps">App nascoste</string>
     <string name="drawer_settings">Impostazioni del drawer delle app</string>
     <string name="agenda_add_event">Aggiungi evento</string>
