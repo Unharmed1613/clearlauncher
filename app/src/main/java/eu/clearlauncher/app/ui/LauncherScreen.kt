@@ -353,7 +353,10 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
         val cellW = maxWidth / layout.columns
         val cellH = maxHeight / layout.rows
         val style = layout.appearance.home
-        val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
+        val fontScale = LocalDensity.current.fontScale
+        val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
+        // With very large system fonts the labels keep one line, so icons stay large enough.
+        val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
         val items = layout.itemsOnPage(page)
         for (item in items) {
             key(item.id) {
@@ -366,8 +369,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     contentAlignment = Alignment.Center,
                 ) {
                     when (item) {
-                        is AppItem -> HomeApp(item, drag, ui, iconSize, labels)
-                        is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, labels)
+                        is AppItem -> HomeApp(item, drag, ui, iconSize, cellLabels)
+                        is FolderItem -> HomeFolder(item, DragSource.Home(item.id), drag, ui, iconSize, cellLabels)
                         is WidgetItem -> WidgetCell(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                         is BuiltinWidgetItem -> when (item.kind) {
                             BuiltinKind.Weather -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)

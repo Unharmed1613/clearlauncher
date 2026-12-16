@@ -24,9 +24,9 @@ class LabelRoomTest {
         // Lines are sp, so they grow with the font scale; the gap above them is dp and stays.
         assertEquals(10f + 16f * 1.3f, labelRoom(LabelStyle(), fontScale = 1.3f).value, 0.001f)
         assertEquals(10f + 32f * 1.3f, labelRoom(LabelStyle(lines = 2), fontScale = 1.3f).value, 0.001f)
-        // A cell 80 dp high keeps less room for the icon with large system fonts.
-        val scaled = fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, label = LabelStyle(lines = 2), fontScale = 1.3f)
-        assertEquals(80f - (10f + 32f * 1.3f), scaled.value, 0.001f)
+        // A cell 110 dp high keeps less room for the icon with large system fonts.
+        val scaled = fittedIconSize(IconStyle(110, true), 90.dp, 110.dp, label = LabelStyle(lines = 2), fontScale = 1.3f)
+        assertEquals(110f - (10f + 32f * 1.3f), scaled.value, 0.001f)
         assertEquals(fittedIconSize(IconStyle(110, true), 90.dp, 80.dp), fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, fontScale = 1f))
     }
 
@@ -54,10 +54,27 @@ class LabelRoomTest {
 
     @Test
     fun twoLinesShrinkTheIcon() {
-        val one = fittedIconSize(IconStyle(110, true), 90.dp, 80.dp)
-        val two = fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, label = LabelStyle(lines = 2))
+        val one = fittedIconSize(IconStyle(110, true), 90.dp, 100.dp)
+        val two = fittedIconSize(IconStyle(110, true), 90.dp, 100.dp, label = LabelStyle(lines = 2))
         assertTrue("$two < $one", two < one)
-        assertEquals(38.dp, two)
+        assertEquals(58.dp, two)
+    }
+
+    @Test
+    fun twoLinesFallBackToOneBeforeIconsGetTooSmall() {
+        // 110 % is 59.4 dp; two lines in an 80 dp cell would leave 38 dp (64 %), so the label keeps one line.
+        assertEquals(1, fittedLabelLines(IconStyle(110, true), 90.dp, 80.dp, label = LabelStyle(lines = 2)))
+        assertEquals(54.dp, fittedIconSize(IconStyle(110, true), 90.dp, 80.dp, label = LabelStyle(lines = 2)))
+        // With room enough both lines stay.
+        assertEquals(2, fittedLabelLines(IconStyle(110, true), 90.dp, 100.dp, label = LabelStyle(lines = 2)))
+        // The largest system font (200 %) on the phone's 4 x 8 grid: one line, icon at least 70 %.
+        val lines = fittedLabelLines(IconStyle(110, true), 98.dp, 92.dp, label = LabelStyle(lines = 2), fontScale = 2f)
+        assertEquals(1, lines)
+        val icon = fittedIconSize(IconStyle(110, true), 98.dp, 92.dp, label = LabelStyle(lines = 2), fontScale = 2f)
+        assertTrue("$icon", icon >= 59.4.dp * MIN_LABELED_ICON_SHARE)
+        // Without labels or with one line nothing changes.
+        assertEquals(1, fittedLabelLines(IconStyle(110, true), 90.dp, 40.dp, label = LabelStyle(lines = 1)))
+        assertEquals(2, fittedLabelLines(IconStyle(110, false), 90.dp, 40.dp, label = LabelStyle(lines = 2)))
     }
 
     @Test

@@ -204,14 +204,16 @@ fun HomePreview(
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
                 val style = layout.appearance.home
-                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
+                val fontScale = LocalDensity.current.fontScale
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
+                val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
                 if (!showBottom) GridLines(layout.columns, layout.rows)
                 for ((cell, app) in examples) {
                     Box(
                         Modifier.offset(cellW * cell.x, cellH * cell.y).size(cellW, cellH),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LabeledIcon(label(app), labels) { AppIconImage(app, iconSize) }
+                        LabeledIcon(label(app), cellLabels) { AppIconImage(app, iconSize) }
                     }
                 }
                 for (item in layout.itemsOnPage(0)) {
@@ -289,13 +291,15 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.
                 val cellH = maxHeight / (layout.rows + 1)
-                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = LocalDensity.current.fontScale)
+                val fontScale = LocalDensity.current.fontScale
+                val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
+                val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
                 Column {
                     sample.chunked(layout.columns).forEach { row ->
                         Row(Modifier.fillMaxWidth().height(cellH)) {
                             row.forEach { app ->
                                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    LabeledIcon(app.label, labels) { AppIconImage(app.key, iconSize) }
+                                    LabeledIcon(app.label, cellLabels) { AppIconImage(app.key, iconSize) }
                                 }
                             }
                             repeat(layout.columns - row.size) { Spacer(Modifier.weight(1f)) }

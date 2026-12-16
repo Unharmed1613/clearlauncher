@@ -87,8 +87,31 @@ fun fittedIconSize(
     fontScale: Float = 1f,
 ): Dp {
     val wanted = base * (style.sizePercent / 100f)
-    val room = if (style.labels) labelRoom(label, fontScale) else 6.dp
+    val lines = fittedLabelLines(style, cellWidth, cellHeight, base, label, fontScale)
+    val room = if (style.labels) labelRoom(label.copy(lines = lines), fontScale) else 6.dp
     return minOf(wanted, cellWidth - 6.dp, cellHeight - room).coerceAtLeast(16.dp)
+}
+
+/** Icons shrink for their labels to no less than this share of their size, as far as one line allows. */
+const val MIN_LABELED_ICON_SHARE = 0.7f
+
+/**
+ * Lines a label really gets in a cell: two only while they leave the icon at least
+ * [MIN_LABELED_ICON_SHARE] of its size; with very large system fonts one line, ending in "…".
+ */
+fun fittedLabelLines(
+    style: IconStyle,
+    cellWidth: Dp,
+    cellHeight: Dp = Dp.Infinity,
+    base: Dp = IconSize,
+    label: LabelStyle = LabelStyle(),
+    fontScale: Float = 1f,
+): Int {
+    val lines = label.clamped().lines
+    if (!style.labels || lines == 1) return lines
+    val unshrunk = minOf(base * (style.sizePercent / 100f), cellWidth - 6.dp)
+    val withTwo = cellHeight - labelRoom(label, fontScale)
+    return if (withTwo >= unshrunk * MIN_LABELED_ICON_SHARE) lines else 1
 }
 
 /** Compose outline of [IconShape], for folder previews and other icon-like tiles. */
