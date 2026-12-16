@@ -329,6 +329,9 @@ fun WidgetPicker(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = sheetShape,
         containerColor = if (glass) Color.Transparent else PixelRole.Folder.color(),
+        // The folder colour is not one of the theme's, so the sheet would not find its text colour
+        // and fall back to black: title, app and widget names were dark on the dark sheet.
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = if (glass) 0.dp else BottomSheetDefaults.Elevation,
         dragHandle = if (glass) null else ({ BottomSheetDefaults.DragHandle() }),
         contentWindowInsets = { if (glass) WindowInsets(0) else BottomSheetDefaults.windowInsets },
