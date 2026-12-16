@@ -111,8 +111,8 @@ class BuiltinWidgetTest {
     }
 
     @Test
-    fun builtinWidgetsStartAtFourByTwo() {
-        assertEquals(4 to 2, BuiltinKind.Weather.defaultSize())
+    fun weatherStartsAtFourByFourClockAtFourByTwo() {
+        assertEquals(4 to 4, BuiltinKind.Weather.defaultSize())
         assertEquals(4 to 2, BuiltinKind.Clock.defaultSize())
     }
 
