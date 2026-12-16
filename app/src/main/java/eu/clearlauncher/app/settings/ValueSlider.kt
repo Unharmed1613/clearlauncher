@@ -49,7 +49,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.focused
+import androidx.compose.ui.semantics.requestFocus
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -106,6 +115,8 @@ fun ValueSlider(
                 "−", stringResource(R.string.value_decrease, title),
                 enabled = value > range.first, value = value, delta = -1, step = step, range = range, onChange = onChange,
             )
+            val sliderFocus = remember { FocusRequester() }
+            var sliderFocused by remember { mutableStateOf(false) }
             // No `steps`: those make the track draw a dot for every step. Snapping happens here, and the
             // shown value always comes from the settings, so the thumb still jumps from step to step.
             Slider(
@@ -115,9 +126,23 @@ fun ValueSlider(
                 // Without `steps` TalkBack would move by a twentieth of the range (less than one step for
                 // small ranges, so nothing changes) and read a percentage. These outer semantics replace
                 // the slider's own: it reads the shown value, and every swipe moves exactly one step.
-                modifier = Modifier.weight(1f).semantics {
+                // clearAndSet: the slider keeps its own focusable node inside (merging does not reach it),
+                // and TalkBack went to that one and read it as "Unbenannt", without title or value. Clearing
+                // it drops its focus state too, so this node reports the slider's keyboard focus itself:
+                // TalkBack follows Tab onto it and can move the focus there.
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { sliderFocused = it.hasFocus }
+                    .focusRequester(sliderFocus)
+                    .clearAndSetSemantics {
+                    focused = sliderFocused
+                    requestFocus { sliderFocus.requestFocus(); true }
                     contentDescription = title
                     stateDescription = format(value)
+                    progressBarRangeInfo = ProgressBarRangeInfo(
+                        value.toFloat().coerceIn(range.first.toFloat(), range.last.toFloat()),
+                        range.first.toFloat()..range.last.toFloat(),
+                    )
                     setProgress { target ->
                         val next = stepValue(value, accessibilityStepDirection(value, target), step, range)
                         if (next == value) {
@@ -232,16 +257,18 @@ private fun StepButton(
     }
     Box(
         Modifier
-            .minimumInteractiveComponentSize()
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(container)
-            .indication(interactions, ripple(color = content))
+            // First, so the name covers the whole 48 dp touch target: further in, TalkBack found the
+            // outer ring as a separate element without a name ("Unbenannt").
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
                 if (enabled) onClick { stepOnce(); true } else disabled()
             }
+            .minimumInteractiveComponentSize()
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(container)
+            .indication(interactions, ripple(color = content))
             .onKeyEvent { event ->
                 val isClickKey = event.key == Key.Enter || event.key == Key.NumPadEnter || event.key == Key.DirectionCenter
                 when {
