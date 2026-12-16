@@ -242,6 +242,8 @@ class SettingsActivity : ComponentActivity() {
         const val EXTRA_SCREEN = "screen"
         const val SCREEN_WALLPAPER = "wallpaper"
         const val SCREEN_AGENDA = "agenda"
+        /** "Darstellung" on the folders' tab, from a folder's menu. */
+        const val SCREEN_FOLDER_LOOK = "folder_look"
         private const val STATE_SCREEN = "state_screen"
         private const val STATE_DIRECT = "state_direct"
         private const val STATE_QUERY = "state_query"
@@ -306,6 +308,10 @@ class SettingsActivity : ComponentActivity() {
             openedDirectly = true
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_AGENDA) {
             screen = Screen.Agenda
+            openedDirectly = true
+        } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_FOLDER_LOOK) {
+            screen = Screen.Look
+            area = Area.Folder
             openedDirectly = true
         }
         setContent {
@@ -377,7 +383,8 @@ class SettingsActivity : ComponentActivity() {
                 openedDirectly -> return finish()
                 else -> Screen.Main
             }
-            Screen.Look, Screen.Backup -> Screen.Main
+            Screen.Look -> if (openedDirectly) return finish() else Screen.Main
+            Screen.Backup -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps -> Screen.Look
             Screen.SecretApps -> secretBack

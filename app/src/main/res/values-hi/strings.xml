@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">काम</string>
     <string name="folder">फ़ोल्डर</string>
+    <string name="rename">नाम बदलें</string>
+    <string name="folder_look">फ़ोल्डर का रूप</string>
     <string name="folders">फ़ोल्डर</string>
     <string name="homescreen">होम स्क्रीन</string>
     <string name="app_drawer">ऐप ड्रॉअर</string>

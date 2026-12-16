@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">Trabalho</string>
     <string name="folder">Pasta</string>
+    <string name="rename">Renomear</string>
+    <string name="folder_look">Aparência das pastas</string>
     <string name="folders">Pastas</string>
     <string name="homescreen">Tela inicial</string>
     <string name="app_drawer">Gaveta de apps</string>

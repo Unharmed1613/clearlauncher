@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">Lavoro</string>
     <string name="folder">Cartella</string>
+    <string name="rename">Rinomina</string>
+    <string name="folder_look">Aspetto delle cartelle</string>
     <string name="folders">Cartelle</string>
     <string name="homescreen">Schermata Home</string>
     <string name="app_drawer">Drawer delle app</string>

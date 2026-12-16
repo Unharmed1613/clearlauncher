@@ -53,6 +53,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -428,7 +433,9 @@ private fun HomeFolder(
             ui.openFolderAnchor = bounds
             ui.openFolderId = item.id
         }
-        override fun onLongPress(bounds: Rect) = Unit
+        override fun onLongPress(bounds: Rect) {
+            ui.menu = MenuRequest(bounds, MenuKind.Folder(item.id, source))
+        }
         override fun onDragStart(pointer: Offset, bounds: Rect) =
             drag.start(source, DragVisual.Folder(item), pointer, bounds)
         override fun onDragMove(pointer: Offset) = drag.move(pointer)
@@ -510,50 +517,77 @@ fun PageIndicator(pageCount: Int, current: Int, visible: Boolean) {
 private fun DragZones(ui: LauncherUiState, drag: DragController) {
     val source = ui.dragSource ?: return
     val target = drag.target()
+    // A dark fade from the top edge, so the zones stand out on light wallpapers too.
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent)))
+            .statusBarsPadding()
+            .padding(bottom = 24.dp),
+    ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .height(56.dp),
-        horizontalArrangement = Arrangement.Center,
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 64.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (source !is DragSource.Drawer) {
             Zone(
                 label = stringResource(R.string.remove),
-                icon = { Icon(Icons.Outlined.Close, null, tint = Color.White) },
+                icon = { Icon(Icons.Outlined.Close, null, tint = Color.White, modifier = Modifier.size(26.dp)) },
                 active = target == UiTarget.Drop(DropTarget.Remove),
-                modifier = Modifier.onGloballyPositioned { ui.removeBounds = it.boundsInWindow() },
+                modifier = Modifier.weight(1f).onGloballyPositioned { ui.removeBounds = it.boundsInWindow() },
             )
         } else {
             SideEffect { ui.removeBounds = Rect.Zero }
         }
         if (drag.canUninstall(source)) {
-            Spacer(Modifier.size(16.dp))
             Zone(
                 label = stringResource(R.string.uninstall),
-                icon = { Icon(Icons.Outlined.Delete, null, tint = Color.White) },
+                icon = { Icon(Icons.Outlined.Delete, null, tint = Color.White, modifier = Modifier.size(26.dp)) },
                 active = target == UiTarget.Uninstall,
-                modifier = Modifier.onGloballyPositioned { ui.uninstallBounds = it.boundsInWindow() },
+                modifier = Modifier.weight(1f).onGloballyPositioned { ui.uninstallBounds = it.boundsInWindow() },
             )
         } else {
             SideEffect { ui.uninstallBounds = Rect.Zero }
         }
     }
+    }
 }
 
+/**
+ * A drop zone while dragging: wide, dark with a light outline so it shows on any wallpaper;
+ * red and a little larger while something is held over it.
+ */
 @Composable
 private fun Zone(label: String, icon: @Composable () -> Unit, active: Boolean, modifier: Modifier) {
+    val scale by animateFloatAsState(if (active) 1.06f else 1f, label = "zone")
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(if (active) MaterialTheme.colorScheme.error.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.25f))
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(shape)
+            // A strong red of its own: the theme's error colour is pale pink in dark mode, white text on it hard to read.
+            .background(if (active) Color(0xFFC62828) else Color.Black.copy(alpha = 0.6f))
+            .border(1.5.dp, Color.White.copy(alpha = if (active) 0.9f else 0.55f), shape)
+            .padding(horizontal = 14.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
         Spacer(Modifier.size(8.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+        // Long words ("Deinstallieren") get smaller rather than cut when two zones share the width.
+        val style = MaterialTheme.typography.titleMedium
+        Text(
+            label,
+            color = Color.White,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        )
     }
 }
 

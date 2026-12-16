@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">العمل</string>
     <string name="folder">مجلد</string>
+    <string name="rename">إعادة التسمية</string>
+    <string name="folder_look">مظهر المجلد</string>
     <string name="folders">المجلدات</string>
     <string name="homescreen">الشاشة الرئيسية</string>
     <string name="app_drawer">درج التطبيقات</string>

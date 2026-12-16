@@ -17,6 +17,8 @@
     <string name="percent">%1$d %%</string>
     <string name="work">Travail</string>
     <string name="folder">Dossier</string>
+    <string name="rename">Renommer</string>
+    <string name="folder_look">Apparence des dossiers</string>
     <string name="folders">Dossiers</string>
     <string name="homescreen">Écran d’accueil</string>
     <string name="app_drawer">Tiroir d’applis</string>

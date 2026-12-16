@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">Werk</string>
     <string name="folder">Map</string>
+    <string name="rename">Naam wijzigen</string>
+    <string name="folder_look">Weergave van mappen</string>
     <string name="folders">Mappen</string>
     <string name="homescreen">Startscherm</string>
     <string name="app_drawer">App-lade</string>

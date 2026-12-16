@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,6 +60,14 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
     // Hidden, but still composed, while one of its apps is being dragged out.
     val draggingOut = (ui.dragSource as? DragSource.Folder)?.folderId == folder.id
     var name by remember(folder.id) { mutableStateOf(folder.name) }
+    // "Umbenennen" from the folder's menu: cursor into the name, keyboard up.
+    val nameFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(folder.id) {
+        if (ui.renameOpenFolder) {
+            ui.renameOpenFolder = false
+            runCatching { nameFocus.requestFocus() }
+        }
+    }
     val columns = LocalFolderStyle.current.columns
     // Narrower columns get smaller icons, so up to six fit next to each other.
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
@@ -105,7 +114,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.Center) {
                             if (name.isEmpty()) {

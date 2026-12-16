@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">工作</string>
     <string name="folder">資料夾</string>
+    <string name="rename">重新命名</string>
+    <string name="folder_look">資料夾外觀</string>
     <string name="folders">資料夾</string>
     <string name="homescreen">主畫面</string>
     <string name="app_drawer">應用程式匣</string>

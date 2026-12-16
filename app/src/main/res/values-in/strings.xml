@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">Kerja</string>
     <string name="folder">Folder</string>
+    <string name="rename">Ganti nama</string>
+    <string name="folder_look">Tampilan folder</string>
     <string name="folders">Folder</string>
     <string name="homescreen">Layar utama</string>
     <string name="app_drawer">Laci aplikasi</string>

@@ -74,6 +74,8 @@ import eu.clearlauncher.app.model.drop
 import eu.clearlauncher.app.model.removeItem
 import eu.clearlauncher.app.model.UndoKind
 import eu.clearlauncher.app.model.item
+import eu.clearlauncher.app.model.folder
+import androidx.compose.runtime.SideEffect
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.setBuiltinOnGlass
@@ -243,6 +245,38 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 MenuRow(Icons.Outlined.Delete, stringResource(R.string.uninstall), danger = true) {
                                     dismiss()
                                     model.apps.uninstall(kind.key)
+                                }
+                            }
+                        }
+                    }
+                    is MenuKind.Folder -> {
+                        // Like an app's menu on the homescreen: rename and look up top, "Entfernen" in red.
+                        val layout by model.store.layout.collectAsState()
+                        val folder = layout.folder(kind.folderId)
+                        if (folder == null) {
+                            SideEffect { dismiss() }
+                        } else {
+                            MenuHeader(folder.displayName()) {}
+                            MenuRow(Icons.Outlined.Edit, stringResource(R.string.rename)) {
+                                dismiss()
+                                ui.openFolderAnchor = request.anchor
+                                ui.renameOpenFolder = true
+                                ui.openFolderId = folder.id
+                            }
+                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.folder_look)) {
+                                dismiss()
+                                context.startActivity(
+                                    Intent(context, SettingsActivity::class.java)
+                                        .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_FOLDER_LOOK),
+                                )
+                            }
+                            DangerSection {
+                                MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
+                                    dismiss()
+                                    val current = model.store.layout.value
+                                    model.store.updateUndoable(UndoKind.Removed, model.removedName(context, current, kind.source)) {
+                                        it.drop(kind.source, DropTarget.Remove)
+                                    }
                                 }
                             }
                         }

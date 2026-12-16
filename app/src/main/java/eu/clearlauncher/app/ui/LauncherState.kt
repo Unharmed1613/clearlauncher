@@ -58,6 +58,8 @@ sealed interface MenuKind {
     data class Builtin(val itemId: Long) : MenuKind
     /** An app inside the drawer's protected folder. */
     data class SecretApp(val key: AppKey) : MenuKind
+    /** A folder on the homescreen or in the dock; [source] is what dragging it would move. */
+    data class Folder(val folderId: Long, val source: DragSource) : MenuKind
 }
 
 /** A context menu anchored at [anchor] (window coordinates). */
@@ -170,6 +172,8 @@ class LauncherUiState(scope: CoroutineScope) {
     var openFolderId by mutableStateOf<Long?>(null)
     /** Window bounds of the folder icon that was tapped; the folder bubble points at it. */
     var openFolderAnchor by mutableStateOf<Rect?>(null)
+    /** Set by "Umbenennen" in a folder's menu: the opened folder puts the cursor into its name. */
+    var renameOpenFolder by mutableStateOf(false)
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)

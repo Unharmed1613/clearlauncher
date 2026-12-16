@@ -17,6 +17,8 @@
     <string name="percent">%1$d%%</string>
     <string name="work">Робота</string>
     <string name="folder">Папка</string>
+    <string name="rename">Перейменувати</string>
+    <string name="folder_look">Вигляд тек</string>
     <string name="folders">Папки</string>
     <string name="homescreen">Головний екран</string>
     <string name="app_drawer">Меню застосунків</string>
