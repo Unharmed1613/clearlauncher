@@ -543,4 +543,9 @@
     <string name="unlock_home">إلغاء قفل الشاشة الرئيسية</string>
     <string name="unlock_home_confirm">هل تريد إلغاء قفل الشاشة الرئيسية؟ اضبط قفل الشاشة في إعدادات Android لحماية أفضل.</string>
     <string name="search_lock_home">قفل, حماية, تأمين, تثبيت, أطفال, الشاشة الرئيسية, lock</string>
+    <string name="hidden_apps">التطبيقات المخفية</string>
+    <string name="drawer_settings">إعدادات درج التطبيقات</string>
+    <string name="agenda_add_event">إضافة حدث</string>
+    <string name="agenda_choose_calendars">اختيار التقويمات</string>
+    <string name="agenda_settings">إعدادات الأجندة</string>
 </resources>

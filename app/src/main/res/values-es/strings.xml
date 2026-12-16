@@ -513,4 +513,9 @@
     <string name="unlock_home">Desbloquear pantalla de inicio</string>
     <string name="unlock_home_confirm">¿Desbloquear la pantalla de inicio? Configura un bloqueo de pantalla en los ajustes de Android para una mejor protección.</string>
     <string name="search_lock_home">bloquear, bloqueo, proteger, protección, fijar, niños, pantalla de inicio, lock</string>
+    <string name="hidden_apps">Aplicaciones ocultas</string>
+    <string name="drawer_settings">Ajustes del cajón de aplicaciones</string>
+    <string name="agenda_add_event">Añadir evento</string>
+    <string name="agenda_choose_calendars">Elegir calendarios</string>
+    <string name="agenda_settings">Ajustes de la agenda</string>
 </resources>

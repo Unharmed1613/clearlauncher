@@ -269,7 +269,7 @@ fun LauncherScreen(
             )
         }
 
-        if (agendaEnabled) AgendaPage(ui.agenda, widthPx)
+        if (agendaEnabled) AgendaPage(ui, widthPx)
 
         if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
         DropPreview(ui, drag, layout)

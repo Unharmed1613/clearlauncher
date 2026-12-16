@@ -62,6 +62,10 @@ sealed interface MenuKind {
     data class SecretApp(val key: AppKey) : MenuKind
     /** A folder on the homescreen or in the dock; [source] is what dragging it would move. */
     data class Folder(val folderId: Long, val source: DragSource) : MenuKind
+    /** A free spot in the app drawer. */
+    data object Drawer : MenuKind
+    /** A free spot on the agenda page. */
+    data object Agenda : MenuKind
 }
 
 /** A context menu anchored at [anchor] (window coordinates). */
@@ -193,6 +197,8 @@ class LauncherUiState(scope: CoroutineScope) {
     /** A page with items on it that waits for the user to confirm its removal. */
     var confirmRemovePage by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
+    /** Set by "Sortieren" in the drawer's menu: the drawer scrolls to its header and opens the sort menu. */
+    var drawerSortRequest by mutableStateOf(false)
     /** Whether the open drawer shows dark text, if its background is not the theme's; for the status bar. */
     var drawerDarkContent by mutableStateOf<Boolean?>(null)
 

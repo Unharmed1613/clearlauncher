@@ -504,4 +504,9 @@
     <string name="unlock_home">Unlock home screen</string>
     <string name="unlock_home_confirm">Unlock the home screen? Set up a screen lock in Android settings for better protection.</string>
     <string name="search_lock_home">lock, protect, protection, secure, freeze, children, kids, home screen</string>
+    <string name="hidden_apps">Hidden apps</string>
+    <string name="drawer_settings">App drawer settings</string>
+    <string name="agenda_add_event">Add event</string>
+    <string name="agenda_choose_calendars">Choose calendars</string>
+    <string name="agenda_settings">Agenda settings</string>
 </resources>

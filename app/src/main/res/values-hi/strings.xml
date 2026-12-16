@@ -503,4 +503,9 @@
     <string name="unlock_home">होम स्क्रीन अनलॉक करें</string>
     <string name="unlock_home_confirm">होम स्क्रीन अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
     <string name="search_lock_home">लॉक, सुरक्षा, सुरक्षित, बच्चे, होम स्क्रीन, lock</string>
+    <string name="hidden_apps">छिपे हुए ऐप</string>
+    <string name="drawer_settings">ऐप ड्रॉअर की सेटिंग</string>
+    <string name="agenda_add_event">इवेंट जोड़ें</string>
+    <string name="agenda_choose_calendars">कैलेंडर चुनें</string>
+    <string name="agenda_settings">एजेंडा सेटिंग</string>
 </resources>

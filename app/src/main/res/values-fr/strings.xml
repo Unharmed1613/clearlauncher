@@ -513,4 +513,9 @@
     <string name="unlock_home">Déverrouiller l’écran d’accueil</string>
     <string name="unlock_home_confirm">Déverrouiller l’écran d’accueil ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
     <string name="search_lock_home">verrouiller, verrouillage, protéger, protection, figer, enfants, écran d’accueil, lock</string>
+    <string name="hidden_apps">Applications masquées</string>
+    <string name="drawer_settings">Paramètres du tiroir d\'applications</string>
+    <string name="agenda_add_event">Ajouter un événement</string>
+    <string name="agenda_choose_calendars">Choisir les agendas</string>
+    <string name="agenda_settings">Paramètres de l\'agenda</string>
 </resources>

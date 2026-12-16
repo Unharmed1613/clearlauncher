@@ -523,4 +523,9 @@
     <string name="unlock_home">Розблокувати головний екран</string>
     <string name="unlock_home_confirm">Розблокувати головний екран? Налаштуй блокування екрана в налаштуваннях Android для кращого захисту.</string>
     <string name="search_lock_home">блокування, заблокувати, захист, захистити, діти, головний екран, lock</string>
+    <string name="hidden_apps">Приховані застосунки</string>
+    <string name="drawer_settings">Налаштування списку застосунків</string>
+    <string name="agenda_add_event">Додати подію</string>
+    <string name="agenda_choose_calendars">Вибрати календарі</string>
+    <string name="agenda_settings">Налаштування порядку денного</string>
 </resources>

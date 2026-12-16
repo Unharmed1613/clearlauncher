@@ -254,6 +254,12 @@ class SettingsActivity : ComponentActivity() {
         const val SCREEN_AGENDA = "agenda"
         /** "Darstellung" on the folders' tab, from a folder's menu. */
         const val SCREEN_FOLDER_LOOK = "folder_look"
+        /** "Alle Apps" on the Look page, from the drawer's menu. */
+        const val SCREEN_DRAWER_LOOK = "drawer_look"
+        /** The list "Apps ausblenden", from the drawer's menu. */
+        const val SCREEN_HIDDEN_APPS = "hidden_apps"
+        /** Intent extra naming a [SettingId] (by name): opens its page and tab, the row scrolls into view and lights up. */
+        const val EXTRA_SETTING = "setting"
         private const val STATE_SCREEN = "state_screen"
         private const val STATE_DIRECT = "state_direct"
         private const val STATE_QUERY = "state_query"
@@ -322,6 +328,19 @@ class SettingsActivity : ComponentActivity() {
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_FOLDER_LOOK) {
             screen = Screen.Look
             area = Area.Folder
+            openedDirectly = true
+        } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_DRAWER_LOOK) {
+            screen = Screen.Look
+            area = Area.Drawer
+            openedDirectly = true
+        } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_HIDDEN_APPS) {
+            screen = Screen.HiddenApps
+            openedDirectly = true
+        } else if (intent.getStringExtra(EXTRA_SETTING)?.let { name -> SettingId.entries.find { it.name == name } } != null) {
+            val id = SettingId.entries.first { it.name == intent.getStringExtra(EXTRA_SETTING) }
+            id.area?.let { area = it }
+            if (!id.page) jump.target = id
+            screen = id.screen
             openedDirectly = true
         }
         setContent {
@@ -396,7 +415,7 @@ class SettingsActivity : ComponentActivity() {
             Screen.Look -> if (openedDirectly) return finish() else Screen.Main
             Screen.Backup -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
-            Screen.HiddenApps -> Screen.Look
+            Screen.HiddenApps -> if (openedDirectly) return finish() else Screen.Look
             Screen.SecretApps -> secretBack
         }
     }

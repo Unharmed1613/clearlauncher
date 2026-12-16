@@ -523,4 +523,9 @@
     <string name="unlock_home">Разблокировать главный экран</string>
     <string name="unlock_home_confirm">Разблокировать главный экран? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
     <string name="search_lock_home">блокировка, заблокировать, защита, защитить, дети, главный экран, lock</string>
+    <string name="hidden_apps">Скрытые приложения</string>
+    <string name="drawer_settings">Настройки списка приложений</string>
+    <string name="agenda_add_event">Добавить событие</string>
+    <string name="agenda_choose_calendars">Выбрать календари</string>
+    <string name="agenda_settings">Настройки повестки</string>
 </resources>

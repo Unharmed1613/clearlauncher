@@ -503,4 +503,9 @@
     <string name="unlock_home">Homescreen entsperren</string>
     <string name="unlock_home_confirm">Homescreen entsperren? Mit einer Displaysperre in den Android-Einstellungen ist er besser geschützt.</string>
     <string name="search_lock_home">sperren, sperre, schützen, schutz, fixieren, kinder, homescreen, startbildschirm, lock</string>
+    <string name="hidden_apps">Ausgeblendete Apps</string>
+    <string name="drawer_settings">Einstellungen für Alle Apps</string>
+    <string name="agenda_add_event">Termin hinzufügen</string>
+    <string name="agenda_choose_calendars">Kalender auswählen</string>
+    <string name="agenda_settings">Agenda-Einstellungen</string>
 </resources>

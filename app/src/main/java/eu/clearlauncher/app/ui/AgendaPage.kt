@@ -57,6 +57,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -142,7 +144,8 @@ private val TODAY_BADGE = 39.dp
 internal val LocalAgendaInk = staticCompositionLocalOf { Color.White }
 
 @Composable
-fun AgendaPage(panel: AgendaPanelState, widthPx: Float) {
+fun AgendaPage(ui: LauncherUiState, widthPx: Float) {
+    val panel = ui.agenda
     // Read through derivedStateOf: the page must not recompose on every frame of the swipe.
     val shown by remember(panel) { derivedStateOf { panel.progress > 0f } }
     if (!shown) return
@@ -169,6 +172,12 @@ fun AgendaPage(panel: AgendaPanelState, widthPx: Float) {
         Modifier
             .fillMaxSize()
             .graphicsLayer { translationX = (panel.progress - 1f) * widthPx }
+            .pointerInput(panel) {
+                // Events, buttons and hints consume their own touches, so a long press that gets here is on free space.
+                detectTapGestures(onLongPress = { pos ->
+                    if (panel.progress >= 1f) ui.menu = MenuRequest(Rect(pos, pos), MenuKind.Agenda)
+                })
+            }
             .pointerInput(panel) {
                 // The page moves with the finger, so the finger hardly moves in the page's own
                 // coordinates: measure the speed on the summed-up distance instead.
@@ -553,6 +562,6 @@ private fun taskIntent(context: Context, ref: TaskRef?): Intent {
     }
 }
 
-private fun Context.startSafely(intent: Intent) {
+internal fun Context.startSafely(intent: Intent) {
     runCatching { startActivity(intent) }.onFailure { Log.w("AgendaPage", "Cannot open $intent", it) }
 }

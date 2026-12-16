@@ -60,6 +60,10 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -135,6 +139,10 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gridState = rememberLazyGridState()
+    var gridOrigin by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(ui.drawerSortRequest) {
+        if (ui.drawerSortRequest) gridState.animateScrollToItem(0)
+    }
     val searchFocus = remember { FocusRequester() }
     val style = layout.drawerStyle()
     val keyboardOnOpen = layout.appearance.drawerKeyboard
@@ -289,7 +297,23 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 columns = GridCells.Fixed(style.columns),
                 state = gridState,
                 contentPadding = PaddingValues(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp),
-                modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(nested),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .onGloballyPositioned { gridOrigin = it.positionInWindow() }
+                    .pointerInput(gridState) {
+                        // Apps, tiles and the search field consume their own touches. What is left
+                        // is free space: not the header, which holds the search field and buttons.
+                        detectTapGestures(onLongPress = { pos ->
+                            val header = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "header" }
+                            val onHeader = header != null && pos.y < header.offset.y + header.size.height
+                            if (!onHeader && drawer.progress >= 1f) {
+                                val at = gridOrigin + pos
+                                ui.menu = MenuRequest(Rect(at, at), MenuKind.Drawer)
+                            }
+                        })
+                    }
+                    .nestedScroll(nested),
             ) {
                 // Header scrolls with the list. Pulling down at the top of the list
                 // closes the drawer through the nested scroll connection above.
@@ -318,7 +342,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                             )
                         }
                         Spacer(Modifier.width(4.dp))
-                        SortButton(sort) { choice -> model.store.update { it.copy(drawerSort = choice) } }
+                        SortButton(sort, ui) { choice -> model.store.update { it.copy(drawerSort = choice) } }
                         val hasPlayStore = remember { model.apps.hasPlayStore() }
                         if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
                         HeaderButton(Icons.Outlined.Settings, stringResource(R.string.settings)) { model.apps.openSystemSettings() }
@@ -436,8 +460,15 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
 }
 
 @Composable
-private fun SortButton(current: DrawerSort, onChoose: (DrawerSort) -> Unit) {
+private fun SortButton(current: DrawerSort, ui: LauncherUiState, onChoose: (DrawerSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    // From the drawer's menu; the header is composed again once the list has scrolled up.
+    LaunchedEffect(ui.drawerSortRequest) {
+        if (ui.drawerSortRequest) {
+            ui.drawerSortRequest = false
+            open = true
+        }
+    }
     Box {
         HeaderButton(SortSymbol, stringResource(R.string.sort)) { open = true }
         val kind = LocalLauncherModel.current.store.layout.collectAsState().value.appearance.glass.kind

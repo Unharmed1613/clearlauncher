@@ -493,4 +493,9 @@
     <string name="unlock_home">解鎖主畫面</string>
     <string name="unlock_home_confirm">要解鎖主畫面嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
     <string name="search_lock_home">鎖定, 鎖, 保護, 安全, 固定, 兒童, 小孩, 主畫面, lock</string>
+    <string name="hidden_apps">已隱藏的應用程式</string>
+    <string name="drawer_settings">應用程式抽屜設定</string>
+    <string name="agenda_add_event">新增行程</string>
+    <string name="agenda_choose_calendars">選擇日曆</string>
+    <string name="agenda_settings">行程設定</string>
 </resources>

@@ -513,4 +513,9 @@
     <string name="unlock_home">Sblocca schermata Home</string>
     <string name="unlock_home_confirm">Sbloccare la schermata Home? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
     <string name="search_lock_home">blocca, blocco, proteggi, protezione, bambini, schermata home, lock</string>
+    <string name="hidden_apps">App nascoste</string>
+    <string name="drawer_settings">Impostazioni del drawer delle app</string>
+    <string name="agenda_add_event">Aggiungi evento</string>
+    <string name="agenda_choose_calendars">Scegli i calendari</string>
+    <string name="agenda_settings">Impostazioni agenda</string>
 </resources>

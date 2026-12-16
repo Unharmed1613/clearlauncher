@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
@@ -302,6 +303,47 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                     }
                                 }
                             }
+                        }
+                    }
+                    // Neither menu changes the homescreen, so the lock does not touch them.
+                    is MenuKind.Drawer -> {
+                        MenuRow(SortSymbol, stringResource(R.string.sort)) {
+                            dismiss()
+                            ui.drawerSortRequest = true
+                        }
+                        MenuRow(Icons.Outlined.Info, stringResource(R.string.hidden_apps)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_HIDDEN_APPS),
+                            )
+                        }
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.drawer_settings)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_DRAWER_LOOK),
+                            )
+                        }
+                    }
+                    is MenuKind.Agenda -> {
+                        MenuRow(Icons.Outlined.Add, stringResource(R.string.agenda_add_event)) {
+                            dismiss()
+                            context.startSafely(Intent(Intent.ACTION_INSERT, android.provider.CalendarContract.Events.CONTENT_URI))
+                        }
+                        MenuRow(Icons.Outlined.DateRange, stringResource(R.string.agenda_choose_calendars)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SETTING, "Calendars"),
+                            )
+                        }
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.agenda_settings)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
+                            )
                         }
                     }
                     is MenuKind.Home -> if (locked) {
