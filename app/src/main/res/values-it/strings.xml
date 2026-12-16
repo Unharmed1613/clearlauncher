@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s: ripristinare l’aspetto?</string>
     <string name="reset_all_look_summary">Icone, schermata Home, dock, cartelle, drawer e vetro ai valori predefiniti</string>
     <string name="reset_all_look_title">Ripristinare tutto l’aspetto?</string>
-    <string name="reset_all_look_text">Icone, griglia della schermata Home, dock, cartelle, aspetto del drawer delle app e vetro tornano ai valori predefiniti. App, cartelle e widget della schermata Home, l’agenda, le app nascoste e private e lo sfondo restano invariati.</string>
+    <string name="reset_all_look_text">Icone, aspetto della schermata Home (dimensione, forma ed etichette delle icone), sfondo e dimensione delle icone del dock, cartelle, aspetto del drawer delle app e vetro tornano ai valori predefiniti. Restano invece la griglia, i posti del dock, se il dock è visibile e l’impostazione della tastiera del drawer, così come app, cartelle e widget, l’agenda, le app nascoste e private e lo sfondo.</string>
     <string name="reset_icons">Pacchetto di icone, sfondo, dimensione e forma delle icone ed etichette di questa pagina tornano ai valori predefiniti. Schermata Home, dock e drawer mantengono le loro impostazioni.</string>
     <string name="reset_home">Griglia 4 × 8, dimensione e forma delle icone, etichette, raggio degli angoli e indicatore di pagina tornano ai valori predefiniti. App e widget che non ci stanno più vanno negli spazi liberi.</string>
-    <string name="reset_dock">Visibilità, posti, dimensione delle icone, etichette e sfondo del dock tornano ai valori predefiniti. Le app nel dock restano.</string>
+    <string name="reset_dock">Visibilità, posti, dimensione delle icone e sfondo del dock tornano ai valori predefiniti. Le app nel dock restano.</string>
     <string name="reset_folder">Anteprima, sfondo, opacità e colonne delle cartelle tornano ai valori predefiniti. Le tue cartelle e le loro app restano.</string>
     <string name="reset_drawer">Griglia, icone, sfondo e impostazione della tastiera del drawer tornano ai valori predefiniti. Le app fissate, nascoste e private restano come sono.</string>
     <string name="reset_glass">Tipo, sfocatura e tinta del vetro tornano ai valori predefiniti. Il drawer mantiene il suo sfondo.</string>

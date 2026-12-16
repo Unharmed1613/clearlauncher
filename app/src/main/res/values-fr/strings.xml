@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s : réinitialiser l’apparence ?</string>
     <string name="reset_all_look_summary">Icônes, écran d’accueil, dock, dossiers, tiroir et verre aux valeurs par défaut</string>
     <string name="reset_all_look_title">Réinitialiser toute l’apparence ?</string>
-    <string name="reset_all_look_text">Les icônes, la grille de l’écran d’accueil, le dock, les dossiers, l’apparence du tiroir d’applis et le verre reviennent aux valeurs par défaut. Les applis, dossiers et widgets de l’écran d’accueil, l’agenda, les applis masquées et privées et le fond d’écran ne changent pas.</string>
+    <string name="reset_all_look_text">Les icônes, l’apparence de l’écran d’accueil (taille, forme et libellés des icônes), l’arrière-plan et la taille des icônes du dock, les dossiers, l’apparence du tiroir d’applis et le verre reviennent aux valeurs par défaut. La grille, les emplacements du dock, son affichage et le réglage du clavier du tiroir restent, tout comme les applis, dossiers et widgets, l’agenda, les applis masquées et privées et le fond d’écran.</string>
     <string name="reset_icons">Le pack d’icônes, l’arrière-plan, la taille et la forme des icônes et les libellés de cette page reviennent aux valeurs par défaut. L’écran d’accueil, le dock et le tiroir gardent leurs réglages.</string>
     <string name="reset_home">La grille 4 × 8, la taille et la forme des icônes, les libellés, le rayon des angles et l’indicateur de page reviennent aux valeurs par défaut. Les applis et widgets qui ne tiennent plus vont sur des emplacements libres.</string>
-    <string name="reset_dock">L’affichage du dock, ses emplacements, la taille des icônes, les libellés et l’arrière-plan reviennent aux valeurs par défaut. Les applis du dock restent.</string>
+    <string name="reset_dock">L’affichage du dock, ses emplacements, la taille des icônes et l’arrière-plan reviennent aux valeurs par défaut. Les applis du dock restent.</string>
     <string name="reset_folder">L’aperçu, l’arrière-plan, l’opacité et les colonnes des dossiers reviennent aux valeurs par défaut. Vos dossiers et leurs applis restent.</string>
     <string name="reset_drawer">La grille, les icônes, l’arrière-plan et le réglage du clavier du tiroir reviennent aux valeurs par défaut. Les applis épinglées, masquées et privées restent telles quelles.</string>
     <string name="reset_glass">Le type, le flou et la teinte du verre reviennent aux valeurs par défaut. Le tiroir garde son propre arrière-plan.</string>

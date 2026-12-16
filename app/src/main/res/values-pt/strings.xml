@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s: redefinir aparência?</string>
     <string name="reset_all_look_summary">Ícones, tela inicial, dock, pastas, gaveta e vidro voltam ao padrão</string>
     <string name="reset_all_look_title">Redefinir toda a aparência?</string>
-    <string name="reset_all_look_text">Ícones, grade da tela inicial, dock, pastas, a aparência da gaveta de apps e o vidro voltam ao padrão. Apps, pastas e widgets da tela inicial, a agenda, os apps ocultos e privados e o plano de fundo permanecem como estão.</string>
+    <string name="reset_all_look_text">Ícones, a aparência da tela inicial (tamanho, formato e nomes dos ícones), o fundo e o tamanho dos ícones do dock, as pastas, a aparência da gaveta de apps e o vidro voltam ao padrão. A grade, os espaços do dock, se o dock é exibido e a configuração do teclado da gaveta permanecem, assim como apps, pastas e widgets, a agenda, os apps ocultos e privados e o plano de fundo.</string>
     <string name="reset_icons">O pacote de ícones, o fundo, o tamanho e o formato dos ícones e os nomes desta página voltam ao padrão. A tela inicial, o dock e a gaveta mantêm suas configurações.</string>
     <string name="reset_home">A grade 4 × 8, o tamanho e o formato dos ícones, os nomes, o raio dos cantos e o indicador de página voltam ao padrão. Apps e widgets que não couberem mais vão para espaços livres.</string>
-    <string name="reset_dock">A visibilidade, os espaços, o tamanho dos ícones, os nomes e o fundo do dock voltam ao padrão. Os apps do dock continuam lá.</string>
+    <string name="reset_dock">A visibilidade, os espaços, o tamanho dos ícones e o fundo do dock voltam ao padrão. Os apps do dock continuam lá.</string>
     <string name="reset_folder">A prévia, o fundo, a opacidade e as colunas das pastas voltam ao padrão. Suas pastas e os apps nelas continuam.</string>
     <string name="reset_drawer">A grade, os ícones, o fundo e a configuração do teclado da gaveta voltam ao padrão. Apps fixados, ocultos e privados continuam como estão.</string>
     <string name="reset_glass">O tipo, o desfoque e a tonalidade do vidro voltam ao padrão. A gaveta mantém o próprio fundo.</string>

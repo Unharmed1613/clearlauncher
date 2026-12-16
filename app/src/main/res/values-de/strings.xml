@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s: Aussehen zurücksetzen?</string>
     <string name="reset_all_look_summary">Icons, Homescreen, Dock, Ordner, Apps und Glas zurück auf Standard</string>
     <string name="reset_all_look_title">Das gesamte Aussehen zurücksetzen?</string>
-    <string name="reset_all_look_text">Icons, Homescreen-Raster, Dock, Ordner, das Aussehen von „Alle Apps“ und Glas gehen auf den Standard zurück. Apps, Ordner und Widgets auf dem Homescreen, die Agenda, ausgeblendete und versteckte Apps und der Hintergrund bleiben, wie sie sind.</string>
+    <string name="reset_all_look_text">Icons, das Aussehen des Homescreens (Icongröße, Form, Beschriftung), Hintergrund und Icongröße des Docks, Ordner, das Aussehen von „Alle Apps“ und Glas gehen auf den Standard zurück. Raster, Dock-Plätze, ob das Dock angezeigt wird, und die Tastatur-Einstellung von „Alle Apps“ bleiben, ebenso Apps, Ordner und Widgets, die Agenda, ausgeblendete und versteckte Apps und der Hintergrund.</string>
     <string name="reset_icons">Icon-Pack, Hintergrund, Icongröße, Icon-Form und Beschriftung dieser Seite gehen auf den Standard zurück. Homescreen, Dock und „Alle Apps“ behalten ihre Einstellungen.</string>
     <string name="reset_home">Raster 4 × 8, Icongröße, Icon-Form, Beschriftung, Eckenradius und Seitenanzeige gehen auf den Standard zurück. Apps und Widgets, die nicht mehr passen, rücken auf freie Plätze.</string>
-    <string name="reset_dock">Anzeige, Plätze, Icongröße, Beschriftung und Hintergrund des Docks gehen auf den Standard zurück. Die Apps im Dock bleiben.</string>
+    <string name="reset_dock">Anzeige, Plätze, Icongröße und Hintergrund des Docks gehen auf den Standard zurück. Die Apps im Dock bleiben.</string>
     <string name="reset_folder">Vorschau, Hintergrund, Deckkraft und Spalten der Ordner gehen auf den Standard zurück. Die Ordner und ihre Apps bleiben.</string>
     <string name="reset_drawer">Raster, Icons, Hintergrund und Tastatur-Einstellung von „Alle Apps“ gehen auf den Standard zurück. Angepinnte, ausgeblendete und versteckte Apps bleiben.</string>
     <string name="reset_glass">Art, Unschärfe und Tönung des Glases gehen auf den Standard zurück. Der eigene Hintergrund von „Alle Apps“ bleibt.</string>

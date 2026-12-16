@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s: zresetować wygląd?</string>
     <string name="reset_all_look_summary">Ikony, ekran główny, dok, foldery, szuflada i szkło wracają do ustawień domyślnych</string>
     <string name="reset_all_look_title">Zresetować cały wygląd?</string>
-    <string name="reset_all_look_text">Ikony, siatka ekranu głównego, dok, foldery, wygląd szuflady aplikacji i szkło wrócą do ustawień domyślnych. Aplikacje, foldery i widżety na ekranie głównym, agenda, ukryte i prywatne aplikacje oraz tapeta pozostaną bez zmian.</string>
+    <string name="reset_all_look_text">Ikony, wygląd ekranu głównego (rozmiar, kształt i podpisy ikon), tło i rozmiar ikon doku, foldery, wygląd szuflady aplikacji i szkło wrócą do ustawień domyślnych. Siatka, miejsca w doku, to, czy dok jest widoczny, i ustawienie klawiatury szuflady pozostaną, podobnie jak aplikacje, foldery i widżety, agenda, ukryte i prywatne aplikacje oraz tapeta.</string>
     <string name="reset_icons">Pakiet ikon, tło, rozmiar ikon, kształt ikon i podpisy na tej stronie wrócą do ustawień domyślnych. Ekran główny, dok i szuflada zachowają swoje ustawienia.</string>
     <string name="reset_home">Siatka 4 × 8, rozmiar ikon, kształt ikon, podpisy, promień narożników i wskaźnik stron wrócą do ustawień domyślnych. Aplikacje i widżety, które się już nie mieszczą, przejdą na wolne miejsca.</string>
-    <string name="reset_dock">Widoczność, miejsca, rozmiar ikon, podpisy i tło doku wrócą do ustawień domyślnych. Aplikacje w doku zostaną.</string>
+    <string name="reset_dock">Widoczność, miejsca, rozmiar ikon i tło doku wrócą do ustawień domyślnych. Aplikacje w doku zostaną.</string>
     <string name="reset_folder">Podgląd, tło, krycie i kolumny folderów wrócą do ustawień domyślnych. Twoje foldery i ich aplikacje zostaną.</string>
     <string name="reset_drawer">Siatka, ikony, tło i ustawienie klawiatury szuflady wrócą do ustawień domyślnych. Przypięte, ukryte i prywatne aplikacje zostaną bez zmian.</string>
     <string name="reset_glass">Rodzaj, rozmycie i odcień szkła wrócą do ustawień domyślnych. Szuflada zachowa własne tło.</string>

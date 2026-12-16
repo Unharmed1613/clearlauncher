@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s：要重置外观吗？</string>
     <string name="reset_all_look_summary">图标、主屏幕、程序坞、文件夹、应用抽屉和玻璃恢复为默认值</string>
     <string name="reset_all_look_title">要重置全部外观吗？</string>
-    <string name="reset_all_look_text">图标、主屏幕网格、程序坞、文件夹、应用抽屉的外观和玻璃将恢复为默认值。主屏幕上的应用、文件夹和小组件、日程、隐藏和私密应用以及壁纸保持不变。</string>
+    <string name="reset_all_look_text">图标、主屏幕外观（图标大小、形状和应用名称）、程序坞的背景和图标大小、文件夹、应用抽屉的外观和玻璃将恢复为默认值。网格、程序坞的位置数及其是否显示、应用抽屉的键盘设置保持不变，主屏幕上的应用、文件夹和小组件、日程、隐藏和私密应用以及壁纸也不变。</string>
     <string name="reset_icons">此页面上的图标包、背景、图标大小、图标形状和应用名称将恢复为默认设置。主屏幕、程序坞和抽屉保留各自的设置。</string>
     <string name="reset_home">4 × 8 网格、图标大小、图标形状、应用名称、圆角和页面指示器将恢复为默认设置。放不下的应用和小部件会移到空位上。</string>
-    <string name="reset_dock">程序坞的显示、位置数、图标大小、应用名称和背景将恢复为默认设置。程序坞中的应用保持不变。</string>
+    <string name="reset_dock">程序坞的显示、位置数、图标大小和背景将恢复为默认设置。程序坞中的应用保持不变。</string>
     <string name="reset_folder">文件夹的预览、背景、不透明度和列数将恢复为默认设置。你的文件夹及其中的应用保持不变。</string>
     <string name="reset_drawer">抽屉的网格、图标、背景和键盘设置将恢复为默认设置。置顶、隐藏和私密应用保持不变。</string>
     <string name="reset_glass">玻璃的类型、模糊和着色将恢复为默认设置。抽屉保留自己的背景。</string>

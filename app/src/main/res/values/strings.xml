@@ -211,10 +211,10 @@
     <string name="reset_look_title">%1$s: reset appearance?</string>
     <string name="reset_all_look_summary">Icons, homescreen, dock, folders, drawer and glass back to the defaults</string>
     <string name="reset_all_look_title">Reset the whole appearance?</string>
-    <string name="reset_all_look_text">Icons, homescreen grid, dock, folders, the look of the app drawer and glass go back to the defaults. Apps, folders and widgets on the homescreen, the agenda, hidden and private apps and the wallpaper stay as they are.</string>
+    <string name="reset_all_look_text">Icons, the look of the homescreen (icon size, shape, labels), the dock’s background and icon size, folders, the look of the app drawer and glass go back to the defaults. The grid, the dock’s places and whether it is shown, and the drawer’s keyboard setting stay, as do apps, folders and widgets, the agenda, hidden and private apps and the wallpaper.</string>
     <string name="reset_icons">The icon pack, background, icon size, icon shape and labels on this page go back to their defaults. The home screen, dock and drawer keep their settings.</string>
     <string name="reset_home">The 4 × 8 grid, icon size, icon shape, labels, corner radius and page indicator go back to their defaults. Apps and widgets that no longer fit move to free spaces.</string>
-    <string name="reset_dock">The dock’s visibility, slots, icon size, labels and background go back to their defaults. The apps in the dock stay.</string>
+    <string name="reset_dock">The dock’s visibility, slots, icon size and background go back to their defaults. The apps in the dock stay.</string>
     <string name="reset_folder">The folders’ preview, background, opacity and columns go back to their defaults. Your folders and their apps stay.</string>
     <string name="reset_drawer">The drawer’s grid, icons, background and keyboard setting go back to their defaults. Pinned, hidden and private apps stay as they are.</string>
     <string name="reset_glass">The type, blur and tint of the glass go back to their defaults. The drawer keeps its own background.</string>

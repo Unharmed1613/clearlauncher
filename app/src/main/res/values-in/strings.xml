@@ -210,10 +210,10 @@
     <string name="reset_look_title">%1$s: reset tampilan?</string>
     <string name="reset_all_look_summary">Ikon, layar utama, dok, folder, laci aplikasi, dan kaca kembali ke bawaan</string>
     <string name="reset_all_look_title">Reset seluruh tampilan?</string>
-    <string name="reset_all_look_text">Ikon, kisi layar utama, dok, folder, tampilan laci aplikasi, dan kaca kembali ke pengaturan bawaan. Aplikasi, folder, dan widget di layar utama, agenda, aplikasi tersembunyi dan pribadi, serta wallpaper tidak berubah.</string>
+    <string name="reset_all_look_text">Ikon, tampilan layar utama (ukuran, bentuk, dan label ikon), latar dan ukuran ikon dok, folder, tampilan laci aplikasi, dan kaca kembali ke pengaturan bawaan. Kisi, slot dok, apakah dok ditampilkan, dan pengaturan keyboard laci aplikasi tetap, begitu juga aplikasi, folder, dan widget, agenda, aplikasi tersembunyi dan pribadi, serta wallpaper.</string>
     <string name="reset_icons">Paket ikon, latar, ukuran ikon, bentuk ikon, dan label di halaman ini kembali ke bawaan. Layar utama, dok, dan laci tetap dengan setelannya.</string>
     <string name="reset_home">Kisi 4 × 8, ukuran ikon, bentuk ikon, label, radius sudut, dan indikator halaman kembali ke bawaan. Aplikasi dan widget yang tidak muat lagi dipindah ke tempat kosong.</string>
-    <string name="reset_dock">Visibilitas dok, slot, ukuran ikon, label, dan latarnya kembali ke bawaan. Aplikasi di dok tetap ada.</string>
+    <string name="reset_dock">Visibilitas dok, slot, ukuran ikon dan latarnya kembali ke bawaan. Aplikasi di dok tetap ada.</string>
     <string name="reset_folder">Pratinjau, latar, opasitas, dan kolom folder kembali ke bawaan. Folder dan aplikasinya tetap ada.</string>
     <string name="reset_drawer">Kisi, ikon, latar, dan setelan keyboard laci kembali ke bawaan. Aplikasi yang disematkan, disembunyikan, dan pribadi tetap seperti semula.</string>
     <string name="reset_glass">Jenis, keburaman, dan rona kaca kembali ke bawaan. Laci tetap dengan latarnya sendiri.</string>
