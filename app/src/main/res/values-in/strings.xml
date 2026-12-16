@@ -470,4 +470,12 @@
     <string name="search_calendars">kalender, janji, acara</string>
     <string name="search_backup_save">cadangan, backup, simpan, ekspor, file</string>
     <string name="search_backup_restore">pulihkan, impor, muat, file</string>
+    <string name="margin_horizontal">Margin samping</string>
+    <string name="margin_vertical">Margin atas dan bawah</string>
+    <string name="search_home_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="search_home_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="search_dock_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="search_dock_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="search_drawer_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>
+    <string name="search_drawer_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
 </resources>

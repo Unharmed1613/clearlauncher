@@ -87,6 +87,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.UndoKind
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.BuiltinKind
@@ -225,7 +226,7 @@ fun LauncherScreen(
                         .union(WindowInsets.mandatorySystemGestures)
                         .only(WindowInsetsSides.Bottom),
                 )
-                .padding(top = layout.appearance.homeMargins.vertical.dp),
+                .padding(top = layout.appearance.homeMargins.coerced().vertical.dp),
         ) {
             // The dock is one more row of the grid: every row, the dock's included, is equally tall.
             HorizontalPager(
@@ -235,7 +236,7 @@ fun LauncherScreen(
                 modifier = Modifier
                     .weight(layout.rows.toFloat())
                     .fillMaxWidth()
-                    .padding(horizontal = layout.appearance.homeMargins.horizontal.dp)
+                    .padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp)
                     .nestedScroll(agendaScroll)
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() }
                     .screenRows(null) { gridRows = it },

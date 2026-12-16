@@ -103,6 +103,8 @@ internal enum class SettingId(
     HomeIconSize(Screen.Look, Area.Home, R.string.icon_size, R.string.search_home_icon_size),
     HomeIconShape(Screen.Look, Area.Home, R.string.icon_shape, R.string.search_home_icon_shape),
     HomeLabels(Screen.Look, Area.Home, R.string.labels, R.string.search_home_labels),
+    HomeMarginH(Screen.Look, Area.Home, R.string.margin_horizontal, R.string.search_home_margin_h),
+    HomeMarginV(Screen.Look, Area.Home, R.string.margin_vertical, R.string.search_home_margin_v),
     CornerRadius(Screen.Look, Area.Home, R.string.corner_radius, R.string.search_corner_radius),
     PageIndicator(Screen.Look, Area.Home, R.string.page_indicator, R.string.search_page_indicator),
 
@@ -110,6 +112,8 @@ internal enum class SettingId(
     DockShow(Screen.Look, Area.Dock, R.string.dock_show, R.string.search_dock_show),
     DockFollowGrid(Screen.Look, Area.Dock, R.string.dock_follow_grid, R.string.search_dock_follow_grid),
     DockSlots(Screen.Look, Area.Dock, R.string.slots, R.string.search_dock_slots),
+    DockMarginH(Screen.Look, Area.Dock, R.string.margin_horizontal, R.string.search_dock_margin_h),
+    DockMarginV(Screen.Look, Area.Dock, R.string.margin_vertical, R.string.search_dock_margin_v),
     DockIconSizeLikeHome(Screen.Look, Area.Dock, R.string.dock_icon_size, R.string.search_dock_icon_size_like_home),
     DockIconSize(Screen.Look, Area.Dock, R.string.icon_size, R.string.search_dock_icon_size),
     DockBackground(Screen.Look, Area.Dock, R.string.background, R.string.search_dock_background),
@@ -129,6 +133,8 @@ internal enum class SettingId(
     DrawerOpacity(Screen.Look, Area.Drawer, R.string.opacity, R.string.search_drawer_opacity),
     DrawerLikeHome(Screen.Look, Area.Drawer, R.string.like_homescreen, R.string.search_drawer_like_home),
     DrawerColumns(Screen.Look, Area.Drawer, R.string.columns, R.string.search_drawer_columns),
+    DrawerMarginH(Screen.Look, Area.Drawer, R.string.margin_horizontal, R.string.search_drawer_margin_h),
+    DrawerMarginV(Screen.Look, Area.Drawer, R.string.margin_vertical, R.string.search_drawer_margin_v),
     DrawerIconSize(Screen.Look, Area.Drawer, R.string.icon_size, R.string.search_drawer_icon_size),
     DrawerIconShape(Screen.Look, Area.Drawer, R.string.icon_shape, R.string.search_drawer_icon_shape),
     DrawerLabels(Screen.Look, Area.Drawer, R.string.labels, R.string.search_drawer_labels),
@@ -161,7 +167,7 @@ internal fun SettingId.visible(layout: Layout, glassShown: Boolean): Boolean {
     val dock = a.dock
     return when (this) {
         SettingId.IconPackFallback -> a.iconPack != null
-        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground -> dock.enabled
+        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground, SettingId.DockMarginH, SettingId.DockMarginV -> dock.enabled
         SettingId.DockSlots -> dock.enabled && !dock.followGrid
         SettingId.DockIconSize -> dock.enabled && dock.iconPercent != null
         // On glass the dock has the glass's tint.

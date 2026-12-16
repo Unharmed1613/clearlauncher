@@ -117,4 +117,12 @@ class SettingSearchTest {
         assertFalse(SettingId.DrawerLabelDetails.visible(own, false))
         assertTrue(SettingId.DrawerLabelDetails.visible(same, false))
     }
+
+    @Test
+    fun findsMarginInEnglishAndGerman() {
+        assertTrue(SettingId.HomeMarginH in find("padding"))
+        assertTrue(SettingId.HomeMarginH in find("Rand"))
+        assertTrue(SettingId.DockMarginV in find("Rand"))
+        assertTrue(SettingId.DrawerMarginH in find("Rand"))
+    }
 }

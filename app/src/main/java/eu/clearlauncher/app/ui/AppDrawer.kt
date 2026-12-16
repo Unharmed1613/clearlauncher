@@ -3,6 +3,7 @@ package eu.clearlauncher.app.ui
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.Appearance
+import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -287,7 +288,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             LazyVerticalGrid(
                 columns = GridCells.Fixed(style.columns),
                 state = gridState,
-                contentPadding = PaddingValues(horizontal = appearance.drawerMargins.horizontal.dp, vertical = appearance.drawerMargins.vertical.dp),
+                contentPadding = PaddingValues(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(nested),
             ) {
                 // Header scrolls with the list. Pulling down at the top of the list

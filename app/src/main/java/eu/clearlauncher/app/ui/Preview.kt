@@ -3,6 +3,7 @@ package eu.clearlauncher.app.ui
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DrawerColor
+import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.drawerGlass
 import eu.clearlauncher.app.model.previewFill
 import androidx.compose.ui.graphics.RectangleShape
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -158,6 +160,8 @@ fun HomePreview(
     bottom: Boolean = false,
     /** Show a panel (own widget, else the dock) instead of the first icons: for their corner radius. */
     panels: Boolean = false,
+    /** Outline the grid's cells (the dock's places with [bottom]): while a setting moves the grid. */
+    gridLines: Boolean = false,
 ) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
@@ -171,7 +175,7 @@ fun HomePreview(
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).asPaddingValues().calculateBottomPadding()
     // Grid and dock share the height as rows : 1, like the column below.
     val shares = layout.rows + if (layout.appearance.dock.enabled) 1 else 0
-    val rowHeight = (screenH - statusBar - bottomInset - layout.appearance.homeMargins.vertical.dp) / shares
+    val rowHeight = (screenH - statusBar - bottomInset - layout.appearance.homeMargins.coerced().vertical.dp) / shares
     val skip = if (firstIconRow > 0) rowHeight * firstIconRow else 0.dp
 
     // At the bottom, example apps stand above the dock, to compare its icons with.
@@ -193,13 +197,13 @@ fun HomePreview(
                 .windowInsetsPadding(
                     WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).only(WindowInsetsSides.Bottom),
                 )
-                .padding(top = layout.appearance.homeMargins.vertical.dp),
+                .padding(top = layout.appearance.homeMargins.coerced().vertical.dp),
         ) {
             var gridRows by remember { mutableStateOf<ScreenRows?>(null) }
             val labels = homeLabels(layout.appearance, gridRows)
             val frame = LocalGlass.current?.frame
             BoxWithConstraints(
-                Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = layout.appearance.homeMargins.horizontal.dp).screenRows(frame) { gridRows = it },
+                Modifier.weight(layout.rows.toFloat()).fillMaxWidth().padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp).screenRows(frame) { gridRows = it },
             ) {
                 val cellW = maxWidth / layout.columns
                 val cellH = maxHeight / layout.rows
@@ -207,7 +211,7 @@ fun HomePreview(
                 val fontScale = LocalDensity.current.fontScale
                 val iconSize = fittedIconSize(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale)
                 val cellLabels = labels.copy(lines = fittedLabelLines(style, cellW, cellH, label = layout.appearance.homeLabel, fontScale = fontScale))
-                if (!showBottom) GridLines(layout.columns, layout.rows)
+                if (!showBottom && gridLines) GridLines(layout.columns, layout.rows)
                 for ((cell, app) in examples) {
                     Box(
                         Modifier.offset(cellW * cell.x, cellH * cell.y).size(cellW, cellH),
@@ -251,10 +255,12 @@ fun HomePreview(
                 DockRow(layout, Modifier.weight(1f)) { slot, iconSize, dockLabels ->
                     val app = layout.dock.getOrNull(slot)
                     val folder = layout.dockFolderAt(slot)
-                    if (app != null) {
-                        LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
-                    } else if (folder != null) {
-                        LabeledIcon(folder.displayName(), dockLabels) { FolderIcon(folder, iconSize) }
+                    Box(Modifier.fillMaxSize().cellLines(gridLines), contentAlignment = Alignment.Center) {
+                        if (app != null) {
+                            LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
+                        } else if (folder != null) {
+                            LabeledIcon(folder.displayName(), dockLabels) { FolderIcon(folder, iconSize) }
+                        }
                     }
                 }
             }
@@ -286,7 +292,7 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
             val labels = homeLabels(layout.appearance.copy(home = style), rows)
             val frame = LocalGlass.current?.frame
             BoxWithConstraints(
-                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = layout.appearance.homeMargins.horizontal.dp, vertical = layout.appearance.homeMargins.vertical.dp).screenRows(frame) { rows = it },
+                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp, vertical = layout.appearance.homeMargins.coerced().vertical.dp).screenRows(frame) { rows = it },
             ) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.
@@ -388,7 +394,19 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
     }
 }
 
-/** Faint cell outlines, so the grid is visible even on an empty page. */
+/** Faint outline of one cell of the grid, when [show]; the same look as [GridLines]. */
+private fun Modifier.cellLines(show: Boolean): Modifier = if (!show) this else drawBehind {
+    val inset = 4.dp.toPx()
+    drawRoundRect(
+        Color.White.copy(alpha = 0.22f),
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - 2 * inset, size.height - 2 * inset),
+        cornerRadius = CornerRadius(12.dp.toPx()),
+        style = Stroke(1.dp.toPx()),
+    )
+}
+
+/** Faint cell outlines, shown while a setting moves the grid. */
 @Composable
 private fun GridLines(columns: Int, rows: Int) {
     val density = LocalDensity.current
@@ -444,7 +462,7 @@ private fun WidgetPreview(item: WidgetItem) {
 
 /** The top of the opened drawer: search bar and the first rows of apps. */
 @Composable
-fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
+fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Boolean = false) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val style = layout.drawerStyle()
@@ -475,7 +493,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind).background(drawerDimColor(appearance)) else Modifier.background(panel)),
         ) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = appearance.drawerMargins.horizontal.dp, vertical = appearance.drawerMargins.vertical.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -507,7 +525,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier) {
                 shown.take(style.columns * 10).chunked(style.columns).forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { app ->
-                            DrawerCell(app.label, style, Modifier.weight(1f)) { AppIconImage(app.key, it) }
+                            DrawerCell(app.label, style, Modifier.weight(1f).cellLines(gridLines)) { AppIconImage(app.key, it) }
                         }
                         repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }

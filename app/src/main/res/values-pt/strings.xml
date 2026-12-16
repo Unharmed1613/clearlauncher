@@ -486,4 +486,12 @@
     <string name="search_calendars">calendário, compromissos, eventos</string>
     <string name="search_backup_save">backup, salvar, exportar, arquivo</string>
     <string name="search_backup_restore">restaurar, importar, carregar, arquivo</string>
+    <string name="margin_horizontal">Margem lateral</string>
+    <string name="margin_vertical">Margem superior e inferior</string>
+    <string name="search_home_margin_h">margem, margens, espaçamento, borda, espaço, padding</string>
+    <string name="search_home_margin_v">margem, margens, espaçamento, borda, espaço, padding</string>
+    <string name="search_dock_margin_h">margem, margens, espaçamento, borda, espaço, padding</string>
+    <string name="search_dock_margin_v">margem, margens, espaçamento, borda, espaço, padding</string>
+    <string name="search_drawer_margin_h">margem, margens, espaçamento, borda, espaço, padding</string>
+    <string name="search_drawer_margin_v">margem, margens, espaçamento, borda, espaço, padding</string>
 </resources>

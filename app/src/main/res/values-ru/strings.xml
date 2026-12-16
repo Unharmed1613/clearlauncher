@@ -494,4 +494,12 @@
     <string name="search_calendars">календарь, встречи, события</string>
     <string name="search_backup_save">резервная копия, бэкап, сохранить, экспорт, файл</string>
     <string name="search_backup_restore">восстановить, импорт, загрузить, файл</string>
+    <string name="margin_horizontal">Боковой отступ</string>
+    <string name="margin_vertical">Отступ сверху и снизу</string>
+    <string name="search_home_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_home_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_dock_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_dock_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_drawer_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_drawer_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
 </resources>

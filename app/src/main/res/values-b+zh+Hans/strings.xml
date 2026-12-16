@@ -470,4 +470,12 @@
     <string name="search_calendars">日历, 日程, 事件</string>
     <string name="search_backup_save">备份, 保存, 导出, 文件</string>
     <string name="search_backup_restore">恢复, 导入, 载入, 文件</string>
+    <string name="margin_horizontal">左右边距</string>
+    <string name="margin_vertical">上下边距</string>
+    <string name="search_home_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_home_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_dock_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_dock_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_drawer_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_drawer_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
 </resources>

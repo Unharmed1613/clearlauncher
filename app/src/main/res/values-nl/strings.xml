@@ -478,4 +478,12 @@
     <string name="search_calendars">kalender, afspraken, gebeurtenissen</string>
     <string name="search_backup_save">back-up, opslaan, exporteren, bestand</string>
     <string name="search_backup_restore">herstellen, importeren, laden, bestand</string>
+    <string name="margin_horizontal">Zijmarge</string>
+    <string name="margin_vertical">Marge boven en onder</string>
+    <string name="search_home_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_home_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_dock_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_dock_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_drawer_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_drawer_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
 </resources>

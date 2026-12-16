@@ -478,4 +478,12 @@
     <string name="search_calendars">कैलेंडर, अपॉइंटमेंट, इवेंट</string>
     <string name="search_backup_save">बैकअप, सहेजें, एक्सपोर्ट, फ़ाइल</string>
     <string name="search_backup_restore">पुनर्स्थापित, इंपोर्ट, लोड, फ़ाइल</string>
+    <string name="margin_horizontal">साइड मार्जिन</string>
+    <string name="margin_vertical">ऊपर और नीचे का मार्जिन</string>
+    <string name="search_home_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_home_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_dock_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_dock_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_drawer_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_drawer_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
 </resources>

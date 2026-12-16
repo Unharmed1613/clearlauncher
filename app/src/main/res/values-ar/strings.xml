@@ -510,4 +510,12 @@
     <string name="search_calendars">تقويم, مواعيد, أحداث</string>
     <string name="search_backup_save">نسخة احتياطية, حفظ, تصدير, ملف</string>
     <string name="search_backup_restore">استعادة, استيراد, تحميل, ملف</string>
+    <string name="margin_horizontal">الهامش الجانبي</string>
+    <string name="margin_vertical">الهامش العلوي والسفلي</string>
+    <string name="search_home_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="search_home_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="search_dock_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="search_dock_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="search_drawer_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>
+    <string name="search_drawer_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
 </resources>
