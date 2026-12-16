@@ -28,7 +28,7 @@ class SettingSearchTest {
     @Test
     fun textFindsTheLabels() {
         val found = find("text")
-        assertTrue(found.toString(), found.containsAll(listOf(SettingId.IconLabels, SettingId.HomeLabels, SettingId.DockLabels)))
+        assertTrue(found.toString(), found.containsAll(listOf(SettingId.IconLabels, SettingId.HomeLabels)))
     }
 
     @Test
@@ -82,7 +82,7 @@ class SettingSearchTest {
         assertFalse(SettingId.DockColor in find("farbe", glassShown = true))
         val noDock = Layout().let { it.copy(appearance = it.appearance.copy(dock = it.appearance.dock.copy(enabled = false))) }
         assertTrue(SettingId.DockShow in find("dock", noDock))
-        assertFalse(SettingId.DockLabels in find("dock", noDock))
+        assertFalse(SettingId.DockBackground in find("dock", noDock))
     }
 
     @Test

@@ -220,7 +220,6 @@
     <string name="labels">Podpisy</string>
     <string name="labels_summary">Nazwy aplikacji pod ikonami</string>
     <string name="labels_home_summary">Nazwy aplikacji pod ikonami na ekranie głównym</string>
-    <string name="labels_dock_summary">Nazwy aplikacji pod ikonami w doku</string>
     <string name="labels_drawer_summary">Nazwy aplikacji pod ikonami w szufladzie</string>
     <string name="icons_applied">Zastosowano wszędzie</string>
     <string name="icons_apply">Zastosuj wszędzie</string>
@@ -453,7 +452,6 @@
     <string name="search_dock_slots">miejsca, liczba aplikacji, kolumny, szerokość, siatka</string>
     <string name="search_dock_icon_size_like_home">rozmiar, duży, mały, skala, zoom, jak ekran główny, tak samo, podążaj</string>
     <string name="search_dock_icon_size">rozmiar, duży, mały, skala, zoom</string>
-    <string name="search_dock_labels">tekst, nazwy, etykiety, rozmiar czcionki, wiersze, cień, kolor tekstu</string>
     <string name="search_dock_background">tło, panel, podkład</string>
     <string name="search_dock_color">kolor, barwa, odcień</string>
     <string name="search_dock_opacity">przezroczystość, przezroczysty, krycie, alfa</string>

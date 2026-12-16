@@ -7,6 +7,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppearanceTest {
+    @Test
+    fun dockIconsNeverHaveLabelsEvenFromOldSavedLayouts() {
+        assertFalse(Appearance().dockIcons().labels)
+        assertFalse(Appearance(dockLabels = true).dockIcons().labels)
+        val json = Json { ignoreUnknownKeys = true }
+        val old = json.decodeFromString(Layout.serializer(), """{"columns":5,"rows":5,"dock":[null,null,null,null,null],"appearance":{"dockLabels":true,"dockLabel":{"sizeSp":14}}}""")
+        assertTrue(old.appearance.dockLabels)
+        assertFalse(old.appearance.dockIcons().labels)
+        assertFalse(old.appearance.copy(icons = GlobalIcons(labels = true)).withGlobalIcons().dockIcons().labels)
+    }
+
     private val a = AppKey("com.a", "com.a.Main", 0)
     private val b = AppKey("com.b", "com.b.Main", 0)
     private val c = AppKey("com.c", "com.c.Main", 0)

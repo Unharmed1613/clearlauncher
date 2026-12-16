@@ -220,7 +220,6 @@
     <string name="labels">नाम</string>
     <string name="labels_summary">आइकॉन के नीचे ऐप के नाम</string>
     <string name="labels_home_summary">होम स्क्रीन पर आइकॉन के नीचे ऐप के नाम</string>
-    <string name="labels_dock_summary">डॉक में आइकॉन के नीचे ऐप के नाम</string>
     <string name="labels_drawer_summary">ड्रॉअर में आइकॉन के नीचे ऐप के नाम</string>
     <string name="icons_applied">हर जगह लागू है</string>
     <string name="icons_apply">सभी जगहों पर लागू करें</string>
@@ -437,7 +436,6 @@
     <string name="search_dock_slots">जगहें, स्लॉट, ऐप्स की संख्या, कॉलम, चौड़ाई, ग्रिड</string>
     <string name="search_dock_icon_size_like_home">आकार, बड़ा, छोटा, स्केल, ज़ूम, होम स्क्रीन जैसा, समान, अनुसरण</string>
     <string name="search_dock_icon_size">आकार, बड़ा, छोटा, स्केल, ज़ूम</string>
-    <string name="search_dock_labels">टेक्स्ट, नाम, लेबल, फ़ॉन्ट आकार, पंक्तियाँ, छाया, टेक्स्ट रंग</string>
     <string name="search_dock_background">बैकग्राउंड, पैनल, प्लेट</string>
     <string name="search_dock_color">रंग, शेड</string>
     <string name="search_dock_opacity">पारदर्शिता, पारदर्शी, अपारदर्शिता, अल्फ़ा</string>

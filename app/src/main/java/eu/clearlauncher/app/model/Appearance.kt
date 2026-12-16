@@ -203,7 +203,7 @@ data class Appearance(
     val iconShape: IconShape = DEFAULT_ICON_SHAPE,
     /** Default without labels, like Timo's Smart Launcher homescreen. */
     val home: IconStyle = IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = false),
-    /** The dock has its own label switch. */
+    /** Not used any more: dock icons never have labels ([dockIcons]). Kept so old saved layouts and backups still load. */
     val dockLabels: Boolean = false,
     val pageIndicator: Boolean = false,
     /** Corner radius in dp of dock and own widgets; null until set: then the dock's old one ([panelRadius]). */
@@ -229,8 +229,9 @@ data class Appearance(
     val iconPackFallback: Boolean = true,
     /** One background for all app icons, in all areas. */
     val iconBackground: IconBackground = IconBackground.App,
-    /** Label details per area; [home] and [dockLabels] still switch the labels on and off. */
+    /** Label details per area; [home] still switches the labels on and off. */
     val homeLabel: LabelStyle = LabelStyle(),
+    /** Not used any more, like [dockLabels]. */
     val dockLabel: LabelStyle = LabelStyle(),
     /** Without shadow, as the drawer's labels always were. */
     val drawerLabel: LabelStyle = LabelStyle(shadow = false),
@@ -276,12 +277,12 @@ fun Appearance.usesGlass(): Boolean = glass.kind != GlassKind.Off || drawerGlass
 fun Appearance.dockPlaces(columns: Int): Int =
     if (dock.followGrid) columns else dock.places.coerceIn(MIN_GRID, MAX_GRID)
 
-/** Size and labels of the dock's icons. */
-fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, dockLabels)
+/** Size of the dock's icons; they never have labels, whatever an old saved layout says in [dockLabels]. */
+fun Appearance.dockIcons(): IconStyle = IconStyle(dock.iconPercent ?: home.sizePercent, labels = false)
 
 /**
  * [icons] copied into every area: homescreen size, shape and labels, the dock (its icon size
- * follows the homescreen again, its labels are set) and the drawer's own icons when it does
+ * follows the homescreen again; it has no labels) and the drawer's own icons when it does
  * not follow the homescreen anyway. Folders use the homescreen's shape. Grid, columns and
  * backgrounds stay.
  */
@@ -290,7 +291,6 @@ fun Appearance.withGlobalIcons(): Appearance {
     return copy(
         iconShape = icons.shape,
         home = style,
-        dockLabels = icons.labels,
         dock = dock.copy(iconPercent = null),
         drawer = if (drawerSameAsHome) drawer else drawer.copy(icons = style, iconShape = icons.shape),
     )
@@ -420,8 +420,6 @@ fun Layout.resetHomeLook(base: Layout): Layout = copy(
 fun Layout.resetDockLook(base: Layout): Layout = copy(
     appearance = appearance.copy(
         dock = DefaultAppearance.dock,
-        dockLabels = DefaultAppearance.dockLabels,
-        dockLabel = DefaultAppearance.dockLabel,
         // Shared with the widgets, so it stays.
         cornerRadius = appearance.panelRadius(),
     ),

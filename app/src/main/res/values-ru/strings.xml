@@ -220,7 +220,6 @@
     <string name="labels">Подписи</string>
     <string name="labels_summary">Названия приложений под значками</string>
     <string name="labels_home_summary">Названия приложений под значками на главном экране</string>
-    <string name="labels_dock_summary">Названия приложений под значками в доке</string>
     <string name="labels_drawer_summary">Названия приложений под значками в меню приложений</string>
     <string name="icons_applied">Применено везде</string>
     <string name="icons_apply">Применить ко всем разделам</string>
@@ -453,7 +452,6 @@
     <string name="search_dock_slots">места, ячейки, число приложений, столбцы, колонки, ширина, сетка</string>
     <string name="search_dock_icon_size_like_home">размер, большой, маленький, масштаб, zoom, как на главном экране, так же, следовать</string>
     <string name="search_dock_icon_size">размер, большой, маленький, масштаб, zoom</string>
-    <string name="search_dock_labels">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
     <string name="search_dock_background">фон, подложка, панель</string>
     <string name="search_dock_color">цвет, оттенок</string>
     <string name="search_dock_opacity">прозрачность, прозрачный, непрозрачность, альфа</string>

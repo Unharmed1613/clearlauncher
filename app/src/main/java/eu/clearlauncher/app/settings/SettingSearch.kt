@@ -110,7 +110,6 @@ internal enum class SettingId(
     DockSlots(Screen.Look, Area.Dock, R.string.slots, R.string.search_dock_slots),
     DockIconSizeLikeHome(Screen.Look, Area.Dock, R.string.dock_icon_size, R.string.search_dock_icon_size_like_home),
     DockIconSize(Screen.Look, Area.Dock, R.string.icon_size, R.string.search_dock_icon_size),
-    DockLabels(Screen.Look, Area.Dock, R.string.labels, R.string.search_dock_labels),
     DockBackground(Screen.Look, Area.Dock, R.string.background, R.string.search_dock_background),
     DockColor(Screen.Look, Area.Dock, R.string.color, R.string.search_dock_color),
     DockOpacity(Screen.Look, Area.Dock, R.string.opacity, R.string.search_dock_opacity),
@@ -160,7 +159,7 @@ internal fun SettingId.visible(layout: Layout, glassShown: Boolean): Boolean {
     val dock = a.dock
     return when (this) {
         SettingId.IconPackFallback -> a.iconPack != null
-        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockLabels, SettingId.DockBackground -> dock.enabled
+        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground -> dock.enabled
         SettingId.DockSlots -> dock.enabled && !dock.followGrid
         SettingId.DockIconSize -> dock.enabled && dock.iconPercent != null
         // On glass the dock has the glass's tint.

@@ -220,7 +220,6 @@
     <string name="labels">Підписи</string>
     <string name="labels_summary">Назви застосунків під значками</string>
     <string name="labels_home_summary">Назви застосунків під значками на головному екрані</string>
-    <string name="labels_dock_summary">Назви застосунків під значками в доку</string>
     <string name="labels_drawer_summary">Назви застосунків під значками в меню застосунків</string>
     <string name="icons_applied">Застосовано всюди</string>
     <string name="icons_apply">Застосувати до всіх розділів</string>
@@ -453,7 +452,6 @@
     <string name="search_dock_slots">місця, комірки, кількість застосунків, стовпці, колонки, ширина, сітка</string>
     <string name="search_dock_icon_size_like_home">розмір, великий, малий, масштаб, zoom, як на головному екрані, так само, слідувати</string>
     <string name="search_dock_icon_size">розмір, великий, малий, масштаб, zoom</string>
-    <string name="search_dock_labels">текст, назви, підписи, розмір шрифту, рядки, тінь, колір тексту</string>
     <string name="search_dock_background">фон, підкладка, панель</string>
     <string name="search_dock_color">колір, відтінок</string>
     <string name="search_dock_opacity">прозорість, прозорий, непрозорість, альфа</string>

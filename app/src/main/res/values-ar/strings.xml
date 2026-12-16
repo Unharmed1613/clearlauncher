@@ -220,7 +220,6 @@
     <string name="labels">الأسماء</string>
     <string name="labels_summary">أسماء التطبيقات أسفل الرموز</string>
     <string name="labels_home_summary">أسماء التطبيقات أسفل الرموز على الشاشة الرئيسية</string>
-    <string name="labels_dock_summary">أسماء التطبيقات أسفل الرموز في شريط الإرساء</string>
     <string name="labels_drawer_summary">أسماء التطبيقات أسفل الرموز في الدرج</string>
     <string name="icons_applied">مطبَّق في كل مكان</string>
     <string name="icons_apply">تطبيق على كل المناطق</string>
@@ -469,7 +468,6 @@
     <string name="search_dock_slots">أماكن, خانات, عدد التطبيقات, أعمدة, عرض, شبكة</string>
     <string name="search_dock_icon_size_like_home">حجم, كبير, صغير, مقياس, تكبير, مثل الشاشة الرئيسية, نفس, اتباع</string>
     <string name="search_dock_icon_size">حجم, كبير, صغير, مقياس, تكبير</string>
-    <string name="search_dock_labels">نص, أسماء, تسميات, حجم الخط, أسطر, ظل, لون النص</string>
     <string name="search_dock_background">خلفية, لوحة, قاعدة</string>
     <string name="search_dock_color">لون, درجة اللون</string>
     <string name="search_dock_opacity">شفافية, شفاف, عتامة, ألفا</string>

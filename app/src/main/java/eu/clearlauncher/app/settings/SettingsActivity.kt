@@ -1048,11 +1048,6 @@ class SettingsActivity : ComponentActivity() {
                 onReset = { updateDock { it.copy(iconPercent = null) } },
             ) { p -> updateDock { it.copy(iconPercent = p) } }
         }
-        LabelSwitchRow(
-            SettingId.DockLabels, "dock", stringResource(R.string.labels_dock_summary), a.dockLabels, a.dockLabel,
-            onCheck = { on -> updateAppearance { it.copy(dockLabels = on) } },
-            onStyle = { l -> updateAppearance { it.copy(dockLabel = l) } },
-        )
         SectionHeader(stringResource(R.string.background))
         SwitchRow(
             stringResource(R.string.background), stringResource(R.string.dock_background_summary), dock.background,

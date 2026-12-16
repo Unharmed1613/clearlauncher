@@ -114,30 +114,9 @@ fun homeLabels(appearance: Appearance, rows: ScreenRows?): AreaLabels {
     return AreaLabels(appearance.home.labels, label.textStyle(dark), label.lines)
 }
 
-/**
- * Labels of the dock lying in [rows]. "Auto" follows what is behind them: the wallpaper, or with
- * a background the glass (as text on glass does) or the dock's colour over the wallpaper.
- */
-@Composable
-fun dockLabels(appearance: Appearance, rows: ScreenRows?): AreaLabels {
-    val label = appearance.dockLabel.clamped()
-    val dock = appearance.dock
-    val glass = LocalGlass.current
-    val autoDark = when {
-        !dock.background -> wallpaperDarkLabels(rows)
-        glassActive(appearance.glass.kind) && glass != null -> glass.darkContent
-        else -> {
-            val panel = dock.backgroundColor.color(dock.backgroundOpacity)
-            val shade = LocalWallpaperShade.current
-            remember(shade, rows, panel) {
-                // Without the copy: a stand-in for the wallpaper after Android's hint.
-                val behind = shade.averageBehind(rows) ?: if (shade.darkTextHint) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-                darkContentOn(panel.toArgb(), panel.alpha, behind)
-            }
-        }
-    }
-    return AreaLabels(appearance.dockIcons().labels, label.textStyle(label.color.dark(autoDark)), label.lines)
-}
+/** Labels of the dock: dock icons never have labels. */
+@Suppress("UNUSED_PARAMETER")
+fun dockLabels(appearance: Appearance, rows: ScreenRows?): AreaLabels = AreaLabels(shown = false, text = TextStyle.Default, lines = 1)
 
 /** [LabeledIcon] with the text style, switch and lines of its area's [labels]. */
 @Composable

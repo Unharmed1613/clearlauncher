@@ -220,7 +220,6 @@
     <string name="labels">Labels</string>
     <string name="labels_summary">App-namen onder de pictogrammen</string>
     <string name="labels_home_summary">App-namen onder de pictogrammen op het startscherm</string>
-    <string name="labels_dock_summary">App-namen onder de pictogrammen in het dock</string>
     <string name="labels_drawer_summary">App-namen onder de pictogrammen in de app-lade</string>
     <string name="icons_applied">Overal toegepast</string>
     <string name="icons_apply">Toepassen op alles</string>
@@ -437,7 +436,6 @@
     <string name="search_dock_slots">plaatsen, aantal apps, kolommen, breedte, raster</string>
     <string name="search_dock_icon_size_like_home">grootte, groot, klein, schaal, zoom, zoals startscherm, gelijk, volgen</string>
     <string name="search_dock_icon_size">grootte, groot, klein, schaal, zoom</string>
-    <string name="search_dock_labels">tekst, namen, labels, lettergrootte, regels, schaduw, tekstkleur</string>
     <string name="search_dock_background">achtergrond, paneel, vlak</string>
     <string name="search_dock_color">kleur, tint</string>
     <string name="search_dock_opacity">transparantie, doorzichtig, dekking, alfa</string>

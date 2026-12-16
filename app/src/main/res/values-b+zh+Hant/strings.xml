@@ -220,7 +220,6 @@
     <string name="labels">應用程式名稱</string>
     <string name="labels_summary">在圖示下方顯示應用程式名稱</string>
     <string name="labels_home_summary">在主畫面的圖示下方顯示應用程式名稱</string>
-    <string name="labels_dock_summary">在 Dock 的圖示下方顯示應用程式名稱</string>
     <string name="labels_drawer_summary">在應用程式匣的圖示下方顯示應用程式名稱</string>
     <string name="icons_applied">已套用到所有區域</string>
     <string name="icons_apply">套用到所有區域</string>
@@ -429,7 +428,6 @@
     <string name="search_dock_slots">位置, 格子, 應用程式數量, 欄, 欄數, 寬度, 格線</string>
     <string name="search_dock_icon_size_like_home">大小, 尺寸, 大, 小, 縮放, 與主畫面相同, 相同, 跟隨</string>
     <string name="search_dock_icon_size">大小, 尺寸, 大, 小, 縮放</string>
-    <string name="search_dock_labels">文字, 名稱, 標籤, 字型大小, 行數, 陰影, 文字顏色</string>
     <string name="search_dock_background">背景, 底板, 面板</string>
     <string name="search_dock_color">顏色, 色調</string>
     <string name="search_dock_opacity">透明度, 透明, 不透明度, alpha</string>

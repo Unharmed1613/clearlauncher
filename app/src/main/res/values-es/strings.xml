@@ -220,7 +220,6 @@
     <string name="labels">Nombres</string>
     <string name="labels_summary">Nombres de las aplicaciones debajo de los iconos</string>
     <string name="labels_home_summary">Nombres de las aplicaciones debajo de los iconos en la pantalla de inicio</string>
-    <string name="labels_dock_summary">Nombres de las aplicaciones debajo de los iconos en el dock</string>
     <string name="labels_drawer_summary">Nombres de las aplicaciones debajo de los iconos en el cajón</string>
     <string name="icons_applied">Aplicado en todas partes</string>
     <string name="icons_apply">Aplicar a todas las áreas</string>
@@ -445,7 +444,6 @@
     <string name="search_dock_slots">espacios, huecos, número de apps, columnas, ancho, cuadrícula</string>
     <string name="search_dock_icon_size_like_home">tamaño, grande, pequeño, escala, zoom, igual que inicio, igual, seguir</string>
     <string name="search_dock_icon_size">tamaño, grande, pequeño, escala, zoom</string>
-    <string name="search_dock_labels">texto, nombres, etiquetas, tamaño de letra, líneas, sombra, color de texto</string>
     <string name="search_dock_background">fondo, panel, placa</string>
     <string name="search_dock_color">color, tono, matiz</string>
     <string name="search_dock_opacity">transparencia, transparente, opacidad, alfa</string>

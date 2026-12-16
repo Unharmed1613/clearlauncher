@@ -220,7 +220,6 @@
     <string name="labels">Label</string>
     <string name="labels_summary">Nama aplikasi di bawah ikon</string>
     <string name="labels_home_summary">Nama aplikasi di bawah ikon di layar utama</string>
-    <string name="labels_dock_summary">Nama aplikasi di bawah ikon di dok</string>
     <string name="labels_drawer_summary">Nama aplikasi di bawah ikon di laci</string>
     <string name="icons_applied">Diterapkan di semua area</string>
     <string name="icons_apply">Terapkan ke semua area</string>
@@ -429,7 +428,6 @@
     <string name="search_dock_slots">tempat, slot, jumlah aplikasi, kolom, lebar, kisi</string>
     <string name="search_dock_icon_size_like_home">ukuran, besar, kecil, skala, zoom, sama dengan layar utama, sama, ikuti</string>
     <string name="search_dock_icon_size">ukuran, besar, kecil, skala, zoom</string>
-    <string name="search_dock_labels">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
     <string name="search_dock_background">latar, panel, alas</string>
     <string name="search_dock_color">warna, rona</string>
     <string name="search_dock_opacity">transparansi, transparan, opasitas, alfa</string>

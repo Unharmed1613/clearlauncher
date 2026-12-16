@@ -79,14 +79,6 @@ class LabelStyleTest {
     }
 
     @Test
-    fun dockResetRestoresDockLabelOnly() {
-        val a = layout.resetDockLook(layout).appearance
-        assertEquals(LabelStyle(), a.dockLabel)
-        assertEquals(changed.homeLabel, a.homeLabel)
-        assertEquals(changed.drawerLabel, a.drawerLabel)
-    }
-
-    @Test
     fun drawerResetRestoresDrawerLabelOnly() {
         val a = layout.resetDrawerLook().appearance
         assertEquals(LabelStyle(shadow = false), a.drawerLabel)

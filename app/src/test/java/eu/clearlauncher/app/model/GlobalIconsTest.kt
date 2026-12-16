@@ -10,7 +10,6 @@ class GlobalIconsTest {
         icons = global,
         iconShape = IconShape.Circle,
         home = IconStyle(sizePercent = 80, labels = false),
-        dockLabels = false,
         drawerSameAsHome = false,
         drawer = DrawerStyle(columns = 6, icons = IconStyle(70, false), iconShape = IconShape.Square),
         dock = DockStyle(iconPercent = 90, background = true),
@@ -22,7 +21,7 @@ class GlobalIconsTest {
         assertEquals(IconStyle(120, true), a.home)
         assertEquals(IconShape.Squircle, a.iconShape)
         assertNull(a.dock.iconPercent) // follows the homescreen again
-        assertEquals(true, a.dockLabels)
+        assertEquals(own.dockLabels, a.dockLabels)
         assertEquals(IconStyle(120, true), a.drawer.icons)
         assertEquals(IconShape.Squircle, a.drawer.iconShape)
         // Everything else stays.

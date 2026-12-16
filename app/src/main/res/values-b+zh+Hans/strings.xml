@@ -220,7 +220,6 @@
     <string name="labels">应用名称</string>
     <string name="labels_summary">在图标下方显示应用名称</string>
     <string name="labels_home_summary">在主屏幕的图标下方显示应用名称</string>
-    <string name="labels_dock_summary">在程序坞的图标下方显示应用名称</string>
     <string name="labels_drawer_summary">在抽屉的图标下方显示应用名称</string>
     <string name="icons_applied">已应用到所有区域</string>
     <string name="icons_apply">应用到所有区域</string>
@@ -429,7 +428,6 @@
     <string name="search_dock_slots">位置, 格子, 应用数量, 列, 列数, 宽度, 网格</string>
     <string name="search_dock_icon_size_like_home">大小, 尺寸, 大, 小, 缩放, 与主屏幕相同, 相同, 跟随</string>
     <string name="search_dock_icon_size">大小, 尺寸, 大, 小, 缩放</string>
-    <string name="search_dock_labels">文字, 名称, 标签, 字号, 行数, 阴影, 文字颜色</string>
     <string name="search_dock_background">背景, 底板, 面板</string>
     <string name="search_dock_color">颜色, 色调</string>
     <string name="search_dock_opacity">透明度, 透明, 不透明度, alpha</string>
