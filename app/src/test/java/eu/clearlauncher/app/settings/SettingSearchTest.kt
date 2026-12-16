@@ -30,6 +30,13 @@ class SettingSearchTest {
     }
 
     @Test
+    fun drawerIsStillFoundByItsEnglishNameInGerman() {
+        assertTrue(SettingId.Drawer in find("drawer"))
+        assertTrue(SettingId.Drawer in find("alle apps"))
+        assertEquals("Alle Apps", de.get(SettingId.Drawer.title))
+    }
+
+    @Test
     fun emptySearchFindsNothing() {
         assertEquals(emptyList<SettingId>(), find(""))
         assertEquals(emptyList<SettingId>(), find("   "))
