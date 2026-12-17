@@ -1994,8 +1994,11 @@ private fun backupTime(millis: Long): String {
 private fun AppIconPicker(current: AppIcon, modifier: Modifier = Modifier, onChoose: (AppIcon) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val resources = LocalResources.current
+    // Locked with the settings like every other choice: grey, and a tap asks for unlocking.
+    val lock = LocalSettingsLock.current
+    val locked = lock.locked
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier.lockable().fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         AppIcon.entries.forEach { variant ->
@@ -2010,7 +2013,7 @@ private fun AppIconPicker(current: AppIcon, modifier: Modifier = Modifier, onCho
                     .clip(tile)
                     .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
                     .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onChoose(variant) })
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { if (locked) lock.requestUnlock() else onChoose(variant) })
                     .padding(vertical = 12.dp, horizontal = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
