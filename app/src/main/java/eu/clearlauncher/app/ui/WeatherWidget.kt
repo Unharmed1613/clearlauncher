@@ -108,14 +108,16 @@ fun rememberWeather(item: BuiltinWidgetItem): WeatherShown {
     return WeatherShown.Data(entry, name)
 }
 
-/** Opens Google's weather page in the Google app, or a weather search in the browser. */
-fun Context.openWeather() {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + getString(R.string.weather_search)))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+/** Yr's 10-day forecast for [coord]: the website of MET Norway, whose data the widget shows. */
+fun yrUrl(coord: Coord): String =
+    "https://www.yr.no/en/forecast/daily-table/" + String.format(Locale.ROOT, "%.3f,%.3f", coord.lat, coord.lon)
+
+/** Opens Yr's forecast for [coord] in the browser. */
+fun Context.openWeather(coord: Coord) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(yrUrl(coord))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
-        startActivity(Intent(intent).setPackage("com.google.android.googlequicksearchbox"))
-    } catch (e: ActivityNotFoundException) {
-        runCatching { startActivity(intent) }
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
     }
 }
 
@@ -124,8 +126,13 @@ fun Context.openWeather() {
 fun WeatherWidget(item: BuiltinWidgetItem, width: Dp, height: Dp, ui: LauncherUiState, drag: DragController) {
     val context = LocalContext.current
     val shown = rememberWeather(item)
+    val device by LocalLauncherModel.current.weather.device.collectAsState()
     BuiltinWidgetFrame(item, ui, drag, onTap = {
-        if (shown == WeatherShown.NeedsPlace) ui.weatherSettingsFor = item.id else context.openWeather()
+        when (shown) {
+            WeatherShown.NeedsPlace -> ui.weatherSettingsFor = item.id
+            // Without a known place there is nothing to look up: the tap does nothing.
+            else -> item.place.coord(device)?.let { context.openWeather(it) }
+        }
     }) {
         WeatherCard(item, shown, width - BuiltinPadding * 2, height - BuiltinPadding * 2)
     }
