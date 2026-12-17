@@ -137,6 +137,20 @@ internal fun SettingsLockedBanner(modifier: Modifier = Modifier) {
     }
 }
 
+/** What the settings save about their unlock: taken over only from the same process ([token]) with no screen off since. */
+data class SavedUnlock(val unlocked: Boolean, val external: Boolean, val token: Long, val screenOffs: Int)
+
+/**
+ * The saved unlock if it may be taken over: saved in this process ([token]) and no screen off since
+ * ([screenOffs]). Otherwise null: the settings start locked (screen off, or Android ended the app).
+ */
+fun trustedUnlock(saved: SavedUnlock?, token: Long, screenOffs: Int): SavedUnlock? =
+    saved?.takeIf { it.token == token && it.screenOffs == screenOffs }
+
+/** Whether recreated settings start unlocked; see [trustedUnlock]. */
+fun restoredUnlocked(saved: SavedUnlock?, token: Long, screenOffs: Int): Boolean =
+    trustedUnlock(saved, token, screenOffs)?.unlocked == true
+
 /**
  * Decides whether the unlocked settings lock again when they stop. Leaving on one's own (Home, another
  * app, screen off) locks them; a screen the settings open themselves (a file picker, Android's settings,

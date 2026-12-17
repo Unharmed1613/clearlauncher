@@ -266,6 +266,8 @@ class SettingsActivity : ComponentActivity() {
         private const val STATE_QUERY_BEFORE = "state_query_before"
         private const val STATE_UNLOCKED = "state_unlocked"
         private const val STATE_EXTERNAL = "state_external"
+        private const val STATE_TOKEN = "state_token"
+        private const val STATE_SCREEN_OFFS = "state_screen_offs"
     }
 
     private val model get() = (application as ClearLauncherApp).model
@@ -369,11 +371,18 @@ class SettingsActivity : ComponentActivity() {
             openedDirectly = savedInstanceState.getBoolean(STATE_DIRECT)
             searchQuery = savedInstanceState.getString(STATE_QUERY).orEmpty()
             queryBeforeJump = savedInstanceState.getString(STATE_QUERY_BEFORE)
-            // Recreated (rotation, dark mode, theme after a wallpaper change) while a screen the settings
-            // opened lay over them: they stay unlocked and take its result. Leaving on one's own has
-            // already locked them in onStop, before the state was saved.
-            unlocked = savedInstanceState.getBoolean(STATE_UNLOCKED)
-            if (savedInstanceState.getBoolean(STATE_EXTERNAL)) relock.externalStarted()
+            // Recreated (rotation, dark mode, theme after a wallpaper change) while in front or under a
+            // screen they opened: they stay unlocked and take its result. Not after a screen off since
+            // the state was saved (it is saved only once, at the stop), nor after Android ended the app.
+            val saved = SavedUnlock(
+                unlocked = savedInstanceState.getBoolean(STATE_UNLOCKED),
+                external = savedInstanceState.getBoolean(STATE_EXTERNAL),
+                token = savedInstanceState.getLong(STATE_TOKEN),
+                screenOffs = savedInstanceState.getInt(STATE_SCREEN_OFFS, -1),
+            ).takeIf { savedInstanceState.containsKey(STATE_TOKEN) }
+            val offs = model.screenOffs
+            unlocked = restoredUnlocked(saved, offs.token, offs.count)
+            if (trustedUnlock(saved, offs.token, offs.count)?.external == true) relock.externalStarted()
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
             screen = Screen.Wallpaper
             openedDirectly = true
@@ -513,6 +522,8 @@ class SettingsActivity : ComponentActivity() {
         outState.putString(STATE_QUERY_BEFORE, queryBeforeJump)
         outState.putBoolean(STATE_UNLOCKED, unlocked)
         outState.putBoolean(STATE_EXTERNAL, relock.externalPending)
+        outState.putLong(STATE_TOKEN, model.screenOffs.token)
+        outState.putInt(STATE_SCREEN_OFFS, model.screenOffs.count)
     }
 
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
@@ -550,7 +561,8 @@ class SettingsActivity : ComponentActivity() {
         // The list of secret apps needs the device lock again after leaving.
         if (screen == Screen.SecretApps) screen = secretBack
         // Left on one's own (Home, another app, screen off): locked again on coming back.
-        if (relock.onStop()) unlocked = false
+        // Not for a rotation or a light/dark switch: the settings come straight back (state saved right after).
+        if (!isChangingConfigurations && relock.onStop()) unlocked = false
     }
 
     /** Every change of the layout from the settings; nothing while they are locked. */

@@ -29,6 +29,31 @@ class ClearLauncherApp : Application() {
     }
 }
 
+/**
+ * Counts the screen-offs of this process, also while no settings exist. With [token], new for every
+ * process, a saved state tells whether it comes from this process and from before the last screen off.
+ */
+class ScreenOffs(app: Application) {
+    val token: Long = kotlin.random.Random.nextLong()
+
+    @Volatile
+    var count = 0
+        private set
+
+    init {
+        androidx.core.content.ContextCompat.registerReceiver(
+            app,
+            object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                    count++
+                }
+            },
+            android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+}
+
 /** Process-wide launcher state: apps, layout and widget host. */
 class LauncherModel(app: Application) {
     val scope = MainScope()
@@ -43,6 +68,8 @@ class LauncherModel(app: Application) {
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
     /** Homescreen and settings locks; not part of the layout or the backup. */
     val locks = Locks(app)
+    /** Screen-offs in this process, so recreated settings can tell whether they may stay unlocked. */
+    val screenOffs = ScreenOffs(app)
     /** Every change the user makes on the homescreen goes through here: refused while it is locked. */
     val homeEdits = HomeEdits(
         locked = { locks.homeLocked.value },
