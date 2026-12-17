@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plain white behind the phone, like clearnotes and clearclock. The phone itself comes from
-     "01 Design\icon\make-icon.ps1" in the Drive folder (drawable-nodpi\ic_launcher_foreground.png). -->
+<!-- Plain white behind the phone, like clearnotes and clearclock. The phone (without its drop shadow since 2026-12-17) comes from
+     "01 Design\icon\make-varianten.py" in the Drive folder (drawable-nodpi\ic_launcher_foreground.png). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
 </shape>

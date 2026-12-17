@@ -152,3 +152,11 @@ val BackupSymbol: ImageVector by lazy {
             " 0,1.65 -1.35,3 -3,3zM8,13h2.55v3h2.9v-3H16l-4,-4z",
     )
 }
+
+/** "smartphone" (outlined), for clearlauncher's own app icon. */
+val PhoneSymbol: ImageVector by lazy {
+    symbol(
+        "Phone",
+        "M17,1.01L7,1C5.9,1 5,1.9 5,3v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z",
+    )
+}

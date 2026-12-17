@@ -494,4 +494,14 @@
     <string name="search_calendars">календар, зустрічі, події</string>
     <string name="search_backup_save">резервна копія, бекап, зберегти, експорт, файл</string>
     <string name="search_backup_restore">відновити, імпорт, завантажити, файл</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">Значок застосунку</string>
+    <string name="app_icon_original">Оригінал</string>
+    <string name="app_icon_original_dark">Оригінал темний</string>
+    <string name="app_icon_minimal">Мінімальний</string>
+    <string name="app_icon_minimal_dark">Мінімальний темний</string>
+    <string name="app_icon_variants">Вибрати значок</string>
+    <string name="app_icon_hint">У clearlauncher значок лишається на своєму місці. Інші лаунчери можуть прибрати clearlauncher зі свого головного екрана під час зміни значка; додайте його знову.</string>
+    <string name="search_app_icon">значок, іконка, логотип, символ, вигляд</string>
+    <string name="search_app_icon_choice">значок, іконка, оригінал, темний, мінімальний, чорний, плаский, oled</string>
 </resources>

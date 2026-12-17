@@ -54,6 +54,7 @@ import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.drawerGlass
 import eu.clearlauncher.app.model.usesGlass
 import eu.clearlauncher.app.ui.BackupSymbol
+import eu.clearlauncher.app.ui.PhoneSymbol
 import eu.clearlauncher.app.ui.WallpaperSymbol
 import kotlinx.coroutines.delay
 
@@ -81,6 +82,7 @@ internal enum class SettingId(
     // Not a page: a row of the main page itself, which asks before it resets.
     ResetAppearance(Screen.Main, null, R.string.reset_look, R.string.search_reset_appearance),
     Backup(Screen.Backup, null, R.string.backup, R.string.search_backup, page = true),
+    AppIcon(Screen.AppIcon, null, R.string.app_icon, R.string.search_app_icon, page = true),
     UpdateCheck(Screen.Main, null, R.string.update_check, R.string.search_update_check),
     Version(Screen.Main, null, R.string.settings_version, R.string.search_version),
     WeatherData(Screen.Main, null, R.string.settings_weather_data, R.string.search_weather_data),
@@ -153,6 +155,7 @@ internal enum class SettingId(
     Calendars(Screen.Agenda, null, R.string.calendars, R.string.search_calendars),
     BackupSave(Screen.Backup, null, R.string.backup_save, R.string.search_backup_save),
     BackupRestore(Screen.Backup, null, R.string.restore, R.string.search_backup_restore),
+    AppIconChoice(Screen.AppIcon, null, R.string.app_icon_variants, R.string.search_app_icon_choice),
 }
 
 /** Whether the row is on its page now: the same conditions as in the page itself. */
@@ -301,6 +304,7 @@ private val SettingId.symbol: ImageVector
         Screen.Wallpaper -> WallpaperSymbol
         Screen.Agenda -> Icons.Outlined.DateRange
         Screen.Backup -> BackupSymbol
+        Screen.AppIcon -> PhoneSymbol
         else -> Icons.Outlined.Info
     }
 
@@ -309,6 +313,7 @@ private val SettingId.accent: Accent?
         Screen.Wallpaper -> Accent.Green
         Screen.Agenda -> Accent.Red
         Screen.Backup -> Accent.Pink
+        Screen.AppIcon -> Accent.Blue
         else -> null
     }
 

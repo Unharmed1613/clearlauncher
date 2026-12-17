@@ -119,8 +119,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                 val serial = serialOf(user)
                 val isWork = user != android.os.Process.myUserHandle()
                 launcherApps.getActivityList(null, user).map { info ->
+                    val component = info.componentName
+                    // clearlauncher itself: one key under every app icon (AppIcon), so its place stays.
+                    val own = component.packageName == context.packageName && AppIcon.isOwnEntry(component.className)
                     AppInfo(
-                        key = AppKey(info.componentName.packageName, info.componentName.className, serial),
+                        key = AppKey(component.packageName, if (own) OWN_KEY_CLASS else component.className, serial),
                         label = info.label.toString().trim(),
                         component = info.componentName,
                         user = user,
@@ -312,7 +315,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         return withContext(Dispatchers.Default) {
             val user = userOf(key.userSerial) ?: return@withContext null
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                .setComponent(ComponentName(key.packageName, key.className))
+                .setComponent(componentOf(key))
             val info = runCatching { launcherApps.resolveActivity(intent, user) }.getOrNull()
                 ?: return@withContext null
             val density = context.resources.displayMetrics.densityDpi
@@ -395,6 +398,14 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         return IntArray(size * size).also { small.getPixels(it, 0, size, 0, 0, size, size) }
     }
 
+    /** The activity behind [key]; for clearlauncher itself the entry of the app icon chosen now. */
+    private fun componentOf(key: AppKey): ComponentName =
+        if (key.packageName == context.packageName && key.className == OWN_KEY_CLASS) {
+            AppIcon.current(context).component(context)
+        } else {
+            ComponentName(key.packageName, key.className)
+        }
+
     fun launch(key: AppKey, bounds: Rect?) {
         if (key.packageName == context.packageName) {
             // clearlauncher in its own drawer opens its settings.
@@ -412,7 +423,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     fun openAppInfo(key: AppKey, bounds: Rect?) {
         val user = userOf(key.userSerial) ?: return
         runCatching {
-            launcherApps.startAppDetailsActivity(ComponentName(key.packageName, key.className), user, bounds, null)
+            launcherApps.startAppDetailsActivity(componentOf(key), user, bounds, null)
         }
     }
 
@@ -434,7 +445,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         if (!launcherApps.hasShortcutHostPermission()) return emptyList()
         val query = LauncherApps.ShortcutQuery()
             .setPackage(key.packageName)
-            .setActivity(ComponentName(key.packageName, key.className))
+            .setActivity(componentOf(key))
             .setQueryFlags(
                 LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
                     LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
@@ -500,6 +511,8 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
 
     companion object {
         private const val TAG = "AppRepository"
+        /** Key of clearlauncher's own entry whatever its app icon (layouts saved before 2026-12-17 used it too). */
+        const val OWN_KEY_CLASS = "eu.clearlauncher.app.MainActivity"
         private const val PLAY_STORE = "com.android.vending"
         private const val COLOUR_ICON_PX = 96
         private const val COLOUR_SAMPLE_PX = 24

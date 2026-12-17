@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon "Minimal dark": light outline and tiles, dark screen, on black. Source: "01 Design\icon\make-varianten.py" in the Drive folder. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background_dark"/>
+    <foreground android:drawable="@drawable/ic_launcher_minimal_dark_foreground"/>
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
+</adaptive-icon>

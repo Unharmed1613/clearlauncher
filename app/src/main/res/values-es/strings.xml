@@ -486,4 +486,14 @@
     <string name="search_calendars">calendario, citas, eventos</string>
     <string name="search_backup_save">copia de seguridad, guardar, exportar, archivo</string>
     <string name="search_backup_restore">restaurar, importar, cargar, archivo</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">Icono de la app</string>
+    <string name="app_icon_original">Original</string>
+    <string name="app_icon_original_dark">Original oscuro</string>
+    <string name="app_icon_minimal">Mínimo</string>
+    <string name="app_icon_minimal_dark">Mínimo oscuro</string>
+    <string name="app_icon_variants">Elegir icono</string>
+    <string name="app_icon_hint">En clearlauncher el icono conserva su lugar. Otras apps de inicio pueden quitar clearlauncher de su pantalla de inicio al cambiar el icono; vuelve a añadirlo allí.</string>
+    <string name="search_app_icon">icono, icono de la app, logo, símbolo, aspecto</string>
+    <string name="search_app_icon_choice">icono, original, oscuro, mínimo, negro, plano, oled</string>
 </resources>

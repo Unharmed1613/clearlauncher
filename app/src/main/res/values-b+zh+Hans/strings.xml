@@ -470,4 +470,14 @@
     <string name="search_calendars">日历, 日程, 事件</string>
     <string name="search_backup_save">备份, 保存, 导出, 文件</string>
     <string name="search_backup_restore">恢复, 导入, 载入, 文件</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">应用图标</string>
+    <string name="app_icon_original">原版</string>
+    <string name="app_icon_original_dark">原版深色</string>
+    <string name="app_icon_minimal">简约</string>
+    <string name="app_icon_minimal_dark">简约深色</string>
+    <string name="app_icon_variants">选择图标</string>
+    <string name="app_icon_hint">在 clearlauncher 中图标会保持原位。更换图标时，其他桌面应用可能会把 clearlauncher 从其主屏幕移除，请在那里重新添加。</string>
+    <string name="search_app_icon">图标, 应用图标, 标志, 符号, 外观</string>
+    <string name="search_app_icon_choice">图标, 原版, 深色, 简约, 黑色, 扁平, oled</string>
 </resources>
