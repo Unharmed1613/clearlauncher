@@ -349,12 +349,13 @@ fun LauncherScreen(
         }
         ui.editAppFor?.let { app -> AppEditSheet(app) { ui.editAppFor = null } }
 
-        // Locking the homescreen (from its menu or the settings) closes what would change it; the
-        // weather sheet stays, it only offers what is still allowed while locked.
+        // Locking the homescreen (from its menu or the settings) closes what would change it. The
+        // weather sheet can be opened again while locked (location access for a widget without a place).
         val homeLocked by model.locks.homeLocked.collectAsState()
         LaunchedEffect(homeLocked) {
             if (homeLocked) {
                 ui.editAppFor = null
+                ui.weatherSettingsFor = null
                 ui.addAppsOpen = false
                 ui.widgetPickerOpen = false
                 ui.confirmRemovePage = null
