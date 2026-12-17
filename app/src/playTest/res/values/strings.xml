@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Test app on the owner's phone sits next to the Play Store app: give it its own name. -->
+    <string name="app_name" translatable="false">cldev</string>
+</resources>
