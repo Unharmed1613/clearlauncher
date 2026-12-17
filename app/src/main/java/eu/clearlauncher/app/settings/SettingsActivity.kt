@@ -7,6 +7,7 @@ import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
 import eu.clearlauncher.app.model.DefaultAppearance
 import eu.clearlauncher.app.model.GRID_COLUMNS
 import eu.clearlauncher.app.model.GRID_ROWS
+import eu.clearlauncher.app.model.DOCK_MARGIN_V_MAX
 import eu.clearlauncher.app.model.MARGIN_MAX
 import eu.clearlauncher.app.model.MARGIN_MIN
 import eu.clearlauncher.app.model.MARGIN_STEP
@@ -15,6 +16,7 @@ import eu.clearlauncher.app.model.DEFAULT_DRAWER_MARGINS
 import eu.clearlauncher.app.model.DEFAULT_HOME_MARGINS
 import eu.clearlauncher.app.model.Margins
 import eu.clearlauncher.app.model.coerced
+import eu.clearlauncher.app.model.coercedDock
 import eu.clearlauncher.app.ui.GridHint
 import eu.clearlauncher.app.model.GlassKind
 import eu.clearlauncher.app.model.GlassStyle
@@ -1293,7 +1295,7 @@ class SettingsActivity : ComponentActivity() {
     private fun dpFormat(): (Int) -> String = { getString(R.string.dp_value, it) }
 
     /**
-     * The two margin sliders of an area (0 to 48 dp); a change also shows the preview's grid lines.
+     * The two margin sliders of an area (0 to 48 dp; the vertical one up to [verticalMax]); a change also shows the preview's grid lines.
      * [verticalLabel] names what the second one moves; [showVertical] false leaves it out (it would do nothing).
      */
     @Composable
@@ -1305,6 +1307,7 @@ class SettingsActivity : ComponentActivity() {
         grid: GridHint,
         verticalLabel: Int = R.string.margin_vertical,
         showVertical: Boolean = true,
+        verticalMax: Int = MARGIN_MAX,
         onChange: (Margins) -> Unit,
     ) {
         val format = dpFormat()
@@ -1314,7 +1317,7 @@ class SettingsActivity : ComponentActivity() {
         ) { v -> grid.touchNow(); onChange(margins.copy(horizontal = v)) }
         if (!showVertical) return
         ValueSlider(
-            stringResource(verticalLabel), margins.vertical, default.vertical, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, format,
+            stringResource(verticalLabel), margins.vertical, default.vertical, MARGIN_MIN..verticalMax, MARGIN_STEP, format,
             Modifier.settingAnchor(verticalId), onPress = { grid.pressNow(it) },
         ) { v -> grid.touchNow(); onChange(margins.copy(vertical = v)) }
     }
@@ -1350,7 +1353,7 @@ class SettingsActivity : ComponentActivity() {
                 updateDockPlaces(base) { it.copy(places = n) }
             }
         }
-        MarginSliders(a.dockMargins.coerced(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, grid, showVertical = dock.background) { m ->
+        MarginSliders(a.dockMargins.coercedDock(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, grid, showVertical = dock.background, verticalMax = DOCK_MARGIN_V_MAX) { m ->
             updateAppearance { it.copy(dockMargins = m) }
         }
         SectionHeader(stringResource(R.string.icons))

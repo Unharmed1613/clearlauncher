@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.coerced
+import eu.clearlauncher.app.model.coercedDock
 import eu.clearlauncher.app.model.drawerGlass
 import eu.clearlauncher.app.model.previewFill
 import androidx.compose.ui.graphics.RectangleShape
@@ -256,7 +257,7 @@ fun HomePreview(
                 DockRow(layout, Modifier.weight(1f)) { slot, iconSize, dockLabels ->
                     val app = layout.dock.getOrNull(slot)
                     val folder = layout.dockFolderAt(slot)
-                    Box(Modifier.fillMaxSize().cellLines(gridLines, if (layout.appearance.dock.background) layout.appearance.dockMargins.coerced().vertical.dp else 0.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().cellLines(gridLines, if (layout.appearance.dock.background) layout.appearance.dockMargins.coercedDock().vertical.dp else 0.dp), contentAlignment = Alignment.Center) {
                         if (app != null) {
                             LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
                         } else if (folder != null) {

@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.model.DEFAULT_DOCK_MARGINS
 import eu.clearlauncher.app.model.Layout
-import eu.clearlauncher.app.model.coerced
+import eu.clearlauncher.app.model.coercedDock
 import eu.clearlauncher.app.model.dockIcons
 import eu.clearlauncher.app.model.panelRadius
 
@@ -43,8 +43,8 @@ fun DockRow(
     var rows by remember { mutableStateOf<ScreenRows?>(null) }
     val frame = LocalGlass.current?.frame
     val labels = dockLabels(layout.appearance, rows)
-    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = layout.appearance.dockMargins.coerced().horizontal.dp).then(inner).screenRows(frame) { rows = it }) {
-        val vertical = layout.appearance.dockMargins.coerced().vertical.dp
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = layout.appearance.dockMargins.coercedDock().horizontal.dp).then(inner).screenRows(frame) { rows = it }) {
+        val vertical = layout.appearance.dockMargins.coercedDock().vertical.dp
         // With the background the icons fit inside the bar, which the vertical margin makes thinner.
         // Counted from the default (the bar's inset before margins existed), so the default dock looks as before.
         val thinner = (vertical - DEFAULT_DOCK_MARGINS.vertical.dp).coerceAtLeast(0.dp) * 2

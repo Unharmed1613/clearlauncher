@@ -199,6 +199,8 @@ data class GlobalIcons(
 const val MARGIN_MIN = 0
 const val MARGIN_MAX = 48
 const val MARGIN_STEP = 4
+/** The dock's vertical margin stops at 16 dp: beyond that the icons shrink to tiny and the background almost vanishes. */
+const val DOCK_MARGIN_V_MAX = 16
 
 /** Space in dp at the sides and above/below an area; see [Appearance.homeMargins], [Appearance.dockMargins], [Appearance.drawerMargins]. */
 @Serializable
@@ -206,6 +208,9 @@ data class Margins(val horizontal: Int, val vertical: Int)
 
 /** Both values limited to [MARGIN_MIN]..[MARGIN_MAX]. */
 fun Margins.coerced(): Margins = Margins(horizontal.coerceIn(MARGIN_MIN, MARGIN_MAX), vertical.coerceIn(MARGIN_MIN, MARGIN_MAX))
+
+/** Like [coerced], but the vertical value only up to [DOCK_MARGIN_V_MAX]; stored larger values are not rewritten. */
+fun Margins.coercedDock(): Margins = Margins(horizontal.coerceIn(MARGIN_MIN, MARGIN_MAX), vertical.coerceIn(MARGIN_MIN, DOCK_MARGIN_V_MAX))
 
 /** Today's look: vertical is the space above the homescreen grid. */
 val DEFAULT_HOME_MARGINS = Margins(8, 8)

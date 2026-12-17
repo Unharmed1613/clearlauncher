@@ -38,6 +38,13 @@ class MarginsTest {
     }
 
     @Test
+    fun coercedDockLimitsVerticalTo16() {
+        assertEquals(Margins(48, 16), Margins(48, 48).coercedDock())
+        assertEquals(Margins(8, 16), Margins(8, 16).coercedDock())
+        assertEquals(Margins(0, 0), Margins(-4, -4).coercedDock())
+    }
+
+    @Test
     fun resetsRestoreMargins() {
         val layout = Layout(
             appearance = Appearance(homeMargins = custom, dockMargins = custom, drawerMargins = custom),
