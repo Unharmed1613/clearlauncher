@@ -507,4 +507,14 @@
     <string name="agenda_add_event">Tambah acara</string>
     <string name="agenda_choose_calendars">Pilih kalender</string>
     <string name="agenda_settings">Pengaturan agenda</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">Ikon aplikasi</string>
+    <string name="app_icon_original">Asli</string>
+    <string name="app_icon_original_dark">Asli gelap</string>
+    <string name="app_icon_minimal">Minimal</string>
+    <string name="app_icon_minimal_dark">Minimal gelap</string>
+    <string name="app_icon_variants">Pilih ikon</string>
+    <string name="app_icon_hint">Di clearlauncher ikon tetap di tempatnya. Aplikasi layar utama lain mungkin menghapus clearlauncher dari layar utamanya saat ikon diganti; tambahkan lagi di sana.</string>
+    <string name="search_app_icon">ikon, ikon aplikasi, logo, simbol, tampilan</string>
+    <string name="search_app_icon_choice">ikon, asli, gelap, minimal, hitam, datar, oled</string>
 </resources>

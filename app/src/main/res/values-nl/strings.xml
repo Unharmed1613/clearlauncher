@@ -517,4 +517,14 @@
     <string name="agenda_add_event">Afspraak toevoegen</string>
     <string name="agenda_choose_calendars">Agenda\'s kiezen</string>
     <string name="agenda_settings">Agenda-instellingen</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">App-pictogram</string>
+    <string name="app_icon_original">Origineel</string>
+    <string name="app_icon_original_dark">Origineel donker</string>
+    <string name="app_icon_minimal">Minimaal</string>
+    <string name="app_icon_minimal_dark">Minimaal donker</string>
+    <string name="app_icon_variants">Pictogram kiezen</string>
+    <string name="app_icon_hint">In clearlauncher blijft het pictogram op zijn plek. Andere startscherm-apps halen clearlauncher bij het wisselen mogelijk van hun startscherm; voeg het daar opnieuw toe.</string>
+    <string name="search_app_icon">pictogram, app-pictogram, icoon, logo, symbool, uiterlijk</string>
+    <string name="search_app_icon_choice">pictogram, icoon, origineel, donker, minimaal, zwart, plat, oled</string>
 </resources>

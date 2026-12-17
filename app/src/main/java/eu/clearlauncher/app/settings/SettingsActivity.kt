@@ -72,6 +72,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import eu.clearlauncher.app.ui.BackupSymbol
+import eu.clearlauncher.app.ui.PhoneSymbol
+import eu.clearlauncher.app.data.AppIcon
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.rememberWallpaperColor
 import kotlinx.coroutines.delay
@@ -219,6 +221,7 @@ internal enum class Screen(@param:StringRes val title: Int) {
     HiddenApps(R.string.apps_hide),
     SecretApps(R.string.apps_private),
     Backup(R.string.backup),
+    AppIcon(R.string.app_icon),
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
@@ -445,6 +448,7 @@ class SettingsActivity : ComponentActivity() {
                         Screen.HiddenApps -> ListScreen(Screen.HiddenApps) { HiddenAppsSettings(it) }
                         Screen.SecretApps -> ListScreen(Screen.SecretApps) { SecretAppsSettings(it) }
                         Screen.Backup -> ListScreen(Screen.Backup) { BackupSettings(it) }
+                        Screen.AppIcon -> ListScreen(Screen.AppIcon) { AppIconSettings(it) }
                     }
                 }
             }
@@ -483,6 +487,7 @@ class SettingsActivity : ComponentActivity() {
             }
             Screen.Look -> if (openedDirectly) return finish() else Screen.Main
             Screen.Backup -> Screen.Main
+            Screen.AppIcon -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps -> if (openedDirectly) return finish() else Screen.Look
             Screen.SecretApps -> secretBack
@@ -752,6 +757,10 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupSymbol, Accent.Pink) {
                 screen = Screen.Backup
             }
+            val appIcon = remember(screen) { AppIcon.current(this@SettingsActivity) }
+            NavigationRow(stringResource(R.string.app_icon), stringResource(appIcon.label), PhoneSymbol, Accent.Blue) {
+                screen = Screen.AppIcon
+            }
             SectionDivider()
             SectionHeader(stringResource(R.string.settings_about))
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info, Modifier.settingAnchor(SettingId.Version))
@@ -840,6 +849,21 @@ class SettingsActivity : ComponentActivity() {
                     Toast.makeText(app, message, Toast.LENGTH_LONG).show()
                 }
             }
+        }
+    }
+
+    /** clearlauncher's own icon in app drawers (2026-12-17): four variants, one chosen. */
+    @Composable
+    private fun AppIconSettings(padding: PaddingValues) {
+        var current by remember { mutableStateOf(AppIcon.current(this)) }
+        Column(Modifier.fillMaxSize().padding(padding).settingViewport().verticalScroll(rememberScrollState())) {
+            AppIconPicker(current, Modifier.settingAnchor(SettingId.AppIconChoice)) { chosen ->
+                if (chosen != current) {
+                    AppIcon.choose(applicationContext, chosen)
+                    current = chosen
+                }
+            }
+            Hint(stringResource(R.string.app_icon_hint))
         }
     }
 
@@ -1960,4 +1984,42 @@ private fun backupTime(millis: Long): String {
     val text = rememberAppText()
     val time = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
     return text.date(time.toLocalDate(), "yMd") + ", " + text.time(time.toLocalTime())
+}
+
+/** The four app icons as the device draws them (its icon shape); the chosen one is highlighted. */
+@Composable
+private fun AppIconPicker(current: AppIcon, modifier: Modifier = Modifier, onChoose: (AppIcon) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val resources = LocalResources.current
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AppIcon.entries.forEach { variant ->
+            val selected = variant == current
+            val tile = RoundedCornerShape(16.dp)
+            val image = remember(variant, resources) {
+                runCatching { resources.getDrawable(variant.icon, null).toBitmap(192, 192).asImageBitmap() }.getOrNull()
+            }
+            Column(
+                Modifier
+                    .width(84.dp)
+                    .clip(tile)
+                    .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
+                    .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onChoose(variant) })
+                    .padding(vertical = 12.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (image != null) Image(image, contentDescription = null, modifier = Modifier.size(56.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(variant.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
 }

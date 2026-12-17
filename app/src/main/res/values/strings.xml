@@ -518,4 +518,14 @@
     <string name="agenda_add_event">Add event</string>
     <string name="agenda_choose_calendars">Choose calendars</string>
     <string name="agenda_settings">Agenda settings</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_original">Original</string>
+    <string name="app_icon_original_dark">Original dark</string>
+    <string name="app_icon_minimal">Minimal</string>
+    <string name="app_icon_minimal_dark">Minimal dark</string>
+    <string name="app_icon_variants">Choose icon</string>
+    <string name="app_icon_hint">In clearlauncher the icon keeps its place. Other home screen apps may take clearlauncher off their home screen when the icon changes; add it there again.</string>
+    <string name="search_app_icon">icon, app icon, logo, symbol, look</string>
+    <string name="search_app_icon_choice">icon, original, dark, minimal, black, flat, oled</string>
 </resources>

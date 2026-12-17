@@ -507,4 +507,14 @@
     <string name="agenda_add_event">新增行程</string>
     <string name="agenda_choose_calendars">選擇日曆</string>
     <string name="agenda_settings">行程設定</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">應用程式圖示</string>
+    <string name="app_icon_original">原版</string>
+    <string name="app_icon_original_dark">原版深色</string>
+    <string name="app_icon_minimal">簡約</string>
+    <string name="app_icon_minimal_dark">簡約深色</string>
+    <string name="app_icon_variants">選擇圖示</string>
+    <string name="app_icon_hint">在 clearlauncher 中圖示會保持原位。更換圖示時，其他桌面應用程式可能會將 clearlauncher 從其主畫面移除，請在那裡重新新增。</string>
+    <string name="search_app_icon">圖示, 應用程式圖示, 標誌, 符號, 外觀</string>
+    <string name="search_app_icon_choice">圖示, 原版, 深色, 簡約, 黑色, 扁平, oled</string>
 </resources>

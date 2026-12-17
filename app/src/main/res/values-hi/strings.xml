@@ -517,4 +517,14 @@
     <string name="agenda_add_event">इवेंट जोड़ें</string>
     <string name="agenda_choose_calendars">कैलेंडर चुनें</string>
     <string name="agenda_settings">एजेंडा सेटिंग</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">ऐप आइकन</string>
+    <string name="app_icon_original">मूल</string>
+    <string name="app_icon_original_dark">मूल गहरा</string>
+    <string name="app_icon_minimal">मिनिमल</string>
+    <string name="app_icon_minimal_dark">मिनिमल गहरा</string>
+    <string name="app_icon_variants">आइकन चुनें</string>
+    <string name="app_icon_hint">clearlauncher में आइकन अपनी जगह पर रहता है। आइकन बदलने पर दूसरे होम स्क्रीन ऐप clearlauncher को अपनी होम स्क्रीन से हटा सकते हैं; उसे वहाँ फिर से जोड़ें।</string>
+    <string name="search_app_icon">आइकन, ऐप आइकन, लोगो, चिह्न, रूप</string>
+    <string name="search_app_icon_choice">आइकन, मूल, गहरा, मिनिमल, काला, सपाट, oled</string>
 </resources>

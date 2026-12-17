@@ -557,4 +557,14 @@
     <string name="agenda_add_event">إضافة حدث</string>
     <string name="agenda_choose_calendars">اختيار التقويمات</string>
     <string name="agenda_settings">إعدادات الأجندة</string>
+    <!-- clearlauncher's own app icon (2026-12-17) -->
+    <string name="app_icon">أيقونة التطبيق</string>
+    <string name="app_icon_original">الأصلية</string>
+    <string name="app_icon_original_dark">الأصلية الداكنة</string>
+    <string name="app_icon_minimal">البسيطة</string>
+    <string name="app_icon_minimal_dark">البسيطة الداكنة</string>
+    <string name="app_icon_variants">اختيار الأيقونة</string>
+    <string name="app_icon_hint">في clearlauncher تبقى الأيقونة في مكانها. قد تزيل تطبيقات الشاشة الرئيسية الأخرى clearlauncher من شاشتها عند تغيير الأيقونة؛ أضفه هناك مجددًا.</string>
+    <string name="search_app_icon">أيقونة, أيقونة التطبيق, شعار, رمز, مظهر</string>
+    <string name="search_app_icon_choice">أيقونة, أصلية, داكنة, بسيطة, أسود, مسطحة, oled</string>
 </resources>
