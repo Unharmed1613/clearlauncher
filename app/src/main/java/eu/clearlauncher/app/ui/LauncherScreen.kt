@@ -87,7 +87,9 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.DropTarget
 import eu.clearlauncher.app.model.FolderItem
 import eu.clearlauncher.app.model.Layout
+import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.UndoKind
+import eu.clearlauncher.app.model.addAppsToHome
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
@@ -123,6 +125,7 @@ fun LauncherScreen(
             ui.menu != null -> ui.menu = null
             ui.resizingWidgetId != null -> ui.resizingWidgetId = null
             ui.widgetPickerOpen -> ui.widgetPickerOpen = false
+            ui.addAppsOpen -> ui.addAppsOpen = false
             ui.openFolderId != null -> ui.openFolderId = null
             ui.secretOpen -> ui.lockSecret()
             drawer.progress > 0f -> drawer.close()
@@ -132,7 +135,7 @@ fun LauncherScreen(
 
     LaunchedEffect(homeEvents) {
         homeEvents.collect { alreadyOnHome ->
-            val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen ||
+            val somethingOpen = ui.menu != null || ui.openFolderId != null || ui.widgetPickerOpen || ui.addAppsOpen ||
                 ui.resizingWidgetId != null || drawer.progress > 0f || ui.agenda.progress > 0f
             ui.closeAll()
             if (alreadyOnHome && !somethingOpen && pager.currentPage != 0) pager.animateScrollToPage(0)
@@ -225,7 +228,7 @@ fun LauncherScreen(
                         .union(WindowInsets.mandatorySystemGestures)
                         .only(WindowInsetsSides.Bottom),
                 )
-                .padding(top = 8.dp),
+                .padding(top = layout.appearance.homeMargins.coerced().vertical.dp),
         ) {
             // The dock is one more row of the grid: every row, the dock's included, is equally tall.
             HorizontalPager(
@@ -235,7 +238,7 @@ fun LauncherScreen(
                 modifier = Modifier
                     .weight(layout.rows.toFloat())
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp)
                     .nestedScroll(agendaScroll)
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() }
                     .screenRows(null) { gridRows = it },
@@ -266,7 +269,7 @@ fun LauncherScreen(
             )
         }
 
-        if (agendaEnabled) AgendaPage(ui.agenda, widthPx)
+        if (agendaEnabled) AgendaPage(ui, widthPx)
 
         if (ui.dragging && !ui.reorderingPinned) DragZones(ui, drag)
         DropPreview(ui, drag, layout)
@@ -301,6 +304,23 @@ fun LauncherScreen(
             )
         }
 
+        if (ui.addAppsOpen) {
+            AddAppsSheet(
+                onConfirm = { keys ->
+                    ui.addAppsOpen = false
+                    val page = pager.currentPage
+                    var first: Int? = null
+                    model.homeEdits.editUndoable(UndoKind.Added, keys.size.toString()) { old ->
+                        val new = old.addAppsToHome(keys, ui.addAppsPage)
+                        first = new.items.getOrNull(old.items.size)?.rect?.page
+                        new
+                    }
+                    first?.takeIf { it != page }?.let { ui.pageRequest = it }
+                },
+                onDismiss = { ui.addAppsOpen = false },
+            )
+        }
+
         ui.confirmRemovePage?.let { page ->
             val count = layout.itemsOnPage(page).size
             AlertDialog(
@@ -314,8 +334,9 @@ fun LauncherScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         ui.confirmRemovePage = null
-                        model.store.updateUndoable(UndoKind.PageRemoved, null, page = page) { it.removePage(page) }
-                        ui.pageRequest = (page - 1).coerceAtLeast(0)
+                        if (model.homeEdits.editUndoable(UndoKind.PageRemoved, null, page = page) { it.removePage(page) }) {
+                            ui.pageRequest = (page - 1).coerceAtLeast(0)
+                        }
                     }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
                 },
                 dismissButton = { TextButton(onClick = { ui.confirmRemovePage = null }) { Text(stringResource(R.string.cancel)) } },
@@ -327,6 +348,20 @@ fun LauncherScreen(
                 ?: SideEffect { ui.weatherSettingsFor = null }
         }
         ui.editAppFor?.let { app -> AppEditSheet(app) { ui.editAppFor = null } }
+
+        // Locking the homescreen (from its menu or the settings) closes what would change it. The
+        // weather sheet can be opened again while locked (location access for a widget without a place).
+        val homeLocked by model.locks.homeLocked.collectAsState()
+        LaunchedEffect(homeLocked) {
+            if (homeLocked) {
+                ui.editAppFor = null
+                ui.weatherSettingsFor = null
+                ui.addAppsOpen = false
+                ui.widgetPickerOpen = false
+                ui.confirmRemovePage = null
+                ui.resizingWidgetId = null
+            }
+        }
     }
     }
 }
@@ -387,7 +422,8 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
             }
         }
 
-        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId }?.takeIf { it is WidgetItem || it is BuiltinWidgetItem }
+        val locked by model.locks.homeLocked.collectAsState()
+        val resizing = items.firstOrNull { it.id == ui.resizingWidgetId }?.takeIf { !locked && (it is WidgetItem || it is BuiltinWidgetItem) }
         if (resizing != null) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { ui.resizingWidgetId = null } })
             ResizeFrame(
@@ -400,7 +436,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                     is WidgetItem -> remember(resizing.appWidgetId) { model.widgetInfo(resizing.appWidgetId)?.resizeMode ?: 0 }
                     else -> android.appwidget.AppWidgetProviderInfo.RESIZE_BOTH
                 },
-                onCommit = { rect: CellRect -> model.store.update { it.resize(resizing.id, rect) } },
+                onCommit = { rect: CellRect -> model.homeEdits.edit { it.resize(resizing.id, rect) } },
             )
         }
     }

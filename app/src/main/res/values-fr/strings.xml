@@ -407,6 +407,7 @@
     <string name="label_details_like_home">Ombre et couleur du texte ; taille et lignes comme sur l’écran d’accueil</string>
     <string name="font_size">Taille du texte</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Lignes</string>
     <string name="lines_one">Une</string>
     <string name="lines_two">Deux</string>
@@ -486,6 +487,46 @@
     <string name="search_calendars">calendrier, rendez-vous, événements</string>
     <string name="search_backup_save">sauvegarde, enregistrer, exporter, fichier</string>
     <string name="search_backup_restore">restaurer, importer, charger, fichier</string>
+    <string name="margin_horizontal">Marge latérale</string>
+    <string name="margin_vertical">Marge en haut et en bas</string>
+    <string name="margin_top">Marge en haut</string>
+    <string name="search_home_margin_h">marge, espacement, bord, espace, padding, marges</string>
+    <string name="search_home_margin_v">marge, espacement, bord, espace, padding, marges</string>
+    <string name="search_dock_margin_h">marge, espacement, bord, espace, padding, marges</string>
+    <string name="search_dock_margin_v">marge, espacement, bord, espace, padding, marges</string>
+    <string name="search_drawer_margin_h">marge, espacement, bord, espace, padding, marges</string>
+    <string name="search_drawer_margin_v">marge, espacement, bord, espace, padding, marges</string>
+    <string name="add_apps">Ajouter des applis</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Ajouter %1$d</item>
+        <item quantity="many">Ajouter %1$d</item>
+        <item quantity="other">Ajouter %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d appli ajoutée</item>
+        <item quantity="many">%1$d applis ajoutées</item>
+        <item quantity="other">%1$d applis ajoutées</item>
+    </plurals>
+    <string name="locks">Verrouillages</string>
+    <string name="lock_home">Verrouiller l’écran d’accueil</string>
+    <string name="lock_home_summary">Rien ne peut être déplacé, retiré ou ajouté sur l’écran d’accueil ni dans le dock</string>
+    <string name="locks_hint">Chaque verrouillage protège sa propre zone. Activez les deux pour tout protéger.</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="unlock_home">Déverrouiller l’écran d’accueil</string>
+    <string name="unlock_home_confirm">Déverrouiller l’écran d’accueil ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
+    <string name="search_lock_home">verrouiller, verrouillage, protéger, protection, figer, enfants, écran d’accueil, lock</string>
+    <string name="lock_settings">Verrouiller les paramètres</string>
+    <string name="lock_settings_summary">Les paramètres peuvent être consultés, mais pas modifiés</string>
+    <string name="settings_locked_banner">Paramètres verrouillés</string>
+    <string name="unlock_settings">Déverrouiller les paramètres</string>
+    <string name="unlock_settings_confirm">Déverrouiller les paramètres ? Configurez un verrouillage de l’écran dans les paramètres Android pour une meilleure protection.</string>
+    <string name="locked">verrouillé</string>
+    <string name="search_lock_settings">verrouiller, verrouillage, protéger, protection, enfants, paramètres, modifier, lock</string>
+    <string name="hidden_apps">Applications masquées</string>
+    <string name="drawer_settings">Paramètres du tiroir d\'applications</string>
+    <string name="agenda_add_event">Ajouter un événement</string>
+    <string name="agenda_choose_calendars">Choisir les agendas</string>
+    <string name="agenda_settings">Paramètres de l\'agenda</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">Icône de l\'app</string>
     <string name="app_icon_original">Original</string>

@@ -399,6 +399,7 @@
     <string name="label_details_like_home">Schatten und Schriftfarbe; Größe und Zeilen wie auf dem Startbildschirm</string>
     <string name="font_size">Schriftgröße</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Zeilen</string>
     <string name="lines_one">Eine</string>
     <string name="lines_two">Zwei</string>
@@ -478,6 +479,44 @@
     <string name="search_calendars">kalender, termine, ereignisse</string>
     <string name="search_backup_save">sicherung, backup, speichern, exportieren, datei</string>
     <string name="search_backup_restore">wiederherstellen, importieren, laden, datei</string>
+    <string name="margin_horizontal">Rand seitlich</string>
+    <string name="margin_vertical">Rand oben und unten</string>
+    <string name="margin_top">Rand oben</string>
+    <string name="search_home_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="search_home_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="search_dock_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="search_dock_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="search_drawer_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="search_drawer_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
+    <string name="add_apps">Apps hinzufügen</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d hinzufügen</item>
+        <item quantity="other">%1$d hinzufügen</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d App hinzugefügt</item>
+        <item quantity="other">%1$d Apps hinzugefügt</item>
+    </plurals>
+    <string name="locks">Sperren</string>
+    <string name="lock_home">Homescreen sperren</string>
+    <string name="lock_home_summary">Auf dem Homescreen und im Dock lässt sich nichts verschieben, entfernen oder hinzufügen</string>
+    <string name="locks_hint">Jede Sperre schützt ihren eigenen Bereich. Schalte beide ein, um alles zu schützen.</string>
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_home">Homescreen entsperren</string>
+    <string name="unlock_home_confirm">Homescreen entsperren? Mit einer Displaysperre in den Android-Einstellungen ist er besser geschützt.</string>
+    <string name="search_lock_home">sperren, sperre, schützen, schutz, fixieren, kinder, homescreen, startbildschirm, lock</string>
+    <string name="lock_settings">Einstellungen sperren</string>
+    <string name="lock_settings_summary">Einstellungen lassen sich ansehen, aber nicht ändern</string>
+    <string name="settings_locked_banner">Einstellungen gesperrt</string>
+    <string name="unlock_settings">Einstellungen entsperren</string>
+    <string name="unlock_settings_confirm">Einstellungen entsperren? Mit einer Displaysperre in den Android-Einstellungen sind sie besser geschützt.</string>
+    <string name="locked">gesperrt</string>
+    <string name="search_lock_settings">sperren, sperre, schützen, schutz, kinder, einstellungen, ändern, lock</string>
+    <string name="hidden_apps">Ausgeblendete Apps</string>
+    <string name="drawer_settings">Einstellungen für Alle Apps</string>
+    <string name="agenda_add_event">Termin hinzufügen</string>
+    <string name="agenda_choose_calendars">Kalender auswählen</string>
+    <string name="agenda_settings">Agenda-Einstellungen</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">App-Symbol</string>
     <string name="app_icon_original">Original</string>

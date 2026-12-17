@@ -75,7 +75,8 @@ fun BuiltinWidgetFrame(
             override fun onTap(bounds: Rect) = currentOnTap()
             override fun onLongPress(bounds: Rect) {
                 scope.launch { snapshot = runCatching { layer.toImageBitmap() }.getOrNull() }
-                ui.resizingWidgetId = currentItem.id
+                // Locked: the menu only offers "Entsperren", no resize frame.
+                if (!drag.model.locks.homeLocked.value) ui.resizingWidgetId = currentItem.id
                 ui.menu = MenuRequest(bounds, MenuKind.Builtin(currentItem.id))
             }
             override fun onDragStart(pointer: Offset, bounds: Rect) =

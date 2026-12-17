@@ -407,6 +407,7 @@
     <string name="label_details_like_home">Ombra e colore del testo; dimensione e righe come nella schermata Home</string>
     <string name="font_size">Dimensione testo</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Righe</string>
     <string name="lines_one">Una</string>
     <string name="lines_two">Due</string>
@@ -486,6 +487,46 @@
     <string name="search_calendars">calendario, appuntamenti, eventi</string>
     <string name="search_backup_save">backup, salva, esporta, file</string>
     <string name="search_backup_restore">ripristina, importa, carica, file</string>
+    <string name="margin_horizontal">Margine laterale</string>
+    <string name="margin_vertical">Margine in alto e in basso</string>
+    <string name="margin_top">Margine in alto</string>
+    <string name="search_home_margin_h">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="search_home_margin_v">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="search_dock_margin_h">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="search_dock_margin_v">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="search_drawer_margin_h">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="search_drawer_margin_v">margine, margini, spaziatura, bordo, spazio, padding</string>
+    <string name="add_apps">Aggiungi app</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Aggiungi %1$d</item>
+        <item quantity="many">Aggiungi %1$d</item>
+        <item quantity="other">Aggiungi %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d app aggiunta</item>
+        <item quantity="many">%1$d app aggiunte</item>
+        <item quantity="other">%1$d app aggiunte</item>
+    </plurals>
+    <string name="locks">Blocchi</string>
+    <string name="lock_home">Blocca schermata Home</string>
+    <string name="lock_home_summary">Nella schermata Home e nel dock non si può spostare, rimuovere o aggiungere nulla</string>
+    <string name="locks_hint">Ogni blocco protegge la propria area. Attivali entrambi per proteggere tutto.</string>
+    <string name="unlock">Sblocca</string>
+    <string name="unlock_home">Sblocca schermata Home</string>
+    <string name="unlock_home_confirm">Sbloccare la schermata Home? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
+    <string name="search_lock_home">blocca, blocco, proteggi, protezione, bambini, schermata home, lock</string>
+    <string name="lock_settings">Blocca impostazioni</string>
+    <string name="lock_settings_summary">Le impostazioni si possono vedere, ma non modificare</string>
+    <string name="settings_locked_banner">Impostazioni bloccate</string>
+    <string name="unlock_settings">Sblocca impostazioni</string>
+    <string name="unlock_settings_confirm">Sbloccare le impostazioni? Imposta un blocco schermo nelle impostazioni di Android per una protezione migliore.</string>
+    <string name="locked">bloccato</string>
+    <string name="search_lock_settings">blocca, blocco, proteggi, protezione, bambini, impostazioni, modificare, lock</string>
+    <string name="hidden_apps">App nascoste</string>
+    <string name="drawer_settings">Impostazioni del drawer delle app</string>
+    <string name="agenda_add_event">Aggiungi evento</string>
+    <string name="agenda_choose_calendars">Scegli i calendari</string>
+    <string name="agenda_settings">Impostazioni agenda</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">Icona dell\'app</string>
     <string name="app_icon_original">Originale</string>

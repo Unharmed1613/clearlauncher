@@ -415,6 +415,7 @@
     <string name="label_details_like_home">Cień i kolor tekstu; rozmiar i wiersze jak na ekranie głównym</string>
     <string name="font_size">Rozmiar czcionki</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Wiersze</string>
     <string name="lines_one">Jeden</string>
     <string name="lines_two">Dwa</string>
@@ -494,6 +495,48 @@
     <string name="search_calendars">kalendarz, spotkania, wydarzenia</string>
     <string name="search_backup_save">kopia zapasowa, zapisz, eksport, plik</string>
     <string name="search_backup_restore">przywróć, import, wczytaj, plik</string>
+    <string name="margin_horizontal">Margines boczny</string>
+    <string name="margin_vertical">Margines u góry i na dole</string>
+    <string name="margin_top">Margines u góry</string>
+    <string name="search_home_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="search_home_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="search_dock_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="search_dock_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="search_drawer_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="search_drawer_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
+    <string name="add_apps">Dodaj aplikacje</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Dodaj %1$d</item>
+        <item quantity="few">Dodaj %1$d</item>
+        <item quantity="many">Dodaj %1$d</item>
+        <item quantity="other">Dodaj %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">Dodano %1$d aplikację</item>
+        <item quantity="few">Dodano %1$d aplikacje</item>
+        <item quantity="many">Dodano %1$d aplikacji</item>
+        <item quantity="other">Dodano %1$d aplikacji</item>
+    </plurals>
+    <string name="locks">Blokady</string>
+    <string name="lock_home">Zablokuj ekran główny</string>
+    <string name="lock_home_summary">Na ekranie głównym i w doku nie można niczego przenieść, usunąć ani dodać</string>
+    <string name="locks_hint">Każda blokada chroni swój obszar. Włącz obie, aby chronić wszystko.</string>
+    <string name="unlock">Odblokuj</string>
+    <string name="unlock_home">Odblokuj ekran główny</string>
+    <string name="unlock_home_confirm">Odblokować ekran główny? Ustaw blokadę ekranu w ustawieniach Androida, aby lepiej go chronić.</string>
+    <string name="search_lock_home">zablokuj, blokada, chroń, ochrona, dzieci, ekran główny, lock</string>
+    <string name="lock_settings">Zablokuj ustawienia</string>
+    <string name="lock_settings_summary">Ustawienia można przeglądać, ale nie można ich zmieniać</string>
+    <string name="settings_locked_banner">Ustawienia zablokowane</string>
+    <string name="unlock_settings">Odblokuj ustawienia</string>
+    <string name="unlock_settings_confirm">Odblokować ustawienia? Ustaw blokadę ekranu w ustawieniach Androida, aby lepiej je chronić.</string>
+    <string name="locked">zablokowane</string>
+    <string name="search_lock_settings">zablokuj, blokada, chroń, ochrona, dzieci, ustawienia, zmienić, lock</string>
+    <string name="hidden_apps">Ukryte aplikacje</string>
+    <string name="drawer_settings">Ustawienia szuflady aplikacji</string>
+    <string name="agenda_add_event">Dodaj wydarzenie</string>
+    <string name="agenda_choose_calendars">Wybierz kalendarze</string>
+    <string name="agenda_settings">Ustawienia agendy</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">Ikona aplikacji</string>
     <string name="app_icon_original">Oryginalna</string>

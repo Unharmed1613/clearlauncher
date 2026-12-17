@@ -97,14 +97,19 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
     var pickingFrom by remember(app) { mutableStateOf<IconPackInfo?>(null) }
 
     fun saveName() {
-        if ((edit?.label ?: "") != name.trim()) model.store.update { it.setAppLabel(app, name) }
+        if ((edit?.label ?: "") != name.trim()) model.homeEdits.edit { it.setAppLabel(app, name) }
     }
 
     /** Sets [icon] and deletes the gallery picture it replaces. */
     fun setIcon(icon: CustomIcon?) {
         val old = (model.store.layout.value.appEdit(app)?.icon as? CustomIcon.Image)?.file
-        model.store.update { it.setAppIcon(app, icon) }
-        if (old != null && old != (icon as? CustomIcon.Image)?.file) model.apps.customIcons.delete(old)
+        val new = (icon as? CustomIcon.Image)?.file
+        if (!model.homeEdits.edit { it.setAppIcon(app, icon) }) {
+            // Homescreen locked: a picture saved for this is not kept, the old one stays in use.
+            if (new != null && new != old) model.apps.customIcons.delete(new)
+            return
+        }
+        if (old != null && old != new) model.apps.customIcons.delete(old)
     }
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -183,7 +188,7 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                     (listOf<IconBackground?>(null) + IconBackground.entries).forEach { option ->
                         FilterChip(
                             selected = edit?.background == option,
-                            onClick = { model.store.update { it.setAppBackground(app, option) } },
+                            onClick = { model.homeEdits.edit { it.setAppBackground(app, option) } },
                             label = { Text(stringResource(option?.label ?: R.string.edit_background_default)) },
                         )
                     }
@@ -195,8 +200,9 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                 item {
                     OutlinedButton(
                         onClick = {
-                            (edit?.icon as? CustomIcon.Image)?.let { model.apps.customIcons.delete(it.file) }
-                            model.store.update { it.resetAppEdit(app) }
+                            // The gallery picture goes only once the layout no longer uses it (not while locked).
+                            val picture = (edit?.icon as? CustomIcon.Image)?.file
+                            if (model.homeEdits.edit { it.resetAppEdit(app) }) picture?.let(model.apps.customIcons::delete)
                             name = ""
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),

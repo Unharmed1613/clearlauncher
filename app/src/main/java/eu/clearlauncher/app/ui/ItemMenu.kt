@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
@@ -124,6 +125,16 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
     val bounds = request.anchor.toAndroidRect()
     val context = LocalContext.current
     val shape = BubbleShape(BubbleCorner, tip)
+    val locked by model.locks.homeLocked.collectAsState()
+    // Locked: only "Entsperren" (and what does not change the homescreen) is offered.
+    val unlockTitle = stringResource(R.string.unlock_home)
+    val unlockText = stringResource(R.string.unlock_home_confirm)
+    val unlockRow: @Composable () -> Unit = {
+        MenuRow(LockOpenSymbol, stringResource(R.string.unlock)) {
+            dismiss()
+            actions.unlock(unlockTitle, unlockText) { model.locks.setHomeLocked(false) }
+        }
+    }
 
     Popup(popupPositionProvider = position, onDismissRequest = dismiss, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
         val kind = model.store.layout.collectAsState().value.appearance.glass.kind
@@ -143,9 +154,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
-                            HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
-                                dismiss()
-                                ui.editAppFor = kind.key
+                            if (!locked) {
+                                HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
+                                    dismiss()
+                                    ui.editAppFor = kind.key
+                                }
                             }
                             HeaderButton(Icons.Outlined.Info, stringResource(R.string.app_info)) {
                                 dismiss()
@@ -163,9 +176,12 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         }
                         if (kind.source is DragSource.Drawer) {
                             val layout by model.store.layout.collectAsState()
-                            MenuRow(Icons.Outlined.Home, stringResource(R.string.add_to_home)) {
-                                dismiss()
-                                drag.addToHome(kind.key)
+                            // The drawer's own actions stay open while the homescreen is locked.
+                            if (!locked) {
+                                MenuRow(Icons.Outlined.Home, stringResource(R.string.add_to_home)) {
+                                    dismiss()
+                                    drag.addToHome(kind.key)
+                                }
                             }
                             if (kind.key in layout.drawerPinned) {
                                 MenuRow(PushPinSymbol, stringResource(R.string.unpin)) {
@@ -193,6 +209,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 dismiss()
                                 model.store.updateUndoable(UndoKind.Secret, null) { it.makeSecret(kind.key) }
                             }
+                            if (locked) unlockRow()
                             if (model.apps.find(kind.key)?.isSystem == false) {
                                 DangerSection {
                                     MenuRow(Icons.Outlined.Delete, stringResource(R.string.uninstall), danger = true) {
@@ -201,12 +218,15 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                     }
                                 }
                             }
+                        } else if (locked) {
+                            if (shortcuts.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                            unlockRow()
                         } else {
                             DangerSection {
                                 MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                     dismiss()
                                     val layout = model.store.layout.value
-                                    model.store.updateUndoable(UndoKind.Removed, model.removedName(context, layout, kind.source)) {
+                                    model.homeEdits.editUndoable(UndoKind.Removed, model.removedName(context, layout, kind.source)) {
                                         it.drop(kind.source, DropTarget.Remove)
                                     }
                                 }
@@ -219,9 +239,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
-                            HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
-                                dismiss()
-                                ui.editAppFor = kind.key
+                            if (!locked) {
+                                HeaderButton(Icons.Outlined.Edit, stringResource(R.string.edit)) {
+                                    dismiss()
+                                    ui.editAppFor = kind.key
+                                }
                             }
                             HeaderButton(Icons.Outlined.Info, stringResource(R.string.app_info)) {
                                 dismiss()
@@ -255,6 +277,8 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         val folder = layout.folder(kind.folderId)
                         if (folder == null) {
                             SideEffect { dismiss() }
+                        } else if (locked) {
+                            unlockRow()
                         } else {
                             MenuHeader(folder.displayName()) {}
                             MenuRow(Icons.Outlined.Edit, stringResource(R.string.rename)) {
@@ -274,32 +298,86 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                     dismiss()
                                     val current = model.store.layout.value
-                                    model.store.updateUndoable(UndoKind.Removed, model.removedName(context, current, kind.source)) {
+                                    model.homeEdits.editUndoable(UndoKind.Removed, model.removedName(context, current, kind.source)) {
                                         it.drop(kind.source, DropTarget.Remove)
                                     }
                                 }
                             }
                         }
                     }
-                    is MenuKind.Home -> {
+                    // Neither menu changes the homescreen, so the lock does not touch them.
+                    is MenuKind.Drawer -> {
+                        MenuRow(SortSymbol, stringResource(R.string.sort)) {
+                            dismiss()
+                            ui.drawerSortRequest = true
+                        }
+                        MenuRow(Icons.Outlined.Info, stringResource(R.string.hidden_apps)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_HIDDEN_APPS),
+                            )
+                        }
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.drawer_settings)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_DRAWER_LOOK),
+                            )
+                        }
+                    }
+                    is MenuKind.Agenda -> {
+                        MenuRow(Icons.Outlined.Add, stringResource(R.string.agenda_add_event)) {
+                            dismiss()
+                            context.startSafely(Intent(Intent.ACTION_INSERT, android.provider.CalendarContract.Events.CONTENT_URI))
+                        }
+                        MenuRow(Icons.Outlined.DateRange, stringResource(R.string.agenda_choose_calendars)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SETTING, eu.clearlauncher.app.settings.SettingId.Calendars.name),
+                            )
+                        }
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.agenda_settings)) {
+                            dismiss()
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
+                            )
+                        }
+                    }
+                    is MenuKind.Home -> if (locked) {
+                        unlockRow()
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
+                            dismiss()
+                            actions.openSettings()
+                        }
+                    } else {
                         val layout by model.store.layout.collectAsState()
                         MenuRow(Icons.Outlined.Add, stringResource(R.string.widgets)) {
                             dismiss()
                             ui.widgetPickerOpen = true
                         }
+                        MenuRow(Icons.Outlined.Home, stringResource(R.string.add_apps)) {
+                            dismiss()
+                            ui.addAppsPage = kind.page
+                            ui.addAppsOpen = true
+                        }
                         MenuRow(AddPageSymbol, stringResource(R.string.page_add)) {
                             dismiss()
                             var page = kind.page + 1
-                            model.store.update { current -> current.addPage(kind.page).let { (added, at) -> page = at; added } }
-                            ui.pageRequest = page
+                            if (model.homeEdits.edit { current -> current.addPage(kind.page).let { (added, at) -> page = at; added } }) {
+                                ui.pageRequest = page
+                            }
                         }
                         // An empty page goes at once; one with items on it asks first.
                         if (layout.pageCount > 1) {
                             MenuRow(RemoveSymbol, stringResource(R.string.page_remove)) {
                                 dismiss()
                                 if (layout.itemsOnPage(kind.page).isEmpty()) {
-                                    model.store.updateUndoable(UndoKind.PageRemoved, null, page = kind.page) { it.removePage(kind.page) }
-                                    ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
+                                    if (model.homeEdits.editUndoable(UndoKind.PageRemoved, null, page = kind.page) { it.removePage(kind.page) }) {
+                                        ui.pageRequest = (kind.page - 1).coerceAtLeast(0)
+                                    }
                                 } else {
                                     ui.confirmRemovePage = kind.page
                                 }
@@ -309,12 +387,18 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             dismiss()
                             actions.openWallpaperPicker()
                         }
+                        MenuRow(Icons.Outlined.Lock, stringResource(R.string.lock_home)) {
+                            dismiss()
+                            model.lockHome()
+                        }
                         MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                             dismiss()
                             actions.openSettings()
                         }
                     }
-                    is MenuKind.Widget -> {
+                    is MenuKind.Widget -> if (locked) {
+                        unlockRow()
+                    } else {
                         val info = remember(kind.appWidgetId) { model.widgetInfo(kind.appWidgetId) }
                         val pm = LocalContext.current.packageManager
                         val appName = remember(info) {
@@ -338,11 +422,13 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 val name = appName.ifEmpty { model.store.layout.value.item(kind.itemId)?.let { model.itemName(context, it) } }
-                                model.store.updateUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
+                                model.homeEdits.editUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
                     }
-                    is MenuKind.Builtin -> {
+                    is MenuKind.Builtin -> if (locked) {
+                        unlockRow()
+                    } else {
                         val layout by model.store.layout.collectAsState()
                         val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
                         val clock = builtin?.kind == BuiltinKind.Clock
@@ -367,10 +453,10 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         } else if (clock) {
                             // Stays open, so the change shows behind the menu.
                             ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
-                                model.store.update { it.setBuiltinOnGlass(kind.itemId, on) }
+                                model.homeEdits.edit { it.setBuiltinOnGlass(kind.itemId, on) }
                             }
                             ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->
-                                model.store.update { it.setClockShowsAlarm(kind.itemId, on) }
+                                model.homeEdits.edit { it.setClockShowsAlarm(kind.itemId, on) }
                             }
                         } else {
                             MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
@@ -384,7 +470,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 val name = builtin?.let { model.itemName(context, it) }
-                                model.store.updateUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
+                                model.homeEdits.editUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
                         if (!clock && !agenda) {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -81,6 +82,9 @@ internal enum class SettingId(
     Glass(Screen.Look, Area.Glass, R.string.glass, R.string.search_glass, page = true),
     // Not a page: a row of the main page itself, which asks before it resets.
     ResetAppearance(Screen.Main, null, R.string.reset_look, R.string.search_reset_appearance),
+    // Section "Sperren" of the main page, above "Sichern & Wiederherstellen".
+    LockHome(Screen.Main, null, R.string.lock_home, R.string.search_lock_home),
+    LockSettings(Screen.Main, null, R.string.lock_settings, R.string.search_lock_settings),
     Backup(Screen.Backup, null, R.string.backup, R.string.search_backup, page = true),
     AppIcon(Screen.AppIcon, null, R.string.app_icon, R.string.search_app_icon, page = true),
     UpdateCheck(Screen.Main, null, R.string.update_check, R.string.search_update_check),
@@ -105,6 +109,8 @@ internal enum class SettingId(
     HomeIconSize(Screen.Look, Area.Home, R.string.icon_size, R.string.search_home_icon_size),
     HomeIconShape(Screen.Look, Area.Home, R.string.icon_shape, R.string.search_home_icon_shape),
     HomeLabels(Screen.Look, Area.Home, R.string.labels, R.string.search_home_labels),
+    HomeMarginH(Screen.Look, Area.Home, R.string.margin_horizontal, R.string.search_home_margin_h),
+    HomeMarginV(Screen.Look, Area.Home, R.string.margin_top, R.string.search_home_margin_v),
     CornerRadius(Screen.Look, Area.Home, R.string.corner_radius, R.string.search_corner_radius),
     PageIndicator(Screen.Look, Area.Home, R.string.page_indicator, R.string.search_page_indicator),
 
@@ -112,6 +118,8 @@ internal enum class SettingId(
     DockShow(Screen.Look, Area.Dock, R.string.dock_show, R.string.search_dock_show),
     DockFollowGrid(Screen.Look, Area.Dock, R.string.dock_follow_grid, R.string.search_dock_follow_grid),
     DockSlots(Screen.Look, Area.Dock, R.string.slots, R.string.search_dock_slots),
+    DockMarginH(Screen.Look, Area.Dock, R.string.margin_horizontal, R.string.search_dock_margin_h),
+    DockMarginV(Screen.Look, Area.Dock, R.string.margin_vertical, R.string.search_dock_margin_v),
     DockIconSizeLikeHome(Screen.Look, Area.Dock, R.string.dock_icon_size, R.string.search_dock_icon_size_like_home),
     DockIconSize(Screen.Look, Area.Dock, R.string.icon_size, R.string.search_dock_icon_size),
     DockBackground(Screen.Look, Area.Dock, R.string.background, R.string.search_dock_background),
@@ -131,6 +139,8 @@ internal enum class SettingId(
     DrawerOpacity(Screen.Look, Area.Drawer, R.string.opacity, R.string.search_drawer_opacity),
     DrawerLikeHome(Screen.Look, Area.Drawer, R.string.like_homescreen, R.string.search_drawer_like_home),
     DrawerColumns(Screen.Look, Area.Drawer, R.string.columns, R.string.search_drawer_columns),
+    DrawerMarginH(Screen.Look, Area.Drawer, R.string.margin_horizontal, R.string.search_drawer_margin_h),
+    DrawerMarginV(Screen.Look, Area.Drawer, R.string.margin_vertical, R.string.search_drawer_margin_v),
     DrawerIconSize(Screen.Look, Area.Drawer, R.string.icon_size, R.string.search_drawer_icon_size),
     DrawerIconShape(Screen.Look, Area.Drawer, R.string.icon_shape, R.string.search_drawer_icon_shape),
     DrawerLabels(Screen.Look, Area.Drawer, R.string.labels, R.string.search_drawer_labels),
@@ -164,7 +174,9 @@ internal fun SettingId.visible(layout: Layout, glassShown: Boolean): Boolean {
     val dock = a.dock
     return when (this) {
         SettingId.IconPackFallback -> a.iconPack != null
-        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground -> dock.enabled
+        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground, SettingId.DockMarginH -> dock.enabled
+        // Above and below the dock's background only; without it the slider would do nothing.
+        SettingId.DockMarginV -> dock.enabled && dock.background
         SettingId.DockSlots -> dock.enabled && !dock.followGrid
         SettingId.DockIconSize -> dock.enabled && dock.iconPercent != null
         // On glass the dock has the glass's tint.
@@ -190,6 +202,7 @@ internal val SettingId.place: Int
         Area.Glass -> R.string.glass
         null -> when {
             this == SettingId.ResetAppearance -> R.string.settings
+            this == SettingId.LockHome || this == SettingId.LockSettings -> R.string.locks
             screen == Screen.Main -> R.string.settings_about
             else -> screen.title
         }
@@ -300,7 +313,7 @@ internal fun SettingSearchField(query: String, onQuery: (String) -> Unit) {
 
 /** Symbol and colour of the place a row is in, as on the main page. */
 private val SettingId.symbol: ImageVector
-    get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else when (screen) {
+    get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else if (this == SettingId.LockHome || this == SettingId.LockSettings) Icons.Outlined.Lock else when (screen) {
         Screen.Wallpaper -> WallpaperSymbol
         Screen.Agenda -> Icons.Outlined.DateRange
         Screen.Backup -> BackupSymbol

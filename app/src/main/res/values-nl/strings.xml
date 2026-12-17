@@ -399,6 +399,7 @@
     <string name="label_details_like_home">Schaduw en tekstkleur; grootte en regels zoals op het startscherm</string>
     <string name="font_size">Tekstgrootte</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Regels</string>
     <string name="lines_one">Eén</string>
     <string name="lines_two">Twee</string>
@@ -478,6 +479,44 @@
     <string name="search_calendars">kalender, afspraken, gebeurtenissen</string>
     <string name="search_backup_save">back-up, opslaan, exporteren, bestand</string>
     <string name="search_backup_restore">herstellen, importeren, laden, bestand</string>
+    <string name="margin_horizontal">Zijmarge</string>
+    <string name="margin_vertical">Marge boven en onder</string>
+    <string name="margin_top">Marge boven</string>
+    <string name="search_home_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_home_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_dock_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_dock_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_drawer_margin_h">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="search_drawer_margin_v">marge, rand, ruimte, afstand, witruimte, padding</string>
+    <string name="add_apps">Apps toevoegen</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d toevoegen</item>
+        <item quantity="other">%1$d toevoegen</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d app toegevoegd</item>
+        <item quantity="other">%1$d apps toegevoegd</item>
+    </plurals>
+    <string name="locks">Vergrendelingen</string>
+    <string name="lock_home">Startscherm vergrendelen</string>
+    <string name="lock_home_summary">Op het startscherm en in het dock kan niets worden verplaatst, verwijderd of toegevoegd</string>
+    <string name="locks_hint">Elke vergrendeling beschermt een eigen deel. Zet beide aan om alles te beschermen.</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="unlock_home">Startscherm ontgrendelen</string>
+    <string name="unlock_home_confirm">Startscherm ontgrendelen? Stel een schermvergrendeling in via de Android-instellingen voor betere bescherming.</string>
+    <string name="search_lock_home">vergrendelen, vergrendeling, beschermen, bescherming, kinderen, startscherm, lock</string>
+    <string name="lock_settings">Instellingen vergrendelen</string>
+    <string name="lock_settings_summary">Instellingen kunnen worden bekeken, maar niet gewijzigd</string>
+    <string name="settings_locked_banner">Instellingen vergrendeld</string>
+    <string name="unlock_settings">Instellingen ontgrendelen</string>
+    <string name="unlock_settings_confirm">Instellingen ontgrendelen? Stel een schermvergrendeling in via de Android-instellingen voor betere bescherming.</string>
+    <string name="locked">vergrendeld</string>
+    <string name="search_lock_settings">vergrendelen, vergrendeling, beschermen, bescherming, kinderen, instellingen, wijzigen, lock</string>
+    <string name="hidden_apps">Verborgen apps</string>
+    <string name="drawer_settings">Instellingen van de app-lade</string>
+    <string name="agenda_add_event">Afspraak toevoegen</string>
+    <string name="agenda_choose_calendars">Agenda\'s kiezen</string>
+    <string name="agenda_settings">Agenda-instellingen</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">App-pictogram</string>
     <string name="app_icon_original">Origineel</string>

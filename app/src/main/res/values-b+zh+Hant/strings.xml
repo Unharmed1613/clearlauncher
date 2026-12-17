@@ -391,6 +391,7 @@
     <string name="label_details_like_home">陰影和文字顏色；大小和行數與主畫面相同</string>
     <string name="font_size">字型大小</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">行數</string>
     <string name="lines_one">一行</string>
     <string name="lines_two">兩行</string>
@@ -470,6 +471,42 @@
     <string name="search_calendars">日曆, 行程, 活動</string>
     <string name="search_backup_save">備份, 儲存, 匯出, 檔案</string>
     <string name="search_backup_restore">還原, 匯入, 載入, 檔案</string>
+    <string name="margin_horizontal">左右邊距</string>
+    <string name="margin_vertical">上下邊距</string>
+    <string name="margin_top">上邊距</string>
+    <string name="search_home_margin_h">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="search_home_margin_v">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="search_dock_margin_h">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="search_dock_margin_v">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="search_drawer_margin_h">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="search_drawer_margin_v">邊距, 間距, 留白, 邊緣, padding, margin</string>
+    <string name="add_apps">新增應用程式</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="other">新增 %1$d 個</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="other">已新增 %1$d 個應用程式</item>
+    </plurals>
+    <string name="locks">鎖定</string>
+    <string name="lock_home">鎖定主畫面</string>
+    <string name="lock_home_summary">主畫面和 Dock 上的內容無法移動、移除或新增</string>
+    <string name="locks_hint">每種鎖定只保護自己的區域。兩項都開啟即可保護全部內容。</string>
+    <string name="unlock">解鎖</string>
+    <string name="unlock_home">解鎖主畫面</string>
+    <string name="unlock_home_confirm">要解鎖主畫面嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
+    <string name="search_lock_home">鎖定, 鎖, 保護, 安全, 固定, 兒童, 小孩, 主畫面, lock</string>
+    <string name="lock_settings">鎖定設定</string>
+    <string name="lock_settings_summary">設定可以檢視，但無法變更</string>
+    <string name="settings_locked_banner">設定已鎖定</string>
+    <string name="unlock_settings">解鎖設定</string>
+    <string name="unlock_settings_confirm">要解鎖設定嗎？在 Android 設定中設定螢幕鎖定可獲得更好的保護。</string>
+    <string name="locked">已鎖定</string>
+    <string name="search_lock_settings">鎖定, 鎖, 保護, 安全, 兒童, 小孩, 設定, 變更, lock</string>
+    <string name="hidden_apps">已隱藏的應用程式</string>
+    <string name="drawer_settings">應用程式抽屜設定</string>
+    <string name="agenda_add_event">新增行程</string>
+    <string name="agenda_choose_calendars">選擇日曆</string>
+    <string name="agenda_settings">行程設定</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">應用程式圖示</string>
     <string name="app_icon_original">原版</string>

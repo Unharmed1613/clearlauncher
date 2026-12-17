@@ -240,10 +240,20 @@ fun Layout.addBuiltinWidget(kind: BuiltinKind, w: Int, h: Int, preferredPage: In
 fun Layout.addAppToHome(app: AppKey, preferredPage: Int): Layout =
     placeWidget(1, 1, preferredPage.coerceIn(0, pageCount - 1)) { id, rect -> AppItem(id, rect, app) }
 
-private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, create: (Long, CellRect) -> HomeItem): Layout {
+/**
+ * Puts [apps] one after the other, in list order: from [preferredPage] on, then the following pages
+ * with room, then new pages. Unlike [addAppToHome] it never goes back to pages before [preferredPage].
+ */
+fun Layout.addAppsToHome(apps: List<AppKey>, preferredPage: Int): Layout =
+    apps.fold(this) { layout, app ->
+        layout.placeWidget(1, 1, preferredPage.coerceIn(0, layout.pageCount - 1), wrap = false) { id, rect -> AppItem(id, rect, app) }
+    }
+
+/** [wrap]: after the last page, try the pages before [preferredPage] before adding a new one. */
+private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, wrap: Boolean = true, create: (Long, CellRect) -> HomeItem): Layout {
     val width = w.coerceIn(1, columns)
     val height = h.coerceIn(1, rows)
-    val pages = (preferredPage until pageCount) + (0 until preferredPage) + pageCount
+    val pages = (preferredPage until pageCount) + (if (wrap) 0 until preferredPage else IntRange.EMPTY) + pageCount
     val rect = pages.firstNotNullOf { page ->
         if (page == pageCount) CellRect(page, 0, 0, width, height) else firstFreeRect(page, width, height)
     }

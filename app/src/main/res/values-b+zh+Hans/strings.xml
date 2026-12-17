@@ -391,6 +391,7 @@
     <string name="label_details_like_home">阴影和文字颜色；大小和行数与主屏幕相同</string>
     <string name="font_size">字体大小</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">行数</string>
     <string name="lines_one">一行</string>
     <string name="lines_two">两行</string>
@@ -470,6 +471,42 @@
     <string name="search_calendars">日历, 日程, 事件</string>
     <string name="search_backup_save">备份, 保存, 导出, 文件</string>
     <string name="search_backup_restore">恢复, 导入, 载入, 文件</string>
+    <string name="margin_horizontal">左右边距</string>
+    <string name="margin_vertical">上下边距</string>
+    <string name="margin_top">上边距</string>
+    <string name="search_home_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_home_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_dock_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_dock_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_drawer_margin_h">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="search_drawer_margin_v">边距, 间距, 留白, 边缘, padding, margin</string>
+    <string name="add_apps">添加应用</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="other">添加 %1$d 个</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="other">已添加 %1$d 个应用</item>
+    </plurals>
+    <string name="locks">锁定</string>
+    <string name="lock_home">锁定主屏幕</string>
+    <string name="lock_home_summary">主屏幕和程序坞上的内容无法移动、移除或添加</string>
+    <string name="locks_hint">每种锁定只保护自己的区域。两项都开启即可保护全部内容。</string>
+    <string name="unlock">解锁</string>
+    <string name="unlock_home">解锁主屏幕</string>
+    <string name="unlock_home_confirm">要解锁主屏幕吗？在 Android 设置中设置屏幕锁定可获得更好的保护。</string>
+    <string name="search_lock_home">锁定, 锁, 保护, 安全, 固定, 儿童, 孩子, 主屏幕, lock</string>
+    <string name="lock_settings">锁定设置</string>
+    <string name="lock_settings_summary">设置可以查看，但无法更改</string>
+    <string name="settings_locked_banner">设置已锁定</string>
+    <string name="unlock_settings">解锁设置</string>
+    <string name="unlock_settings_confirm">要解锁设置吗？在 Android 设置中设置屏幕锁定可获得更好的保护。</string>
+    <string name="locked">已锁定</string>
+    <string name="search_lock_settings">锁定, 锁, 保护, 安全, 儿童, 孩子, 设置, 更改, lock</string>
+    <string name="hidden_apps">已隐藏的应用</string>
+    <string name="drawer_settings">应用抽屉设置</string>
+    <string name="agenda_add_event">添加日程</string>
+    <string name="agenda_choose_calendars">选择日历</string>
+    <string name="agenda_settings">日程设置</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">应用图标</string>
     <string name="app_icon_original">原版</string>

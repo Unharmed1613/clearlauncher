@@ -415,6 +415,7 @@
     <string name="label_details_like_home">Тень и цвет текста; размер и строки как на главном экране</string>
     <string name="font_size">Размер шрифта</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Строки</string>
     <string name="lines_one">Одна</string>
     <string name="lines_two">Две</string>
@@ -494,6 +495,48 @@
     <string name="search_calendars">календарь, встречи, события</string>
     <string name="search_backup_save">резервная копия, бэкап, сохранить, экспорт, файл</string>
     <string name="search_backup_restore">восстановить, импорт, загрузить, файл</string>
+    <string name="margin_horizontal">Боковой отступ</string>
+    <string name="margin_vertical">Отступ сверху и снизу</string>
+    <string name="margin_top">Отступ сверху</string>
+    <string name="search_home_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_home_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_dock_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_dock_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_drawer_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="search_drawer_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
+    <string name="add_apps">Добавить приложения</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">Добавить %1$d</item>
+        <item quantity="few">Добавить %1$d</item>
+        <item quantity="many">Добавить %1$d</item>
+        <item quantity="other">Добавить %1$d</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">Добавлено %1$d приложение</item>
+        <item quantity="few">Добавлено %1$d приложения</item>
+        <item quantity="many">Добавлено %1$d приложений</item>
+        <item quantity="other">Добавлено %1$d приложения</item>
+    </plurals>
+    <string name="locks">Блокировки</string>
+    <string name="lock_home">Заблокировать главный экран</string>
+    <string name="lock_home_summary">На главном экране и в доке ничего нельзя переместить, удалить или добавить</string>
+    <string name="locks_hint">Каждая блокировка защищает свою область. Включи обе, чтобы защитить всё.</string>
+    <string name="unlock">Разблокировать</string>
+    <string name="unlock_home">Разблокировать главный экран</string>
+    <string name="unlock_home_confirm">Разблокировать главный экран? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
+    <string name="search_lock_home">блокировка, заблокировать, защита, защитить, дети, главный экран, lock</string>
+    <string name="lock_settings">Заблокировать настройки</string>
+    <string name="lock_settings_summary">Настройки можно просматривать, но не менять</string>
+    <string name="settings_locked_banner">Настройки заблокированы</string>
+    <string name="unlock_settings">Разблокировать настройки</string>
+    <string name="unlock_settings_confirm">Разблокировать настройки? Настрой блокировку экрана в настройках Android для лучшей защиты.</string>
+    <string name="locked">заблокировано</string>
+    <string name="search_lock_settings">блокировка, заблокировать, защита, защитить, дети, настройки, изменить, lock</string>
+    <string name="hidden_apps">Скрытые приложения</string>
+    <string name="drawer_settings">Настройки списка приложений</string>
+    <string name="agenda_add_event">Добавить событие</string>
+    <string name="agenda_choose_calendars">Выбрать календари</string>
+    <string name="agenda_settings">Настройки повестки</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">Значок приложения</string>
     <string name="app_icon_original">Оригинал</string>

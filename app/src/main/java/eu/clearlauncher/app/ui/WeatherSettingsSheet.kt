@@ -50,6 +50,8 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
     val deviceName = device?.let { entries[it.key()]?.placeName }
     var query by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<PlaceHit>?>(null) }
+    // Locked: a widget without a place can still get location access, but no other place.
+    val locked by model.locks.homeLocked.collectAsState()
 
     LaunchedEffect(query) {
         if (query.isBlank()) { hits = null; return@LaunchedEffect }
@@ -58,8 +60,8 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
     }
 
     fun choose(place: WeatherPlace) {
-        model.store.update { it.setWeatherPlace(item.id, place) }
-        model.refreshWeather(setOf(place))
+        // Locked, only the place it already has can be chosen (allowing location access): no change to the homescreen.
+        if (place == item.place || model.homeEdits.edit { it.setWeatherPlace(item.id, place) }) model.refreshWeather(setOf(place))
         onDismiss()
     }
 
@@ -83,11 +85,11 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
                     if (permitted) choose(WeatherPlace.Device) else actions.requestLocation(openSettingsIfBlocked = true) { permitted = it; if (it) choose(WeatherPlace.Device) }
                 }
             }
-            item {
+            if (!locked) item {
                 val fixed = item.place as? WeatherPlace.Fixed
                 ChoiceLine(selected = fixed != null, title = stringResource(R.string.weather_fixed_place), detail = fixed?.name ?: stringResource(R.string.weather_search_below)) {}
             }
-            item {
+            if (!locked) item {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -97,7 +99,7 @@ fun WeatherSettingsSheet(item: BuiltinWidgetItem, actions: LauncherActions, onDi
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
                 )
             }
-            val list = hits
+            val list = hits.takeUnless { locked }
             if (list != null && list.isEmpty()) {
                 item {
                     Text(

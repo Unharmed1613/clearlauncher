@@ -399,6 +399,7 @@
     <string name="label_details_like_home">छाया और टेक्स्ट का रंग; आकार और पंक्तियाँ होम स्क्रीन जैसी</string>
     <string name="font_size">फ़ॉन्ट का आकार</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">पंक्तियाँ</string>
     <string name="lines_one">एक</string>
     <string name="lines_two">दो</string>
@@ -478,6 +479,44 @@
     <string name="search_calendars">कैलेंडर, अपॉइंटमेंट, इवेंट</string>
     <string name="search_backup_save">बैकअप, सहेजें, एक्सपोर्ट, फ़ाइल</string>
     <string name="search_backup_restore">पुनर्स्थापित, इंपोर्ट, लोड, फ़ाइल</string>
+    <string name="margin_horizontal">साइड मार्जिन</string>
+    <string name="margin_vertical">ऊपर और नीचे का मार्जिन</string>
+    <string name="margin_top">ऊपर का मार्जिन</string>
+    <string name="search_home_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_home_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_dock_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_dock_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_drawer_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="search_drawer_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
+    <string name="add_apps">ऐप्स जोड़ें</string>
+    <plurals name="add_apps_confirm">
+        <item quantity="one">%1$d जोड़ें</item>
+        <item quantity="other">%1$d जोड़ें</item>
+    </plurals>
+    <plurals name="apps_added">
+        <item quantity="one">%1$d ऐप जोड़ा गया</item>
+        <item quantity="other">%1$d ऐप्स जोड़े गए</item>
+    </plurals>
+    <string name="locks">लॉक</string>
+    <string name="lock_home">होम स्क्रीन लॉक करें</string>
+    <string name="lock_home_summary">होम स्क्रीन और डॉक पर कुछ भी हटाया, जोड़ा या खिसकाया नहीं जा सकता</string>
+    <string name="locks_hint">हर लॉक अपने हिस्से की सुरक्षा करता है। सब कुछ सुरक्षित रखने के लिए दोनों चालू करें।</string>
+    <string name="unlock">अनलॉक करें</string>
+    <string name="unlock_home">होम स्क्रीन अनलॉक करें</string>
+    <string name="unlock_home_confirm">होम स्क्रीन अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
+    <string name="search_lock_home">लॉक, सुरक्षा, सुरक्षित, बच्चे, होम स्क्रीन, lock</string>
+    <string name="lock_settings">सेटिंग लॉक करें</string>
+    <string name="lock_settings_summary">सेटिंग देखी जा सकती हैं, पर बदली नहीं जा सकतीं</string>
+    <string name="settings_locked_banner">सेटिंग लॉक हैं</string>
+    <string name="unlock_settings">सेटिंग अनलॉक करें</string>
+    <string name="unlock_settings_confirm">सेटिंग अनलॉक करें? बेहतर सुरक्षा के लिए Android सेटिंग में स्क्रीन लॉक सेट करें।</string>
+    <string name="locked">लॉक है</string>
+    <string name="search_lock_settings">लॉक, सुरक्षा, सुरक्षित, बच्चे, सेटिंग, बदलना, lock</string>
+    <string name="hidden_apps">छिपे हुए ऐप</string>
+    <string name="drawer_settings">ऐप ड्रॉअर की सेटिंग</string>
+    <string name="agenda_add_event">इवेंट जोड़ें</string>
+    <string name="agenda_choose_calendars">कैलेंडर चुनें</string>
+    <string name="agenda_settings">एजेंडा सेटिंग</string>
     <!-- clearlauncher's own app icon (2026-12-17) -->
     <string name="app_icon">ऐप आइकन</string>
     <string name="app_icon_original">मूल</string>

@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
@@ -45,6 +46,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -96,15 +99,20 @@ fun ValueSlider(
     format: (Int) -> String,
     modifier: Modifier = Modifier,
     onReset: (() -> Unit)? = null,
+    /** A finger goes down on (true) or lifts from (false) the slider or its buttons. */
+    onPress: ((Boolean) -> Unit)? = null,
     onChange: (Int) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
+    // Locked settings: grey, a tap asks for unlocking, and nothing inside changes the value.
+    val lock = LocalSettingsLock.current
+    val locked = lock.locked
+    Column(modifier.lockable().fillMaxWidth().then(if (onPress != null) Modifier.pressWatch(onPress) else Modifier).padding(horizontal = 24.dp, vertical = 6.dp)) {
         // 48 dp is the eraser button's size, so the header keeps its height with or without it and nothing below moves.
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
             if (value != default) {
-                IconButton(onClick = { if (onReset != null) onReset() else onChange(default) }) {
+                IconButton(onClick = { if (locked) lock.requestUnlock() else if (onReset != null) onReset() else onChange(default) }) {
                     Icon(EraserSymbol, stringResource(R.string.reset_value), tint = colors.onSurfaceVariant)
                 }
             }
@@ -113,15 +121,29 @@ fun ValueSlider(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             StepButton(
                 "−", stringResource(R.string.value_decrease, title),
-                enabled = value > range.first, value = value, delta = -1, step = step, range = range, onChange = onChange,
+                enabled = value > range.first, locked = locked, onLocked = lock.requestUnlock, value = value, delta = -1, step = step, range = range, onChange = onChange,
             )
             val sliderFocus = remember { FocusRequester() }
+            val lockedText = stringResource(R.string.locked)
+            val unlockLabel = stringResource(R.string.unlock)
             var sliderFocused by remember { mutableStateOf(false) }
+            // Locked, the slider takes no touch; it keeps its colours, the whole row is greyed once.
+            val sliderColors = SliderDefaults.colors().let {
+                it.copy(
+                    disabledThumbColor = it.thumbColor,
+                    disabledActiveTrackColor = it.activeTrackColor,
+                    disabledActiveTickColor = it.activeTickColor,
+                    disabledInactiveTrackColor = it.inactiveTrackColor,
+                    disabledInactiveTickColor = it.inactiveTickColor,
+                )
+            }
             // No `steps`: those make the track draw a dot for every step. Snapping happens here, and the
             // shown value always comes from the settings, so the thumb still jumps from step to step.
             Slider(
                 value = value.toFloat(),
-                onValueChange = { v -> onChange((Math.round(v / step) * step).coerceIn(range)) },
+                onValueChange = { v -> if (!locked) onChange((Math.round(v / step) * step).coerceIn(range)) },
+                enabled = !locked,
+                colors = sliderColors,
                 valueRange = range.first.toFloat()..range.last.toFloat(),
                 // Without `steps` TalkBack would move by a twentieth of the range (less than one step for
                 // small ranges, so nothing changes) and read a percentage. These outer semantics replace
@@ -143,7 +165,11 @@ fun ValueSlider(
                         value.toFloat().coerceIn(range.first.toFloat(), range.last.toFloat()),
                         range.first.toFloat()..range.last.toFloat(),
                     )
-                    setProgress { target ->
+                    if (locked) {
+                        // TalkBack's double tap asks for unlocking; swipes change nothing.
+                        stateDescription = format(value) + ", " + lockedText
+                        onClick(unlockLabel) { lock.requestUnlock(); true }
+                    } else setProgress { target ->
                         val next = stepValue(value, accessibilityStepDirection(value, target), step, range)
                         if (next == value) {
                             false
@@ -156,8 +182,26 @@ fun ValueSlider(
             )
             StepButton(
                 "+", stringResource(R.string.value_increase, title),
-                enabled = value < range.last, value = value, delta = 1, step = step, range = range, onChange = onChange,
+                enabled = value < range.last, locked = locked, onLocked = lock.requestUnlock, value = value, delta = 1, step = step, range = range, onChange = onChange,
             )
+        }
+    }
+}
+
+/** Reports whether any finger is down inside, without consuming anything (looks at the initial pass). */
+internal fun Modifier.pressWatch(onPress: (Boolean) -> Unit): Modifier = composed {
+    val current by rememberUpdatedState(onPress)
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            var down = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val any = event.changes.any { it.pressed }
+                if (any != down) {
+                    down = any
+                    current(any)
+                }
+            }
         }
     }
 }
@@ -232,6 +276,9 @@ private fun StepButton(
     label: String,
     description: String,
     enabled: Boolean,
+    /** Locked settings: drawn as [enabled] says, but a click only asks for unlocking ([onLocked]). */
+    locked: Boolean,
+    onLocked: () -> Unit,
     value: Int,
     delta: Int,
     step: Int,
@@ -247,6 +294,7 @@ private fun StepButton(
     val colors = IconButtonDefaults.filledTonalIconButtonColors()
     val container = if (enabled) colors.containerColor else colors.disabledContainerColor
     val content = if (enabled) colors.contentColor else colors.disabledContentColor
+    val active = enabled && !locked
     fun stepOnce() = change(stepValue(current, delta, currentStep, currentRange))
     // Key presses ripple from the middle of the 40 dp circle, as clickable does.
     val center = with(LocalDensity.current) { Offset(20.dp.toPx(), 20.dp.toPx()) }
@@ -262,7 +310,11 @@ private fun StepButton(
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
-                if (enabled) onClick { stepOnce(); true } else disabled()
+                when {
+                    locked -> onClick { onLocked(); true }
+                    enabled -> onClick { stepOnce(); true }
+                    else -> disabled()
+                }
             }
             .minimumInteractiveComponentSize()
             .size(40.dp)
@@ -272,7 +324,7 @@ private fun StepButton(
             .onKeyEvent { event ->
                 val isClickKey = event.key == Key.Enter || event.key == Key.NumPadEnter || event.key == Key.DirectionCenter
                 when {
-                    !enabled || !isClickKey -> false
+                    !active || !isClickKey -> false
                     // One step per key press: auto-repeated key-downs and the key-up are swallowed.
                     event.type == KeyEventType.KeyDown -> {
                         if (event.nativeKeyEvent.repeatCount == 0) {
@@ -284,11 +336,11 @@ private fun StepButton(
                     else -> true
                 }
             }
-            .focusable(enabled, interactions)
+            .focusable(active, interactions)
             // Restarted when enabled changes: a running gesture is cancelled, its finally block stops the
             // repeat and cancels the press, so nothing lingers when the range end disables the button.
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
+            .pointerInput(active) {
+                if (!active) return@pointerInput
                 val tapTimeout = ViewConfiguration.getTapTimeout().toLong()
                 coroutineScope {
                     awaitEachGesture {

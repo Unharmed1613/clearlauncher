@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -218,6 +219,7 @@ private fun UndoOffer.text(): String = when (kind) {
     UndoKind.PageRemoved -> stringResource(R.string.undo_page_removed)
     UndoKind.Hidden -> stringResource(R.string.undo_hidden, name.orEmpty())
     UndoKind.Secret -> stringResource(R.string.undo_secret)
+    UndoKind.Added -> name?.toIntOrNull().let { n -> pluralStringResource(R.plurals.apps_added, n ?: 0, n ?: 0) }
 }
 
 /** Name of an app for the undo bar: the one chosen under "Bearbeiten", else the app's own. */

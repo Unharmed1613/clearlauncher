@@ -132,7 +132,8 @@ fun WidgetCell(item: WidgetItem, width: Dp, height: Dp, ui: LauncherUiState, dra
                     drag.end(window)
                 } else {
                     val v = view ?: return
-                    ui.resizingWidgetId = currentItem.id
+                    // Locked: the menu only offers "Entsperren", no resize frame.
+                    if (!model.locks.homeLocked.value) ui.resizingWidgetId = currentItem.id
                     ui.menu = MenuRequest(bounds(v), MenuKind.Widget(currentItem.id, currentItem.appWidgetId))
                 }
                 dragging = false

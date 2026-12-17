@@ -98,6 +98,13 @@ class UndoTest {
     }
 
     @Test
+    fun addedTakesAllBack() {
+        val (offer, after) = undoes(UndoKind.Added) { it.addAppsToHome(listOf(AppKey("com.x", "com.x.Main", 0), AppKey("com.y", "com.y.Main", 0)), 0) }
+        assertEquals(before.items.size + 2, after.items.size)
+        assertEquals(before, offer.restore(after))
+    }
+
+    @Test
     fun hideInDrawer() {
         undoes(UndoKind.Hidden) { it.hideInDrawer(c) }
     }

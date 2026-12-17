@@ -25,7 +25,10 @@ class SettingSearchTest {
         val order = SettingId.entries.filter { it.page }.map { it.name }
         assertEquals(listOf("Wallpaper", "Agenda", "Icons"), order.take(3))
         val all = SettingId.entries
-        assertEquals(SettingId.Backup, all[all.indexOf(SettingId.ResetAppearance) + 1])
+        // The section "Sperren" sits between "Aussehen zurücksetzen" and "Sichern & Wiederherstellen".
+        assertEquals(SettingId.LockHome, all[all.indexOf(SettingId.ResetAppearance) + 1])
+        assertEquals(SettingId.LockSettings, all[all.indexOf(SettingId.LockHome) + 1])
+        assertEquals(SettingId.Backup, all[all.indexOf(SettingId.LockSettings) + 1])
         assertEquals(SettingId.Glass, all[all.indexOf(SettingId.ResetAppearance) - 1])
     }
 
@@ -116,5 +119,23 @@ class SettingSearchTest {
         assertFalse(SettingId.DrawerColumns.visible(same, false))
         assertFalse(SettingId.DrawerLabelDetails.visible(own, false))
         assertTrue(SettingId.DrawerLabelDetails.visible(same, false))
+    }
+
+    @Test
+    fun dockVerticalMarginOnlyWithTheBackground() {
+        fun dock(background: Boolean) = Layout().let {
+            it.copy(appearance = it.appearance.copy(dock = it.appearance.dock.copy(enabled = true, background = background)))
+        }
+        assertTrue(SettingId.DockMarginV.visible(dock(true), false))
+        assertFalse(SettingId.DockMarginV.visible(dock(false), false))
+        assertTrue(SettingId.DockMarginH.visible(dock(false), false))
+    }
+
+    @Test
+    fun findsMarginInEnglishAndGerman() {
+        assertTrue(SettingId.HomeMarginH in find("padding"))
+        assertTrue(SettingId.HomeMarginH in find("Rand"))
+        assertTrue(SettingId.DockMarginV in find("Rand"))
+        assertTrue(SettingId.DrawerMarginH in find("Rand"))
     }
 }

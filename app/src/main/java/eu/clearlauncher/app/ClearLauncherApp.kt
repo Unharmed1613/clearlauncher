@@ -5,11 +5,13 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import eu.clearlauncher.app.data.AppRepository
 import eu.clearlauncher.app.data.LayoutStore
+import eu.clearlauncher.app.data.Locks
 import eu.clearlauncher.app.data.iconSettings
 import eu.clearlauncher.app.model.CustomIcon
 import eu.clearlauncher.app.model.firstStart
 import eu.clearlauncher.app.model.removePackage
 import eu.clearlauncher.app.model.widgetIds
+import eu.clearlauncher.app.ui.HomeEdits
 import eu.clearlauncher.app.widget.LauncherWidgetHost
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,6 +29,31 @@ class ClearLauncherApp : Application() {
     }
 }
 
+/**
+ * Counts the screen-offs of this process, also while no settings exist. With [token], new for every
+ * process, a saved state tells whether it comes from this process and from before the last screen off.
+ */
+class ScreenOffs(app: Application) {
+    val token: Long = kotlin.random.Random.nextLong()
+
+    @Volatile
+    var count = 0
+        private set
+
+    init {
+        androidx.core.content.ContextCompat.registerReceiver(
+            app,
+            object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                    count++
+                }
+            },
+            android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+}
+
 /** Process-wide launcher state: apps, layout and widget host. */
 class LauncherModel(app: Application) {
     val scope = MainScope()
@@ -39,6 +66,16 @@ class LauncherModel(app: Application) {
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
+    /** Homescreen and settings locks; not part of the layout or the backup. */
+    val locks = Locks(app)
+    /** Screen-offs in this process, so recreated settings can tell whether they may stay unlocked. */
+    val screenOffs = ScreenOffs(app)
+    /** Every change the user makes on the homescreen goes through here: refused while it is locked. */
+    val homeEdits = HomeEdits(
+        locked = { locks.homeLocked.value },
+        update = store::update,
+        updateUndoable = store::updateUndoable,
+    )
     /** Null in the build for Google Play. */
     val updates = eu.clearlauncher.app.update.updateChecker(app)
 
@@ -68,6 +105,15 @@ class LauncherModel(app: Application) {
         // undo when Android ended the app: the saved layout no longer has them.
         val known = store.layout.value.widgetIds()
         widgetHost.appWidgetIds.filter { it !in known }.forEach(widgetHost::deleteAppWidgetId)
+    }
+
+    /**
+     * Locks the homescreen. An offer to undo a step made on it ends, so "Rückgängig" cannot
+     * change the locked homescreen; steps taken in the drawer later can still be undone.
+     */
+    fun lockHome() {
+        if (store.undo.value != null) store.dismissUndo()
+        locks.setHomeLocked(true)
     }
 
     fun widgetInfo(appWidgetId: Int): AppWidgetProviderInfo? = widgetManager.getAppWidgetInfo(appWidgetId)
