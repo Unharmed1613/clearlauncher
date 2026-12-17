@@ -239,4 +239,19 @@ class BackupTest {
         assertEquals("Restored, 1 widget missing", restoreMessage(en, 1, 0))
         assertEquals("Restored, 2 widgets and 1 app missing", restoreMessage(en, 2, 1))
     }
+
+    @Test
+    fun backupHasMarginsButNoLocks() {
+        val margins = Margins(24, 12)
+        val backup = sample().copy(layout = sample().layout.copy(appearance = Appearance(homeMargins = margins)))
+        val json = encodeBackup(backup)
+        assertEquals(true, json.contains("homeMargins"))
+        assertEquals(margins, decodeBackup(json)!!.layout.appearance.homeMargins)
+        // Locks live in SharedPreferences "locks" (data/Locks.kt), never in the backup.
+        for (word in listOf("homeLocked", "settingsLocked", "locks", "Locked")) {
+            assertEquals(word, false, json.contains(word))
+        }
+        val fields = (Backup::class.java.declaredFields + Layout::class.java.declaredFields + Appearance::class.java.declaredFields).map { it.name }
+        assertEquals(emptyList<String>(), fields.filter { it.contains("lock", ignoreCase = true) && it != "lockScreen" })
+    }
 }
