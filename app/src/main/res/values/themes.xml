@@ -9,7 +9,8 @@
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:enforceStatusBarContrast">false</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <!-- Start screen when the launcher starts cold: the phone, cut out, so it sits cleanly on light and dark. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
     </style>
 
     <!-- The bare wallpaper, for taking a picture of it. -->
