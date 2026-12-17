@@ -108,7 +108,7 @@ internal enum class SettingId(
     HomeIconShape(Screen.Look, Area.Home, R.string.icon_shape, R.string.search_home_icon_shape),
     HomeLabels(Screen.Look, Area.Home, R.string.labels, R.string.search_home_labels),
     HomeMarginH(Screen.Look, Area.Home, R.string.margin_horizontal, R.string.search_home_margin_h),
-    HomeMarginV(Screen.Look, Area.Home, R.string.margin_vertical, R.string.search_home_margin_v),
+    HomeMarginV(Screen.Look, Area.Home, R.string.margin_top, R.string.search_home_margin_v),
     CornerRadius(Screen.Look, Area.Home, R.string.corner_radius, R.string.search_corner_radius),
     PageIndicator(Screen.Look, Area.Home, R.string.page_indicator, R.string.search_page_indicator),
 
@@ -171,7 +171,9 @@ internal fun SettingId.visible(layout: Layout, glassShown: Boolean): Boolean {
     val dock = a.dock
     return when (this) {
         SettingId.IconPackFallback -> a.iconPack != null
-        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground, SettingId.DockMarginH, SettingId.DockMarginV -> dock.enabled
+        SettingId.DockFollowGrid, SettingId.DockIconSizeLikeHome, SettingId.DockBackground, SettingId.DockMarginH -> dock.enabled
+        // Above and below the dock's background only; without it the slider would do nothing.
+        SettingId.DockMarginV -> dock.enabled && dock.background
         SettingId.DockSlots -> dock.enabled && !dock.followGrid
         SettingId.DockIconSize -> dock.enabled && dock.iconPercent != null
         // On glass the dock has the glass's tint.

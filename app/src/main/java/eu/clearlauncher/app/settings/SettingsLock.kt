@@ -150,6 +150,9 @@ class SettingsRelock {
         external = true
     }
 
+    /** Whether a screen the settings opened lies over them; kept across a recreation of the settings. */
+    val externalPending: Boolean get() = external
+
     /** True: lock again. False: the settings themselves opened what covers them now. */
     fun onStop(): Boolean = !external
 

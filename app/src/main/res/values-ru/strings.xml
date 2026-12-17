@@ -415,6 +415,7 @@
     <string name="label_details_like_home">Тень и цвет текста; размер и строки как на главном экране</string>
     <string name="font_size">Размер шрифта</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Строки</string>
     <string name="lines_one">Одна</string>
     <string name="lines_two">Две</string>
@@ -496,6 +497,7 @@
     <string name="search_backup_restore">восстановить, импорт, загрузить, файл</string>
     <string name="margin_horizontal">Боковой отступ</string>
     <string name="margin_vertical">Отступ сверху и снизу</string>
+    <string name="margin_top">Отступ сверху</string>
     <string name="search_home_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>
     <string name="search_home_margin_v">отступ, поля, край, расстояние, промежуток, padding, margin</string>
     <string name="search_dock_margin_h">отступ, поля, край, расстояние, промежуток, padding, margin</string>

@@ -431,6 +431,7 @@
     <string name="label_details_like_home">الظل ولون النص؛ الحجم والأسطر كما في الشاشة الرئيسية</string>
     <string name="font_size">حجم الخط</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">الأسطر</string>
     <string name="lines_one">سطر واحد</string>
     <string name="lines_two">سطران</string>
@@ -512,6 +513,7 @@
     <string name="search_backup_restore">استعادة, استيراد, تحميل, ملف</string>
     <string name="margin_horizontal">الهامش الجانبي</string>
     <string name="margin_vertical">الهامش العلوي والسفلي</string>
+    <string name="margin_top">الهامش العلوي</string>
     <string name="search_home_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>
     <string name="search_home_margin_v">هامش, حافة, مسافة, تباعد, padding, margin</string>
     <string name="search_dock_margin_h">هامش, حافة, مسافة, تباعد, padding, margin</string>

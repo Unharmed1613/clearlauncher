@@ -400,6 +400,7 @@
     <string name="label_details_like_home">Shadow and text color; size and lines as on the home screen</string>
     <string name="font_size">Font size</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Lines</string>
     <string name="lines_one">One</string>
     <string name="lines_two">Two</string>
@@ -481,6 +482,7 @@
     <string name="search_backup_restore">import, load, restore, file</string>
     <string name="margin_horizontal">Side margin</string>
     <string name="margin_vertical">Top and bottom margin</string>
+    <string name="margin_top">Top margin</string>
     <string name="search_home_margin_h">margin, padding, edge, spacing, space, border, gap</string>
     <string name="search_home_margin_v">margin, padding, edge, spacing, space, border, gap</string>
     <string name="search_dock_margin_h">margin, padding, edge, spacing, space, border, gap</string>

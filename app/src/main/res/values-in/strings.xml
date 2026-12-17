@@ -391,6 +391,7 @@
     <string name="label_details_like_home">Bayangan dan warna teks; ukuran dan baris seperti di layar utama</string>
     <string name="font_size">Ukuran huruf</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Baris</string>
     <string name="lines_one">Satu</string>
     <string name="lines_two">Dua</string>
@@ -472,6 +473,7 @@
     <string name="search_backup_restore">pulihkan, impor, muat, file</string>
     <string name="margin_horizontal">Margin samping</string>
     <string name="margin_vertical">Margin atas dan bawah</string>
+    <string name="margin_top">Margin atas</string>
     <string name="search_home_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>
     <string name="search_home_margin_v">margin, jarak, tepi, spasi, padding, ruang</string>
     <string name="search_dock_margin_h">margin, jarak, tepi, spasi, padding, ruang</string>

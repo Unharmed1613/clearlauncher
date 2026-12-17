@@ -32,4 +32,15 @@ class AddAppsTest {
         val layout = empty(pages = 2).addAppsToHome(listOf(a, b), 1)
         assertEquals(1, layout.items.first().rect.page)
     }
+
+    @Test
+    fun neverWrapsToPagesBeforeThePressedOne() {
+        // Page 0 has room, the pressed page 1 is full: the app goes to a new page 2.
+        val full = (0 until 4).map { AppItem(10L + it, CellRect(1, it % 2, it / 2), taken) }
+        val start = empty(pages = 2).copy(items = full, nextId = 20)
+        val layout = start.addAppsToHome(listOf(a), 1)
+        assertEquals(3, layout.pageCount)
+        assertEquals(CellRect(2, 0, 0), layout.items.last().rect)
+        assertEquals(0, layout.itemsOnPage(0).size)
+    }
 }

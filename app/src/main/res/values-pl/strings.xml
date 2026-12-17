@@ -415,6 +415,7 @@
     <string name="label_details_like_home">Cień i kolor tekstu; rozmiar i wiersze jak na ekranie głównym</string>
     <string name="font_size">Rozmiar czcionki</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Wiersze</string>
     <string name="lines_one">Jeden</string>
     <string name="lines_two">Dwa</string>
@@ -496,6 +497,7 @@
     <string name="search_backup_restore">przywróć, import, wczytaj, plik</string>
     <string name="margin_horizontal">Margines boczny</string>
     <string name="margin_vertical">Margines u góry i na dole</string>
+    <string name="margin_top">Margines u góry</string>
     <string name="search_home_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
     <string name="search_home_margin_v">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>
     <string name="search_dock_margin_h">margines, marginesy, odstęp, krawędź, wcięcie, padding</string>

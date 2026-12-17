@@ -264,6 +264,8 @@ class SettingsActivity : ComponentActivity() {
         private const val STATE_DIRECT = "state_direct"
         private const val STATE_QUERY = "state_query"
         private const val STATE_QUERY_BEFORE = "state_query_before"
+        private const val STATE_UNLOCKED = "state_unlocked"
+        private const val STATE_EXTERNAL = "state_external"
     }
 
     private val model get() = (application as ClearLauncherApp).model
@@ -293,8 +295,13 @@ class SettingsActivity : ComponentActivity() {
 
     /** [DeviceAuth.authenticate]; its prompt does not lock the settings again (without a device lock it only shows a hint). */
     private fun authenticate(title: String, onSuccess: () -> Unit) {
-        if (getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure) relock.externalStarted()
+        externalIfDeviceSecure()
         DeviceAuth.authenticate(this, title, onSuccess)
+    }
+
+    /** Android's own lock screen covers the settings only with a device lock; without one only a dialog of ours opens. */
+    private fun externalIfDeviceSecure() {
+        if (getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure) relock.externalStarted()
     }
 
     /** When the last unlock was asked for: a tap seen by both a grey row and its control asks once. */
@@ -304,8 +311,8 @@ class SettingsActivity : ComponentActivity() {
         val now = android.os.SystemClock.uptimeMillis()
         if (now - unlockAskedAt < 700) return
         unlockAskedAt = now
-        // The prompt (or, with a device credential, Android's own screen) must not lock again.
-        relock.externalStarted()
+        // Android's own screen for the device credential must not lock again.
+        externalIfDeviceSecure()
         DeviceAuth.unlock(this, getString(R.string.unlock_settings), getString(R.string.unlock_settings_confirm)) {
             unlocked = true
         }
@@ -362,6 +369,11 @@ class SettingsActivity : ComponentActivity() {
             openedDirectly = savedInstanceState.getBoolean(STATE_DIRECT)
             searchQuery = savedInstanceState.getString(STATE_QUERY).orEmpty()
             queryBeforeJump = savedInstanceState.getString(STATE_QUERY_BEFORE)
+            // Recreated (rotation, dark mode, theme after a wallpaper change) while a screen the settings
+            // opened lay over them: they stay unlocked and take its result. Leaving on one's own has
+            // already locked them in onStop, before the state was saved.
+            unlocked = savedInstanceState.getBoolean(STATE_UNLOCKED)
+            if (savedInstanceState.getBoolean(STATE_EXTERNAL)) relock.externalStarted()
         } else if (intent.getStringExtra(EXTRA_SCREEN) == SCREEN_WALLPAPER) {
             screen = Screen.Wallpaper
             openedDirectly = true
@@ -499,6 +511,8 @@ class SettingsActivity : ComponentActivity() {
         outState.putBoolean(STATE_DIRECT, openedDirectly)
         outState.putString(STATE_QUERY, searchQuery)
         outState.putString(STATE_QUERY_BEFORE, queryBeforeJump)
+        outState.putBoolean(STATE_UNLOCKED, unlocked)
+        outState.putBoolean(STATE_EXTERNAL, relock.externalPending)
     }
 
     /** The system's choice of wallpaper apps: own photos, live wallpapers, the phone's styles. */
@@ -701,7 +715,7 @@ class SettingsActivity : ComponentActivity() {
                 if (on) {
                     model.lockHome()
                 } else {
-                    relock.externalStarted()
+                    externalIfDeviceSecure()
                     DeviceAuth.unlock(this@SettingsActivity, getString(R.string.unlock_home), getString(R.string.unlock_home_confirm)) {
                         model.locks.setHomeLocked(false)
                     }
@@ -779,14 +793,24 @@ class SettingsActivity : ComponentActivity() {
                 modifier = Modifier.settingAnchor(SettingId.BackupSave).lockable(),
             ) {
                 unlessLocked {
-                    createBackup.launch(model.backup.suggestedFileName())
-                    relock.externalStarted()
+                    try {
+                        createBackup.launch(model.backup.suggestedFileName())
+                        relock.externalStarted()
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        Log.w("SettingsActivity", "No document app for the backup", e)
+                        Toast.makeText(this@SettingsActivity, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore).lockable()) {
                 unlessLocked {
-                    openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
-                    relock.externalStarted()
+                    try {
+                        openBackup.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+                        relock.externalStarted()
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        Log.w("SettingsActivity", "No document app for the restore", e)
+                        Toast.makeText(this@SettingsActivity, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -1188,7 +1212,7 @@ class SettingsActivity : ComponentActivity() {
             grid.touchNow()
             update { it.withGridFrom(base, it.columns, r) }
         }
-        MarginSliders(a.homeMargins.coerced(), SettingId.HomeMarginH, SettingId.HomeMarginV, DEFAULT_HOME_MARGINS, grid) { m ->
+        MarginSliders(a.homeMargins.coerced(), SettingId.HomeMarginH, SettingId.HomeMarginV, DEFAULT_HOME_MARGINS, grid, verticalLabel = R.string.margin_top) { m ->
             updateAppearance { it.copy(homeMargins = m) }
         }
         SectionHeader(stringResource(R.string.icons))
@@ -1208,7 +1232,7 @@ class SettingsActivity : ComponentActivity() {
         )
         SectionHeader(stringResource(R.string.panels))
         ValueSlider(
-            stringResource(R.string.corner_radius), a.panelRadius(), DEFAULT_PANEL_RADIUS, MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, { "$it dp" },
+            stringResource(R.string.corner_radius), a.panelRadius(), DEFAULT_PANEL_RADIUS, MIN_PANEL_RADIUS..MAX_PANEL_RADIUS, 2, dpFormat(),
             Modifier.settingAnchor(SettingId.CornerRadius),
         ) { v ->
             // The preview moves to a widget or the dock, so the change can be seen.
@@ -1229,7 +1253,13 @@ class SettingsActivity : ComponentActivity() {
 
     private fun GridHint.pressNow(down: Boolean) = pressed(down, android.os.SystemClock.uptimeMillis())
 
-    /** The two margin sliders of an area (0 to 48 dp); a change also shows the preview's grid lines. */
+    /** "8 dp" in the language's way (digits included). */
+    private fun dpFormat(): (Int) -> String = { getString(R.string.dp_value, it) }
+
+    /**
+     * The two margin sliders of an area (0 to 48 dp); a change also shows the preview's grid lines.
+     * [verticalLabel] names what the second one moves; [showVertical] false leaves it out (it would do nothing).
+     */
     @Composable
     private fun MarginSliders(
         margins: Margins,
@@ -1237,14 +1267,18 @@ class SettingsActivity : ComponentActivity() {
         verticalId: SettingId,
         default: Margins,
         grid: GridHint,
+        verticalLabel: Int = R.string.margin_vertical,
+        showVertical: Boolean = true,
         onChange: (Margins) -> Unit,
     ) {
+        val format = dpFormat()
         ValueSlider(
-            stringResource(R.string.margin_horizontal), margins.horizontal, default.horizontal, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, { "$it dp" },
+            stringResource(R.string.margin_horizontal), margins.horizontal, default.horizontal, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, format,
             Modifier.settingAnchor(horizontalId), onPress = { grid.pressNow(it) },
         ) { v -> grid.touchNow(); onChange(margins.copy(horizontal = v)) }
+        if (!showVertical) return
         ValueSlider(
-            stringResource(R.string.margin_vertical), margins.vertical, default.vertical, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, { "$it dp" },
+            stringResource(verticalLabel), margins.vertical, default.vertical, MARGIN_MIN..MARGIN_MAX, MARGIN_STEP, format,
             Modifier.settingAnchor(verticalId), onPress = { grid.pressNow(it) },
         ) { v -> grid.touchNow(); onChange(margins.copy(vertical = v)) }
     }
@@ -1280,7 +1314,7 @@ class SettingsActivity : ComponentActivity() {
                 updateDockPlaces(base) { it.copy(places = n) }
             }
         }
-        MarginSliders(a.dockMargins.coerced(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, grid) { m ->
+        MarginSliders(a.dockMargins.coerced(), SettingId.DockMarginH, SettingId.DockMarginV, DEFAULT_DOCK_MARGINS, grid, showVertical = dock.background) { m ->
             updateAppearance { it.copy(dockMargins = m) }
         }
         SectionHeader(stringResource(R.string.icons))

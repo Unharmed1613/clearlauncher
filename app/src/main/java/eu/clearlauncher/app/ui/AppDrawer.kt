@@ -142,7 +142,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     var gridOrigin by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(ui.drawerSortRequest) {
         if (ui.drawerSortRequest) {
-            // To the end first, so the dropdown opens under a fully visible header.
+            // To the top first, so the dropdown opens under a fully visible header.
             gridState.animateScrollToItem(0)
             ui.drawerSortOpen = true
             ui.drawerSortRequest = false

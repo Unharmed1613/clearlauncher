@@ -407,6 +407,7 @@
     <string name="label_details_like_home">Sombra y color del texto; tamaño y líneas como en la pantalla de inicio</string>
     <string name="font_size">Tamaño de letra</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Líneas</string>
     <string name="lines_one">Una</string>
     <string name="lines_two">Dos</string>
@@ -488,6 +489,7 @@
     <string name="search_backup_restore">restaurar, importar, cargar, archivo</string>
     <string name="margin_horizontal">Margen lateral</string>
     <string name="margin_vertical">Margen superior e inferior</string>
+    <string name="margin_top">Margen superior</string>
     <string name="search_home_margin_h">margen, relleno, borde, espacio, separación, padding</string>
     <string name="search_home_margin_v">margen, relleno, borde, espacio, separación, padding</string>
     <string name="search_dock_margin_h">margen, relleno, borde, espacio, separación, padding</string>

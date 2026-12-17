@@ -399,6 +399,7 @@
     <string name="label_details_like_home">Schatten und Schriftfarbe; Größe und Zeilen wie auf dem Startbildschirm</string>
     <string name="font_size">Schriftgröße</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">Zeilen</string>
     <string name="lines_one">Eine</string>
     <string name="lines_two">Zwei</string>
@@ -480,6 +481,7 @@
     <string name="search_backup_restore">wiederherstellen, importieren, laden, datei</string>
     <string name="margin_horizontal">Rand seitlich</string>
     <string name="margin_vertical">Rand oben und unten</string>
+    <string name="margin_top">Rand oben</string>
     <string name="search_home_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
     <string name="search_home_margin_v">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>
     <string name="search_dock_margin_h">Rand, Abstand, Padding, Margin, Außenabstand, Platz</string>

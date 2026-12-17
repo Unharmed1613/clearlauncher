@@ -391,6 +391,7 @@
     <string name="label_details_like_home">陰影和文字顏色；大小和行數與主畫面相同</string>
     <string name="font_size">字型大小</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">行數</string>
     <string name="lines_one">一行</string>
     <string name="lines_two">兩行</string>
@@ -472,6 +473,7 @@
     <string name="search_backup_restore">還原, 匯入, 載入, 檔案</string>
     <string name="margin_horizontal">左右邊距</string>
     <string name="margin_vertical">上下邊距</string>
+    <string name="margin_top">上邊距</string>
     <string name="search_home_margin_h">邊距, 間距, 留白, 邊緣, padding, margin</string>
     <string name="search_home_margin_v">邊距, 間距, 留白, 邊緣, padding, margin</string>
     <string name="search_dock_margin_h">邊距, 間距, 留白, 邊緣, padding, margin</string>

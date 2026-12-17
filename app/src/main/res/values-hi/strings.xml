@@ -399,6 +399,7 @@
     <string name="label_details_like_home">छाया और टेक्स्ट का रंग; आकार और पंक्तियाँ होम स्क्रीन जैसी</string>
     <string name="font_size">फ़ॉन्ट का आकार</string>
     <string name="sp_value">%1$d sp</string>
+    <string name="dp_value">%1$d dp</string>
     <string name="label_lines">पंक्तियाँ</string>
     <string name="lines_one">एक</string>
     <string name="lines_two">दो</string>
@@ -480,6 +481,7 @@
     <string name="search_backup_restore">पुनर्स्थापित, इंपोर्ट, लोड, फ़ाइल</string>
     <string name="margin_horizontal">साइड मार्जिन</string>
     <string name="margin_vertical">ऊपर और नीचे का मार्जिन</string>
+    <string name="margin_top">ऊपर का मार्जिन</string>
     <string name="search_home_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
     <string name="search_home_margin_v">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>
     <string name="search_dock_margin_h">मार्जिन, हाशिया, किनारा, दूरी, खाली जगह, padding</string>

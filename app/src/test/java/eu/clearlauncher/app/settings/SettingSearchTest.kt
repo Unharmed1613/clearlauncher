@@ -122,6 +122,16 @@ class SettingSearchTest {
     }
 
     @Test
+    fun dockVerticalMarginOnlyWithTheBackground() {
+        fun dock(background: Boolean) = Layout().let {
+            it.copy(appearance = it.appearance.copy(dock = it.appearance.dock.copy(enabled = true, background = background)))
+        }
+        assertTrue(SettingId.DockMarginV.visible(dock(true), false))
+        assertFalse(SettingId.DockMarginV.visible(dock(false), false))
+        assertTrue(SettingId.DockMarginH.visible(dock(false), false))
+    }
+
+    @Test
     fun findsMarginInEnglishAndGerman() {
         assertTrue(SettingId.HomeMarginH in find("padding"))
         assertTrue(SettingId.HomeMarginH in find("Rand"))

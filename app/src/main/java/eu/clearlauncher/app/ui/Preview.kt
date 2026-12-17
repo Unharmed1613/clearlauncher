@@ -293,7 +293,7 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
             val labels = homeLabels(layout.appearance.copy(home = style), rows)
             val frame = LocalGlass.current?.frame
             BoxWithConstraints(
-                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp, vertical = layout.appearance.homeMargins.coerced().vertical.dp).screenRows(frame) { rows = it },
+                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = layout.appearance.homeMargins.coerced().horizontal.dp).padding(top = layout.appearance.homeMargins.coerced().vertical.dp).screenRows(frame) { rows = it },
             ) {
                 val cellW = maxWidth / layout.columns
                 // Rows as high as on the homescreen, which also leaves room for the dock.

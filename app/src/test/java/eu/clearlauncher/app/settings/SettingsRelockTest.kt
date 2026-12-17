@@ -37,4 +37,14 @@ class SettingsRelockTest {
         relock.screenOff()
         assertTrue(relock.onStop())
     }
+
+    @Test
+    fun externalFlagIsReadableForTheSavedState() {
+        val relock = SettingsRelock()
+        assertFalse(relock.externalPending)
+        relock.externalStarted()
+        assertTrue(relock.externalPending)
+        relock.onResume()
+        assertFalse(relock.externalPending)
+    }
 }
