@@ -279,6 +279,11 @@
     <string name="drawer_search">Iskanje</string>
     <string name="drawer_keyboard">Takoj odpri tipkovnico</string>
     <string name="drawer_keyboard_summary">Tipkajte v iskalno polje takoj, ko se predal odpre</string>
+    <string name="drawer_from_bottom">Predal aplikacij od spodaj</string>
+    <string name="drawer_from_bottom_summary">Iskalno polje in prve aplikacije spodaj, na dosegu palca. Za zapiranje podrsajte navzdol po iskalnem polju.</string>
+    <string name="drawer_scrollbar">Hitro drsenje A–Ž</string>
+    <string name="drawer_scrollbar_summary">Tanek trak ob robu; dotaknite se ga, da skočite na črko</string>
+    <string name="drawer_scrollbar_only_alpha">Samo pri abecednem razvrščanju</string>
     <string name="apps">Aplikacije</string>
     <string name="apps_hide">Skrij aplikacije</string>
     <string name="apps_hidden_none">Nobena ni skrita</string>
@@ -479,6 +484,8 @@
     <string name="search_drawer_labels">besedilo, imena, imena aplikacij, napisi, velikost pisave, vrstice, senca, barva besedila</string>
     <string name="search_drawer_label_details">besedilo, imena, imena aplikacij, napisi, velikost pisave, vrstice, senca, barva besedila</string>
     <string name="search_drawer_keyboard">tipkovnica, iskanje, tipkanje, samodejni fokus</string>
+    <string name="search_drawer_from_bottom">spodaj, ena roka, palec, obrnjeno</string>
+    <string name="search_drawer_scrollbar">črke, kazalo, drsni trak, abeceda, hitro</string>
     <string name="search_apps_hide">skrij, odstrani, nevidno</string>
     <string name="search_apps_hide_home">skrij, odstrani, nevidno</string>
     <string name="search_apps_private">zasebno, skrivno, zaklepanje, skrito, geslo, prstni odtis</string>
