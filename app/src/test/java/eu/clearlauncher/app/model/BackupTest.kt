@@ -63,6 +63,25 @@ class BackupTest {
     }
 
     @Test
+    fun oldBackupWithoutNewFieldsReadsDefaults() {
+        val old = encodeBackup(sample()).replace(Regex(""",\s*"(drawerFromBottom|drawerScrollbar|searchContacts)": (true|false)"""), "")
+        val restored = decodeBackup(old)!!
+        assertEquals(false, restored.layout.appearance.drawerFromBottom)
+        assertEquals(false, restored.layout.appearance.drawerScrollbar)
+        assertEquals(false, restored.layout.searchContacts)
+    }
+
+    @Test
+    fun newFieldsRoundTrip() {
+        val s = sample()
+        val backup = s.copy(layout = s.layout.copy(searchContacts = true, appearance = s.layout.appearance.copy(drawerFromBottom = true, drawerScrollbar = true)))
+        val restored = decodeBackup(encodeBackup(backup))!!
+        assertEquals(true, restored.layout.appearance.drawerFromBottom)
+        assertEquals(true, restored.layout.appearance.drawerScrollbar)
+        assertEquals(true, restored.layout.searchContacts)
+    }
+
+    @Test
     fun rejectsGarbageForeignAndNewer() {
         assertNull(decodeBackup("x"))
         assertNull(decodeBackup("{}"))

@@ -129,6 +129,8 @@ data class Layout(
     val appearance: Appearance = Appearance(),
     /** Own names and icons of single apps ("Bearbeiten"); they apply everywhere. */
     val appEdits: List<AppEdit> = emptyList(),
+    /** The drawer's search also finds contacts; needs the contacts permission (Update 3). Not part of the look. */
+    val searchContacts: Boolean = false,
 )
 
 /** An icon chosen for one app. */

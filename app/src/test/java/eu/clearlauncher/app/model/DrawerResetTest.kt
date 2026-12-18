@@ -26,4 +26,19 @@ class DrawerResetTest {
         // The homescreen stays as it is.
         assertEquals(listOf(home), reset.items)
     }
+
+    @Test
+    fun resetDrawerLookClearsBottomAndScrollbar() {
+        val layout = Layout(appearance = Appearance(drawerFromBottom = true, drawerScrollbar = true))
+        val reset = layout.resetDrawerLook()
+        assertEquals(false, reset.appearance.drawerFromBottom)
+        assertEquals(false, reset.appearance.drawerScrollbar)
+    }
+
+    @Test
+    fun resetDrawerLookKeepsSearchContacts() {
+        val layout = Layout(searchContacts = true)
+        assertEquals(true, layout.resetDrawerLook().searchContacts)
+        assertEquals(true, layout.resetDrawer().searchContacts)
+    }
 }

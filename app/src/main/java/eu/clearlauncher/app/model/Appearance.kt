@@ -237,6 +237,10 @@ data class Appearance(
     val drawer: DrawerStyle = DrawerStyle(GRID_COLUMNS, IconStyle(sizePercent = DEFAULT_HOME_ICON_PERCENT, labels = true)),
     /** Opening the drawer puts the cursor into the search field and shows the keyboard. */
     val drawerKeyboard: Boolean = false,
+    /** Search field and first apps at the bottom, the list mirrored upwards (Update 3). */
+    val drawerFromBottom: Boolean = false,
+    /** Fast scroll bar A–Z at the drawer's edge; only with alphabetical order (Update 3). */
+    val drawerScrollbar: Boolean = false,
     val dock: DockStyle = DockStyle(),
     val homeMargins: Margins = DEFAULT_HOME_MARGINS,
     val dockMargins: Margins = DEFAULT_DOCK_MARGINS,
@@ -461,6 +465,8 @@ fun Layout.resetDrawerLook(): Layout = copy(
         drawerSameAsHome = DefaultAppearance.drawerSameAsHome,
         drawer = DefaultAppearance.drawer,
         drawerKeyboard = DefaultAppearance.drawerKeyboard,
+        drawerFromBottom = DefaultAppearance.drawerFromBottom,
+        drawerScrollbar = DefaultAppearance.drawerScrollbar,
         drawerBackground = DefaultAppearance.drawerBackground,
         drawerColor = DefaultAppearance.drawerColor,
         drawerOpacity = DefaultAppearance.drawerOpacity,
