@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">ड्रॉअर खुलते ही खोज फ़ील्ड में टाइप करना शुरू करें</string>
     <string name="drawer_from_bottom">ऐप ड्रॉअर नीचे से</string>
     <string name="drawer_from_bottom_summary">खोज फ़ील्ड और पहले ऐप नीचे, अंगूठे की पहुँच में। बंद करने के लिए खोज फ़ील्ड पर नीचे स्वाइप करें।</string>
+    <string name="drawer_scrollbar">तेज़ स्क्रॉल A–Z</string>
+    <string name="drawer_scrollbar_summary">किनारे पर एक पतली पट्टी; किसी अक्षर पर जाने के लिए छुएँ</string>
+    <string name="drawer_scrollbar_only_alpha">केवल वर्णानुक्रम में</string>
     <string name="apps">ऐप</string>
     <string name="apps_hide">ऐप छिपाएं</string>
     <string name="apps_hidden_none">कोई ऐप छिपा नहीं</string>
@@ -466,6 +469,7 @@
     <string name="search_drawer_label_details">टेक्स्ट, नाम, लेबल, फ़ॉन्ट आकार, पंक्तियाँ, छाया, टेक्स्ट रंग</string>
     <string name="search_drawer_keyboard">कीबोर्ड, खोज, टाइप</string>
     <string name="search_drawer_from_bottom">नीचे, एक हाथ, अंगूठा, उल्टा</string>
+    <string name="search_drawer_scrollbar">अक्षर, सूची, स्क्रॉलबार, वर्णमाला, तेज़</string>
     <string name="search_apps_hide">छिपाएँ, हटाएँ, अदृश्य</string>
     <string name="search_apps_hide_home">छिपाएँ, हटाएँ, अदृश्य</string>
     <string name="search_apps_private">निजी, गुप्त, लॉक, पासवर्ड, फ़िंगरप्रिंट</string>

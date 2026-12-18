@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">Можна вводити текст у поле пошуку, щойно відкриється меню застосунків</string>
     <string name="drawer_from_bottom">Список застосунків знизу</string>
     <string name="drawer_from_bottom_summary">Поле пошуку й перші застосунки внизу, під великим пальцем. Щоб закрити, проведіть донизу по полю пошуку.</string>
+    <string name="drawer_scrollbar">Швидке прокручування А–Я</string>
+    <string name="drawer_scrollbar_summary">Тонка смуга біля краю; торкніться, щоб перейти до літери</string>
+    <string name="drawer_scrollbar_only_alpha">Лише за абеткового сортування</string>
     <string name="apps">Застосунки</string>
     <string name="apps_hide">Приховати застосунки</string>
     <string name="apps_hidden_none">Прихованих немає</string>
@@ -482,6 +485,7 @@
     <string name="search_drawer_label_details">текст, назви, підписи, розмір шрифту, рядки, тінь, колір тексту</string>
     <string name="search_drawer_keyboard">клавіатура, пошук, введення</string>
     <string name="search_drawer_from_bottom">низ, однією рукою, великий палець, зворотний</string>
+    <string name="search_drawer_scrollbar">літери, індекс, смуга прокручування, абетка, швидко</string>
     <string name="search_apps_hide">приховати, прибрати, невидимий</string>
     <string name="search_apps_hide_home">приховати, прибрати, невидимий</string>
     <string name="search_apps_private">приватні, секретні, блокування, пароль, відбиток</string>

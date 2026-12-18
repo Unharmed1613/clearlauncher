@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">應用程式匣一開啟就能在搜尋欄位中輸入</string>
     <string name="drawer_from_bottom">應用程式列表從底部開始</string>
     <string name="drawer_from_bottom_summary">搜尋框和前幾個應用程式位於底部，拇指即可觸及。在搜尋框上向下滑動即可關閉。</string>
+    <string name="drawer_scrollbar">快速捲動 A–Z</string>
+    <string name="drawer_scrollbar_summary">邊緣的細條；觸碰即可跳到某個字母</string>
+    <string name="drawer_scrollbar_only_alpha">僅在按字母排序時</string>
     <string name="apps">應用程式</string>
     <string name="apps_hide">隱藏應用程式</string>
     <string name="apps_hidden_none">沒有隱藏的應用程式</string>
@@ -458,6 +461,7 @@
     <string name="search_drawer_label_details">文字, 名稱, 標籤, 字型大小, 行數, 陰影, 文字顏色</string>
     <string name="search_drawer_keyboard">鍵盤, 搜尋, 輸入</string>
     <string name="search_drawer_from_bottom">底部, 單手, 拇指, 反向</string>
+    <string name="search_drawer_scrollbar">字母, 索引, 捲軸, 字母表, 快速捲動</string>
     <string name="search_apps_hide">隱藏, 移除, 不可見</string>
     <string name="search_apps_hide_home">隱藏, 移除, 不可見</string>
     <string name="search_apps_private">私密, 秘密, 鎖定, 密碼, 指紋</string>

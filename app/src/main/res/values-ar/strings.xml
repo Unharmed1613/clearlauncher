@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">ابدأ الكتابة في حقل البحث بمجرد فتح الدرج</string>
     <string name="drawer_from_bottom">درج التطبيقات من الأسفل</string>
     <string name="drawer_from_bottom_summary">حقل البحث وأول التطبيقات في الأسفل، في متناول إبهامك. اسحب لأسفل على حقل البحث للإغلاق.</string>
+    <string name="drawer_scrollbar">تمرير سريع أ–ي</string>
+    <string name="drawer_scrollbar_summary">شريط رفيع على الحافة؛ المسه للانتقال إلى حرف</string>
+    <string name="drawer_scrollbar_only_alpha">فقط مع الترتيب الأبجدي</string>
     <string name="apps">التطبيقات</string>
     <string name="apps_hide">إخفاء التطبيقات</string>
     <string name="apps_hidden_none">لا توجد تطبيقات مخفية</string>
@@ -498,6 +501,7 @@
     <string name="search_drawer_label_details">نص, أسماء, تسميات, حجم الخط, أسطر, ظل, لون النص</string>
     <string name="search_drawer_keyboard">لوحة المفاتيح, بحث, كتابة</string>
     <string name="search_drawer_from_bottom">أسفل, يد واحدة, إبهام, معكوس</string>
+    <string name="search_drawer_scrollbar">حروف, فهرس, شريط التمرير, أبجدية, تمرير سريع</string>
     <string name="search_apps_hide">إخفاء, إزالة, مخفي</string>
     <string name="search_apps_hide_home">إخفاء, إزالة, مخفي</string>
     <string name="search_apps_private">خاص, سري, قفل, كلمة المرور, بصمة</string>

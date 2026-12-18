@@ -282,6 +282,9 @@
     <string name="drawer_keyboard_summary">Start typing in the search field as soon as the drawer opens</string>
     <string name="drawer_from_bottom">App drawer from the bottom</string>
     <string name="drawer_from_bottom_summary">Search field and first apps at the bottom, within reach of your thumb. Swipe down on the search field to close.</string>
+    <string name="drawer_scrollbar">Fast scroll A–Z</string>
+    <string name="drawer_scrollbar_summary">A thin bar at the edge; touch it to jump to a letter</string>
+    <string name="drawer_scrollbar_only_alpha">Only with alphabetical order</string>
     <string name="apps">Apps</string>
     <string name="apps_hide">Hide apps</string>
     <string name="apps_hidden_none">None hidden</string>
@@ -467,6 +470,7 @@
     <string name="search_drawer_label_details">text, names, app names, captions, font size, lines, shadow, text color</string>
     <string name="search_drawer_keyboard">keyboard, search, type, autofocus</string>
     <string name="search_drawer_from_bottom">bottom, one hand, thumb, reverse, upside down</string>
+    <string name="search_drawer_scrollbar">letters, index, scrollbar, alphabet, fast scroll</string>
     <string name="search_apps_hide">hide, remove, invisible</string>
     <string name="search_apps_hide_home">hide, remove, invisible</string>
     <string name="search_apps_private">private, secret, lock, hidden, password, fingerprint</string>

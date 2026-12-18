@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">Pisz w polu wyszukiwania, gdy tylko otworzy się szuflada</string>
     <string name="drawer_from_bottom">Szuflada aplikacji od dołu</string>
     <string name="drawer_from_bottom_summary">Pole wyszukiwania i pierwsze aplikacje na dole, w zasięgu kciuka. Przesuń w dół na polu wyszukiwania, aby zamknąć.</string>
+    <string name="drawer_scrollbar">Szybkie przewijanie A–Z</string>
+    <string name="drawer_scrollbar_summary">Wąski pasek przy krawędzi; dotknij, aby przejść do litery</string>
+    <string name="drawer_scrollbar_only_alpha">Tylko przy kolejności alfabetycznej</string>
     <string name="apps">Aplikacje</string>
     <string name="apps_hide">Ukryj aplikacje</string>
     <string name="apps_hidden_none">Brak ukrytych</string>
@@ -482,6 +485,7 @@
     <string name="search_drawer_label_details">tekst, nazwy, etykiety, rozmiar czcionki, wiersze, cień, kolor tekstu</string>
     <string name="search_drawer_keyboard">klawiatura, szukaj, pisanie</string>
     <string name="search_drawer_from_bottom">dół, jedna ręka, kciuk, odwrócony</string>
+    <string name="search_drawer_scrollbar">litery, indeks, pasek przewijania, alfabet, szybko</string>
     <string name="search_apps_hide">ukryj, usuń, niewidoczny</string>
     <string name="search_apps_hide_home">ukryj, usuń, niewidoczny</string>
     <string name="search_apps_private">prywatne, sekret, blokada, hasło, odcisk palca</string>

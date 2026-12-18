@@ -169,6 +169,7 @@ import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.Appearance
 import eu.clearlauncher.app.model.DockStyle
 import eu.clearlauncher.app.model.DrawerStyle
+import eu.clearlauncher.app.model.DrawerSort
 import eu.clearlauncher.app.model.FolderPreview
 import eu.clearlauncher.app.model.FolderStyle
 import eu.clearlauncher.app.model.GlobalIcons
@@ -1540,6 +1541,14 @@ class SettingsActivity : ComponentActivity() {
         }
         MarginSliders(a.drawerMargins.coerced(), SettingId.DrawerMarginH, SettingId.DrawerMarginV, DEFAULT_DRAWER_MARGINS, grid) { m ->
             updateAppearance { it.copy(drawerMargins = m) }
+        }
+        SwitchRow(
+            stringResource(R.string.drawer_scrollbar),
+            if (layout.drawerSort == DrawerSort.Alphabetical) stringResource(R.string.drawer_scrollbar_summary) else stringResource(R.string.drawer_scrollbar_only_alpha),
+            a.drawerScrollbar,
+            modifier = Modifier.settingAnchor(SettingId.DrawerScrollbar),
+        ) { on ->
+            updateAppearance { it.copy(drawerScrollbar = on) }
         }
         SectionHeader(stringResource(R.string.drawer_search))
         SwitchRow(

@@ -1,0 +1,145 @@
+package eu.clearlauncher.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import eu.clearlauncher.app.R
+import eu.clearlauncher.app.model.IndexLetter
+import kotlin.math.roundToInt
+
+/**
+ * The drawer's fast scroll bar: a thin line at the end edge; touching or dragging it shows
+ * the letters and a bubble with the current one, and jumps the list there ([onLetter]).
+ * [letters] are in list order; with [reversed] (drawer from the bottom) the first lies at the bottom.
+ */
+@Composable
+fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (IndexLetter) -> Unit, modifier: Modifier = Modifier) {
+    if (letters.isEmpty()) return
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    // Top to bottom as drawn.
+    val drawn = if (reversed) letters.asReversed() else letters
+    var active by remember { mutableStateOf<IndexLetter?>(null) }
+    var touchY by remember { mutableFloatStateOf(0f) }
+    var heightPx by remember { mutableIntStateOf(1) }
+    val description = stringResource(R.string.drawer_scrollbar)
+
+    fun pick(y: Float) {
+        touchY = y.coerceIn(0f, heightPx.toFloat())
+        val letter = drawn[(touchY / heightPx * drawn.size).toInt().coerceIn(0, drawn.lastIndex)]
+        if (letter != active) {
+            active = letter
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onLetter(letter)
+        }
+    }
+
+    Box(
+        modifier
+            .fillMaxHeight()
+            .padding(vertical = 16.dp)
+            .width(28.dp)
+            .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
+            .pointerInput(drawn) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    down.consume()
+                    pick(down.position.y)
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        change.consume()
+                        pick(change.position.y)
+                    }
+                    active = null
+                }
+            }
+            .semantics {
+                contentDescription = description
+                customActions = letters.map { letter -> CustomAccessibilityAction(letter.letter) { onLetter(letter); true } }
+            },
+    ) {
+        val current = active
+        val color = LocalContentColor.current
+        if (current == null) {
+            // Resting: a faint line, so it is there without getting in the way.
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .fillMaxHeight(0.5f)
+                    .width(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(color.copy(alpha = 0.25f)),
+            )
+        } else {
+            // Sized to the bar, so the system font scale must not push letters over each other.
+            val letterSize = with(density) { 11.dp.toSp() }
+            Column(Modifier.fillMaxHeight().fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly, horizontalAlignment = Alignment.CenterHorizontally) {
+                drawn.forEach { letter ->
+                    Text(
+                        letter.letter,
+                        fontSize = letterSize,
+                        fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Normal,
+                        color = if (letter == current) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            val bubble = 56.dp
+            Box(
+                Modifier
+                    .offset {
+                        IntOffset(-(bubble + 16.dp).roundToPx(), (touchY - bubble.toPx() / 2).roundToInt())
+                    }
+                    .size(bubble)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    current.letter,
+                    fontSize = with(density) { 28.dp.toSp() },
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+    }
+}

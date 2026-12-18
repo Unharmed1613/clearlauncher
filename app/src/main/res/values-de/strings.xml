@@ -281,6 +281,9 @@
     <string name="drawer_keyboard_summary">Beim Öffnen von „Alle Apps“ gleich ins Suchfeld schreiben</string>
     <string name="drawer_from_bottom">Alle Apps von unten</string>
     <string name="drawer_from_bottom_summary">Suchfeld und erste Apps unten, in Reichweite des Daumens. Zum Schließen auf dem Suchfeld nach unten wischen.</string>
+    <string name="drawer_scrollbar">Bildlaufleiste A–Z</string>
+    <string name="drawer_scrollbar_summary">Schmale Leiste am Rand; antippen und ziehen springt zu einem Buchstaben</string>
+    <string name="drawer_scrollbar_only_alpha">Nur bei alphabetischer Sortierung</string>
     <string name="apps">Apps</string>
     <string name="apps_hide">Apps ausblenden</string>
     <string name="apps_hidden_none">Keine ausgeblendet</string>
@@ -466,6 +469,7 @@
     <string name="search_drawer_label_details">text, namen, app-namen, schrift, schriftgröße, zeilen, schatten, schriftfarbe</string>
     <string name="search_drawer_keyboard">tastatur, suche, tippen, eingabe</string>
     <string name="search_drawer_from_bottom">unten, einhand, daumen, umgekehrt, gespiegelt</string>
+    <string name="search_drawer_scrollbar">buchstaben, index, bildlaufleiste, scrollbar, alphabet, schnell</string>
     <string name="search_apps_hide">verstecken, ausblenden, entfernen, unsichtbar</string>
     <string name="search_apps_hide_home">verstecken, ausblenden, entfernen, unsichtbar</string>
     <string name="search_apps_private">privat, geheim, sperre, passwort, fingerabdruck</string>

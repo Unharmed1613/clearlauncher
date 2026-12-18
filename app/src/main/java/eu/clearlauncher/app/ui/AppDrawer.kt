@@ -130,6 +130,9 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.PointerInputChange
 import eu.clearlauncher.app.model.DrawerSection
 import eu.clearlauncher.app.model.drawerSections
+import eu.clearlauncher.app.model.scrollIndex
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -353,14 +356,14 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 .statusBarsPadding()
                 .then(if (fromBottom) Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)) else Modifier),
         ) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(style.columns),
                 state = gridState,
                 reverseLayout = fromBottom,
                 contentPadding = PaddingValues(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp),
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .onGloballyPositioned { gridOrigin = it.positionInWindow() }
                     .pointerInput(gridState) {
                         // Apps, tiles and the search field consume their own touches. What is left
@@ -420,6 +423,22 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
                 }
+            }
+            if (appearance.drawerScrollbar && sort == DrawerSort.Alphabetical && query.isBlank()) {
+                val locale = LocalConfiguration.current.locales[0]
+                val letters = remember(personal, locale) { scrollIndex(personal.map { it.label }, locale) }
+                // Grid items before the first personal app: the header (drawer from the top) and
+                // the single-item sections above the list.
+                val before = (if (fromBottom) 0 else 1) +
+                    sections.takeWhile { it != DrawerSection.Personal }.size
+                val scope = rememberCoroutineScope()
+                AlphabetScrollBar(
+                    letters,
+                    reversed = fromBottom,
+                    onLetter = { letter -> scope.launch { gridState.scrollToItem(before + letter.firstIndex) } },
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
+            }
             }
             if (fromBottom) {
                 // Swiping down on the search field closes the drawer; the list itself only scrolls.
