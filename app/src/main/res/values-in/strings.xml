@@ -279,6 +279,8 @@
     <string name="drawer_search">Cari</string>
     <string name="drawer_keyboard">Langsung buka keyboard</string>
     <string name="drawer_keyboard_summary">Mulai mengetik di kolom pencarian begitu laci terbuka</string>
+    <string name="drawer_from_bottom">Laci aplikasi dari bawah</string>
+    <string name="drawer_from_bottom_summary">Kolom pencarian dan aplikasi pertama di bawah, terjangkau ibu jari. Geser ke bawah pada kolom pencarian untuk menutup.</string>
     <string name="apps">Aplikasi</string>
     <string name="apps_hide">Sembunyikan aplikasi</string>
     <string name="apps_hidden_none">Tidak ada yang disembunyikan</string>
@@ -455,6 +457,7 @@
     <string name="search_drawer_labels">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
     <string name="search_drawer_label_details">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
     <string name="search_drawer_keyboard">keyboard, papan ketik, cari, ketik</string>
+    <string name="search_drawer_from_bottom">bawah, satu tangan, ibu jari, terbalik</string>
     <string name="search_apps_hide">sembunyikan, hapus, tak terlihat</string>
     <string name="search_apps_hide_home">sembunyikan, hapus, tak terlihat</string>
     <string name="search_apps_private">pribadi, rahasia, kunci, sandi, sidik jari</string>

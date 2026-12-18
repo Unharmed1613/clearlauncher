@@ -1543,6 +1543,12 @@ class SettingsActivity : ComponentActivity() {
         }
         SectionHeader(stringResource(R.string.drawer_search))
         SwitchRow(
+            stringResource(R.string.drawer_from_bottom), stringResource(R.string.drawer_from_bottom_summary), a.drawerFromBottom,
+            modifier = Modifier.settingAnchor(SettingId.DrawerFromBottom),
+        ) { on ->
+            updateAppearance { it.copy(drawerFromBottom = on) }
+        }
+        SwitchRow(
             stringResource(R.string.drawer_keyboard), stringResource(R.string.drawer_keyboard_summary), a.drawerKeyboard,
             modifier = Modifier.settingAnchor(SettingId.DrawerKeyboard),
         ) { on ->

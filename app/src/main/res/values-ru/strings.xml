@@ -279,6 +279,8 @@
     <string name="drawer_search">Поиск</string>
     <string name="drawer_keyboard">Сразу открывать клавиатуру</string>
     <string name="drawer_keyboard_summary">Можно печатать в поле поиска сразу после открытия меню приложений</string>
+    <string name="drawer_from_bottom">Список приложений снизу</string>
+    <string name="drawer_from_bottom_summary">Поле поиска и первые приложения внизу, под большим пальцем. Чтобы закрыть, проведите вниз по полю поиска.</string>
     <string name="apps">Приложения</string>
     <string name="apps_hide">Скрыть приложения</string>
     <string name="apps_hidden_none">Скрытых нет</string>
@@ -479,6 +481,7 @@
     <string name="search_drawer_labels">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
     <string name="search_drawer_label_details">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
     <string name="search_drawer_keyboard">клавиатура, поиск, ввод</string>
+    <string name="search_drawer_from_bottom">низ, одной рукой, большой палец, обратный</string>
     <string name="search_apps_hide">скрыть, убрать, невидимый</string>
     <string name="search_apps_hide_home">скрыть, убрать, невидимый</string>
     <string name="search_apps_private">личные, секретные, блокировка, пароль, отпечаток</string>

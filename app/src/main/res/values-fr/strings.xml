@@ -279,6 +279,8 @@
     <string name="drawer_search">Recherche</string>
     <string name="drawer_keyboard">Ouvrir le clavier tout de suite</string>
     <string name="drawer_keyboard_summary">Commencer à taper dans le champ de recherche dès l’ouverture du tiroir</string>
+    <string name="drawer_from_bottom">Tiroir d’applis depuis le bas</string>
+    <string name="drawer_from_bottom_summary">Champ de recherche et premières applis en bas, à portée du pouce. Balayez vers le bas sur le champ de recherche pour fermer.</string>
     <string name="apps">Applis</string>
     <string name="apps_hide">Masquer des applis</string>
     <string name="apps_hidden_none">Aucune masquée</string>
@@ -471,6 +473,7 @@
     <string name="search_drawer_labels">texte, noms, libellés, taille de police, lignes, ombre, couleur du texte</string>
     <string name="search_drawer_label_details">texte, noms, libellés, taille de police, lignes, ombre, couleur du texte</string>
     <string name="search_drawer_keyboard">clavier, recherche, saisie</string>
+    <string name="search_drawer_from_bottom">bas, une main, pouce, inversé</string>
     <string name="search_apps_hide">masquer, cacher, retirer, invisible</string>
     <string name="search_apps_hide_home">masquer, cacher, retirer, invisible</string>
     <string name="search_apps_private">privé, secret, verrou, mot de passe, empreinte</string>

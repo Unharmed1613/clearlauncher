@@ -279,6 +279,8 @@
     <string name="drawer_search">Zoeken</string>
     <string name="drawer_keyboard">Toetsenbord meteen openen</string>
     <string name="drawer_keyboard_summary">Meteen in het zoekveld typen zodra de app-lade opengaat</string>
+    <string name="drawer_from_bottom">App-lade vanaf onderen</string>
+    <string name="drawer_from_bottom_summary">Zoekveld en eerste apps onderaan, binnen bereik van je duim. Veeg omlaag op het zoekveld om te sluiten.</string>
     <string name="apps">Apps</string>
     <string name="apps_hide">Apps verbergen</string>
     <string name="apps_hidden_none">Geen verborgen</string>
@@ -463,6 +465,7 @@
     <string name="search_drawer_labels">tekst, namen, labels, lettergrootte, regels, schaduw, tekstkleur</string>
     <string name="search_drawer_label_details">tekst, namen, labels, lettergrootte, regels, schaduw, tekstkleur</string>
     <string name="search_drawer_keyboard">toetsenbord, zoeken, typen</string>
+    <string name="search_drawer_from_bottom">onder, één hand, duim, omgekeerd</string>
     <string name="search_apps_hide">verbergen, verwijderen, onzichtbaar</string>
     <string name="search_apps_hide_home">verbergen, verwijderen, onzichtbaar</string>
     <string name="search_apps_private">privé, geheim, vergrendeling, wachtwoord, vingerafdruk</string>

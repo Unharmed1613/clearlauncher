@@ -279,6 +279,8 @@
     <string name="drawer_search">Ricerca</string>
     <string name="drawer_keyboard">Apri subito la tastiera</string>
     <string name="drawer_keyboard_summary">Inizia a scrivere nel campo di ricerca appena si apre il drawer</string>
+    <string name="drawer_from_bottom">Cassetto app dal basso</string>
+    <string name="drawer_from_bottom_summary">Campo di ricerca e prime app in basso, a portata di pollice. Scorri verso il basso sul campo di ricerca per chiudere.</string>
     <string name="apps">App</string>
     <string name="apps_hide">Nascondi app</string>
     <string name="apps_hidden_none">Nessuna nascosta</string>
@@ -471,6 +473,7 @@
     <string name="search_drawer_labels">testo, nomi, etichette, dimensione carattere, righe, ombra, colore testo</string>
     <string name="search_drawer_label_details">testo, nomi, etichette, dimensione carattere, righe, ombra, colore testo</string>
     <string name="search_drawer_keyboard">tastiera, cerca, digita</string>
+    <string name="search_drawer_from_bottom">basso, una mano, pollice, invertito</string>
     <string name="search_apps_hide">nascondi, rimuovi, invisibile</string>
     <string name="search_apps_hide_home">nascondi, rimuovi, invisibile</string>
     <string name="search_apps_private">privato, segreto, blocco, password, impronta</string>

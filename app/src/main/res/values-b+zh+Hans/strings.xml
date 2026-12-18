@@ -279,6 +279,8 @@
     <string name="drawer_search">搜索</string>
     <string name="drawer_keyboard">立即打开键盘</string>
     <string name="drawer_keyboard_summary">抽屉一打开就可以在搜索框中输入</string>
+    <string name="drawer_from_bottom">应用列表从底部开始</string>
+    <string name="drawer_from_bottom_summary">搜索框和前几个应用位于底部，拇指即可触及。在搜索框上向下滑动即可关闭。</string>
     <string name="apps">应用</string>
     <string name="apps_hide">隐藏应用</string>
     <string name="apps_hidden_none">没有隐藏的应用</string>
@@ -455,6 +457,7 @@
     <string name="search_drawer_labels">文字, 名称, 标签, 字号, 行数, 阴影, 文字颜色</string>
     <string name="search_drawer_label_details">文字, 名称, 标签, 字号, 行数, 阴影, 文字颜色</string>
     <string name="search_drawer_keyboard">键盘, 搜索, 输入</string>
+    <string name="search_drawer_from_bottom">底部, 单手, 拇指, 反向</string>
     <string name="search_apps_hide">隐藏, 移除, 不可见</string>
     <string name="search_apps_hide_home">隐藏, 移除, 不可见</string>
     <string name="search_apps_private">私密, 秘密, 锁, 密码, 指纹</string>

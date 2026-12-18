@@ -122,6 +122,14 @@ import eu.clearlauncher.app.model.sortForDrawer
 import java.text.Collator
 import eu.clearlauncher.app.data.matchesQuery
 import eu.clearlauncher.app.data.searchable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.PointerInputChange
+import eu.clearlauncher.app.model.DrawerSection
+import eu.clearlauncher.app.model.drawerSections
 
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -242,7 +250,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val personal = filtered.filter { !it.isWork && it.key !in pinnedKeys }
     val work = filtered.filter { it.isWork && it.key !in pinnedKeys }
 
-    val nested = remember(heightPx) {
+    val fromBottom = layout.appearance.drawerFromBottom
+    val nested = remember(heightPx, fromBottom) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (available.y < 0f && drawer.progress < 1f) {
@@ -253,7 +262,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             }
 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                if (!fromBottom && source == NestedScrollSource.UserInput && available.y > 0f) {
                     focus.clearFocus()
                     drawer.dragBy(-available.y / heightPx)
                     return Offset(0f, available.y)
@@ -299,10 +308,55 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             }
             .background(if (glass) drawerDimColor(appearance) else panelColor),
     ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        // The search field with the buttons next to it: the first item of the list (scrolls with it),
+        // or with the drawer from the bottom fixed below the list, where a swipe down on it closes.
+        val header: @Composable (Modifier) -> Unit = { modifier ->
+            Row(
+                modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    SearchField(
+                        focus = searchFocus,
+                        query = query,
+                        onQueryChange = { query = it },
+                        // Android 12: Back still comes as a key, before the keyboard.
+                        onBack = {
+                            keyboard?.hide()
+                            focus.clearFocus()
+                            drawer.close()
+                        },
+                        onGo = {
+                            filtered.firstOrNull()?.let {
+                                keyboard?.hide()
+                                model.apps.launch(it.key, null)
+                            }
+                        },
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                SortButton(sort, ui) { choice -> model.store.update { it.copy(drawerSort = choice) } }
+                val hasPlayStore = remember { model.apps.hasPlayStore() }
+                if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
+                HeaderButton(Icons.Outlined.Settings, stringResource(R.string.settings)) { model.apps.openSystemSettings() }
+            }
+        }
+        val sections = drawerSections(
+            hasPinned = pinned.isNotEmpty(),
+            usageHint = needsUsageAccess,
+            hasWork = work.isNotEmpty(),
+            hasSecret = query.isBlank() && secret.isNotEmpty(),
+        )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .then(if (fromBottom) Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)) else Modifier),
+        ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(style.columns),
                 state = gridState,
+                reverseLayout = fromBottom,
                 contentPadding = PaddingValues(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -324,75 +378,77 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             ) {
                 // Header scrolls with the list. Pulling down at the top of the list
                 // closes the drawer through the nested scroll connection above.
-                item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.weight(1f)) {
-                            SearchField(
-                                focus = searchFocus,
-                                query = query,
-                                onQueryChange = { query = it },
-                                // Android 12: Back still comes as a key, before the keyboard.
-                                onBack = {
-                                    keyboard?.hide()
-                                    focus.clearFocus()
-                                    drawer.close()
-                                },
-                                onGo = {
-                                    filtered.firstOrNull()?.let {
-                                        keyboard?.hide()
-                                        model.apps.launch(it.key, null)
-                                    }
-                                },
+                if (!fromBottom) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "header") { header(Modifier) }
+                }
+                for (section in sections) when (section) {
+                    DrawerSection.Pinned ->
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style) }
+                    DrawerSection.UsageHint ->
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
+                            UsageAccessHint { model.apps.openUsageAccessSettings() }
+                        }
+                    DrawerSection.Personal ->
+                        items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                    DrawerSection.WorkHeader ->
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
+                            Text(
+                                stringResource(R.string.work),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
                             )
                         }
-                        Spacer(Modifier.width(4.dp))
-                        SortButton(sort, ui) { choice -> model.store.update { it.copy(drawerSort = choice) } }
-                        val hasPlayStore = remember { model.apps.hasPlayStore() }
-                        if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
-                        HeaderButton(Icons.Outlined.Settings, stringResource(R.string.settings)) { model.apps.openSystemSettings() }
-                    }
-                }
-                if (pinned.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style) }
-                }
-                if (needsUsageAccess) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
-                        UsageAccessHint { model.apps.openUsageAccessSettings() }
-                    }
-                }
-                items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
-                if (work.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
-                        Text(
-                            stringResource(R.string.work),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
-                        )
-                    }
-                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
-                }
-                if (query.isBlank() && secret.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") {
-                        DrawerDivider()
-                    }
-                    item(key = "secret") {
-                        val lockTitle = stringResource(R.string.private_apps)
-                        SecretFolderTile(style) {
-                            if (ui.secretUnlocked) ui.secretOpen = true
-                            else actions.authenticate(lockTitle) {
-                                ui.secretUnlocked = true
-                                ui.secretOpen = true
+                    DrawerSection.Work ->
+                        items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                    DrawerSection.SecretDivider ->
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") { DrawerDivider() }
+                    DrawerSection.Secret ->
+                        item(key = "secret") {
+                            val lockTitle = stringResource(R.string.private_apps)
+                            SecretFolderTile(style) {
+                                if (ui.secretUnlocked) ui.secretOpen = true
+                                else actions.authenticate(lockTitle) {
+                                    ui.secretUnlocked = true
+                                    ui.secretOpen = true
+                                }
                             }
                         }
+                }
+                if (!fromBottom) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
+                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
                 }
-                item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
-                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-                }
+            }
+            if (fromBottom) {
+                // Swiping down on the search field closes the drawer; the list itself only scrolls.
+                header(
+                    Modifier.pointerInput(heightPx) {
+                        // The header moves with the drawer, so local positions shift under the finger:
+                        // follow the finger on the screen instead (local y plus the drawer's offset).
+                        val tracker = VelocityTracker()
+                        var lastScreenY = 0f
+                        fun screenY(change: PointerInputChange) = change.position.y + (1f - drawer.progress) * heightPx
+                        detectVerticalDragGestures(
+                            onDragStart = { start ->
+                                tracker.resetTracking()
+                                lastScreenY = start.y + (1f - drawer.progress) * heightPx
+                                keyboard?.hide()
+                                focus.clearFocus()
+                            },
+                            onVerticalDrag = { change, _ ->
+                                val y = screenY(change)
+                                tracker.addPosition(change.uptimeMillis, Offset(0f, y))
+                                change.consume()
+                                drawer.dragBy(-(y - lastScreenY) / heightPx)
+                                lastScreenY = y
+                            },
+                            onDragEnd = { drawer.settle(tracker.calculateVelocity().y) },
+                            onDragCancel = { drawer.settle(0f) },
+                        )
+                    },
+                )
             }
         }
         if (ui.secretOpen && ui.secretUnlocked) SecretFolderOverlay(secret, ui, style)

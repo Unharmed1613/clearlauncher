@@ -279,6 +279,8 @@
     <string name="drawer_search">Pesquisa</string>
     <string name="drawer_keyboard">Abrir o teclado na hora</string>
     <string name="drawer_keyboard_summary">Digite no campo de pesquisa assim que a gaveta abrir</string>
+    <string name="drawer_from_bottom">Gaveta de apps a partir de baixo</string>
+    <string name="drawer_from_bottom_summary">Campo de pesquisa e primeiras apps em baixo, ao alcance do polegar. Deslize para baixo no campo de pesquisa para fechar.</string>
     <string name="apps">Apps</string>
     <string name="apps_hide">Ocultar apps</string>
     <string name="apps_hidden_none">Nenhum oculto</string>
@@ -471,6 +473,7 @@
     <string name="search_drawer_labels">texto, nomes, rótulos, tamanho da fonte, linhas, sombra, cor do texto</string>
     <string name="search_drawer_label_details">texto, nomes, rótulos, tamanho da fonte, linhas, sombra, cor do texto</string>
     <string name="search_drawer_keyboard">teclado, pesquisa, digitar</string>
+    <string name="search_drawer_from_bottom">baixo, uma mão, polegar, invertido</string>
     <string name="search_apps_hide">ocultar, esconder, remover, invisível</string>
     <string name="search_apps_hide_home">ocultar, esconder, remover, invisível</string>
     <string name="search_apps_private">privado, secreto, bloqueio, senha, digital</string>
