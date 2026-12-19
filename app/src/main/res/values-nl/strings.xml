@@ -13,6 +13,11 @@
     <string name="edit">Bewerken</string>
     <string name="reset">Resetten</string>
     <string name="search">Zoeken</string>
+    <string name="shortcuts">Snelkoppelingen</string>
+    <string name="contacts">Contacten</string>
+    <string name="copied">Gekopieerd</string>
+    <string name="call_person">%1$s bellen</string>
+    <string name="message_person">Bericht aan %1$s</string>
     <string name="off">Uit</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Werk</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Zodat het weer op het startscherm laat zien waar je bent. Een geschatte locatie is genoeg.</string>
     <string name="permission_calendar">Agenda</string>
     <string name="permission_calendar_why">Zodat de agenda links van het startscherm je afspraken toont.</string>
+    <string name="permission_contacts">Contacten</string>
+    <string name="permission_contacts_why">Zodat je mensen vindt in de zoekfunctie. Alleen op je telefoon gelezen, nooit ergens naartoe gestuurd.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Zodat de agenda ook taken met een datum toont. Je logt in met je Google-account.</string>
     <string name="permission_tasks_action">Inloggen</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Zoeken</string>
     <string name="drawer_keyboard">Toetsenbord meteen openen</string>
     <string name="drawer_keyboard_summary">Meteen in het zoekveld typen zodra de app-lade opengaat</string>
+    <string name="search_contacts">Contacten doorzoeken</string>
+    <string name="search_contacts_summary">Vind mensen op naam. Alleen op je telefoon gelezen, nooit ergens naartoe gestuurd.</string>
     <string name="drawer_from_bottom">App-lade vanaf onderen</string>
     <string name="drawer_from_bottom_summary">Zoekveld en eerste apps onderaan, binnen bereik van je duim. Veeg omlaag op het zoekveld om te sluiten.</string>
     <string name="drawer_scrollbar">Snel scrollen A–Z</string>
@@ -468,6 +477,7 @@
     <string name="search_drawer_labels">tekst, namen, labels, lettergrootte, regels, schaduw, tekstkleur</string>
     <string name="search_drawer_label_details">tekst, namen, labels, lettergrootte, regels, schaduw, tekstkleur</string>
     <string name="search_drawer_keyboard">toetsenbord, zoeken, typen</string>
+    <string name="search_search_contacts">contacten, personen, telefoonboek, bellen, bericht</string>
     <string name="search_drawer_from_bottom">onder, één hand, duim, omgekeerd</string>
     <string name="search_drawer_scrollbar">letters, index, scrollbalk, alfabet, snel</string>
     <string name="search_apps_hide">verbergen, verwijderen, onzichtbaar</string>

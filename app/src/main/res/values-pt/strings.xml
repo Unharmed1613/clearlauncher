@@ -13,6 +13,11 @@
     <string name="edit">Editar</string>
     <string name="reset">Redefinir</string>
     <string name="search">Pesquisar</string>
+    <string name="shortcuts">Atalhos</string>
+    <string name="contacts">Contatos</string>
+    <string name="copied">Copiado</string>
+    <string name="call_person">Ligar para %1$s</string>
+    <string name="message_person">Enviar mensagem para %1$s</string>
     <string name="off">Desativado</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Trabalho</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Para que o clima na tela inicial mostre onde você está. O local aproximado basta.</string>
     <string name="permission_calendar">Agenda</string>
     <string name="permission_calendar_why">Para que a agenda à esquerda da tela inicial mostre seus eventos.</string>
+    <string name="permission_contacts">Contatos</string>
+    <string name="permission_contacts_why">Para encontrar pessoas na pesquisa. Lidos apenas no seu celular, nunca enviados a lugar nenhum.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Para que a agenda também mostre tarefas com data. Você faz login com sua Conta do Google.</string>
     <string name="permission_tasks_action">Fazer login</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Pesquisa</string>
     <string name="drawer_keyboard">Abrir o teclado na hora</string>
     <string name="drawer_keyboard_summary">Digite no campo de pesquisa assim que a gaveta abrir</string>
+    <string name="search_contacts">Pesquisar contatos</string>
+    <string name="search_contacts_summary">Encontre pessoas pelo nome. Lidos apenas no seu celular, nunca enviados a lugar nenhum.</string>
     <string name="drawer_from_bottom">Gaveta de apps a partir de baixo</string>
     <string name="drawer_from_bottom_summary">Campo de pesquisa e primeiras apps em baixo, ao alcance do polegar. Deslize para baixo no campo de pesquisa para fechar.</string>
     <string name="drawer_scrollbar">Deslocamento rápido A–Z</string>
@@ -476,6 +485,7 @@
     <string name="search_drawer_labels">texto, nomes, rótulos, tamanho da fonte, linhas, sombra, cor do texto</string>
     <string name="search_drawer_label_details">texto, nomes, rótulos, tamanho da fonte, linhas, sombra, cor do texto</string>
     <string name="search_drawer_keyboard">teclado, pesquisa, digitar</string>
+    <string name="search_search_contacts">contatos, pessoas, lista telefônica, ligar, mensagem</string>
     <string name="search_drawer_from_bottom">baixo, uma mão, polegar, invertido</string>
     <string name="search_drawer_scrollbar">letras, índice, barra de deslocamento, alfabeto, rápido</string>
     <string name="search_apps_hide">ocultar, esconder, remover, invisível</string>

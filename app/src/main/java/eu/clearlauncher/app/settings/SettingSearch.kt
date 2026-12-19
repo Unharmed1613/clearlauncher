@@ -148,6 +148,7 @@ internal enum class SettingId(
     DrawerScrollbar(Screen.Look, Area.Drawer, R.string.drawer_scrollbar, R.string.search_drawer_scrollbar),
     DrawerFromBottom(Screen.Look, Area.Drawer, R.string.drawer_from_bottom, R.string.search_drawer_from_bottom),
     DrawerKeyboard(Screen.Look, Area.Drawer, R.string.drawer_keyboard, R.string.search_drawer_keyboard),
+    SearchContacts(Screen.Look, Area.Drawer, R.string.search_contacts, R.string.search_search_contacts),
     AppsHide(Screen.Look, Area.Drawer, R.string.apps_hide, R.string.search_apps_hide),
     AppsHideHome(Screen.Look, Area.Drawer, R.string.apps_hide_home, R.string.search_apps_hide_home),
     AppsPrivate(Screen.Look, Area.Drawer, R.string.apps_private, R.string.search_apps_private),

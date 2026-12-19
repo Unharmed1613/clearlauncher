@@ -119,6 +119,11 @@ class MainActivity : ComponentActivity(), LauncherActions {
         refreshGranted()
     }
 
+    private val requestContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (!allowed) openSettingsIfBlocked(android.Manifest.permission.READ_CONTACTS)
+        refreshGranted()
+    }
+
     /** Signed in on the welcome page just now; the first sync, which remembers it, may still be running. */
     private var tasksSignedIn = false
     private val requestTasks = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -218,6 +223,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun onStart() {
         super.onStart()
         if (model.widgetHost.screenStarted(this)) launcherUi?.let { it.widgetViews++ }
+        model.dropContactsWithoutPermission()
         model.apps.refreshUsage()
         model.apps.refreshWallpaperTone()
         model.agenda.startWatching()
@@ -345,6 +351,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             LauncherPermission.Home to getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME),
             LauncherPermission.Location to model.location.hasPermission(),
             LauncherPermission.Calendar to model.agenda.hasCalendarPermission(),
+            LauncherPermission.Contacts to model.contacts.hasPermission(),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
         )
         if (GoogleTasksSignIn.isAvailable(this)) map[LauncherPermission.GoogleTasks] = tasksSignedIn || model.agenda.isSignedIn()
@@ -353,6 +360,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
             map[LauncherPermission.Widgets] = true
         } else {
             canBindWidgets()?.let { map[LauncherPermission.Widgets] = it }
+        }
+        // Allowed on the welcome page, in Android's dialog or its settings: the search uses them right away.
+        if (granted[LauncherPermission.Contacts] == false && map[LauncherPermission.Contacts] == true) {
+            model.store.update { it.copy(searchContacts = true) }
         }
         granted = map
     }
@@ -398,6 +409,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 if (granted) model.refreshWeather(setOf(WeatherPlace.Device))
             }
             LauncherPermission.Calendar -> requestCalendar.launch(android.Manifest.permission.READ_CALENDAR)
+            LauncherPermission.Contacts -> requestContacts.launch(android.Manifest.permission.READ_CONTACTS)
             LauncherPermission.GoogleTasks -> GoogleTasksSignIn.start(
                 this,
                 onAsk = { requestTasks.launch(IntentSenderRequest.Builder(it).build()) },

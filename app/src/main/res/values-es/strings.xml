@@ -13,6 +13,11 @@
     <string name="edit">Editar</string>
     <string name="reset">Restablecer</string>
     <string name="search">Buscar</string>
+    <string name="shortcuts">Accesos directos</string>
+    <string name="contacts">Contactos</string>
+    <string name="copied">Copiado</string>
+    <string name="call_person">Llamar a %1$s</string>
+    <string name="message_person">Enviar mensaje a %1$s</string>
     <string name="off">Desactivado</string>
     <string name="percent">%1$d %%</string>
     <string name="work">Trabajo</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Para que el tiempo de la pantalla de inicio muestre dónde estás. Basta con la ubicación aproximada.</string>
     <string name="permission_calendar">Calendario</string>
     <string name="permission_calendar_why">Para que la agenda a la izquierda de la pantalla de inicio muestre tus eventos.</string>
+    <string name="permission_contacts">Contactos</string>
+    <string name="permission_contacts_why">Para encontrar personas en la búsqueda. Solo se leen en tu teléfono y nunca se envían a ninguna parte.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Para que la agenda también muestre tareas con fecha. Inicias sesión con tu cuenta de Google.</string>
     <string name="permission_tasks_action">Iniciar sesión</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Búsqueda</string>
     <string name="drawer_keyboard">Abrir el teclado al instante</string>
     <string name="drawer_keyboard_summary">Escribe en el campo de búsqueda en cuanto se abra el cajón</string>
+    <string name="search_contacts">Buscar en los contactos</string>
+    <string name="search_contacts_summary">Encuentra personas por su nombre. Solo se leen en tu teléfono y nunca se envían a ninguna parte.</string>
     <string name="drawer_from_bottom">Cajón de apps desde abajo</string>
     <string name="drawer_from_bottom_summary">Campo de búsqueda y primeras apps abajo, al alcance del pulgar. Desliza hacia abajo sobre el campo de búsqueda para cerrar.</string>
     <string name="drawer_scrollbar">Desplazamiento rápido A–Z</string>
@@ -476,6 +485,7 @@
     <string name="search_drawer_labels">texto, nombres, etiquetas, tamaño de letra, líneas, sombra, color de texto</string>
     <string name="search_drawer_label_details">texto, nombres, etiquetas, tamaño de letra, líneas, sombra, color de texto</string>
     <string name="search_drawer_keyboard">teclado, buscar, escribir</string>
+    <string name="search_search_contacts">contactos, personas, agenda telefónica, llamar, mensaje</string>
     <string name="search_drawer_from_bottom">abajo, una mano, pulgar, invertido</string>
     <string name="search_drawer_scrollbar">letras, índice, barra de desplazamiento, alfabeto, rápido</string>
     <string name="search_apps_hide">ocultar, quitar, invisible</string>

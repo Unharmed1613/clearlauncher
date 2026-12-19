@@ -13,6 +13,11 @@
     <string name="edit">Изменить</string>
     <string name="reset">Сбросить</string>
     <string name="search">Поиск</string>
+    <string name="shortcuts">Ярлыки</string>
+    <string name="contacts">Контакты</string>
+    <string name="copied">Скопировано</string>
+    <string name="call_person">Позвонить: %1$s</string>
+    <string name="message_person">Написать: %1$s</string>
     <string name="off">Выкл.</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Работа</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Чтобы погода на главном экране показывала, где ты находишься. Приблизительного местоположения достаточно.</string>
     <string name="permission_calendar">Календарь</string>
     <string name="permission_calendar_why">Чтобы агенда слева от главного экрана показывала твои мероприятия.</string>
+    <string name="permission_contacts">Контакты</string>
+    <string name="permission_contacts_why">Чтобы находить людей в поиске. Читаются только на твоём телефоне и никуда не отправляются.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Чтобы агенда показывала и задачи с датой. Вход через аккаунт Google.</string>
     <string name="permission_tasks_action">Войти</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Поиск</string>
     <string name="drawer_keyboard">Сразу открывать клавиатуру</string>
     <string name="drawer_keyboard_summary">Можно печатать в поле поиска сразу после открытия меню приложений</string>
+    <string name="search_contacts">Искать в контактах</string>
+    <string name="search_contacts_summary">Поиск людей по имени. Контакты читаются только на твоём телефоне и никуда не отправляются.</string>
     <string name="drawer_from_bottom">Список приложений снизу</string>
     <string name="drawer_from_bottom_summary">Поле поиска и первые приложения внизу, под большим пальцем. Чтобы закрыть, проведите вниз по полю поиска.</string>
     <string name="drawer_scrollbar">Быстрая прокрутка А–Я</string>
@@ -484,6 +493,7 @@
     <string name="search_drawer_labels">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
     <string name="search_drawer_label_details">текст, названия, подписи, размер шрифта, строки, тень, цвет текста</string>
     <string name="search_drawer_keyboard">клавиатура, поиск, ввод</string>
+    <string name="search_search_contacts">контакты, люди, телефонная книга, позвонить, сообщение</string>
     <string name="search_drawer_from_bottom">низ, одной рукой, большой палец, обратный</string>
     <string name="search_drawer_scrollbar">буквы, индекс, полоса прокрутки, алфавит, быстро</string>
     <string name="search_apps_hide">скрыть, убрать, невидимый</string>

@@ -115,7 +115,7 @@ class BackupManager(context: Context, private val model: LauncherModel) {
         }
         val (withIcons, missingIcons) = withApps.keepAvailableIcons(model.apps.iconPacks::isInstalled, icons::exists)
         val (layout, missingWidgets) = withIcons.dedupe().rebindWidgets(::bind)
-        model.store.update { layout }
+        model.store.update { layout.restoreSearchContacts(backup.layout.searchContacts, model.contacts.hasPermission()) }
         // Pictures no app uses any more (from the replaced settings).
         val used = customImageFiles(layout)
         withContext(Dispatchers.IO) { icons.all().filterNot { it in used }.forEach(icons::delete) }

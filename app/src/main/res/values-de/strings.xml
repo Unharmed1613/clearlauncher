@@ -13,6 +13,11 @@
     <string name="edit">Bearbeiten</string>
     <string name="reset">Zurücksetzen</string>
     <string name="search">Suchen</string>
+    <string name="shortcuts">Verknüpfungen</string>
+    <string name="contacts">Kontakte</string>
+    <string name="copied">Kopiert</string>
+    <string name="call_person">%1$s anrufen</string>
+    <string name="message_person">Nachricht an %1$s</string>
     <string name="off">Aus</string>
     <string name="percent">%1$d %%</string>
     <string name="work">Arbeit</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Damit das Wetter auf dem Homescreen zu deinem Ort passt. Der ungefähre Standort genügt.</string>
     <string name="permission_calendar">Kalender</string>
     <string name="permission_calendar_why">Damit deine Termine auf der Agenda links vom Homescreen stehen.</string>
+    <string name="permission_contacts">Kontakte</string>
+    <string name="permission_contacts_why">Damit du Personen in der Suche findest. Nur auf deinem Handy gelesen, nie irgendwohin gesendet.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Damit auch Aufgaben mit Datum in der Agenda stehen. Du meldest dich mit deinem Google-Konto an.</string>
     <string name="permission_tasks_action">Anmelden</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Suche</string>
     <string name="drawer_keyboard">Tastatur sofort öffnen</string>
     <string name="drawer_keyboard_summary">Beim Öffnen von „Alle Apps“ gleich ins Suchfeld schreiben</string>
+    <string name="search_contacts">Kontakte durchsuchen</string>
+    <string name="search_contacts_summary">Personen nach Namen finden. Nur auf deinem Handy gelesen, nie irgendwohin gesendet.</string>
     <string name="drawer_from_bottom">Alle Apps von unten</string>
     <string name="drawer_from_bottom_summary">Suchfeld und erste Apps unten, in Reichweite des Daumens. Zum Schließen auf dem Suchfeld nach unten wischen.</string>
     <string name="drawer_scrollbar">Bildlaufleiste A–Z</string>
@@ -468,6 +477,7 @@
     <string name="search_drawer_labels">text, namen, app-namen, schrift, schriftgröße, zeilen, schatten, schriftfarbe</string>
     <string name="search_drawer_label_details">text, namen, app-namen, schrift, schriftgröße, zeilen, schatten, schriftfarbe</string>
     <string name="search_drawer_keyboard">tastatur, suche, tippen, eingabe</string>
+    <string name="search_search_contacts">kontakte, personen, telefonbuch, anrufen, nachricht</string>
     <string name="search_drawer_from_bottom">unten, einhand, daumen, umgekehrt, gespiegelt</string>
     <string name="search_drawer_scrollbar">buchstaben, index, bildlaufleiste, scrollbar, alphabet, schnell</string>
     <string name="search_apps_hide">verstecken, ausblenden, entfernen, unsichtbar</string>

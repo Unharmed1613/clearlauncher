@@ -13,6 +13,11 @@
     <string name="edit">Modifier</string>
     <string name="reset">Réinitialiser</string>
     <string name="search">Rechercher</string>
+    <string name="shortcuts">Raccourcis</string>
+    <string name="contacts">Contacts</string>
+    <string name="copied">Copié</string>
+    <string name="call_person">Appeler %1$s</string>
+    <string name="message_person">Envoyer un message à %1$s</string>
     <string name="off">Désactivé</string>
     <string name="percent">%1$d %%</string>
     <string name="work">Travail</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Pour que la météo de l’écran d’accueil corresponde à l’endroit où vous êtes. La position approximative suffit.</string>
     <string name="permission_calendar">Agenda</string>
     <string name="permission_calendar_why">Pour que l’agenda, à gauche de l’écran d’accueil, affiche vos événements.</string>
+    <string name="permission_contacts">Contacts</string>
+    <string name="permission_contacts_why">Pour trouver des personnes dans la recherche. Lus uniquement sur votre téléphone, jamais envoyés ailleurs.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Pour que l’agenda affiche aussi les tâches avec une date. Vous vous connectez avec votre compte Google.</string>
     <string name="permission_tasks_action">Se connecter</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Recherche</string>
     <string name="drawer_keyboard">Ouvrir le clavier tout de suite</string>
     <string name="drawer_keyboard_summary">Commencer à taper dans le champ de recherche dès l’ouverture du tiroir</string>
+    <string name="search_contacts">Rechercher dans les contacts</string>
+    <string name="search_contacts_summary">Trouver des personnes par leur nom. Lus uniquement sur votre téléphone, jamais envoyés ailleurs.</string>
     <string name="drawer_from_bottom">Tiroir d’applis depuis le bas</string>
     <string name="drawer_from_bottom_summary">Champ de recherche et premières applis en bas, à portée du pouce. Balayez vers le bas sur le champ de recherche pour fermer.</string>
     <string name="drawer_scrollbar">Défilement rapide A–Z</string>
@@ -476,6 +485,7 @@
     <string name="search_drawer_labels">texte, noms, libellés, taille de police, lignes, ombre, couleur du texte</string>
     <string name="search_drawer_label_details">texte, noms, libellés, taille de police, lignes, ombre, couleur du texte</string>
     <string name="search_drawer_keyboard">clavier, recherche, saisie</string>
+    <string name="search_search_contacts">contacts, personnes, répertoire, appeler, message</string>
     <string name="search_drawer_from_bottom">bas, une main, pouce, inversé</string>
     <string name="search_drawer_scrollbar">lettres, index, barre de défilement, alphabet, rapide</string>
     <string name="search_apps_hide">masquer, cacher, retirer, invisible</string>

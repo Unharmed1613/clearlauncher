@@ -13,6 +13,11 @@
     <string name="edit">Edit</string>
     <string name="reset">Reset</string>
     <string name="search">Cari</string>
+    <string name="shortcuts">Pintasan</string>
+    <string name="contacts">Kontak</string>
+    <string name="copied">Disalin</string>
+    <string name="call_person">Telepon %1$s</string>
+    <string name="message_person">Kirim pesan ke %1$s</string>
     <string name="off">Nonaktif</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Kerja</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Agar cuaca di layar utama sesuai tempatmu berada. Lokasi perkiraan sudah cukup.</string>
     <string name="permission_calendar">Kalender</string>
     <string name="permission_calendar_why">Agar agenda di sebelah kiri layar utama menampilkan acaramu.</string>
+    <string name="permission_contacts">Kontak</string>
+    <string name="permission_contacts_why">Agar kamu bisa menemukan orang di pencarian. Hanya dibaca di ponselmu, tidak pernah dikirim ke mana pun.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Agar agenda juga menampilkan tugas yang bertanggal. Kamu login dengan akun Google.</string>
     <string name="permission_tasks_action">Login</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Cari</string>
     <string name="drawer_keyboard">Langsung buka keyboard</string>
     <string name="drawer_keyboard_summary">Mulai mengetik di kolom pencarian begitu laci terbuka</string>
+    <string name="search_contacts">Cari kontak</string>
+    <string name="search_contacts_summary">Temukan orang berdasarkan nama. Hanya dibaca di ponselmu, tidak pernah dikirim ke mana pun.</string>
     <string name="drawer_from_bottom">Laci aplikasi dari bawah</string>
     <string name="drawer_from_bottom_summary">Kolom pencarian dan aplikasi pertama di bawah, terjangkau ibu jari. Geser ke bawah pada kolom pencarian untuk menutup.</string>
     <string name="drawer_scrollbar">Gulir cepat A–Z</string>
@@ -460,6 +469,7 @@
     <string name="search_drawer_labels">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
     <string name="search_drawer_label_details">teks, nama, label, ukuran font, baris, bayangan, warna teks</string>
     <string name="search_drawer_keyboard">keyboard, papan ketik, cari, ketik</string>
+    <string name="search_search_contacts">kontak, orang, buku telepon, telepon, pesan</string>
     <string name="search_drawer_from_bottom">bawah, satu tangan, ibu jari, terbalik</string>
     <string name="search_drawer_scrollbar">huruf, indeks, bilah gulir, abjad, cepat</string>
     <string name="search_apps_hide">sembunyikan, hapus, tak terlihat</string>

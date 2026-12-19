@@ -64,6 +64,7 @@ class LauncherModel(app: Application) {
     val lockAgenda = eu.clearlauncher.app.agenda.LockAgenda(app, agenda, scope)
     val weather = eu.clearlauncher.app.weather.WeatherRepository(app, scope)
     val location = eu.clearlauncher.app.weather.LocationSource(app)
+    val contacts = eu.clearlauncher.app.data.ContactSearch(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
     /** Homescreen and settings locks; not part of the layout or the backup. */
@@ -105,6 +106,11 @@ class LauncherModel(app: Application) {
         // undo when Android ended the app: the saved layout no longer has them.
         val known = store.layout.value.widgetIds()
         widgetHost.appWidgetIds.filter { it !in known }.forEach(widgetHost::deleteAppWidgetId)
+    }
+
+    /** Switches the contacts in the search off once Android no longer allows them, so they do not come back unasked. */
+    fun dropContactsWithoutPermission() {
+        if (store.layout.value.searchContacts && !contacts.hasPermission()) store.update { it.copy(searchContacts = false) }
     }
 
     /**

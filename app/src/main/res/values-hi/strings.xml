@@ -13,6 +13,11 @@
     <string name="edit">बदलाव करें</string>
     <string name="reset">रीसेट करें</string>
     <string name="search">खोजें</string>
+    <string name="shortcuts">शॉर्टकट</string>
+    <string name="contacts">संपर्क</string>
+    <string name="copied">कॉपी किया गया</string>
+    <string name="call_person">%1$s को कॉल करें</string>
+    <string name="message_person">%1$s को संदेश भेजें</string>
     <string name="off">बंद</string>
     <string name="percent">%1$d%%</string>
     <string name="work">काम</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">ताकि होम स्क्रीन पर उस जगह का मौसम दिखे जहां आप हैं। अनुमानित जगह काफ़ी है।</string>
     <string name="permission_calendar">कैलेंडर</string>
     <string name="permission_calendar_why">ताकि होम स्क्रीन के बाईं ओर एजेंडा में आपके इवेंट दिखें।</string>
+    <string name="permission_contacts">संपर्क</string>
+    <string name="permission_contacts_why">ताकि खोज में लोग मिलें। सिर्फ़ आपके फ़ोन पर पढ़े जाते हैं, कहीं भेजे नहीं जाते।</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">ताकि एजेंडा में तारीख वाले टास्क भी दिखें। आप अपने Google खाते से साइन इन करते हैं।</string>
     <string name="permission_tasks_action">साइन इन करें</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">खोज</string>
     <string name="drawer_keyboard">तुरंत कीबोर्ड खोलें</string>
     <string name="drawer_keyboard_summary">ड्रॉअर खुलते ही खोज फ़ील्ड में टाइप करना शुरू करें</string>
+    <string name="search_contacts">संपर्क खोजें</string>
+    <string name="search_contacts_summary">लोगों को नाम से खोजें। सिर्फ़ आपके फ़ोन पर पढ़े जाते हैं, कहीं भेजे नहीं जाते।</string>
     <string name="drawer_from_bottom">ऐप ड्रॉअर नीचे से</string>
     <string name="drawer_from_bottom_summary">खोज फ़ील्ड और पहले ऐप नीचे, अंगूठे की पहुँच में। बंद करने के लिए खोज फ़ील्ड पर नीचे स्वाइप करें।</string>
     <string name="drawer_scrollbar">तेज़ स्क्रॉल A–Z</string>
@@ -468,6 +477,7 @@
     <string name="search_drawer_labels">टेक्स्ट, नाम, लेबल, फ़ॉन्ट आकार, पंक्तियाँ, छाया, टेक्स्ट रंग</string>
     <string name="search_drawer_label_details">टेक्स्ट, नाम, लेबल, फ़ॉन्ट आकार, पंक्तियाँ, छाया, टेक्स्ट रंग</string>
     <string name="search_drawer_keyboard">कीबोर्ड, खोज, टाइप</string>
+    <string name="search_search_contacts">संपर्क, लोग, फ़ोन बुक, कॉल, संदेश</string>
     <string name="search_drawer_from_bottom">नीचे, एक हाथ, अंगूठा, उल्टा</string>
     <string name="search_drawer_scrollbar">अक्षर, सूची, स्क्रॉलबार, वर्णमाला, तेज़</string>
     <string name="search_apps_hide">छिपाएँ, हटाएँ, अदृश्य</string>

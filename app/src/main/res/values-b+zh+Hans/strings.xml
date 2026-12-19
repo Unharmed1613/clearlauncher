@@ -13,6 +13,11 @@
     <string name="edit">编辑</string>
     <string name="reset">重置</string>
     <string name="search">搜索</string>
+    <string name="shortcuts">快捷方式</string>
+    <string name="contacts">联系人</string>
+    <string name="copied">已复制</string>
+    <string name="call_person">致电 %1$s</string>
+    <string name="message_person">发短信给 %1$s</string>
     <string name="off">关</string>
     <string name="percent">%1$d%%</string>
     <string name="work">工作</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">这样主屏幕上的天气会显示你所在地的情况。大致位置就够了。</string>
     <string name="permission_calendar">日历</string>
     <string name="permission_calendar_why">这样主屏幕左侧的日程会显示你的活动。</string>
+    <string name="permission_contacts">联系人</string>
+    <string name="permission_contacts_why">在搜索中查找联系人。仅在手机上读取，绝不会发送到任何地方。</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">这样日程中还会显示带日期的任务。你需要用 Google 账号登录。</string>
     <string name="permission_tasks_action">登录</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">搜索</string>
     <string name="drawer_keyboard">立即打开键盘</string>
     <string name="drawer_keyboard_summary">抽屉一打开就可以在搜索框中输入</string>
+    <string name="search_contacts">搜索联系人</string>
+    <string name="search_contacts_summary">按姓名查找联系人。仅在手机上读取，绝不会发送到任何地方。</string>
     <string name="drawer_from_bottom">应用列表从底部开始</string>
     <string name="drawer_from_bottom_summary">搜索框和前几个应用位于底部，拇指即可触及。在搜索框上向下滑动即可关闭。</string>
     <string name="drawer_scrollbar">快速滚动 A–Z</string>
@@ -460,6 +469,7 @@
     <string name="search_drawer_labels">文字, 名称, 标签, 字号, 行数, 阴影, 文字颜色</string>
     <string name="search_drawer_label_details">文字, 名称, 标签, 字号, 行数, 阴影, 文字颜色</string>
     <string name="search_drawer_keyboard">键盘, 搜索, 输入</string>
+    <string name="search_search_contacts">联系人, 通讯录, 电话簿, 打电话, 短信</string>
     <string name="search_drawer_from_bottom">底部, 单手, 拇指, 反向</string>
     <string name="search_drawer_scrollbar">字母, 索引, 滚动条, 字母表, 快速滚动</string>
     <string name="search_apps_hide">隐藏, 移除, 不可见</string>

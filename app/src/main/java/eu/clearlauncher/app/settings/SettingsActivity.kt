@@ -211,6 +211,7 @@ import eu.clearlauncher.app.ui.ProvideWallpaperShade
 import eu.clearlauncher.app.ui.centerWallpaper
 import eu.clearlauncher.app.ui.rememberWallpaper
 import eu.clearlauncher.app.data.WallpaperCopy
+import eu.clearlauncher.app.data.effectiveSearchContacts
 import eu.clearlauncher.app.data.WallpaperState
 import eu.clearlauncher.app.wallpaper.takeWallpaper
 import eu.clearlauncher.app.ui.LocalLauncherModel
@@ -358,6 +359,25 @@ class SettingsActivity : ComponentActivity() {
             } else {
                 pendingRestore = backup
             }
+        }
+    }
+
+    /** The contacts were asked for; also counts if they are then allowed in Android's settings. */
+    private var contactsWanted = false
+    private val requestContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        // Denied without a dialog: Android stopped asking. Only the app's settings can grant it now.
+        if (!allowed && !shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CONTACTS)) {
+            startExternal(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+        }
+    }
+
+    private fun setSearchContacts(on: Boolean) {
+        contactsWanted = on && !model.contacts.hasPermission()
+        if (contactsWanted) {
+            requestContacts.launch(android.Manifest.permission.READ_CONTACTS)
+            relock.externalStarted()
+        } else {
+            update { it.copy(searchContacts = on) }
         }
     }
 
@@ -549,6 +569,10 @@ class SettingsActivity : ComponentActivity() {
         super.onResume()
         relock.onResume()
         resumed++
+        if (contactsWanted && model.contacts.hasPermission()) {
+            contactsWanted = false
+            update { it.copy(searchContacts = true) }
+        }
         model.scope.launch { WallpaperCopy.refresh(applicationContext) }
         model.scope.launch { model.updates?.check() }
     }
@@ -1563,6 +1587,13 @@ class SettingsActivity : ComponentActivity() {
         ) { on ->
             updateAppearance { it.copy(drawerKeyboard = on) }
         }
+        val contactsAllowed = remember(resumed) { model.contacts.hasPermission() }
+        SwitchRow(
+            stringResource(R.string.search_contacts), stringResource(R.string.search_contacts_summary),
+            effectiveSearchContacts(layout.searchContacts, contactsAllowed),
+            modifier = Modifier.settingAnchor(SettingId.SearchContacts),
+            onChange = ::setSearchContacts,
+        )
         SectionHeader(stringResource(R.string.apps))
         NavigationRow(
             stringResource(R.string.apps_hide),

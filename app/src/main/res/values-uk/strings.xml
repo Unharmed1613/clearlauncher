@@ -13,6 +13,11 @@
     <string name="edit">Змінити</string>
     <string name="reset">Скинути</string>
     <string name="search">Пошук</string>
+    <string name="shortcuts">Ярлики</string>
+    <string name="contacts">Контакти</string>
+    <string name="copied">Скопійовано</string>
+    <string name="call_person">Зателефонувати: %1$s</string>
+    <string name="message_person">Написати: %1$s</string>
     <string name="off">Вимк.</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Робота</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">Щоб погода на головному екрані показувала, де ти є. Приблизного місцезнаходження достатньо.</string>
     <string name="permission_calendar">Календар</string>
     <string name="permission_calendar_why">Щоб агенда ліворуч від головного екрана показувала твої події.</string>
+    <string name="permission_contacts">Контакти</string>
+    <string name="permission_contacts_why">Щоб знаходити людей у пошуку. Читаються лише на твоєму телефоні й нікуди не надсилаються.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">Щоб агенда показувала й завдання з датою. Вхід через акаунт Google.</string>
     <string name="permission_tasks_action">Увійти</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">Пошук</string>
     <string name="drawer_keyboard">Одразу відкривати клавіатуру</string>
     <string name="drawer_keyboard_summary">Можна вводити текст у поле пошуку, щойно відкриється меню застосунків</string>
+    <string name="search_contacts">Шукати в контактах</string>
+    <string name="search_contacts_summary">Пошук людей за іменем. Контакти читаються лише на твоєму телефоні й нікуди не надсилаються.</string>
     <string name="drawer_from_bottom">Список застосунків знизу</string>
     <string name="drawer_from_bottom_summary">Поле пошуку й перші застосунки внизу, під великим пальцем. Щоб закрити, проведіть донизу по полю пошуку.</string>
     <string name="drawer_scrollbar">Швидке прокручування А–Я</string>
@@ -484,6 +493,7 @@
     <string name="search_drawer_labels">текст, назви, підписи, розмір шрифту, рядки, тінь, колір тексту</string>
     <string name="search_drawer_label_details">текст, назви, підписи, розмір шрифту, рядки, тінь, колір тексту</string>
     <string name="search_drawer_keyboard">клавіатура, пошук, введення</string>
+    <string name="search_search_contacts">контакти, люди, телефонна книга, зателефонувати, повідомлення</string>
     <string name="search_drawer_from_bottom">низ, однією рукою, великий палець, зворотний</string>
     <string name="search_drawer_scrollbar">літери, індекс, смуга прокручування, абетка, швидко</string>
     <string name="search_apps_hide">приховати, прибрати, невидимий</string>

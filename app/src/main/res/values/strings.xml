@@ -14,6 +14,11 @@
     <string name="edit">Edit</string>
     <string name="reset">Reset</string>
     <string name="search">Search</string>
+    <string name="shortcuts">Shortcuts</string>
+    <string name="contacts">Contacts</string>
+    <string name="copied">Copied</string>
+    <string name="call_person">Call %1$s</string>
+    <string name="message_person">Message %1$s</string>
     <string name="off">Off</string>
     <string name="percent">%1$d%%</string>
     <string name="work">Work</string>
@@ -127,6 +132,8 @@
     <string name="permission_location_why">So the weather on the home screen shows where you are. Approximate location is enough.</string>
     <string name="permission_calendar">Calendar</string>
     <string name="permission_calendar_why">So the agenda to the left of the home screen shows your events.</string>
+    <string name="permission_contacts">Contacts</string>
+    <string name="permission_contacts_why">Find people in the search. Read only on your phone, never sent anywhere.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">So the agenda also shows tasks with a date. You sign in with your Google account.</string>
     <string name="permission_tasks_action">Sign in</string>
@@ -280,6 +287,8 @@
     <string name="drawer_search">Search</string>
     <string name="drawer_keyboard">Open keyboard right away</string>
     <string name="drawer_keyboard_summary">Start typing in the search field as soon as the drawer opens</string>
+    <string name="search_contacts">Search contacts</string>
+    <string name="search_contacts_summary">Find people by name. Read only on your phone, never sent anywhere.</string>
     <string name="drawer_from_bottom">App drawer from the bottom</string>
     <string name="drawer_from_bottom_summary">Search field and first apps at the bottom, within reach of your thumb. Swipe down on the search field to close.</string>
     <string name="drawer_scrollbar">Fast scroll A–Z</string>
@@ -469,6 +478,7 @@
     <string name="search_drawer_labels">text, names, app names, captions, font size, lines, shadow, text color</string>
     <string name="search_drawer_label_details">text, names, app names, captions, font size, lines, shadow, text color</string>
     <string name="search_drawer_keyboard">keyboard, search, type, autofocus</string>
+    <string name="search_search_contacts">contacts, people, phone book, call, message</string>
     <string name="search_drawer_from_bottom">bottom, one hand, thumb, reverse, upside down</string>
     <string name="search_drawer_scrollbar">letters, index, scrollbar, alphabet, fast scroll</string>
     <string name="search_apps_hide">hide, remove, invisible</string>

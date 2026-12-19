@@ -68,6 +68,10 @@ enum class LauncherPermission(
         R.string.permission_calendar,
         R.string.permission_calendar_why,
     ),
+    Contacts(
+        R.string.permission_contacts,
+        R.string.permission_contacts_why,
+    ),
     GoogleTasks(
         R.string.permission_tasks,
         R.string.permission_tasks_why,

@@ -13,6 +13,11 @@
     <string name="edit">تعديل</string>
     <string name="reset">إعادة الضبط</string>
     <string name="search">بحث</string>
+    <string name="shortcuts">الاختصارات</string>
+    <string name="contacts">جهات الاتصال</string>
+    <string name="copied">تم النسخ</string>
+    <string name="call_person">الاتصال بـ %1$s</string>
+    <string name="message_person">مراسلة %1$s</string>
     <string name="off">إيقاف</string>
     <string name="percent">%1$d%%</string>
     <string name="work">العمل</string>
@@ -126,6 +131,8 @@
     <string name="permission_location_why">حتى يعرض الطقس على الشاشة الرئيسية مكان وجودك. يكفي الموقع التقريبي.</string>
     <string name="permission_calendar">التقويم</string>
     <string name="permission_calendar_why">حتى تعرض الأجندة على يسار الشاشة الرئيسية أحداثك.</string>
+    <string name="permission_contacts">جهات الاتصال</string>
+    <string name="permission_contacts_why">للعثور على الأشخاص في البحث. تُقرأ على هاتفك فقط ولا تُرسل إلى أي مكان.</string>
     <string name="permission_tasks">Google Tasks</string>
     <string name="permission_tasks_why">حتى تعرض الأجندة أيضًا المهام التي لها تاريخ. تسجّل الدخول بحساب Google.</string>
     <string name="permission_tasks_action">تسجيل الدخول</string>
@@ -279,6 +286,8 @@
     <string name="drawer_search">البحث</string>
     <string name="drawer_keyboard">فتح لوحة المفاتيح فورًا</string>
     <string name="drawer_keyboard_summary">ابدأ الكتابة في حقل البحث بمجرد فتح الدرج</string>
+    <string name="search_contacts">البحث في جهات الاتصال</string>
+    <string name="search_contacts_summary">العثور على الأشخاص بالاسم. تُقرأ على هاتفك فقط ولا تُرسل إلى أي مكان.</string>
     <string name="drawer_from_bottom">درج التطبيقات من الأسفل</string>
     <string name="drawer_from_bottom_summary">حقل البحث وأول التطبيقات في الأسفل، في متناول إبهامك. اسحب لأسفل على حقل البحث للإغلاق.</string>
     <string name="drawer_scrollbar">تمرير سريع أ–ي</string>
@@ -500,6 +509,7 @@
     <string name="search_drawer_labels">نص, أسماء, تسميات, حجم الخط, أسطر, ظل, لون النص</string>
     <string name="search_drawer_label_details">نص, أسماء, تسميات, حجم الخط, أسطر, ظل, لون النص</string>
     <string name="search_drawer_keyboard">لوحة المفاتيح, بحث, كتابة</string>
+    <string name="search_search_contacts">جهات الاتصال, أشخاص, دليل الهاتف, اتصال, رسالة</string>
     <string name="search_drawer_from_bottom">أسفل, يد واحدة, إبهام, معكوس</string>
     <string name="search_drawer_scrollbar">حروف, فهرس, شريط التمرير, أبجدية, تمرير سريع</string>
     <string name="search_apps_hide">إخفاء, إزالة, مخفي</string>
