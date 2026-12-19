@@ -273,4 +273,27 @@ class BackupTest {
         val fields = (Backup::class.java.declaredFields + Layout::class.java.declaredFields + Appearance::class.java.declaredFields).map { it.name }
         assertEquals(emptyList<String>(), fields.filter { it.contains("lock", ignoreCase = true) && it != "lockScreen" })
     }
+
+    @Test
+    fun versionTwoWritten() {
+        // Older versions do not know the search widget and must refuse the file instead of failing on it.
+        assertEquals(2, sample().version)
+        assertEquals(true, encodeBackup(sample()).contains("\"version\": 2"))
+    }
+
+    @Test
+    fun versionOneStillRead() {
+        val old = encodeBackup(sample().copy(version = 1))
+        assertEquals(sample().layout, decodeBackup(old)!!.layout)
+    }
+
+    @Test
+    fun searchWidgetRoundTrip() {
+        val s = sample()
+        val (layout, id) = s.layout.addBuiltinWidget(BuiltinKind.Search, 4, 1, 1)
+        val restored = decodeBackup(encodeBackup(s.copy(layout = layout.setBuiltinOnGlass(id, true))))!!
+        val item = restored.layout.item(id) as BuiltinWidgetItem
+        assertEquals(BuiltinKind.Search, item.kind)
+        assertEquals(true, item.onGlass)
+    }
 }

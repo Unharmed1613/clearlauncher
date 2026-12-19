@@ -11,8 +11,11 @@ import java.time.format.DateTimeFormatter
 fun backupFileName(now: LocalDateTime): String =
     "clearlauncher-backup-${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"))}.json"
 
-/** Format version of backup files; files from a newer version are refused. */
-const val BACKUP_VERSION = 1
+/**
+ * Format version of backup files; files from a newer version are refused.
+ * 2: the search widget, a kind that older versions do not know.
+ */
+const val BACKUP_VERSION = 2
 
 /** A calendar by account and name: its id in the calendar storage differs from phone to phone. */
 @Serializable

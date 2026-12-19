@@ -199,6 +199,8 @@ class LauncherUiState(scope: CoroutineScope) {
     /** A page with items on it that waits for the user to confirm its removal. */
     var confirmRemovePage by mutableStateOf<Int?>(null)
     var drawerQuery by mutableStateOf("")
+    /** Set by the search widget: the drawer opens with the keyboard this once, whatever the setting says. */
+    var drawerKeyboardOnce = false
     /** Set by "Sortieren" in the drawer's menu: the drawer scrolls to its header and opens the sort menu. */
     var drawerSortRequest by mutableStateOf(false)
     /** The drawer's sort dropdown is open. */

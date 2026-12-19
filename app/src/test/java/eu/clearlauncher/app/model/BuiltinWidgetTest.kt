@@ -147,4 +147,10 @@ class BuiltinWidgetTest {
         val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Agenda, 4, 3, 0)
         assertEquals(BuiltinKind.Agenda, (roundTrip(layout).item(id) as BuiltinWidgetItem).kind)
     }
+
+    @Test
+    fun searchSizes() {
+        assertEquals(4 to 1, BuiltinKind.Search.defaultSize())
+        assertEquals(2 to 1, BuiltinKind.Search.minSize())
+    }
 }

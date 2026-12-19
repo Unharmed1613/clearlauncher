@@ -266,8 +266,8 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, wrap: Boolean
 
 /**
  * What a new user finds: clock and weather at the top of the first page, the device's default
- * apps in the [dock], [homeApps] in the row above it (missing ones leave no gap) and clearlauncher
- * itself ([ownApp]) pinned in the drawer. Null once done, so nothing the user removed comes back.
+ * apps in the [dock], a search bar right above it, [homeApps] in the row above that (missing ones
+ * leave no gap) and clearlauncher itself ([ownApp]) pinned in the drawer. Null once done, so nothing the user removed comes back.
  */
 fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKey?> = emptyList()): Layout? {
     if (dockInitialized) return null
@@ -278,9 +278,16 @@ fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKe
         // The clock lies on the same panel as the weather below it.
         if (kind == BuiltinKind.Clock) placed.setBuiltinOnGlass(id, true) else placed
     }
-    val row = (homeApps.filterNotNull().distinct() - dock.filterNotNull().toSet()).take(columns)
-        .mapIndexed { x, app -> AppItem(withWidgets.nextId + x, CellRect(0, x, rows - 1), app) }
-    return withWidgets.copy(items = withWidgets.items + row, nextId = withWidgets.nextId + row.size)
+    val rowApps = (homeApps.filterNotNull().distinct() - dock.filterNotNull().toSet()).take(columns)
+    val widgetsEnd = withWidgets.itemsOnPage(0).maxOfOrNull { it.rect.y + it.rect.h } ?: 0
+    // A low grid has no room for both: then the apps stay and the search bar is left out.
+    val withSearch = if (widgetsEnd + (if (rowApps.isEmpty()) 1 else 2) > rows) withWidgets else withWidgets.copy(
+        items = withWidgets.items + BuiltinWidgetItem(withWidgets.nextId, CellRect(0, 0, rows - 1, columns, 1), BuiltinKind.Search, onGlass = true),
+        nextId = withWidgets.nextId + 1,
+    )
+    val appRow = if (withSearch === withWidgets) rows - 1 else rows - 2
+    val row = rowApps.mapIndexed { x, app -> AppItem(withSearch.nextId + x, CellRect(0, x, appRow), app) }
+    return withSearch.copy(items = withSearch.items + row, nextId = withSearch.nextId + row.size)
 }
 
 /** The size a newly placed built-in widget starts with, in cells. */
@@ -288,11 +295,13 @@ fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Weather -> 4 to 4
     BuiltinKind.Clock -> 4 to 2
     BuiltinKind.Agenda -> 4 to 3
+    BuiltinKind.Search -> 4 to 1
 }
 
 /** The smallest size a built-in widget can be resized to. */
 fun BuiltinKind.minSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Agenda -> 3 to 2
+    BuiltinKind.Search -> 2 to 1
     else -> 1 to 1
 }
 

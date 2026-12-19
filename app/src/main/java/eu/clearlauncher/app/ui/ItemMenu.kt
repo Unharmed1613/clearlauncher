@@ -433,10 +433,12 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
                         val clock = builtin?.kind == BuiltinKind.Clock
                         val agenda = builtin?.kind == BuiltinKind.Agenda
+                        val search = builtin?.kind == BuiltinKind.Search
                         MenuHeader(
                             when {
                                 clock -> stringResource(R.string.clock)
                                 agenda -> stringResource(R.string.agenda)
+                                search -> stringResource(R.string.search)
                                 else -> stringResource(R.string.weather)
                             },
                         ) {}
@@ -450,12 +452,12 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                         .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
                                 )
                             }
-                        } else if (clock) {
+                        } else if (clock || search) {
                             // Stays open, so the change shows behind the menu.
                             ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
                                 model.homeEdits.edit { it.setBuiltinOnGlass(kind.itemId, on) }
                             }
-                            ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->
+                            if (clock) ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->
                                 model.homeEdits.edit { it.setClockShowsAlarm(kind.itemId, on) }
                             }
                         } else {
@@ -473,7 +475,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 model.homeEdits.editUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
-                        if (!clock && !agenda) {
+                        if (!clock && !agenda && !search) {
                             Text(
                                 stringResource(R.string.weather_source_short),
                                 style = MaterialTheme.typography.labelSmall,

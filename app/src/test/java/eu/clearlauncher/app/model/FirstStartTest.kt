@@ -12,13 +12,14 @@ class FirstStartTest {
     private val dock = listOf(phone, null, null, null)
 
     @Test
-    fun firstStartPlacesClockAboveWeatherFillsTheDockAndPinsClearlauncher() {
+    fun firstStartPlacesClockWeatherAndSearchFillsTheDockAndPinsClearlauncher() {
         val layout = Layout().firstStart(dock, own)!!
         val widgets = layout.items.map { it as BuiltinWidgetItem }
-        assertEquals(listOf(BuiltinKind.Clock, BuiltinKind.Weather), widgets.map { it.kind })
-        assertEquals(listOf(CellRect(0, 0, 0, 4, 2), CellRect(0, 0, 2, 4, 4)), widgets.map { it.rect })
+        assertEquals(listOf(BuiltinKind.Clock, BuiltinKind.Weather, BuiltinKind.Search), widgets.map { it.kind })
+        assertEquals(listOf(CellRect(0, 0, 0, 4, 2), CellRect(0, 0, 2, 4, 4), CellRect(0, 0, 7, 4, 1)), widgets.map { it.rect })
         assertTrue(widgets.first().onGlass)
-        assertEquals(2, widgets.map { it.id }.toSet().size)
+        assertTrue(widgets.last().onGlass)
+        assertEquals(3, widgets.map { it.id }.toSet().size)
         assertEquals(1, layout.pageCount)
         assertEquals(dock, layout.dock)
         assertEquals(listOf(own), layout.drawerPinned)
@@ -26,12 +27,12 @@ class FirstStartTest {
     }
 
     @Test
-    fun everydayAppsStandInOneRowAboveTheDock() {
+    fun everydayAppsStandInOneRowAboveTheSearchBar() {
         val apps = listOf("calendar", "maps", "photos", "calculator").map { AppKey(it, "Main", 0) }
         val layout = Layout().firstStart(dock, own, apps)!!
         val placed = layout.items.filterIsInstance<AppItem>()
         assertEquals(apps, placed.map { it.app })
-        assertEquals((0..3).map { CellRect(0, it, layout.rows - 1) }, placed.map { it.rect })
+        assertEquals((0..3).map { CellRect(0, it, layout.rows - 2) }, placed.map { it.rect })
         assertEquals(layout.items.size, layout.items.map { it.id }.toSet().size)
         assertTrue(layout.items.all { it.id < layout.nextId })
     }
@@ -82,5 +83,31 @@ class FirstStartTest {
         assertEquals(layout.columns, drawer.columns)
         assertEquals(layout.appearance.home.sizePercent, drawer.icons.sizePercent)
         assertEquals(layout.appearance.iconShape, drawer.iconShape)
+    }
+
+    @Test
+    fun searchBarInBottomRowAppsAbove() {
+        val apps = listOf("calendar", "maps", "photos").map { AppKey(it, "Main", 0) }
+        val layout = Layout(columns = 4, rows = 8).firstStart(dock, own, apps)!!
+        val search = layout.items.single { (it as? BuiltinWidgetItem)?.kind == BuiltinKind.Search } as BuiltinWidgetItem
+        assertEquals(CellRect(0, 0, 7, 4, 1), search.rect)
+        assertTrue(search.onGlass)
+        assertEquals(listOf(6, 6, 6), layout.items.filterIsInstance<AppItem>().map { it.rect.y })
+        assertEquals(1, layout.pageCount)
+    }
+
+    @Test
+    fun noHomeAppsLeavesRowSixFree() {
+        val layout = Layout(columns = 4, rows = 8).firstStart(dock, own)!!
+        assertTrue(layout.items.none { it.rect.y <= 6 && it.rect.y + it.rect.h > 6 })
+        assertEquals(1, layout.items.count { it.rect.y == 7 })
+    }
+
+    @Test
+    fun searchBarLeftOutWhereItDoesNotFit() {
+        val maps = AppKey("maps", "Main", 0)
+        val layout = Layout(columns = 4, rows = 7).firstStart(dock, own, listOf(maps))!!
+        assertTrue(layout.items.none { (it as? BuiltinWidgetItem)?.kind == BuiltinKind.Search })
+        assertEquals(CellRect(0, 0, 6), layout.items.filterIsInstance<AppItem>().single().rect)
     }
 }

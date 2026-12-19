@@ -248,6 +248,7 @@ internal fun LauncherModel.itemName(context: Context, item: HomeItem): String = 
         when (item.kind) {
             BuiltinKind.Clock -> R.string.clock
             BuiltinKind.Agenda -> R.string.agenda
+            BuiltinKind.Search -> R.string.search
             BuiltinKind.Weather -> R.string.weather
         },
     )

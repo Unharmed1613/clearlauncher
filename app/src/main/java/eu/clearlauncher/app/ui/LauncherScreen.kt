@@ -416,6 +416,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                             BuiltinKind.Weather -> WeatherWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                             BuiltinKind.Clock -> ClockWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                             BuiltinKind.Agenda -> AgendaWidget(item, ui, drag)
+                            BuiltinKind.Search -> SearchWidget(item, ui, drag)
                         }
                     }
                 }

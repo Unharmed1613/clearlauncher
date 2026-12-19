@@ -186,6 +186,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         // would drop the dragged cell, whose position the drag still reads (it flew off the top).
         snapshotFlow { drawer.progress == 0f && !ui.dragging }.distinctUntilChanged().filter { it }.collect {
             query = ""
+            ui.drawerKeyboardOnce = false
             ui.drawerSortRequest = false
             ui.drawerSortOpen = false
             focus.clearFocus()
@@ -194,10 +195,11 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         }
     }
 
-    // Setting "Tastatur sofort öffnen": once the drawer is fully open, go to the search field.
+    // Setting "Tastatur sofort öffnen" or the search widget: once the drawer is fully open, go to the search field.
     LaunchedEffect(drawer, keyboardOnOpen) {
-        if (!keyboardOnOpen) return@LaunchedEffect
         snapshotFlow { drawer.progress == 1f }.distinctUntilChanged().filter { it }.collect {
+            if (!keyboardOnOpen && !ui.drawerKeyboardOnce) return@collect
+            ui.drawerKeyboardOnce = false
             runCatching { searchFocus.requestFocus() }
             keyboard?.show()
         }

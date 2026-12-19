@@ -2,6 +2,7 @@ package eu.clearlauncher.app.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.WindowInsets
@@ -294,6 +295,7 @@ fun WidgetPicker(
         PickerEntry.Builtin(BuiltinKind.Weather, stringResource(R.string.weather)),
         PickerEntry.Builtin(BuiltinKind.Clock, stringResource(R.string.clock)),
         PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
+        PickerEntry.Builtin(BuiltinKind.Search, stringResource(R.string.search)),
     )
     // Installed providers with their labels, loaded once off the main thread; null while loading.
     val providerGroups by produceState<List<WidgetGroup<PickerEntry>>?>(null) {
@@ -411,6 +413,7 @@ private fun BuiltinRow(kind: BuiltinKind, label: String, onPickBuiltin: (Builtin
             when (kind) {
                 BuiltinKind.Weather -> WeatherIcon(Sky.PartlyCloudy, false, 48.dp, MaterialTheme.colorScheme.onSurface)
                 BuiltinKind.Clock -> Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Search -> Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
                 BuiltinKind.Agenda -> Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
         },
