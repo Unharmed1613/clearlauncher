@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 data class AppInfo(
     val key: AppKey,
@@ -88,6 +89,9 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     private val _iconVersion = MutableStateFlow(0)
     val iconVersion: StateFlow<Int> = _iconVersion
 
+    /** Counts changes to shortcuts of any app; see [allShortcuts]. */
+    private val shortcutVersion = AtomicInteger()
+
     private val callback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
             _removed.tryEmit(packageName to serialOf(user))
@@ -97,6 +101,9 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         override fun onPackageChanged(packageName: String, user: UserHandle) = reload(packageName)
         override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload(*packageNames)
         override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload(*packageNames)
+        override fun onShortcutsChanged(packageName: String, shortcuts: MutableList<ShortcutInfo>, user: UserHandle) {
+            shortcutVersion.incrementAndGet()
+        }
     }
 
     init {
@@ -446,16 +453,50 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         val query = LauncherApps.ShortcutQuery()
             .setPackage(key.packageName)
             .setActivity(componentOf(key))
-            .setQueryFlags(
-                LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
-                    LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
-                    LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED,
-            )
+            .setQueryFlags(SHORTCUT_FLAGS)
         return runCatching { launcherApps.getShortcuts(query, user).orEmpty() }.getOrDefault(emptyList())
-            .filter { it.isEnabled && (it.isDynamic || it.isDeclaredInManifest) }
+            .filter { it.isOffered }
             .sortedWith(compareBy<ShortcutInfo> { if (it.isDeclaredInManifest) 0 else 1 }.thenBy { it.rank })
             .take(4)
     }
+
+    /** What [allShortcuts] depends on; as long as it stays the same, the shortcuts need not be read again. */
+    private data class ShortcutsKey(val apps: List<AppInfo>, val version: Int, val users: List<UserHandle>)
+
+    @Volatile
+    private var shortcutCache: Pair<ShortcutsKey, List<Pair<ShortcutEntry, ShortcutInfo>>>? = null
+
+    /**
+     * The shortcuts of all apps for the search, empty unless clearlauncher is the default home app.
+     * Those of a paused work profile are left out. Reads from the system, so not on the main thread.
+     */
+    fun allShortcuts(): List<Pair<ShortcutEntry, ShortcutInfo>> {
+        if (!launcherApps.hasShortcutHostPermission()) return emptyList()
+        val users = launcherApps.profiles.filterNot(userManager::isQuietModeEnabled)
+        val key = ShortcutsKey(_apps.value, shortcutVersion.get(), users)
+        // The same list object, not an equal one: comparing all apps would cost more than it saves.
+        shortcutCache?.let { (cached, found) ->
+            if (cached.apps === key.apps && cached.version == key.version && cached.users == key.users) return found
+        }
+        val byPackage = key.apps.groupBy { it.key.packageName to it.user }
+        val query = LauncherApps.ShortcutQuery().setQueryFlags(SHORTCUT_FLAGS)
+        val found = users.flatMap { user ->
+            runCatching { launcherApps.getShortcuts(query, user).orEmpty() }.getOrDefault(emptyList())
+                .filter { it.isOffered }
+                .sortedWith(compareBy<ShortcutInfo> { if (it.isDeclaredInManifest) 0 else 1 }.thenBy { it.rank })
+                .mapNotNull { shortcut ->
+                    val apps = byPackage[shortcut.`package` to user] ?: return@mapNotNull null
+                    val app = apps.firstOrNull { it.component == shortcut.activity } ?: apps.first()
+                    val short = shortcut.shortLabel?.toString() ?: return@mapNotNull null
+                    ShortcutEntry(app.key, app.label, short, shortcut.longLabel?.toString(), shortcut.id) to shortcut
+                }
+        }
+        shortcutCache = key to found
+        return found
+    }
+
+    /** Whether the app offers this shortcut now; a pinned one it has withdrawn does not count. */
+    private val ShortcutInfo.isOffered get() = isEnabled && (isDynamic || isDeclaredInManifest)
 
     suspend fun shortcutIcon(shortcut: ShortcutInfo, sizePx: Int): ImageBitmap? = withContext(Dispatchers.Default) {
         runCatching {
@@ -510,6 +551,9 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     }
 
     companion object {
+        private const val SHORTCUT_FLAGS = LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
         private const val TAG = "AppRepository"
         /** Key of clearlauncher's own entry whatever its app icon (layouts saved before 2026-12-17 used it too). */
         const val OWN_KEY_CLASS = "eu.clearlauncher.app.MainActivity"
