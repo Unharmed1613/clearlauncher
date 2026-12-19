@@ -392,7 +392,14 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             usageHint = needsUsageAccess,
             hasWork = work.isNotEmpty(),
             hasSecret = query.isBlank() && secret.isNotEmpty(),
+            fromBottom = fromBottom,
         )
+        // A heading above its group, also where the list is laid out in reverse.
+        fun LazyGridScope.titled(key: String, title: Int, rows: LazyGridScope.() -> Unit) {
+            if (fromBottom) rows()
+            item(span = { GridItemSpan(maxLineSpan) }, key = key) { GroupTitle(stringResource(title)) }
+            if (!fromBottom) rows()
+        }
         fun LazyGridScope.appSections() {
             for (section in sections) when (section) {
                 DrawerSection.Pinned ->
@@ -471,22 +478,24 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         }
                     ResultGroup.Apps -> appSections()
                     ResultGroup.Shortcuts -> {
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "shortcuts-header") { GroupTitle(stringResource(R.string.shortcuts)) }
-                        items(hits.shortcuts, span = { GridItemSpan(maxLineSpan) }, key = { (entry, _) -> "shortcut ${entry.app} ${entry.id}" }) { (entry, shortcut) ->
-                            ShortcutHitRow(entry, entry.shownLabel(query), shortcut) {
-                                keyboard?.hide()
-                                model.apps.startShortcut(shortcut, null)
+                        titled("shortcuts-header", R.string.shortcuts) {
+                            items(hits.shortcuts, span = { GridItemSpan(maxLineSpan) }, key = { (entry, _) -> "shortcut ${entry.app} ${entry.id}" }) { (entry, shortcut) ->
+                                ShortcutHitRow(entry, entry.shownLabel(query), shortcut) {
+                                    keyboard?.hide()
+                                    model.apps.startShortcut(shortcut, null)
+                                }
                             }
                         }
                     }
                     ResultGroup.Contacts -> {
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "contacts-header") { GroupTitle(stringResource(R.string.contacts)) }
-                        items(hits.contacts, span = { GridItemSpan(maxLineSpan) }, key = { "contact ${it.lookupUri}" }) { hit ->
-                            fun start(intent: android.content.Intent?) {
-                                keyboard?.hide()
-                                context.startOutside(intent)
+                        titled("contacts-header", R.string.contacts) {
+                            items(hits.contacts, span = { GridItemSpan(maxLineSpan) }, key = { "contact ${it.lookupUri}" }) { hit ->
+                                fun start(intent: android.content.Intent?) {
+                                    keyboard?.hide()
+                                    context.startOutside(intent)
+                                }
+                                ContactRow(hit, { start(hit.openIntent()) }, { start(hit.dialIntent()) }, { start(hit.messageIntent()) })
                             }
-                            ContactRow(hit, { start(hit.openIntent()) }, { start(hit.dialIntent()) }, { start(hit.messageIntent()) })
                         }
                     }
                 }

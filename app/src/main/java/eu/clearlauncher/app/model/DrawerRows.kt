@@ -5,16 +5,24 @@ enum class DrawerSection { Pinned, UsageHint, Personal, WorkHeader, Work, Secret
 
 /**
  * The drawer's sections in their order away from the search field; empty ones are left out.
- * With the drawer from the bottom the list is laid out in reverse, which mirrors this order.
+ * With the drawer from the bottom the list is laid out in reverse, which mirrors this order; only
+ * the work heading still stands above its apps, otherwise it would look like that of the apps below.
  */
-fun drawerSections(hasPinned: Boolean, usageHint: Boolean, hasWork: Boolean, hasSecret: Boolean): List<DrawerSection> =
+fun drawerSections(
+    hasPinned: Boolean,
+    usageHint: Boolean,
+    hasWork: Boolean,
+    hasSecret: Boolean,
+    fromBottom: Boolean = false,
+): List<DrawerSection> =
     buildList {
         if (hasPinned) add(DrawerSection.Pinned)
         if (usageHint) add(DrawerSection.UsageHint)
         add(DrawerSection.Personal)
         if (hasWork) {
-            add(DrawerSection.WorkHeader)
+            if (!fromBottom) add(DrawerSection.WorkHeader)
             add(DrawerSection.Work)
+            if (fromBottom) add(DrawerSection.WorkHeader)
         }
         if (hasSecret) {
             add(DrawerSection.SecretDivider)

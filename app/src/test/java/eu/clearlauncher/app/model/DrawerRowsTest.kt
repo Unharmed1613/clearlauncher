@@ -65,4 +65,13 @@ class DrawerRowsTest {
         assertEquals(false, on.copy(drawerSort = DrawerSort.MostUsed).hasDrawerScrollbar())
         assertEquals(false, Layout(drawerSort = DrawerSort.Alphabetical).hasDrawerScrollbar())
     }
+
+    @Test
+    fun workHeadingStandsAboveItsAppsInBothDirections() {
+        fun work(fromBottom: Boolean) =
+            drawerSections(hasPinned = false, usageHint = false, hasWork = true, hasSecret = false, fromBottom = fromBottom).drop(1)
+        assertEquals(listOf(DrawerSection.WorkHeader, DrawerSection.Work), work(fromBottom = false))
+        // Laid out in reverse: what comes later stands higher.
+        assertEquals(listOf(DrawerSection.Work, DrawerSection.WorkHeader), work(fromBottom = true))
+    }
 }
