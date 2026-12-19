@@ -3,6 +3,7 @@ package eu.clearlauncher.app.weather
 import androidx.annotation.StringRes
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.text.AppText
+import eu.clearlauncher.app.text.asLineStart
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
@@ -38,7 +39,8 @@ data class Forecast(val now: Hour, val hours: List<Hour>, val days: List<Day>) {
 
 /** "Heute"/"Today" for [today], otherwise the weekday written out ("Samstag", "Saturday"). */
 fun dayLabel(date: LocalDate, today: LocalDate, text: AppText): String =
-    if (date == today) text.get(R.string.today) else date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, text.locale)
+    if (date == today) text.get(R.string.today)
+    else date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, text.locale).asLineStart(text.locale)
 
 /**
  * The day's weather in words, plus the rain amount from 1 mm on

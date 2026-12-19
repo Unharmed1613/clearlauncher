@@ -45,5 +45,10 @@ class FileText(override val locale: Locale, override val is24h: Boolean = true) 
     companion object {
         val German = FileText(Locale.GERMANY)
         val English = FileText(Locale.US, is24h = false)
+        /** Writes weekdays in lower case; the wording itself stays English. */
+        val Slovenian: AppText = object : AppText by English {
+            override val locale = Locale.forLanguageTag("sl-SI")
+            override fun datePattern(skeleton: String) = "EEEE, d. MMMM"
+        }
     }
 }
