@@ -34,3 +34,7 @@ fun scrollIndex(labels: List<String>, locale: Locale): List<IndexLetter> {
         if (seen.add(letter)) IndexLetter(letter, i) else null
     }
 }
+
+/** Every how many letters one is drawn, so that [count] letters fit into [height] without overlapping. */
+fun letterStep(count: Int, height: Float, letterHeight: Float): Int =
+    if (height <= 0f) 1 else kotlin.math.ceil(count * letterHeight / height).toInt().coerceAtLeast(1)

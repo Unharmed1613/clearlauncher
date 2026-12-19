@@ -3,7 +3,6 @@ package eu.clearlauncher.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.IndexLetter
+import eu.clearlauncher.app.model.letterStep
 import kotlin.math.roundToInt
 
 /** Width of the strip at the drawer's end edge that belongs to the A–Z bar. */
@@ -123,15 +123,22 @@ fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (
         } else {
             // Sized to the bar, so the system font scale must not push letters over each other.
             val letterSize = with(density) { 11.dp.toSp() }
-            Column(Modifier.fillMaxHeight().fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly, horizontalAlignment = Alignment.CenterHorizontally) {
-                drawn.forEach { letter ->
-                    Text(
-                        letter.letter,
-                        fontSize = letterSize,
-                        fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Normal,
-                        color = if (letter == current) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center,
-                    )
+            val lineHeight = 14.dp
+            val step = letterStep(drawn.size, heightPx.toFloat(), with(density) { lineHeight.toPx() })
+            Column(Modifier.fillMaxHeight().fillMaxWidth()) {
+                drawn.forEachIndexed { i, letter ->
+                    // An equal share for every letter, drawn or not: the finger picks by the same shares.
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        if (i % step == 0) Text(
+                            letter.letter,
+                            fontSize = letterSize,
+                            lineHeight = with(density) { lineHeight.toSp() },
+                            fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Normal,
+                            color = if (letter == current) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.8f),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.wrapContentSize(unbounded = true),
+                        )
+                    }
                 }
             }
             val bubble = 56.dp

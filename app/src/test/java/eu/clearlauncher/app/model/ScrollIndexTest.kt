@@ -53,4 +53,12 @@ class ScrollIndexTest {
     fun emptyListHasNoLetters() {
         assertEquals(emptyList<String>(), letters(emptyList()))
     }
+
+    @Test
+    fun lettersAreThinnedOutWhenTheyDoNotFit() {
+        assertEquals(1, letterStep(count = 26, height = 600f, letterHeight = 14f))
+        assertEquals(2, letterStep(count = 45, height = 600f, letterHeight = 14f))
+        assertEquals(5, letterStep(count = 200, height = 600f, letterHeight = 14f))
+        assertEquals(1, letterStep(count = 0, height = 0f, letterHeight = 14f))
+    }
 }

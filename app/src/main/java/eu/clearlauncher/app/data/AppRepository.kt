@@ -468,11 +468,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
 
     /**
      * The shortcuts of all apps for the search, empty unless clearlauncher is the default home app.
-     * Those of a paused work profile are left out. Reads from the system, so not on the main thread.
+     * Those of a paused or still locked work profile are left out. Reads from the system, so not on the main thread.
      */
     fun allShortcuts(): List<Pair<ShortcutEntry, ShortcutInfo>> {
         if (!launcherApps.hasShortcutHostPermission()) return emptyList()
-        val users = launcherApps.profiles.filterNot(userManager::isQuietModeEnabled)
+        val users = launcherApps.profiles.filter { !userManager.isQuietModeEnabled(it) && userManager.isUserUnlocked(it) }
         val key = ShortcutsKey(_apps.value, shortcutVersion.get(), users)
         // The same list object, not an equal one: comparing all apps would cost more than it saves.
         shortcutCache?.let { (cached, found) ->

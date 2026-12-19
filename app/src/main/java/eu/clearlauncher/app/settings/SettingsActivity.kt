@@ -365,6 +365,11 @@ class SettingsActivity : ComponentActivity() {
     /** The contacts were asked for; also counts if they are then allowed in Android's settings. */
     private var contactsWanted = false
     private val requestContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        // Here and not only in onResume: the wish is forgotten if the dialog outlived a rotation.
+        if (allowed) {
+            contactsWanted = false
+            update { it.copy(searchContacts = true) }
+        }
         // Denied without a dialog: Android stopped asking. Only the app's settings can grant it now.
         if (!allowed && !shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CONTACTS)) {
             startExternal(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))

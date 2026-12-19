@@ -285,7 +285,9 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             SearchHits(query, shortcuts, if (layout.searchContacts) model.contacts.find(query) else emptyList())
         }
     }
-    val groups = if (query.isBlank()) emptyList() else {
+    // Without a search the apps are the only group. Always exactly one list decides what is shown:
+    // asking for the text again below could add the apps twice, which crashes the grid.
+    val groups = if (query.isBlank()) listOf(ResultGroup.Apps) else {
         resultGroups(calculation != null, filtered.isNotEmpty(), hits.shortcuts.isNotEmpty(), hits.contacts.isNotEmpty())
     }
     // The list keeps its place by the row on top, so a better hit would appear out of sight.
@@ -470,7 +472,6 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 if (!fromBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "header") { header(Modifier) }
                 }
-                if (query.isBlank()) appSections()
                 for (group in groups) when (group) {
                     ResultGroup.Calculation ->
                         item(span = { GridItemSpan(maxLineSpan) }, key = "calculation") {
@@ -500,12 +501,13 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                     }
                 }
                 // Only once the search for exactly this text is through.
-                if (query.isNotBlank() && groups.isEmpty() && hits.query == query) {
+                if (groups.isEmpty() && hits.query == query) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "no-results") { NoResults() }
                 }
                 if (!fromBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
-                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                        // Room for the keyboard too: without it the last hits could not be scrolled clear of it.
+                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets.ime)))
                     }
                 }
             }
