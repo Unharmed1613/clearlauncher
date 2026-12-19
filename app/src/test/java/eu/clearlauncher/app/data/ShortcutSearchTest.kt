@@ -37,4 +37,12 @@ class ShortcutSearchTest {
 
     @Test
     fun atMostFive() = assertEquals(5, names((1..9).map { entry("Chat $it") }, "chat").size)
+
+    @Test
+    fun showsTheNameThatMatches() {
+        val both = entry("Heim", "Navigation nach Hause")
+        assertEquals("Navigation nach Hause", both.shownLabel("hause"))
+        assertEquals("Heim", both.shownLabel("hei"))
+        assertEquals("Heim", entry("Heim").shownLabel("xy"))
+    }
 }

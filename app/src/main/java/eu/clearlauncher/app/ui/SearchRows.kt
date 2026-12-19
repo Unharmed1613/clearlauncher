@@ -37,6 +37,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -64,6 +65,7 @@ data class SearchHits(
 )
 
 private val PictureSize = 40.dp
+private val ShortcutGround = Color(0xFFF5F5F5)
 
 /** One hit across the whole width of the drawer. */
 @Composable
@@ -122,7 +124,7 @@ fun CalculationRow(text: String, onCopy: () -> Unit) {
 
 /** A shortcut with its own icon (otherwise the app's) and the app's name below. */
 @Composable
-fun ShortcutHitRow(entry: ShortcutEntry, shortcut: ShortcutInfo, onClick: () -> Unit) {
+fun ShortcutHitRow(entry: ShortcutEntry, label: String, shortcut: ShortcutInfo, onClick: () -> Unit) {
     val apps = LocalLauncherModel.current.apps
     val px = with(LocalDensity.current) { PictureSize.roundToPx() }
     // Null while loading, so the app's icon does not flash up first.
@@ -132,13 +134,16 @@ fun ShortcutHitRow(entry: ShortcutEntry, shortcut: ShortcutInfo, onClick: () -> 
         Box(Modifier.size(PictureSize)) {
             icon?.let { loaded ->
                 val image = loaded.getOrNull()
-                if (image != null) Image(image, null, Modifier.fillMaxSize()) else AppIconImage(entry.app, PictureSize)
+                if (image != null) {
+                    // Apps may draw a bare dark symbol, meant for a light menu.
+                    Image(image, null, Modifier.fillMaxSize().clip(CircleShape).background(ShortcutGround))
+                } else AppIconImage(entry.app, PictureSize)
             }
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                entry.shortLabel,
+                label,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

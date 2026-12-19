@@ -35,7 +35,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
@@ -164,7 +166,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val layout by model.store.layout.collectAsState()
-    var query by ui::drawerQuery
+    val query = ui.drawerQuery
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gridState = rememberLazyGridState()
@@ -185,7 +187,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         // Not while an app from the drawer is dragged: scrolling the list or clearing the search
         // would drop the dragged cell, whose position the drag still reads (it flew off the top).
         snapshotFlow { drawer.progress == 0f && !ui.dragging }.distinctUntilChanged().filter { it }.collect {
-            query = ""
+            ui.drawerSearch.clearText()
             ui.drawerKeyboardOnce = false
             ui.drawerSortRequest = false
             ui.drawerSortOpen = false
@@ -359,8 +361,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 Box(Modifier.weight(1f)) {
                     SearchField(
                         focus = searchFocus,
-                        query = query,
-                        onQueryChange = { query = it },
+                        state = ui.drawerSearch,
                         // Android 12: Back still comes as a key, before the keyboard.
                         onBack = {
                             keyboard?.hide()
@@ -368,7 +369,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                             drawer.close()
                         },
                         onGo = {
-                            when (val action = enterAction(query, filtered.firstOrNull()?.key)) {
+                            when (val action = enterAction(ui.drawerQuery, filtered.firstOrNull()?.key)) {
                                 is EnterAction.Copy -> context.copyResult(action.value, locale)
                                 is EnterAction.Launch -> {
                                     keyboard?.hide()
@@ -472,7 +473,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                     ResultGroup.Shortcuts -> {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "shortcuts-header") { GroupTitle(stringResource(R.string.shortcuts)) }
                         items(hits.shortcuts, span = { GridItemSpan(maxLineSpan) }, key = { (entry, _) -> "shortcut ${entry.app} ${entry.id}" }) { (entry, shortcut) ->
-                            ShortcutHitRow(entry, shortcut) {
+                            ShortcutHitRow(entry, entry.shownLabel(query), shortcut) {
                                 keyboard?.hide()
                                 model.apps.startShortcut(shortcut, null)
                             }
@@ -775,20 +776,18 @@ internal val DrawerHeaderHeight = SearchFieldHeight + DrawerHeaderPadding * 2
 @Composable
 private fun SearchField(
     focus: FocusRequester,
-    query: String,
-    onQueryChange: (String) -> Unit,
+    state: TextFieldState,
     onBack: () -> Unit,
     onGo: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
+        state = state,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        onKeyboardAction = { onGo() },
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focus)
@@ -797,7 +796,7 @@ private fun SearchField(
                 if (event.type == KeyEventType.KeyUp) onBack()
                 true
             },
-        decorationBox = { inner ->
+        decorator = { inner ->
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -810,7 +809,7 @@ private fun SearchField(
                 Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
+                    if (state.text.isEmpty()) {
                         Text(
                             stringResource(R.string.search),
                             style = MaterialTheme.typography.bodyLarge,

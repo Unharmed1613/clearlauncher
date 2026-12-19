@@ -12,7 +12,13 @@ data class ShortcutEntry(
     val shortLabel: String,
     val longLabel: String?,
     val id: String,
-)
+) {
+    /** The name to show for [query]: the long one if only that contains it, so the hit explains itself. */
+    fun shownLabel(query: String): String {
+        val q = query.trim().searchable()
+        return longLabel?.takeIf { q !in shortLabel.searchable() && q in it.searchable() } ?: shortLabel
+    }
+}
 
 /**
  * The shortcuts whose short or long name contains [query], those with a word starting with it

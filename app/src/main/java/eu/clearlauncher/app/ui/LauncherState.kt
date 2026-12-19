@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -198,7 +199,9 @@ class LauncherUiState(scope: CoroutineScope) {
     var pageRequest by mutableStateOf<Int?>(null)
     /** A page with items on it that waits for the user to confirm its removal. */
     var confirmRemovePage by mutableStateOf<Int?>(null)
-    var drawerQuery by mutableStateOf("")
+    /** The drawer's search field. It holds its text itself: typing faster than the drawer is drawn loses no letter. */
+    val drawerSearch = TextFieldState()
+    val drawerQuery: String get() = drawerSearch.text.toString()
     /** Set by the search widget: the drawer opens with the keyboard this once, whatever the setting says. */
     var drawerKeyboardOnce = false
     /** Set by "Sortieren" in the drawer's menu: the drawer scrolls to its header and opens the sort menu. */
