@@ -50,6 +50,7 @@ import androidx.core.content.ContextCompat
 import eu.clearlauncher.app.clock.alarmText
 import eu.clearlauncher.app.clock.clockSizes
 import eu.clearlauncher.app.clock.dateText
+import eu.clearlauncher.app.clock.shownAlarm
 import eu.clearlauncher.app.clock.timeText
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.text.rememberAppText
@@ -169,7 +170,10 @@ private fun rememberNextAlarm(): Long? {
     return next
 }
 
-private fun Context.nextAlarm(): Long? = getSystemService(AlarmManager::class.java)?.nextAlarmClock?.triggerTime
+private fun Context.nextAlarm(): Long? {
+    val next = getSystemService(AlarmManager::class.java)?.nextAlarmClock
+    return shownAlarm(next?.triggerTime, hasAlarmPage = next?.showIntent != null)
+}
 
 /** A small alarm clock drawn in lines, in the style of the weather symbols. */
 @Composable

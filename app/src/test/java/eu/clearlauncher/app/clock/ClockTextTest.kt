@@ -46,6 +46,16 @@ class ClockTextTest {
     }
 
     @Test
+    fun alarmOfAClockAppIsShown() {
+        assertEquals(at(20, 9, 0), shownAlarm(at(20, 9, 0), hasAlarmPage = true))
+    }
+
+    @Test
+    fun backgroundCheckWithoutAnAlarmPageIsNotShown() {
+        assertEquals(null, shownAlarm(at(19, 11, 15), hasAlarmPage = false))
+    }
+
+    @Test
     fun alarmIn12HoursSaysMorningOrEvening() {
         assertEquals("Sa 7:00 AM", alarmText(at(12, 7, 0), berlin, is24h = false, Locale.GERMANY))
         assertEquals("Sa 7:00 PM", alarmText(at(12, 19, 0), berlin, is24h = false, Locale.GERMANY))

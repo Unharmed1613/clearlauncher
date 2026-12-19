@@ -28,6 +28,12 @@ fun alarmText(triggerMs: Long, zone: ZoneId, is24h: Boolean, locale: Locale): St
 }
 
 /**
+ * The alarm to show, or null. Automation apps such as MacroDroid register their background checks as
+ * alarm clocks; unlike a clock app they give no page to open ([hasAlarmPage]), so those stay hidden.
+ */
+fun shownAlarm(triggerMs: Long?, hasAlarmPage: Boolean): Long? = triggerMs.takeIf { hasAlarmPage }
+
+/**
  * Text sizes of the clock, in sp measured without the system font scale, and which of the parts
  * below the time fit: the date, and the alarm in its pill.
  */
