@@ -9,6 +9,11 @@ class DayLabelTest {
     private val today = LocalDate.parse("2026-12-11") // a Friday
 
     @Test
+    fun weekdayStartsWithACapitalLikeToday() {
+        assertEquals("Nedelja", dayLabel(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 19), FileText.Slovenian))
+    }
+
+    @Test
     fun todayIsHeute() {
         assertEquals("Heute", dayLabel(today, today, FileText.German))
     }

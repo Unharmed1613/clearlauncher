@@ -29,6 +29,9 @@ interface AppText {
     fun datePattern(skeleton: String): String
 }
 
+/** With a capital first letter, for a line of its own: many languages write weekdays in lower case. */
+fun String.asLineStart(locale: Locale): String = replaceFirstChar { it.titlecase(locale) }
+
 fun AppText.date(date: LocalDate, skeleton: String): String =
     date.format(DateTimeFormatter.ofPattern(datePattern(skeleton), locale))
 

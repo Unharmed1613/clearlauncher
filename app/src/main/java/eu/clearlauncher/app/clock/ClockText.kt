@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.clock
 
 import eu.clearlauncher.app.text.AppText
+import eu.clearlauncher.app.text.asLineStart
 import eu.clearlauncher.app.text.date
 import java.time.Instant
 import java.time.LocalDate
@@ -17,12 +18,12 @@ fun timeText(epochMs: Long, zone: ZoneId, is24h: Boolean): String {
 }
 
 /** "Freitag, 11. Dezember", "Friday, December 11". */
-fun dateText(date: LocalDate, text: AppText): String = text.date(date, "EEEEdMMMM")
+fun dateText(date: LocalDate, text: AppText): String = text.date(date, "EEEEdMMMM").asLineStart(text.locale)
 
 /** The next alarm: "Sa 07:00"; in 12 hours with AM/PM, so an evening alarm is not read as morning. */
 fun alarmText(triggerMs: Long, zone: ZoneId, is24h: Boolean, locale: Locale): String {
     val time = Instant.ofEpochMilli(triggerMs).atZone(zone)
-    val day = time.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale).removeSuffix(".")
+    val day = time.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale).removeSuffix(".").asLineStart(locale)
     val suffix = if (is24h) "" else if (time.hour < 12) " AM" else " PM"
     return day + " " + timeText(triggerMs, zone, is24h) + suffix
 }

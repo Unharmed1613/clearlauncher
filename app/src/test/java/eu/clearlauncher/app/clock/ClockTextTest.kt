@@ -40,6 +40,16 @@ class ClockTextTest {
     }
 
     @Test
+    fun dateStartsWithACapitalWhereWeekdaysAreLowerCase() {
+        assertEquals("Sobota, 19. december", dateText(LocalDate.of(2026, 12, 19), FileText.Slovenian))
+    }
+
+    @Test
+    fun alarmStartsWithACapitalWhereWeekdaysAreLowerCase() {
+        assertEquals("Sob 07:00", alarmText(at(12, 7, 0), berlin, is24h = true, Locale.forLanguageTag("sl-SI")))
+    }
+
+    @Test
     fun alarmShowsShortWeekdayAndTime() {
         assertEquals("Sa 07:00", alarmText(at(12, 7, 0), berlin, is24h = true, Locale.GERMANY))
         assertEquals("Sat 07:00", alarmText(at(12, 7, 0), berlin, is24h = true, Locale.US))
