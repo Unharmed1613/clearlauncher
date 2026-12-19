@@ -76,7 +76,7 @@
     <string name="app_info">معلومات التطبيق</string>
     <string name="unpin">إزالة التثبيت</string>
     <string name="add_to_home">إضافة إلى الشاشة الرئيسية</string>
-    <string name="pin">تثبيت في الأعلى</string>
+    <string name="pin">تثبيت</string>
     <string name="show_in_drawer">إظهار</string>
     <string name="hide_in_drawer">إخفاء</string>
     <string name="make_private">جعله خاصًا</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">إخفاء تطبيقات الشاشة الرئيسية</string>
     <string name="apps_hide_home_summary">لا تظهر في الدرج التطبيقات الموجودة على الشاشة الرئيسية وفي مجلداتها وفي شريط الإرساء</string>
     <string name="apps_private">جعل التطبيقات خاصة</string>
-    <string name="apps_private_summary">تظهر فقط في المجلد المحمي أسفل الدرج</string>
+    <string name="apps_private_summary">تظهر فقط في المجلد المحمي في الدرج</string>
     <string name="apps_reset">إعادة ضبط التطبيقات</string>
     <string name="apps_reset_summary">إلغاء تثبيت كل التطبيقات في الأعلى، وإظهار المخفية والخاصة مجددًا، والترتيب أبجديًا</string>
     <string name="apps_reset_title">هل تريد إعادة ضبط التطبيقات في الدرج؟</string>

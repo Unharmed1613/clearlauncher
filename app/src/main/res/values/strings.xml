@@ -77,7 +77,7 @@
     <string name="app_info">App info</string>
     <string name="unpin">Unpin</string>
     <string name="add_to_home">Add to home screen</string>
-    <string name="pin">Pin to top</string>
+    <string name="pin">Pin</string>
     <string name="show_in_drawer">Show</string>
     <string name="hide_in_drawer">Hide</string>
     <string name="make_private">Make private</string>
@@ -292,7 +292,7 @@
     <string name="apps_hide_home">Hide home screen apps</string>
     <string name="apps_hide_home_summary">Apps on the home screen, in its folders and in the dock do not appear in the drawer</string>
     <string name="apps_private">Make apps private</string>
-    <string name="apps_private_summary">Only visible in the protected folder at the bottom of the drawer</string>
+    <string name="apps_private_summary">Only visible in the protected folder in the drawer</string>
     <string name="apps_reset">Reset apps</string>
     <string name="apps_reset_summary">Unpin all apps, show hidden and private apps again, sort A–Z</string>
     <string name="apps_reset_title">Reset the apps in the drawer?</string>

@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.LauncherModel
@@ -170,14 +171,19 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
     }
 }
 
+/** Room below the undo bar in the open drawer: with the drawer [fromBottom] it stays clear of the search field. */
+internal fun undoDrawerRoom(fromBottom: Boolean): Dp = if (fromBottom) DrawerHeaderHeight + 4.dp else 16.dp
+
 /**
  * Shows the store's undo offer: on the homescreen above the dock (without a dock above the
- * navigation bar), in the open drawer at its bottom edge. Undoing a removed page goes back to it.
+ * navigation bar), in the open drawer at its bottom edge or
+ * above the search field there. Undoing a removed page goes back to it.
  */
 @Composable
 fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
     val store = LocalLauncherModel.current.store
     val offer = store.undo.collectAsState().value
+    val layout by store.layout.collectAsState()
     val density = LocalDensity.current
     // Measured even without an offer, so a new bar starts at its place above the dock.
     var host by remember { mutableStateOf(Rect.Zero) }
@@ -186,7 +192,7 @@ fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
     val place = when {
         inDrawer -> Modifier
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
-            .padding(bottom = 16.dp)
+            .padding(bottom = undoDrawerRoom(layout.appearance.drawerFromBottom))
         dockTop != null -> Modifier.padding(bottom = with(density) { (host.bottom - dockTop).coerceAtLeast(0f).toDp() } + 8.dp)
         else -> Modifier
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).only(WindowInsetsSides.Bottom))

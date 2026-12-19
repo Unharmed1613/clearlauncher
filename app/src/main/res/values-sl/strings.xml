@@ -76,7 +76,7 @@
     <string name="app_info">Podatki o aplikaciji</string>
     <string name="unpin">Odpni</string>
     <string name="add_to_home">Dodaj na začetni zaslon</string>
-    <string name="pin">Pripni na vrh</string>
+    <string name="pin">Pripni</string>
     <string name="show_in_drawer">Prikaži</string>
     <string name="hide_in_drawer">Skrij</string>
     <string name="make_private">Naredi zasebno</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Skrij aplikacije z začetnega zaslona</string>
     <string name="apps_hide_home_summary">Aplikacije na začetnem zaslonu, v njegovih mapah in v spodnji vrstici niso prikazane v predalu</string>
     <string name="apps_private">Naredi aplikacije zasebne</string>
-    <string name="apps_private_summary">Vidne samo v zaščiteni mapi na dnu predala</string>
+    <string name="apps_private_summary">Vidne samo v zaščiteni mapi v predalu</string>
     <string name="apps_reset">Ponastavi aplikacije</string>
     <string name="apps_reset_summary">Odpni vse aplikacije, znova prikaži skrite in zasebne, razvrsti A–Ž</string>
     <string name="apps_reset_title">Želite ponastaviti aplikacije v predalu?</string>

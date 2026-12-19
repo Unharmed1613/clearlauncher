@@ -2,10 +2,12 @@ package eu.clearlauncher.app.ui
 
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.data.AppInfo
 import eu.clearlauncher.app.model.DrawerColor
 import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.coercedDock
 import eu.clearlauncher.app.model.drawerGlass
+import eu.clearlauncher.app.model.hasDrawerScrollbar
 import eu.clearlauncher.app.model.previewFill
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Canvas
@@ -38,6 +40,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
@@ -113,6 +116,8 @@ private fun ScaledScreen(
     bottom: Boolean = false,
     /** How far below the status bar the window starts, in screen dp (not with [bottom]). */
     skip: androidx.compose.ui.unit.Dp = 0.dp,
+    /** How far above the bottom edge the window ends, in screen dp (only with [bottom]). */
+    raise: Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -129,7 +134,7 @@ private fun ScaledScreen(
         // wanted edge to the window's edge.
         // Never further than the bottom edge, so the window stays filled.
         val lowest = (maxHeight - shownH) / 2
-        val shift = if (bottom) lowest else maxOf((shownH - maxHeight) / 2 - (statusBar + skip) * scale, lowest)
+        val shift = if (bottom) lowest + raise * scale else maxOf((shownH - maxHeight) / 2 - (statusBar + skip) * scale, lowest)
         val glassFrame = LocalGlass.current?.frame
         Box(
             Modifier
@@ -464,13 +469,13 @@ private fun WidgetPreview(item: WidgetItem) {
     }
 }
 
-/** The top of the opened drawer: search bar and the first rows of apps. */
+/** The opened drawer at its search bar, with the first rows of apps: the top, or with the drawer from the bottom the bottom. */
 @Composable
 fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Boolean = false) {
     val model = LocalLauncherModel.current
     val apps by model.apps.apps.collectAsState()
     val style = layout.drawerStyle()
-    val shown = remember(apps, layout) {
+    val (pinned, others) = remember(apps, layout) {
         val byKey = apps.associateBy { it.key }
         val pinned = layout.drawerPinned.mapNotNull(byKey::get)
         val leftOut = buildSet {
@@ -480,13 +485,14 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Bool
             if (layout.hideHomeApps) addAll(layout.homeApps())
         }
         val collator = Collator.getInstance()
-        pinned + apps.filter { it.key !in leftOut && !it.isWork }.sortedWith(compareBy(collator) { it.label })
+        pinned to apps.filter { it.key !in leftOut && !it.isWork }.sortedWith(compareBy(collator) { it.label })
     }
     val appearance = layout.appearance
     val glassKind = appearance.drawerGlass()
     val panel = drawerPanelColor(appearance)
     val dark = drawerDarkContent(appearance)
-    ScaledScreen(modifier) {
+    // With the keyboard open the search field stands above it: move up until only its top rows show.
+    ScaledScreen(modifier, bottom = appearance.drawerFromBottom, raise = if (appearance.drawerKeyboard) 170.dp else 0.dp) {
       CompositionLocalProvider(LocalIconShape provides style.iconShape, LocalDrawerLabel provides appearance.drawerLabelStyle()) {
       DrawerContentColors(dark) {
         val colors = MaterialTheme.colorScheme
@@ -497,9 +503,10 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Bool
                 .fillMaxSize()
                 .then(if (glass) Modifier.glass(LocalGlass.current, RectangleShape, glassKind).background(drawerDimColor(appearance)) else Modifier.background(panel)),
         ) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp)) {
+            val fromBottom = appearance.drawerFromBottom
+            val header: @Composable (Modifier) -> Unit = { modifier ->
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                    modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
@@ -526,16 +533,54 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Bool
                         }
                     }
                 }
-                shown.take(style.columns * 10).chunked(style.columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth()) {
-                        row.forEach { app ->
-                            DrawerCell(app.label, style, Modifier.weight(1f).cellLines(gridLines)) { AppIconImage(app.key, it) }
+            }
+            val rows: @Composable () -> Unit = {
+                // Away from the search field: pinned apps, the line, A–Z; null is the line.
+                val drawn: List<List<AppInfo>?> = buildList {
+                    if (pinned.isNotEmpty()) {
+                        addAll(pinned.chunked(style.columns))
+                        add(null)
+                    }
+                    addAll(others.take(style.columns * 10).chunked(style.columns))
+                }
+                (if (fromBottom) drawn.asReversed() else drawn).forEach { row ->
+                    // No early return here: it breaks Compose's slot table when the order changes.
+                    if (row == null) {
+                        DrawerDivider()
+                    } else {
+                        Row(Modifier.fillMaxWidth()) {
+                            row.forEach { app ->
+                                DrawerCell(app.label, style, Modifier.weight(1f).cellLines(gridLines)) { AppIconImage(app.key, it) }
+                            }
+                            repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
-                        repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
-            if (layout.appearance.drawerKeyboard) KeyboardPlaceholder(Modifier.align(Alignment.BottomCenter))
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                    Column(
+                        // From the bottom the list ends at the search field and runs out at the top.
+                        (if (fromBottom) Modifier.align(Alignment.BottomCenter).wrapContentHeight(Alignment.Bottom, unbounded = true) else Modifier)
+                            .fillMaxWidth()
+                            .padding(drawerPadding(layout)),
+                    ) {
+                        if (!fromBottom) header(Modifier)
+                        rows()
+                    }
+                    if (layout.hasDrawerScrollbar()) {
+                        Box(
+                            Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 16.dp).width(ScrollBarWidth),
+                            contentAlignment = Alignment.Center,
+                        ) { ScrollBarLine(share = 1f) }
+                    }
+                }
+                if (fromBottom) {
+                    header(if (appearance.drawerKeyboard) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+                    if (appearance.drawerKeyboard) KeyboardPlaceholder(Modifier)
+                }
+            }
+            if (!fromBottom && appearance.drawerKeyboard) KeyboardPlaceholder(Modifier.align(Alignment.BottomCenter))
         }
       }
       }

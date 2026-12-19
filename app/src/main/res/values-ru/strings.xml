@@ -76,7 +76,7 @@
     <string name="app_info">О приложении</string>
     <string name="unpin">Открепить</string>
     <string name="add_to_home">На главный экран</string>
-    <string name="pin">Закрепить наверху</string>
+    <string name="pin">Закрепить</string>
     <string name="show_in_drawer">Показать</string>
     <string name="hide_in_drawer">Скрыть</string>
     <string name="make_private">Сделать личным</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Скрыть приложения с главного экрана</string>
     <string name="apps_hide_home_summary">Приложения с главного экрана, из его папок и из дока не показываются в меню приложений</string>
     <string name="apps_private">Сделать приложения личными</string>
-    <string name="apps_private_summary">Видны только в защищённой папке внизу меню приложений</string>
+    <string name="apps_private_summary">Видны только в защищённой папке в меню приложений</string>
     <string name="apps_reset">Сбросить приложения</string>
     <string name="apps_reset_summary">Открепить все приложения, снова показать скрытые и личные, сортировать от А до Я</string>
     <string name="apps_reset_title">Сбросить приложения в меню?</string>

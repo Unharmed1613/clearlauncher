@@ -76,7 +76,7 @@
     <string name="app_info">Informações do app</string>
     <string name="unpin">Desafixar</string>
     <string name="add_to_home">Adicionar à tela inicial</string>
-    <string name="pin">Fixar no topo</string>
+    <string name="pin">Fixar</string>
     <string name="show_in_drawer">Mostrar</string>
     <string name="hide_in_drawer">Ocultar</string>
     <string name="make_private">Tornar privado</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Ocultar apps da tela inicial</string>
     <string name="apps_hide_home_summary">Apps da tela inicial, das pastas dela e do dock não aparecem na gaveta</string>
     <string name="apps_private">Tornar apps privados</string>
-    <string name="apps_private_summary">Visíveis só na pasta protegida no fim da gaveta</string>
+    <string name="apps_private_summary">Visíveis só na pasta protegida da gaveta</string>
     <string name="apps_reset">Redefinir apps</string>
     <string name="apps_reset_summary">Desafixar todos, mostrar de novo ocultos e privados, ordenar de A a Z</string>
     <string name="apps_reset_title">Redefinir os apps da gaveta?</string>

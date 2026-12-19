@@ -74,9 +74,9 @@
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">小部件不可用</string>
     <string name="app_info">应用信息</string>
-    <string name="unpin">取消置顶</string>
+    <string name="unpin">取消固定</string>
     <string name="add_to_home">添加到主屏幕</string>
-    <string name="pin">置顶</string>
+    <string name="pin">固定</string>
     <string name="show_in_drawer">显示</string>
     <string name="hide_in_drawer">隐藏</string>
     <string name="make_private">设为私密</string>
@@ -217,7 +217,7 @@
     <string name="reset_home">4 × 8 网格、图标大小、图标形状、应用名称、圆角和页面指示器将恢复为默认设置。放不下的应用和小部件会移到空位上。</string>
     <string name="reset_dock">程序坞的显示、位置数、图标大小和背景将恢复为默认设置。程序坞中的应用保持不变。</string>
     <string name="reset_folder">文件夹的预览、背景、不透明度和列数将恢复为默认设置。你的文件夹及其中的应用保持不变。</string>
-    <string name="reset_drawer">抽屉的网格、图标、背景和键盘设置将恢复为默认设置。置顶、隐藏和私密应用保持不变。</string>
+    <string name="reset_drawer">抽屉的网格、图标、背景和键盘设置将恢复为默认设置。固定、隐藏和私密应用保持不变。</string>
     <string name="reset_glass">玻璃的类型、模糊和着色将恢复为默认设置。抽屉保留自己的背景。</string>
     <string name="icon_background_hint">适用于使用普通图标的应用。如果标志会难以看清，该应用会保留自己的背景。</string>
     <string name="icons_everywhere">所有区域的图标</string>
@@ -291,11 +291,11 @@
     <string name="apps_hide_home">隐藏主屏幕上的应用</string>
     <string name="apps_hide_home_summary">主屏幕上、其文件夹中和程序坞中的应用不会出现在抽屉中</string>
     <string name="apps_private">将应用设为私密</string>
-    <string name="apps_private_summary">只显示在抽屉底部受保护的文件夹中</string>
+    <string name="apps_private_summary">只显示在抽屉中受保护的文件夹里</string>
     <string name="apps_reset">重置应用</string>
-    <string name="apps_reset_summary">取消所有置顶，重新显示隐藏和私密应用，按 A–Z 排序</string>
+    <string name="apps_reset_summary">取消固定所有应用，重新显示隐藏和私密应用，按 A–Z 排序</string>
     <string name="apps_reset_title">要重置抽屉中的应用吗？</string>
-    <string name="apps_reset_text">置顶、隐藏和私密应用将重新正常显示在列表中，并按 A 到 Z 排序。外观保持不变。</string>
+    <string name="apps_reset_text">固定、隐藏和私密应用将重新正常显示在列表中，并按 A 到 Z 排序。外观保持不变。</string>
     <!-- Einstellungen: Icon-Pack -->
     <string name="icon_pack">图标包</string>
     <string name="icon_pack_unfinished">“%1$s”不是完整的图标包。请先在 Icon Pack Studio 等图标制作工具中导出图标包，它就会出现在这里。</string>

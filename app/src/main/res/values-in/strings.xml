@@ -76,7 +76,7 @@
     <string name="app_info">Info aplikasi</string>
     <string name="unpin">Lepas sematan</string>
     <string name="add_to_home">Tambahkan ke layar utama</string>
-    <string name="pin">Sematkan di atas</string>
+    <string name="pin">Sematkan</string>
     <string name="show_in_drawer">Tampilkan</string>
     <string name="hide_in_drawer">Sembunyikan</string>
     <string name="make_private">Jadikan pribadi</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Sembunyikan aplikasi layar utama</string>
     <string name="apps_hide_home_summary">Aplikasi di layar utama, di foldernya, dan di dok tidak muncul di laci</string>
     <string name="apps_private">Jadikan aplikasi pribadi</string>
-    <string name="apps_private_summary">Hanya terlihat di folder terlindungi di bagian bawah laci</string>
+    <string name="apps_private_summary">Hanya terlihat di folder terlindungi di laci</string>
     <string name="apps_reset">Reset aplikasi</string>
     <string name="apps_reset_summary">Lepas semua sematan, tampilkan lagi aplikasi tersembunyi dan pribadi, urutkan A–Z</string>
     <string name="apps_reset_title">Reset aplikasi di laci?</string>

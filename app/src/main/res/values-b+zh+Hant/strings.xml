@@ -74,9 +74,9 @@
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">無法使用小工具</string>
     <string name="app_info">應用程式資訊</string>
-    <string name="unpin">取消置頂</string>
+    <string name="unpin">取消固定</string>
     <string name="add_to_home">新增至主畫面</string>
-    <string name="pin">置頂</string>
+    <string name="pin">固定</string>
     <string name="show_in_drawer">顯示</string>
     <string name="hide_in_drawer">隱藏</string>
     <string name="make_private">設為私密</string>
@@ -217,7 +217,7 @@
     <string name="reset_home">4 × 8 格線、圖示大小、圖示形狀、應用程式名稱、圓角和頁面指示器會恢復預設值。放不下的應用程式和小工具會移到空位。</string>
     <string name="reset_dock">Dock 的顯示、位置數、圖示大小和背景會恢復預設值。Dock 中的應用程式維持不變。</string>
     <string name="reset_folder">資料夾的預覽、背景、不透明度和欄數會恢復預設值。你的資料夾及其中的應用程式維持不變。</string>
-    <string name="reset_drawer">應用程式匣的格線、圖示、背景和鍵盤設定會恢復預設值。置頂、隱藏和私密應用程式維持不變。</string>
+    <string name="reset_drawer">應用程式匣的格線、圖示、背景和鍵盤設定會恢復預設值。固定、隱藏和私密應用程式維持不變。</string>
     <string name="reset_glass">玻璃的類型、模糊和色調會恢復預設值。應用程式匣保留自己的背景。</string>
     <string name="icon_background_hint">適用於使用一般圖示的應用程式。如果標誌會看不清楚，該應用程式會保留自己的背景。</string>
     <string name="icons_everywhere">所有區域的圖示</string>
@@ -291,11 +291,11 @@
     <string name="apps_hide_home">隱藏主畫面上的應用程式</string>
     <string name="apps_hide_home_summary">主畫面上、其資料夾中和 Dock 中的應用程式不會出現在應用程式匣中</string>
     <string name="apps_private">將應用程式設為私密</string>
-    <string name="apps_private_summary">只會顯示在應用程式匣底部受保護的資料夾中</string>
+    <string name="apps_private_summary">只會顯示在應用程式匣中受保護的資料夾裡</string>
     <string name="apps_reset">重設應用程式</string>
-    <string name="apps_reset_summary">取消所有置頂，重新顯示隱藏和私密應用程式，依 A–Z 排序</string>
+    <string name="apps_reset_summary">取消固定所有應用程式，重新顯示隱藏和私密應用程式，依 A–Z 排序</string>
     <string name="apps_reset_title">要重設應用程式匣中的應用程式嗎？</string>
-    <string name="apps_reset_text">置頂、隱藏和私密應用程式會重新正常顯示在清單中，並依 A 到 Z 排序。外觀維持不變。</string>
+    <string name="apps_reset_text">固定、隱藏和私密應用程式會重新正常顯示在清單中，並依 A 到 Z 排序。外觀維持不變。</string>
     <!-- Einstellungen: Icon-Pack -->
     <string name="icon_pack">圖示包</string>
     <string name="icon_pack_unfinished">「%1$s」不是完整的圖示包。請先在 Icon Pack Studio 等圖示製作工具中匯出圖示包，它就會出現在這裡。</string>

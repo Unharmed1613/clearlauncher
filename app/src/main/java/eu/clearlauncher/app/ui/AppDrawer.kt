@@ -130,7 +130,12 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.PointerInputChange
 import eu.clearlauncher.app.model.DrawerSection
 import eu.clearlauncher.app.model.drawerSections
+import eu.clearlauncher.app.model.hasDrawerScrollbar
+import eu.clearlauncher.app.model.pinnedCell
+import eu.clearlauncher.app.model.pinnedRows
 import eu.clearlauncher.app.model.scrollIndex
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
@@ -315,7 +320,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         // or with the drawer from the bottom fixed below the list, where a swipe down on it closes.
         val header: @Composable (Modifier) -> Unit = { modifier ->
             Row(
-                modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                modifier.fillMaxWidth().padding(start = 12.dp, top = DrawerHeaderPadding, bottom = DrawerHeaderPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
@@ -361,7 +366,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 columns = GridCells.Fixed(style.columns),
                 state = gridState,
                 reverseLayout = fromBottom,
-                contentPadding = PaddingValues(horizontal = appearance.drawerMargins.coerced().horizontal.dp, vertical = appearance.drawerMargins.coerced().vertical.dp),
+                contentPadding = drawerPadding(layout),
                 modifier = Modifier
                     .fillMaxSize()
                     .onGloballyPositioned { gridOrigin = it.positionInWindow() }
@@ -386,7 +391,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 }
                 for (section in sections) when (section) {
                     DrawerSection.Pinned ->
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style) }
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style, fromBottom) }
                     DrawerSection.UsageHint ->
                         item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
                             UsageAccessHint { model.apps.openUsageAccessSettings() }
@@ -424,7 +429,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                     }
                 }
             }
-            if (appearance.drawerScrollbar && sort == DrawerSort.Alphabetical && query.isBlank()) {
+            if (layout.hasDrawerScrollbar() && query.isBlank()) {
                 val locale = LocalConfiguration.current.locales[0]
                 val letters = remember(personal, locale) { scrollIndex(personal.map { it.label }, locale) }
                 // Grid items before the first personal app: the header (drawer from the top) and
@@ -476,6 +481,21 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     }
 }
 
+/**
+ * Space around the drawer's list. The A–Z bar gets its own strip at the end edge, so its letters
+ * never lie on app names; also during a search, so nothing moves sideways while typing.
+ */
+internal fun drawerPadding(layout: eu.clearlauncher.app.model.Layout): PaddingValues {
+    val margins = layout.appearance.drawerMargins.coerced()
+    val side = margins.horizontal.dp
+    return PaddingValues(
+        start = side,
+        end = if (layout.hasDrawerScrollbar()) maxOf(side, ScrollBarWidth) else side,
+        top = margins.vertical.dp,
+        bottom = margins.vertical.dp,
+    )
+}
+
 /** The drawer's colour when it is not glass. */
 @Composable
 internal fun drawerPanelColor(appearance: Appearance): Color {
@@ -523,7 +543,7 @@ internal fun DrawerContentColors(dark: Boolean?, content: @Composable () -> Unit
  * dark on a light background and light on a dark one; the theme's outline knows nothing of the glass.
  */
 @Composable
-private fun DrawerDivider() {
+internal fun DrawerDivider() {
     HorizontalDivider(
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -598,11 +618,13 @@ private fun UsageAccessHint(onAllow: () -> Unit) {
 /**
  * Pinned apps in rows as wide as the drawer grid. While a pinned app is dragged inside this
  * section the others make room at the drop position. Children keep their composition
- * when they move, so the dragged app's gesture is never interrupted.
+ * when they move, so the dragged app's gesture is never interrupted. With the drawer from the
+ * bottom the first row is the lowest, and the line to the A–Z list lies above.
  */
 @Composable
-private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: DragController, style: DrawerStyle) {
+private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: DragController, style: DrawerStyle, fromBottom: Boolean) {
     val columns = style.columns
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dragged = (ui.dragSource as? DragSource.Drawer)?.app?.takeIf { ui.reorderingPinned }
     val dropIndex by remember(drag) {
         derivedStateOf { ((drag.target() as? UiTarget.Drop)?.target as? DropTarget.PinnedSlot)?.index }
@@ -614,26 +636,31 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
     }
 
     Column(Modifier.fillMaxWidth()) {
+        if (fromBottom) DrawerDivider()
         Layout(
             content = {
                 pinned.forEach { app ->
                     key(app.key) { DrawerApp(app, ui, drag, style, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
                 }
             },
-            modifier = Modifier.fillMaxWidth().onGloballyPositioned { ui.pinnedBounds = it.boundsInWindow() },
+            modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                ui.pinnedBounds = it.boundsInWindow()
+                ui.pinnedRtl = rtl
+            },
         ) { measurables, constraints ->
             val cellWidth = constraints.maxWidth / columns
             val placeables = measurables.map { it.measure(Constraints.fixedWidth(cellWidth)) }
             val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
-            val rows = (placeables.size + columns - 1) / columns
+            val rows = pinnedRows(columns, placeables.size)
             layout(constraints.maxWidth, rowHeight * rows) {
                 placeables.forEachIndexed { i, placeable ->
                     val slot = order.indexOf(pinned[i].key).coerceAtLeast(0)
-                    placeable.place((slot % columns) * cellWidth, (slot / columns) * rowHeight)
+                    val cell = pinnedCell(slot, columns, placeables.size, fromBottom)
+                    placeable.placeRelative(cell.column * cellWidth, cell.row * rowHeight)
                 }
             }
         }
-        DrawerDivider()
+        if (!fromBottom) DrawerDivider()
     }
 }
 
@@ -670,6 +697,12 @@ private fun searchBarColor(): Color {
     return if (drawerOwnLook(layout.appearance)) colors.onSurface.copy(alpha = 0.12f) else colors.surfaceContainerHighest
 }
 
+private val DrawerHeaderPadding = 12.dp
+private val SearchFieldHeight = 52.dp
+
+/** Height of the row with the search field, fixed at the bottom with the drawer from the bottom. */
+internal val DrawerHeaderHeight = SearchFieldHeight + DrawerHeaderPadding * 2
+
 @Composable
 private fun SearchField(
     focus: FocusRequester,
@@ -699,7 +732,7 @@ private fun SearchField(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(SearchFieldHeight)
                     .clip(RoundedCornerShape(26.dp))
                     .background(searchBarColor())
                     .padding(horizontal = 18.dp),

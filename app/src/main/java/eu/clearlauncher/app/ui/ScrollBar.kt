@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +44,24 @@ import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.IndexLetter
 import kotlin.math.roundToInt
+
+/** Width of the strip at the drawer's end edge that belongs to the A–Z bar. */
+internal val ScrollBarWidth = 28.dp
+
+/**
+ * The bar at rest: a faint line, so it is there without getting in the way. [share] of the height:
+ * the settings preview shows only a part of the screen and draws it all the way, to have it in view.
+ */
+@Composable
+internal fun ScrollBarLine(modifier: Modifier = Modifier, share: Float = 0.5f) {
+    Box(
+        modifier
+            .fillMaxHeight(share)
+            .width(4.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)),
+    )
+}
 
 /**
  * The drawer's fast scroll bar: a thin line at the end edge; touching or dragging it shows
@@ -76,7 +94,7 @@ fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (
         modifier
             .fillMaxHeight()
             .padding(vertical = 16.dp)
-            .width(28.dp)
+            .width(ScrollBarWidth)
             .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
             .pointerInput(drawn) {
                 awaitEachGesture {
@@ -98,17 +116,10 @@ fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (
             },
     ) {
         val current = active
-        val color = LocalContentColor.current
+        // The drawer's text colour; it does not set LocalContentColor when it follows the theme.
+        val color = MaterialTheme.colorScheme.onSurface
         if (current == null) {
-            // Resting: a faint line, so it is there without getting in the way.
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .fillMaxHeight(0.5f)
-                    .width(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(color.copy(alpha = 0.25f)),
-            )
+            ScrollBarLine(Modifier.align(Alignment.Center))
         } else {
             // Sized to the bar, so the system font scale must not push letters over each other.
             val letterSize = with(density) { 11.dp.toSp() }
@@ -118,7 +129,7 @@ fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (
                         letter.letter,
                         fontSize = letterSize,
                         fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Normal,
-                        color = if (letter == current) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.7f),
+                        color = if (letter == current) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.8f),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -129,6 +140,8 @@ fun AlphabetScrollBar(letters: List<IndexLetter>, reversed: Boolean, onLetter: (
                     .offset {
                         IntOffset(-(bubble + 16.dp).roundToPx(), (touchY - bubble.toPx() / 2).roundToInt())
                     }
+                    // Wider than the bar: without this the bar's width squeezes the circle.
+                    .wrapContentSize(Alignment.TopStart, unbounded = true)
                     .size(bubble)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),

@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
@@ -34,6 +36,12 @@ import eu.clearlauncher.app.data.showWallpaperHint
 import eu.clearlauncher.app.wallpaper.takeWallpaper
 
 private const val KEY_DISMISSED = "wallpaper_hint_dismissed"
+
+/**
+ * With large system text the card puts its button below the text: side by side the text would get
+ * a column so narrow that the card fills the homescreen.
+ */
+internal fun stacksWallpaperHint(fontScale: Float): Boolean = fontScale >= 1.3f
 
 /**
  * Card on the homescreen after the wallpaper was changed outside clearlauncher: glass needs a
@@ -59,7 +67,14 @@ fun WallpaperHint(usesGlass: Boolean, modifier: Modifier = Modifier) {
             modifier = modifier,
         ) {
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val stacked = stacksWallpaperHint(LocalDensity.current.fontScale)
+                val button: @Composable () -> Unit = {
+                    FilledTonalButton(onClick = { context.takeWallpaper() }) { Text(stringResource(R.string.wallpaper_take_button)) }
+                }
+                Row(
+                    Modifier.padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
                             stringResource(if (current.copyId == null) R.string.wallpaper_hint_first else R.string.wallpaper_changed),
@@ -70,8 +85,9 @@ fun WallpaperHint(usesGlass: Boolean, modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (stacked) Box(Modifier.padding(top = 8.dp)) { button() }
                     }
-                    FilledTonalButton(onClick = { context.takeWallpaper() }) { Text(stringResource(R.string.wallpaper_take_button)) }
+                    if (!stacked) button()
                     IconButton(onClick = dismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
                 }
             }

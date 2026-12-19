@@ -76,7 +76,7 @@
     <string name="app_info">Про застосунок</string>
     <string name="unpin">Відкріпити</string>
     <string name="add_to_home">На головний екран</string>
-    <string name="pin">Закріпити вгорі</string>
+    <string name="pin">Закріпити</string>
     <string name="show_in_drawer">Показати</string>
     <string name="hide_in_drawer">Приховати</string>
     <string name="make_private">Зробити особистим</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Приховати застосунки з головного екрана</string>
     <string name="apps_hide_home_summary">Застосунки з головного екрана, його папок і дока не показуються в меню застосунків</string>
     <string name="apps_private">Зробити застосунки особистими</string>
-    <string name="apps_private_summary">Видно лише в захищеній папці внизу меню застосунків</string>
+    <string name="apps_private_summary">Видно лише в захищеній папці в меню застосунків</string>
     <string name="apps_reset">Скинути застосунки</string>
     <string name="apps_reset_summary">Відкріпити всі застосунки, знову показати приховані й особисті, сортувати від А до Я</string>
     <string name="apps_reset_title">Скинути застосунки в меню?</string>

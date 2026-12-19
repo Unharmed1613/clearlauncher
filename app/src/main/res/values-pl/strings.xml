@@ -76,7 +76,7 @@
     <string name="app_info">Informacje o aplikacji</string>
     <string name="unpin">Odepnij</string>
     <string name="add_to_home">Dodaj do ekranu głównego</string>
-    <string name="pin">Przypnij na górze</string>
+    <string name="pin">Przypnij</string>
     <string name="show_in_drawer">Pokaż</string>
     <string name="hide_in_drawer">Ukryj</string>
     <string name="make_private">Ustaw jako prywatną</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Ukryj aplikacje z ekranu głównego</string>
     <string name="apps_hide_home_summary">Aplikacje z ekranu głównego, jego folderów i doku nie pojawiają się w szufladzie</string>
     <string name="apps_private">Ustaw aplikacje jako prywatne</string>
-    <string name="apps_private_summary">Widoczne tylko w chronionym folderze na dole szuflady</string>
+    <string name="apps_private_summary">Widoczne tylko w chronionym folderze w szufladzie</string>
     <string name="apps_reset">Resetuj aplikacje</string>
     <string name="apps_reset_summary">Odepnij wszystkie aplikacje, pokaż znów ukryte i prywatne, sortuj A–Z</string>
     <string name="apps_reset_title">Zresetować aplikacje w szufladzie?</string>

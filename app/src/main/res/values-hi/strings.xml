@@ -76,7 +76,7 @@
     <string name="app_info">ऐप की जानकारी</string>
     <string name="unpin">अनपिन करें</string>
     <string name="add_to_home">होम स्क्रीन पर जोड़ें</string>
-    <string name="pin">सबसे ऊपर पिन करें</string>
+    <string name="pin">पिन करें</string>
     <string name="show_in_drawer">दिखाएं</string>
     <string name="hide_in_drawer">छिपाएं</string>
     <string name="make_private">निजी बनाएं</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">होम स्क्रीन के ऐप छिपाएं</string>
     <string name="apps_hide_home_summary">होम स्क्रीन, उसके फ़ोल्डर और डॉक के ऐप ड्रॉअर में नहीं दिखते</string>
     <string name="apps_private">ऐप निजी बनाएं</string>
-    <string name="apps_private_summary">सिर्फ़ ड्रॉअर में सबसे नीचे सुरक्षित फ़ोल्डर में दिखते हैं</string>
+    <string name="apps_private_summary">सिर्फ़ ड्रॉअर के सुरक्षित फ़ोल्डर में दिखते हैं</string>
     <string name="apps_reset">ऐप रीसेट करें</string>
     <string name="apps_reset_summary">सभी ऐप अनपिन करें, छिपे और निजी ऐप फिर से दिखाएं, A–Z क्रम में लगाएं</string>
     <string name="apps_reset_title">ड्रॉअर के ऐप रीसेट करने हैं?</string>

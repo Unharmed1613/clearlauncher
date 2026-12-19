@@ -76,7 +76,7 @@
     <string name="app_info">Info app</string>
     <string name="unpin">Non fissare più</string>
     <string name="add_to_home">Aggiungi alla schermata Home</string>
-    <string name="pin">Fissa in alto</string>
+    <string name="pin">Fissa</string>
     <string name="show_in_drawer">Mostra</string>
     <string name="hide_in_drawer">Nascondi</string>
     <string name="make_private">Rendi privata</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Nascondi le app della schermata Home</string>
     <string name="apps_hide_home_summary">Le app nella schermata Home, nelle sue cartelle e nel dock non compaiono nel drawer</string>
     <string name="apps_private">Rendi private le app</string>
-    <string name="apps_private_summary">Visibili solo nella cartella protetta in fondo al drawer</string>
+    <string name="apps_private_summary">Visibili solo nella cartella protetta del drawer</string>
     <string name="apps_reset">Ripristina app</string>
     <string name="apps_reset_summary">Togli tutte le app dall’alto, mostra di nuovo quelle nascoste e private, ordina dalla A alla Z</string>
     <string name="apps_reset_title">Ripristinare le app nel drawer?</string>

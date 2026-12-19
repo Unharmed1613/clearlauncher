@@ -76,7 +76,7 @@
     <string name="app_info">Infos sur l’appli</string>
     <string name="unpin">Désépingler</string>
     <string name="add_to_home">Ajouter à l’écran d’accueil</string>
-    <string name="pin">Épingler en haut</string>
+    <string name="pin">Épingler</string>
     <string name="show_in_drawer">Afficher</string>
     <string name="hide_in_drawer">Masquer</string>
     <string name="make_private">Rendre privée</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Masquer les applis de l’écran d’accueil</string>
     <string name="apps_hide_home_summary">Les applis de l’écran d’accueil, de ses dossiers et du dock n’apparaissent pas dans le tiroir</string>
     <string name="apps_private">Rendre des applis privées</string>
-    <string name="apps_private_summary">Visibles uniquement dans le dossier protégé en bas du tiroir</string>
+    <string name="apps_private_summary">Visibles uniquement dans le dossier protégé du tiroir</string>
     <string name="apps_reset">Réinitialiser les applis</string>
     <string name="apps_reset_summary">Désépingler toutes les applis, réafficher les applis masquées et privées, trier de A à Z</string>
     <string name="apps_reset_title">Réinitialiser les applis du tiroir ?</string>

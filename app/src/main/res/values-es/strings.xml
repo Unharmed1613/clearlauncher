@@ -76,7 +76,7 @@
     <string name="app_info">Información de la aplicación</string>
     <string name="unpin">No fijar</string>
     <string name="add_to_home">Añadir a la pantalla de inicio</string>
-    <string name="pin">Fijar arriba</string>
+    <string name="pin">Fijar</string>
     <string name="show_in_drawer">Mostrar</string>
     <string name="hide_in_drawer">Ocultar</string>
     <string name="make_private">Hacer privada</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Ocultar las de la pantalla de inicio</string>
     <string name="apps_hide_home_summary">Las aplicaciones de la pantalla de inicio, sus carpetas y el dock no aparecen en el cajón</string>
     <string name="apps_private">Hacer privadas</string>
-    <string name="apps_private_summary">Solo visibles en la carpeta protegida al final del cajón</string>
+    <string name="apps_private_summary">Solo visibles en la carpeta protegida del cajón</string>
     <string name="apps_reset">Restablecer aplicaciones</string>
     <string name="apps_reset_summary">Dejar de fijar todas, volver a mostrar ocultas y privadas, ordenar de la A a la Z</string>
     <string name="apps_reset_title">¿Restablecer las aplicaciones del cajón?</string>

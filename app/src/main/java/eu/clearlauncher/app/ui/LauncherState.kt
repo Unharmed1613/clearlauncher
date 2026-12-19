@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import eu.clearlauncher.app.model.pinnedRows
+import eu.clearlauncher.app.model.pinnedSlotAt
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.clearlauncher.app.LauncherModel
@@ -215,6 +217,8 @@ class LauncherUiState(scope: CoroutineScope) {
 
     /** Bounds of the drawer's pinned section and whether a pinned app is being reordered in it. */
     var pinnedBounds by mutableStateOf(Rect.Zero)
+    /** Whether the pinned apps run from right to left, as drawn. */
+    var pinnedRtl by mutableStateOf(false)
     var reorderingPinned by mutableStateOf(false)
 
     var gridBounds by mutableStateOf(Rect.Zero)
@@ -377,10 +381,12 @@ class DragController(
         val count = layout.drawerPinned.size
         val columns = layout.drawerStyle().columns
         val b = ui.pinnedBounds
-        val rows = ((count + columns - 1) / columns).coerceAtLeast(1)
+        val rows = pinnedRows(columns, count)
         val col = floor((p.x - b.left) / (b.width / columns)).toInt().coerceIn(0, columns - 1)
         val row = floor((p.y - b.top) / (b.height / rows)).toInt().coerceIn(0, rows - 1)
-        return UiTarget.Drop(DropTarget.PinnedSlot((row * columns + col).coerceIn(0, count - 1)))
+        return UiTarget.Drop(
+            DropTarget.PinnedSlot(pinnedSlotAt(col, row, columns, count, layout.appearance.drawerFromBottom, ui.pinnedRtl)),
+        )
     }
 
     fun isValid(target: UiTarget?): Boolean {

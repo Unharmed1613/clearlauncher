@@ -76,7 +76,7 @@
     <string name="app_info">App-Info</string>
     <string name="unpin">Lösen</string>
     <string name="add_to_home">Zum Startbildschirm</string>
-    <string name="pin">Oben anheften</string>
+    <string name="pin">Anheften</string>
     <string name="show_in_drawer">Einblenden</string>
     <string name="hide_in_drawer">Ausblenden</string>
     <string name="make_private">Verstecken</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Apps vom Homescreen ausblenden</string>
     <string name="apps_hide_home_summary">Apps auf dem Homescreen, in Ordnern dort und im Dock erscheinen nicht in „Alle Apps“</string>
     <string name="apps_private">Apps verstecken</string>
-    <string name="apps_private_summary">Nur im geschützten Ordner ganz unten in „Alle Apps“ sichtbar</string>
+    <string name="apps_private_summary">Nur im geschützten Ordner in „Alle Apps“ sichtbar</string>
     <string name="apps_reset">Apps zurücksetzen</string>
     <string name="apps_reset_summary">Anpinnen, Ausblenden und Verstecken aufheben, Sortierung A–Z</string>
     <string name="apps_reset_title">Apps in „Alle Apps“ zurücksetzen?</string>

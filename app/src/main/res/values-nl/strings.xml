@@ -76,7 +76,7 @@
     <string name="app_info">App-info</string>
     <string name="unpin">Losmaken</string>
     <string name="add_to_home">Toevoegen aan startscherm</string>
-    <string name="pin">Bovenaan vastzetten</string>
+    <string name="pin">Vastzetten</string>
     <string name="show_in_drawer">Tonen</string>
     <string name="hide_in_drawer">Verbergen</string>
     <string name="make_private">Privé maken</string>
@@ -291,7 +291,7 @@
     <string name="apps_hide_home">Apps van startscherm verbergen</string>
     <string name="apps_hide_home_summary">Apps op het startscherm, in de mappen daar en in het dock verschijnen niet in de app-lade</string>
     <string name="apps_private">Apps privé maken</string>
-    <string name="apps_private_summary">Alleen zichtbaar in de beveiligde map onderaan de app-lade</string>
+    <string name="apps_private_summary">Alleen zichtbaar in de beveiligde map in de app-lade</string>
     <string name="apps_reset">Apps resetten</string>
     <string name="apps_reset_summary">Alle apps losmaken, verborgen en privé-apps weer tonen, sorteren van A–Z</string>
     <string name="apps_reset_title">Apps in de app-lade resetten?</string>
