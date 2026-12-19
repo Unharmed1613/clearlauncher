@@ -15,6 +15,7 @@
     <string name="search">Szukaj</string>
     <string name="shortcuts">Skróty</string>
     <string name="contacts">Kontakty</string>
+    <string name="no_results">Brak wyników</string>
     <string name="copied">Skopiowano</string>
     <string name="call_person">Zadzwoń: %1$s</string>
     <string name="message_person">Wyślij wiadomość: %1$s</string>

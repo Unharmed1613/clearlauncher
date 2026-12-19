@@ -15,6 +15,7 @@
     <string name="search">Iskanje</string>
     <string name="shortcuts">Bližnjice</string>
     <string name="contacts">Stiki</string>
+    <string name="no_results">Ni zadetkov</string>
     <string name="copied">Kopirano</string>
     <string name="call_person">Pokliči: %1$s</string>
     <string name="message_person">Pošlji sporočilo: %1$s</string>

@@ -122,6 +122,19 @@ import eu.clearlauncher.app.model.sortForDrawer
 import java.text.Collator
 import eu.clearlauncher.app.data.matchesQuery
 import eu.clearlauncher.app.data.searchable
+import eu.clearlauncher.app.data.MIN_SEARCH_CHARS
+import eu.clearlauncher.app.data.matchShortcuts
+import eu.clearlauncher.app.model.EnterAction
+import eu.clearlauncher.app.model.ResultGroup
+import eu.clearlauncher.app.model.enterAction
+import eu.clearlauncher.app.model.resultGroups
+import eu.clearlauncher.app.text.calculate
+import eu.clearlauncher.app.text.formatResult
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.union
@@ -196,6 +209,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val drawerOpen by remember { derivedStateOf { drawer.progress > 0f } }
     val imeVisible = WindowInsets.isImeVisible
     val view = LocalView.current
+    val context = LocalContext.current
     DisposableEffect(drawerOpen && imeVisible) {
         val backDispatcher = if (drawerOpen && imeVisible && Build.VERSION.SDK_INT >= 33) {
             view.findOnBackInvokedDispatcher()
@@ -255,6 +269,23 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
         }
     }
     val pinnedKeys = remember(pinned) { pinned.mapTo(HashSet()) { it.key } }
+    // Beyond apps the search calculates and finds shortcuts and, if the user wants it, contacts.
+    val locale = LocalConfiguration.current.locales[0]
+    val calculation = remember(query) { calculate(query) }
+    val hits by produceState(SearchHits(), query, apps, secretKeys, layout.searchContacts) {
+        value = if (query.trim().length < MIN_SEARCH_CHARS) SearchHits(query) else {
+            val shortcuts = withContext(Dispatchers.Default) {
+                val all = model.apps.allShortcuts().toMap()
+                matchShortcuts(all.keys.toList(), query, secretKeys).map { it to all.getValue(it) }
+            }
+            SearchHits(query, shortcuts, if (layout.searchContacts) model.contacts.find(query) else emptyList())
+        }
+    }
+    val groups = if (query.isBlank()) emptyList() else {
+        resultGroups(calculation != null, filtered.isNotEmpty(), hits.shortcuts.isNotEmpty(), hits.contacts.isNotEmpty())
+    }
+    // The list keeps its place by the row on top, so a better hit would appear out of sight.
+    LaunchedEffect(query) { gridState.scrollToItem(0) }
     val personal = filtered.filter { !it.isWork && it.key !in pinnedKeys }
     val work = filtered.filter { it.isWork && it.key !in pinnedKeys }
 
@@ -335,9 +366,13 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                             drawer.close()
                         },
                         onGo = {
-                            filtered.firstOrNull()?.let {
-                                keyboard?.hide()
-                                model.apps.launch(it.key, null)
+                            when (val action = enterAction(query, filtered.firstOrNull()?.key)) {
+                                is EnterAction.Copy -> context.copyResult(action.value, locale)
+                                is EnterAction.Launch -> {
+                                    keyboard?.hide()
+                                    model.apps.launch(action.app, null)
+                                }
+                                EnterAction.Nothing -> {}
                             }
                         },
                     )
@@ -355,6 +390,42 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
             hasWork = work.isNotEmpty(),
             hasSecret = query.isBlank() && secret.isNotEmpty(),
         )
+        fun LazyGridScope.appSections() {
+            for (section in sections) when (section) {
+                DrawerSection.Pinned ->
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style, fromBottom) }
+                DrawerSection.UsageHint ->
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
+                        UsageAccessHint { model.apps.openUsageAccessSettings() }
+                    }
+                DrawerSection.Personal ->
+                    items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                DrawerSection.WorkHeader ->
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
+                        Text(
+                            stringResource(R.string.work),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
+                        )
+                    }
+                DrawerSection.Work ->
+                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                DrawerSection.SecretDivider ->
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") { DrawerDivider() }
+                DrawerSection.Secret ->
+                    item(key = "secret") {
+                        val lockTitle = stringResource(R.string.private_apps)
+                        SecretFolderTile(style) {
+                            if (ui.secretUnlocked) ui.secretOpen = true
+                            else actions.authenticate(lockTitle) {
+                                ui.secretUnlocked = true
+                                ui.secretOpen = true
+                            }
+                        }
+                    }
+            }
+        }
         Column(
             Modifier
                 .fillMaxSize()
@@ -389,39 +460,36 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 if (!fromBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "header") { header(Modifier) }
                 }
-                for (section in sections) when (section) {
-                    DrawerSection.Pinned ->
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "pinned") { PinnedSection(pinned, ui, drag, style, fromBottom) }
-                    DrawerSection.UsageHint ->
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "usage-access") {
-                            UsageAccessHint { model.apps.openUsageAccessSettings() }
+                if (query.isBlank()) appSections()
+                for (group in groups) when (group) {
+                    ResultGroup.Calculation ->
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "calculation") {
+                            calculation?.let { CalculationRow(formatResult(it, locale)) { context.copyResult(it, locale) } }
                         }
-                    DrawerSection.Personal ->
-                        items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
-                    DrawerSection.WorkHeader ->
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
-                            Text(
-                                stringResource(R.string.work),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
-                            )
-                        }
-                    DrawerSection.Work ->
-                        items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
-                    DrawerSection.SecretDivider ->
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") { DrawerDivider() }
-                    DrawerSection.Secret ->
-                        item(key = "secret") {
-                            val lockTitle = stringResource(R.string.private_apps)
-                            SecretFolderTile(style) {
-                                if (ui.secretUnlocked) ui.secretOpen = true
-                                else actions.authenticate(lockTitle) {
-                                    ui.secretUnlocked = true
-                                    ui.secretOpen = true
-                                }
+                    ResultGroup.Apps -> appSections()
+                    ResultGroup.Shortcuts -> {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "shortcuts-header") { GroupTitle(stringResource(R.string.shortcuts)) }
+                        items(hits.shortcuts, span = { GridItemSpan(maxLineSpan) }, key = { (entry, _) -> "shortcut ${entry.app} ${entry.id}" }) { (entry, shortcut) ->
+                            ShortcutHitRow(entry, shortcut) {
+                                keyboard?.hide()
+                                model.apps.startShortcut(shortcut, null)
                             }
                         }
+                    }
+                    ResultGroup.Contacts -> {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "contacts-header") { GroupTitle(stringResource(R.string.contacts)) }
+                        items(hits.contacts, span = { GridItemSpan(maxLineSpan) }, key = { "contact ${it.lookupUri}" }) { hit ->
+                            fun start(intent: android.content.Intent?) {
+                                keyboard?.hide()
+                                context.startOutside(intent)
+                            }
+                            ContactRow(hit, { start(hit.openIntent()) }, { start(hit.dialIntent()) }, { start(hit.messageIntent()) })
+                        }
+                    }
+                }
+                // Only once the search for exactly this text is through.
+                if (query.isNotBlank() && groups.isEmpty() && hits.query == query) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "no-results") { NoResults() }
                 }
                 if (!fromBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
@@ -430,7 +498,6 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 }
             }
             if (layout.hasDrawerScrollbar() && query.isBlank()) {
-                val locale = LocalConfiguration.current.locales[0]
                 val letters = remember(personal, locale) { scrollIndex(personal.map { it.label }, locale) }
                 // Grid items before the first personal app: the header (drawer from the top) and
                 // the single-item sections above the list.

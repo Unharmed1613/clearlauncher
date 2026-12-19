@@ -170,3 +170,17 @@ val PhoneSymbol: ImageVector by lazy {
         "M17,1.01L7,1C5.9,1 5,1.9 5,3v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z",
     )
 }
+
+/** "content_copy" (outlined). */
+val CopySymbol: ImageVector by lazy {
+    symbol(
+        "Copy",
+        "M16,1H4c-1.1,0 -2,0.9 -2,2v14h2V3h12V1zM19,5H8c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2V7" +
+            "c0,-1.1 -0.9,-2 -2,-2zM19,21H8V7h11v14z",
+    )
+}
+
+/** "chat_bubble_outline". */
+val MessageSymbol: ImageVector by lazy {
+    symbol("Message", "M20,2H4c-1.1,0 -2,0.9 -2,2v18l4,-4h14c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM20,16H6l-2,2V4h16v12z")
+}

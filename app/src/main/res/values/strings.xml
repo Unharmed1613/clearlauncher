@@ -16,6 +16,7 @@
     <string name="search">Search</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="contacts">Contacts</string>
+    <string name="no_results">Nothing found</string>
     <string name="copied">Copied</string>
     <string name="call_person">Call %1$s</string>
     <string name="message_person">Message %1$s</string>

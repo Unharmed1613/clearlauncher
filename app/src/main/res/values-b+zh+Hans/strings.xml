@@ -15,6 +15,7 @@
     <string name="search">搜索</string>
     <string name="shortcuts">快捷方式</string>
     <string name="contacts">联系人</string>
+    <string name="no_results">未找到结果</string>
     <string name="copied">已复制</string>
     <string name="call_person">致电 %1$s</string>
     <string name="message_person">发短信给 %1$s</string>

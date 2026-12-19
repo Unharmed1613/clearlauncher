@@ -15,6 +15,7 @@
     <string name="search">Пошук</string>
     <string name="shortcuts">Ярлики</string>
     <string name="contacts">Контакти</string>
+    <string name="no_results">Нічого не знайдено</string>
     <string name="copied">Скопійовано</string>
     <string name="call_person">Зателефонувати: %1$s</string>
     <string name="message_person">Написати: %1$s</string>

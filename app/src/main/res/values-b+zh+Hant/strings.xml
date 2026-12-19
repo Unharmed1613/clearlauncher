@@ -15,6 +15,7 @@
     <string name="search">搜尋</string>
     <string name="shortcuts">捷徑</string>
     <string name="contacts">聯絡人</string>
+    <string name="no_results">找不到結果</string>
     <string name="copied">已複製</string>
     <string name="call_person">致電 %1$s</string>
     <string name="message_person">傳訊息給 %1$s</string>

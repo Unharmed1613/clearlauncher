@@ -15,6 +15,7 @@
     <string name="search">Cari</string>
     <string name="shortcuts">Pintasan</string>
     <string name="contacts">Kontak</string>
+    <string name="no_results">Tidak ada hasil</string>
     <string name="copied">Disalin</string>
     <string name="call_person">Telepon %1$s</string>
     <string name="message_person">Kirim pesan ke %1$s</string>

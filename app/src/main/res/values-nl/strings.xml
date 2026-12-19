@@ -15,6 +15,7 @@
     <string name="search">Zoeken</string>
     <string name="shortcuts">Snelkoppelingen</string>
     <string name="contacts">Contacten</string>
+    <string name="no_results">Niets gevonden</string>
     <string name="copied">Gekopieerd</string>
     <string name="call_person">%1$s bellen</string>
     <string name="message_person">Bericht aan %1$s</string>
