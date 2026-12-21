@@ -48,6 +48,24 @@ class FirstStartTest {
     }
 
     @Test
+    fun spareAppsFillTheRowWhereAppsAreMissing() {
+        val (calendar, maps, photos, clock, contacts) = listOf("calendar", "maps", "photos", "clock", "contacts").map { AppKey(it, "Main", 0) }
+        // No calculator on the phone: the clock takes its place, and the row stays at four apps.
+        val layout = Layout().firstStart(dock, own, listOf(calendar, maps, photos, null), listOf(clock, contacts))!!
+        assertEquals(listOf(calendar, maps, photos, clock), layout.items.filterIsInstance<AppItem>().map { it.app })
+        // Spare apps that are missing, in the dock or already in the row are skipped.
+        val fewer = Layout().firstStart(dock, own, listOf(calendar, null, photos, null), listOf(null, phone, photos, contacts))!!
+        assertEquals(listOf(calendar, photos, contacts), fewer.items.filterIsInstance<AppItem>().map { it.app })
+    }
+
+    @Test
+    fun spareAppsStayOutWhenNothingIsMissing() {
+        val apps = listOf("calendar", "maps", "photos", "calculator").map { AppKey(it, "Main", 0) }
+        val layout = Layout(columns = 6).firstStart(dock, own, apps, listOf(AppKey("clock", "Main", 0)))!!
+        assertEquals(apps, layout.items.filterIsInstance<AppItem>().map { it.app })
+    }
+
+    @Test
     fun laterStartsChangeNothing() {
         // Widgets and pins the user removed must not come back.
         assertNull(Layout(dockInitialized = true).firstStart(dock, own))

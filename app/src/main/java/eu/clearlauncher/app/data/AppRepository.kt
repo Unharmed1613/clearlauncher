@@ -25,6 +25,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.UserHandle
 import android.os.UserManager
+import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.provider.Telephony
@@ -537,7 +538,17 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         Intent.CATEGORY_APP_MAPS,
         Intent.CATEGORY_APP_GALLERY,
         Intent.CATEGORY_APP_CALCULATOR,
-    ).map { category -> defaultFor(Intent(Intent.ACTION_MAIN).addCategory(category), flags = 0) }
+    ).map(::defaultForCategory)
+
+    /** Clock, contacts and settings, in this order: they fill the row where one of [defaultHomeApps] is missing. */
+    fun spareHomeApps(): List<AppKey?> = listOf(
+        defaultFor(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
+        defaultForCategory(Intent.CATEGORY_APP_CONTACTS),
+        defaultFor(Intent(Settings.ACTION_SETTINGS)),
+    )
+
+    private fun defaultForCategory(category: String): AppKey? =
+        defaultFor(Intent(Intent.ACTION_MAIN).addCategory(category), flags = 0)
 
     private fun appFor(packageName: String?): AppKey? =
         packageName?.let { pkg -> _apps.value.firstOrNull { !it.isWork && it.component.packageName == pkg }?.key }

@@ -99,7 +99,8 @@ class LauncherModel(app: Application) {
         scope.launch {
             apps.apps.first { it.isNotEmpty() }
             store.update { layout ->
-                if (layout.dockInitialized) null else layout.firstStart(apps.defaultDock(layout.dock.size), apps.ownApp(), apps.defaultHomeApps())
+                if (layout.dockInitialized) null
+                else layout.firstStart(apps.defaultDock(layout.dock.size), apps.ownApp(), apps.defaultHomeApps(), apps.spareHomeApps())
             }
         }
         // Widget ids that were allocated but never placed (e.g. aborted configuration), or held for

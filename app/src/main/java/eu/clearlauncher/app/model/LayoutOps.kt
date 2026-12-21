@@ -267,9 +267,14 @@ private fun Layout.placeWidget(w: Int, h: Int, preferredPage: Int, wrap: Boolean
 /**
  * What a new user finds: clock and weather at the top of the first page, the device's default
  * apps in the [dock], a search bar right above it, [homeApps] in the row above that (missing ones
- * leave no gap) and clearlauncher itself ([ownApp]) pinned in the drawer. Null once done, so nothing the user removed comes back.
+ * leave no gap, [spareApps] take their places) and clearlauncher itself ([ownApp]) pinned in the drawer. Null once done, so nothing the user removed comes back.
  */
-fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKey?> = emptyList()): Layout? {
+fun Layout.firstStart(
+    dock: List<AppKey?>,
+    ownApp: AppKey?,
+    homeApps: List<AppKey?> = emptyList(),
+    spareApps: List<AppKey?> = emptyList(),
+): Layout? {
     if (dockInitialized) return null
     val filled = copy(dock = dock, dockInitialized = true, drawerPinned = (drawerPinned + listOfNotNull(ownApp)).distinct())
     val withWidgets = listOf(BuiltinKind.Clock, BuiltinKind.Weather).fold(filled) { layout, kind ->
@@ -278,7 +283,7 @@ fun Layout.firstStart(dock: List<AppKey?>, ownApp: AppKey?, homeApps: List<AppKe
         // The clock lies on the same panel as the weather below it.
         if (kind == BuiltinKind.Clock) placed.setBuiltinOnGlass(id, true) else placed
     }
-    val rowApps = (homeApps.filterNotNull().distinct() - dock.filterNotNull().toSet()).take(columns)
+    val rowApps = ((homeApps + spareApps).filterNotNull().distinct() - dock.filterNotNull().toSet()).take(minOf(columns, homeApps.size))
     val widgetsEnd = withWidgets.itemsOnPage(0).maxOfOrNull { it.rect.y + it.rect.h } ?: 0
     // A low grid has no room for both: then the apps stay and the search bar is left out.
     val withSearch = if (widgetsEnd + (if (rowApps.isEmpty()) 1 else 2) > rows) withWidgets else withWidgets.copy(
