@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Adatta al pacchetto le icone mancanti</string>
     <string name="icon_pack_fallback_summary">Metti le app senza icona del pacchetto sul modello del pacchetto</string>
     <string name="icon_pack_none">Nessun pacchetto di icone installato. Puoi trovarne nel Play Store, per esempio cercando “icon pack”.</string>
-    <string name="icon_pack_search">Cerca nel Play Store</string>
+    <string name="search_play_store">Cerca nel Play Store</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Pagina Agenda</string>
     <string name="agenda_page_summary">Eventi e attività a sinistra della schermata Home; scorri verso destra sulla prima pagina</string>

@@ -36,4 +36,16 @@ class SearchResultsTest {
     @Test
     fun enterWithNothing() =
         assertEquals(EnterAction.Nothing, enterAction("xyz", null))
+
+    @Test
+    fun playStoreGetsTrimmedText() = assertEquals("clear notes", playStoreQuery(" clear notes ", hasPlayStore = true))
+
+    @Test
+    fun noPlayStoreSearchWithoutText() = assertEquals(null, playStoreQuery("  ", hasPlayStore = true))
+
+    @Test
+    fun noPlayStoreSearchForCalculation() = assertEquals(null, playStoreQuery("2+2", hasPlayStore = true))
+
+    @Test
+    fun noPlayStoreSearchWithoutPlayStore() = assertEquals(null, playStoreQuery("notes", hasPlayStore = false))
 }

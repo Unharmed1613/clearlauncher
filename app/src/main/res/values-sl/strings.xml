@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Manjkajoče ikone prilagodi paketu</string>
     <string name="icon_pack_fallback_summary">Aplikacije brez ikone v paketu postavi na predlogo paketa</string>
     <string name="icon_pack_none">Noben paket ikon ni nameščen. Pakete ikon najdete v Trgovini Play, na primer z iskanjem „icon pack“.</string>
-    <string name="icon_pack_search">Iskanje v Trgovini Play</string>
+    <string name="search_play_store">Iskanje v Trgovini Play</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Stran z razporedom</string>
     <string name="agenda_page_summary">Dogodki in opravila levo od začetnega zaslona; na prvi strani povlecite v desno</string>

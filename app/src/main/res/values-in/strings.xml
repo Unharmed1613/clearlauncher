@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Sesuaikan ikon yang tidak ada dengan paket</string>
     <string name="icon_pack_fallback_summary">Taruh aplikasi tanpa ikon paket di atas template paket</string>
     <string name="icon_pack_none">Belum ada paket ikon yang terpasang. Kamu bisa menemukan paket ikon di Play Store, misalnya dengan mencari “icon pack”.</string>
-    <string name="icon_pack_search">Cari di Play Store</string>
+    <string name="search_play_store">Cari di Play Store</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Halaman agenda</string>
     <string name="agenda_page_summary">Acara dan tugas di sebelah kiri layar utama; usap ke kanan di halaman pertama</string>

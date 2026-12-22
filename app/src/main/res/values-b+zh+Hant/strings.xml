@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">讓缺少的圖示配合圖示包風格</string>
     <string name="icon_pack_fallback_summary">將沒有圖示包圖示的應用程式放到圖示包的範本上</string>
     <string name="icon_pack_none">未安裝圖示包。你可以在 Play 商店找到圖示包，例如搜尋「icon pack」或「圖示包」。</string>
-    <string name="icon_pack_search">在 Play 商店中搜尋</string>
+    <string name="search_play_store">在 Play 商店中搜尋</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">行程頁面</string>
     <string name="agenda_page_summary">主畫面左側的活動和待辦事項；在第一頁向右滑動即可查看</string>

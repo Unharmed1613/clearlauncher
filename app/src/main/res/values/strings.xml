@@ -314,7 +314,7 @@
     <string name="icon_pack_fallback">Match missing icons to the pack</string>
     <string name="icon_pack_fallback_summary">Put apps without a pack icon on the pack’s template</string>
     <string name="icon_pack_none">No icon pack installed. You can find icon packs in the Play Store, for example by searching for “icon pack”.</string>
-    <string name="icon_pack_search">Search the Play Store</string>
+    <string name="search_play_store">Search the Play Store</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Agenda page</string>
     <string name="agenda_page_summary">Events and tasks to the left of the home screen; swipe right on the first page</string>

@@ -118,7 +118,7 @@ internal fun IconPackSection(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-            ) { Text(stringResource(R.string.icon_pack_search)) }
+            ) { Text(stringResource(R.string.search_play_store)) }
         }
     }
 

@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">छूटे हुए आइकॉन को पैक से मिलाएं</string>
     <string name="icon_pack_fallback_summary">जिन ऐप का आइकॉन पैक में नहीं है, उन्हें पैक के टेम्प्लेट पर रखें</string>
     <string name="icon_pack_none">कोई आइकॉन पैक इंस्टॉल नहीं है। आइकॉन पैक Play Store में मिलते हैं, उदाहरण के लिए “icon pack” खोजकर।</string>
-    <string name="icon_pack_search">Play Store में खोजें</string>
+    <string name="search_play_store">Play Store में खोजें</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">एजेंडा पेज</string>
     <string name="agenda_page_summary">होम स्क्रीन के बाईं ओर इवेंट और टास्क; पहले पेज पर दाईं ओर स्वाइप करें</string>

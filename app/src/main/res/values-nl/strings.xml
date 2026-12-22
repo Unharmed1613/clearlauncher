@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Ontbrekende pictogrammen aanpassen aan het pakket</string>
     <string name="icon_pack_fallback_summary">Apps zonder pakketpictogram op de sjabloon van het pakket zetten</string>
     <string name="icon_pack_none">Geen pictogrampakket geïnstalleerd. Pictogrampakketten vind je in de Play Store, bijvoorbeeld door te zoeken op ‘icon pack’.</string>
-    <string name="icon_pack_search">Zoeken in de Play Store</string>
+    <string name="search_play_store">Zoeken in de Play Store</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Agendapagina</string>
     <string name="agenda_page_summary">Afspraken en taken links van het startscherm; veeg op de eerste pagina naar rechts</string>

@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Dopasuj brakujące ikony do pakietu</string>
     <string name="icon_pack_fallback_summary">Umieść aplikacje bez ikony z pakietu na szablonie pakietu</string>
     <string name="icon_pack_none">Nie zainstalowano pakietu ikon. Pakiety ikon znajdziesz w Sklepie Play, na przykład wyszukując „icon pack”.</string>
-    <string name="icon_pack_search">Szukaj w Sklepie Play</string>
+    <string name="search_play_store">Szukaj w Sklepie Play</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Strona agendy</string>
     <string name="agenda_page_summary">Wydarzenia i zadania na lewo od ekranu głównego; na pierwszej stronie przesuń w prawo</string>

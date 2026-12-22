@@ -15,6 +15,10 @@ fun resultGroups(hasCalc: Boolean, hasApps: Boolean, hasShortcuts: Boolean, hasC
         if (hasContacts) add(ResultGroup.Contacts)
     }
 
+/** What the button above the hits looks for in the Play Store, or null without the button: someone calculating wants no app. */
+fun playStoreQuery(query: String, hasPlayStore: Boolean): String? =
+    query.trim().takeIf { hasPlayStore && it.isNotEmpty() && calculate(it) == null }
+
 /** What the keyboard's Enter key does in the search. */
 sealed interface EnterAction {
     data class Copy(val value: BigDecimal) : EnterAction

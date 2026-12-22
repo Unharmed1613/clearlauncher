@@ -129,6 +129,7 @@ import eu.clearlauncher.app.data.matchShortcuts
 import eu.clearlauncher.app.model.EnterAction
 import eu.clearlauncher.app.model.ResultGroup
 import eu.clearlauncher.app.model.enterAction
+import eu.clearlauncher.app.model.playStoreQuery
 import eu.clearlauncher.app.model.resultGroups
 import eu.clearlauncher.app.text.calculate
 import eu.clearlauncher.app.text.formatResult
@@ -290,6 +291,8 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
     val groups = if (query.isBlank()) listOf(ResultGroup.Apps) else {
         resultGroups(calculation != null, filtered.isNotEmpty(), hits.shortcuts.isNotEmpty(), hits.contacts.isNotEmpty())
     }
+    val hasPlayStore = remember { model.apps.hasPlayStore() }
+    val storeQuery = remember(query, hasPlayStore) { playStoreQuery(query, hasPlayStore) }
     // The list keeps its place by the row on top, so a better hit would appear out of sight.
     LaunchedEffect(query) { gridState.scrollToItem(0) }
     val personal = filtered.filter { !it.isWork && it.key !in pinnedKeys }
@@ -384,7 +387,6 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 }
                 Spacer(Modifier.width(4.dp))
                 SortButton(sort, ui) { choice -> model.store.update { it.copy(drawerSort = choice) } }
-                val hasPlayStore = remember { model.apps.hasPlayStore() }
                 if (hasPlayStore) HeaderButton(PlayStoreSymbol, "Play Store") { model.apps.openPlayStore() }
                 HeaderButton(Icons.Outlined.Settings, stringResource(R.string.settings)) { model.apps.openSystemSettings() }
             }
@@ -471,6 +473,15 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                 // closes the drawer through the nested scroll connection above.
                 if (!fromBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "header") { header(Modifier) }
+                }
+                // Always next to the search field, so it stays in place while the hits change.
+                if (storeQuery != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "play-store") {
+                        PlayStoreSearchButton(searchBarColor()) {
+                            keyboard?.hide()
+                            model.apps.searchPlayStore(storeQuery)
+                        }
+                    }
                 }
                 for (group in groups) when (group) {
                     ResultGroup.Calculation ->

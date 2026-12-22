@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">مواءمة الرموز الناقصة مع الحزمة</string>
     <string name="icon_pack_fallback_summary">وضع التطبيقات التي ليس لها رمز في الحزمة على قالب الحزمة</string>
     <string name="icon_pack_none">لم يتم تثبيت أي حزمة رموز. يمكنك العثور على حِزم الرموز في متجر Play، مثلًا بالبحث عن «icon pack».</string>
-    <string name="icon_pack_search">البحث في متجر Play</string>
+    <string name="search_play_store">البحث في متجر Play</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">صفحة الأجندة</string>
     <string name="agenda_page_summary">الأحداث والمهام على يسار الشاشة الرئيسية؛ مرّر سريعًا لليمين في الصفحة الأولى</string>

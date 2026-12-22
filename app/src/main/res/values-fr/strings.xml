@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Adapter les icônes manquantes au pack</string>
     <string name="icon_pack_fallback_summary">Placer les applis sans icône du pack sur le modèle du pack</string>
     <string name="icon_pack_none">Aucun pack d’icônes installé. Vous en trouverez sur le Play Store, par exemple en recherchant « icon pack ».</string>
-    <string name="icon_pack_search">Rechercher sur le Play Store</string>
+    <string name="search_play_store">Rechercher sur le Play Store</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Page Agenda</string>
     <string name="agenda_page_summary">Événements et tâches à gauche de l’écran d’accueil ; balayez vers la droite sur la première page</string>

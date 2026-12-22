@@ -266,6 +266,10 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     fun openPlayStore(): Boolean =
         context.packageManager.getLaunchIntentForPackage(PLAY_STORE)?.let(::start) ?: false
 
+    /** Opens the Play Store with its results for [query]. */
+    fun searchPlayStore(query: String): Boolean =
+        start(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=${Uri.encode(query)}&c=apps")).setPackage(PLAY_STORE))
+
     fun hasPlayStore(): Boolean = context.packageManager.getLaunchIntentForPackage(PLAY_STORE) != null
 
     private fun start(intent: Intent): Boolean = try {

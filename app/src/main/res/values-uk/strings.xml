@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Підігнати відсутні значки під набір</string>
     <string name="icon_pack_fallback_summary">Застосунки без значка в наборі отримують шаблон набору</string>
     <string name="icon_pack_none">Набори значків не встановлено. Їх можна знайти в Play Маркеті, наприклад за запитом «icon pack».</string>
-    <string name="icon_pack_search">Шукати в Play Маркеті</string>
+    <string name="search_play_store">Шукати в Play Маркеті</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Сторінка агенди</string>
     <string name="agenda_page_summary">Події й завдання ліворуч від головного екрана; проведи вправо на першій сторінці</string>

@@ -313,7 +313,7 @@
     <string name="icon_pack_fallback">Fehlende Icons an Pack anpassen</string>
     <string name="icon_pack_fallback_summary">Apps ohne Pack-Icon auf die Vorlage des Packs setzen</string>
     <string name="icon_pack_none">Kein Icon-Pack installiert. Icon-Packs gibt es im Play Store, etwa unter dem Suchbegriff „icon pack“.</string>
-    <string name="icon_pack_search">Im Play Store suchen</string>
+    <string name="search_play_store">Im Play Store suchen</string>
     <!-- Einstellungen: Agenda -->
     <string name="agenda_page">Agenda-Seite</string>
     <string name="agenda_page_summary">Termine und Aufgaben links vom Homescreen; auf der ersten Seite nach rechts wischen</string>
