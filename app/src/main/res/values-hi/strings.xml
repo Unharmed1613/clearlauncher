@@ -173,8 +173,8 @@
     <string name="settings_about">जानकारी</string>
     <string name="settings_version">वर्शन</string>
     <string name="update_available">नया वर्शन उपलब्ध है</string>
-    <string name="update_available_summary">वर्शन %1$s clearlauncher.eu पर है। डाउनलोड पेज खोलने के लिए टैप करें।</string>
-    <string name="update_url">https://clearlauncher.eu/hi/#download</string>
+    <string name="update_available_summary">वर्शन %1$s clearapps.eu पर है। डाउनलोड पेज खोलने के लिए टैप करें।</string>
+    <string name="update_url">https://clearapps.eu/hi/clearlauncher/#download</string>
     <string name="update_check">नए वर्शन देखें</string>
     <string name="update_check_summary">सेटिंग खोलने पर, दिन में ज़्यादा से ज़्यादा एक बार clearlauncher.eu से पूछता है</string>
     <string name="settings_weather_data">मौसम का डेटा</string>

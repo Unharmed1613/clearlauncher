@@ -173,8 +173,8 @@
     <string name="settings_about">Informacje</string>
     <string name="settings_version">Wersja</string>
     <string name="update_available">Dostępna nowa wersja</string>
-    <string name="update_available_summary">Wersja %1$s jest na clearlauncher.eu. Kliknij, aby otworzyć stronę pobierania.</string>
-    <string name="update_url">https://clearlauncher.eu/pl/#download</string>
+    <string name="update_available_summary">Wersja %1$s jest na clearapps.eu. Kliknij, aby otworzyć stronę pobierania.</string>
+    <string name="update_url">https://clearapps.eu/pl/clearlauncher/#download</string>
     <string name="update_check">Sprawdzaj nowe wersje</string>
     <string name="update_check_summary">Pyta clearlauncher.eu najwyżej raz dziennie, gdy otwierasz ustawienia</string>
     <string name="settings_weather_data">Dane pogodowe</string>

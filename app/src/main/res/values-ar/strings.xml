@@ -173,8 +173,8 @@
     <string name="settings_about">حول التطبيق</string>
     <string name="settings_version">الإصدار</string>
     <string name="update_available">يتوفر إصدار جديد</string>
-    <string name="update_available_summary">الإصدار %1$s متوفر على clearlauncher.eu. انقر لفتح صفحة التنزيل.</string>
-    <string name="update_url">https://clearlauncher.eu/ar/#download</string>
+    <string name="update_available_summary">الإصدار %1$s متوفر على clearapps.eu. انقر لفتح صفحة التنزيل.</string>
+    <string name="update_url">https://clearapps.eu/ar/clearlauncher/#download</string>
     <string name="update_check">البحث عن إصدارات جديدة</string>
     <string name="update_check_summary">يسأل clearlauncher.eu مرة واحدة في اليوم على الأكثر عند فتح الإعدادات</string>
     <string name="settings_weather_data">بيانات الطقس</string>

@@ -173,8 +173,8 @@
     <string name="settings_about">Over</string>
     <string name="settings_version">Versie</string>
     <string name="update_available">Nieuwe versie beschikbaar</string>
-    <string name="update_available_summary">Versie %1$s staat op clearlauncher.eu. Tik om de downloadpagina te openen.</string>
-    <string name="update_url">https://clearlauncher.eu/nl/#download</string>
+    <string name="update_available_summary">Versie %1$s staat op clearapps.eu. Tik om de downloadpagina te openen.</string>
+    <string name="update_url">https://clearapps.eu/nl/clearlauncher/#download</string>
     <string name="update_check">Op nieuwe versies controleren</string>
     <string name="update_check_summary">Vraagt het hooguit één keer per dag aan clearlauncher.eu als je de instellingen opent</string>
     <string name="settings_weather_data">Weergegevens</string>

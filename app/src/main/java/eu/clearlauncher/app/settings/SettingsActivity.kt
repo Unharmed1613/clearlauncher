@@ -781,12 +781,13 @@ class SettingsActivity : ComponentActivity() {
             InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person, Modifier.settingAnchor(SettingId.Developer)) {
                 openUrl("https://timogenzen.de")
             }
-            InfoRow(stringResource(R.string.settings_website), "clearlauncher.eu", Icons.Outlined.Home, Modifier.settingAnchor(SettingId.Website)) {
-                openUrl("https://clearlauncher.eu")
+            InfoRow(stringResource(R.string.settings_website), "clearapps.eu/clearlauncher", Icons.Outlined.Home, Modifier.settingAnchor(SettingId.Website)) {
+                // The website in the app's language: the download page without its anchor.
+                openUrl(getString(R.string.update_url).substringBefore('#'))
             }
             InfoRow(stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_summary), Icons.Outlined.Lock, Modifier.settingAnchor(SettingId.Privacy)) {
                 // Legal texts exist in English only, so both languages open the same page.
-                openUrl("https://clearlauncher.eu/app-privacy.html")
+                openUrl("https://clearapps.eu/clearlauncher/privacy.html")
             }
         }
         if (confirmResetAppearance) {
