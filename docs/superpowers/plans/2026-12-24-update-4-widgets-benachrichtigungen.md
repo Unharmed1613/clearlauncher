@@ -126,7 +126,7 @@
 @Test fun photosHeldByUndoStay() {
     val (empty, id) = Layout().addBuiltinWidget(BuiltinKind.Photo, 2, 2, 0)
     val with = empty.setPhotos(id, listOf("a.jpg"))
-    val without = with.removeItem(id)!!
+    val without = with.removeItem(id)
     val offer = UndoOffer(UndoKind.Removed, null, with, without)
     val all = setOf("a.jpg", "new.jpg", "old.jpg")
     assertEquals(setOf("old.jpg"), unusedPhotos(all, without, offer, pending = setOf("new.jpg")))
