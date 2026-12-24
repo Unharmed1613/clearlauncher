@@ -102,7 +102,7 @@ Auf dem Homescreen soll man sehen, was gerade wichtig ist, ohne eine App zu öff
 - **Etappe 2 „Punkte und Musik“:** Zugriff, Punkte, Musik, Datenschutztext. Danach Test-App, nach Timos OK nach `main`.
 - **Automatische Tests:** welche Mitteilungen zählen, Farbe des Punkts, Ordnerfarbe, Foto des Tages, nicht mehr gebrauchte Fotos, Auswahl der Medien-Sitzung, Knöpfe ohne laufende App, Akku-Texte und Farben, alte Sicherungen, Wiederherstellen ohne Zugriff.
 - **Im Emulator:** alles bis auf die Handy-Punkte, samt Arabisch, 200 % Schrift, hell und dunkel, gesperrtem Homescreen.
-- **Am Handy:** echte Musik-App, Arbeitsprofil, Akku beim Laden, Akkuverbrauch über einen Tag mit Punkten an. Den Hinweis der Website-Version mit einer im Browser heruntergeladenen `release`-APK im Emulator prüfen, per adb installierte Apps sperrt Android nicht.
+- **Am Handy:** echte Musik-App, Arbeitsprofil, Akku beim Laden, Akkuverbrauch über einen Tag mit Punkten an. Den Hinweis der Website-Version im Emulator mit einer eigenen Test-App prüfen, die dort als Datei installiert wird (`-PsideloadHelp`). Per adb installierte Apps sperrt Android nicht, und die `release`-APK würde die Play-Version überschreiben.
 
 ## Dem Umsetzer überlassen
 
