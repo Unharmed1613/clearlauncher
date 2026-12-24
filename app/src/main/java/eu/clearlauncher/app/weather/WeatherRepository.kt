@@ -26,8 +26,8 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Forecasts per place from MET Norway, kept in weather.json so the widget shows the last
- * known weather without internet. MET's terms: identify the app in the User-Agent, respect
- * Expires and ask with If-Modified-Since.
+ * known weather without internet. MET's terms: identify the app in the User-Agent, keep the
+ * interval in [WeatherPolicy.minAgeMs], respect Expires and ask with If-Modified-Since.
  */
 class WeatherRepository(context: Context, private val scope: CoroutineScope) {
     private val file = AtomicFile(File(context.filesDir, "weather.json"))
@@ -69,7 +69,7 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
         }
         if (asDevice && (old != null || cache.value.device == null)) setDevice(coord)
         val retry = synchronized(retryAt) { retryAt[key] }
-        if (!force && !WeatherPolicy.shouldFetch(old, System.currentTimeMillis(), retry)) return
+        if (!force && !WeatherPolicy.shouldFetch(coord, old, System.currentTimeMillis(), retry)) return
         synchronized(running) { if (!running.add(key)) return }
         scope.launch(Dispatchers.IO) {
             try {
@@ -96,7 +96,7 @@ class WeatherRepository(context: Context, private val scope: CoroutineScope) {
             http.newCall(request).execute().use { response ->
                 code = response.code
                 val now = System.currentTimeMillis()
-                val expires = response.header("Expires")?.let(::parseHttpDate) ?: (now + WeatherPolicy.MIN_AGE_MS)
+                val expires = response.header("Expires")?.let(::parseHttpDate) ?: (now + WeatherPolicy.minAgeMs(coord))
                 val name = placeName ?: old?.placeName
                 when {
                     response.code == 304 && old != null -> {
