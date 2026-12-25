@@ -181,8 +181,8 @@
     <string name="settings_about">O aplikaciji</string>
     <string name="settings_version">Različica</string>
     <string name="update_available">Na voljo je nova različica</string>
-    <string name="update_available_summary">Različica %1$s je na clearlauncher.eu. Dotaknite se, da odprete stran za prenos.</string>
-    <string name="update_url">https://clearlauncher.eu/sl/#download</string>
+    <string name="update_available_summary">Različica %1$s je na clearapps.eu. Dotaknite se, da odprete stran za prenos.</string>
+    <string name="update_url">https://clearapps.eu/sl/clearlauncher/#download</string>
     <string name="update_check">Preverjaj nove različice</string>
     <string name="update_check_summary">Ko odprete nastavitve, največ enkrat na dan vpraša clearlauncher.eu</string>
     <string name="settings_weather_data">Vremenski podatki</string>

@@ -14,30 +14,67 @@ class WeatherPolicyTest {
     private fun entry(ageMinutes: Long, expiresInMinutes: Long) =
         WeatherEntry(forecast, now - ageMinutes * minute, now + expiresInMinutes * minute, null, null)
 
+    private val berlin = Coord(52.52, 13.405)
+    private val oslo = Coord(59.9139, 10.7522)
+
     @Test
     fun fetchesWhenNothingIsCached() {
-        assertTrue(WeatherPolicy.shouldFetch(null, now))
+        assertTrue(WeatherPolicy.shouldFetch(berlin, null, now))
     }
 
     @Test
-    fun waitsThirtyMinutesEvenWhenExpired() {
-        assertFalse(WeatherPolicy.shouldFetch(entry(10, -1), now))
+    fun waitsThreeHoursOutsideTheNordicsEvenWhenExpired() {
+        assertFalse(WeatherPolicy.shouldFetch(berlin, entry(179, -1), now))
+        assertTrue(WeatherPolicy.shouldFetch(berlin, entry(180, -1), now))
+    }
+
+    @Test
+    fun waitsThirtyMinutesInTheNordicsEvenWhenExpired() {
+        assertFalse(WeatherPolicy.shouldFetch(oslo, entry(29, -1), now))
+        assertTrue(WeatherPolicy.shouldFetch(oslo, entry(30, -1), now))
     }
 
     @Test
     fun waitsForExpiresEvenWhenOld() {
-        assertFalse(WeatherPolicy.shouldFetch(entry(31, 5), now))
+        assertFalse(WeatherPolicy.shouldFetch(oslo, entry(31, 5), now))
+        assertFalse(WeatherPolicy.shouldFetch(berlin, entry(181, 5), now))
     }
 
     @Test
-    fun fetchesWhenOldAndExpired() {
-        assertTrue(WeatherPolicy.shouldFetch(entry(31, -1), now))
+    fun nordicCitiesGetTheShortInterval() {
+        val cities = mapOf(
+            "Copenhagen" to Coord(55.6761, 12.5683),
+            "Aarhus" to Coord(56.1629, 10.2039),
+            "Stockholm" to Coord(59.3293, 18.0686),
+            "Bergen" to Coord(60.3913, 5.3221),
+            "Helsinki" to Coord(60.1699, 24.9384),
+            "Tromsø" to Coord(69.6492, 18.9553),
+        )
+        for ((name, coord) in cities) assertEquals(name, 30 * minute, WeatherPolicy.minAgeMs(coord))
     }
 
     @Test
-    fun staleOnlyAfterTwoHours() {
-        assertNull(WeatherPolicy.staleSince(entry(90, 0), now))
-        assertEquals(now - 121 * minute, WeatherPolicy.staleSince(entry(121, 0), now))
+    fun neighboursAndTheRestOfTheWorldGetTheLongInterval() {
+        val places = mapOf(
+            "Flensburg" to Coord(54.7937, 9.4469),
+            "List auf Sylt" to Coord(55.0170, 8.4390),
+            "Gdańsk" to Coord(54.3520, 18.6466),
+            "Tallinn" to Coord(59.4370, 24.7536),
+            "Riga" to Coord(56.9496, 24.1052),
+            "Vyborg" to Coord(60.7096, 28.7490),
+            "St Petersburg" to Coord(59.9343, 30.3351),
+            "Lerwick" to Coord(60.1530, -1.1493),
+            "Reykjavik, unclear" to Coord(64.1466, -21.9426),
+            "New York" to Coord(40.7128, -74.0060),
+            "Southern Ocean, mirrored latitude" to Coord(-59.9139, 10.7522),
+        )
+        for ((name, coord) in places) assertEquals(name, 180 * minute, WeatherPolicy.minAgeMs(coord))
+    }
+
+    @Test
+    fun staleOnlyWhenARefreshWasMissed() {
+        assertNull(WeatherPolicy.staleSince(entry(239, 0), now))
+        assertEquals(now - 241 * minute, WeatherPolicy.staleSince(entry(241, 0), now))
     }
 
     @Test
@@ -63,7 +100,7 @@ class WeatherPolicyTest {
 
     @Test
     fun noFetchBeforeRetryTimeEvenWithoutCache() {
-        assertFalse(WeatherPolicy.shouldFetch(null, now, retryAt = now + minute))
-        assertTrue(WeatherPolicy.shouldFetch(null, now, retryAt = now - minute))
+        assertFalse(WeatherPolicy.shouldFetch(berlin, null, now, retryAt = now + minute))
+        assertTrue(WeatherPolicy.shouldFetch(berlin, null, now, retryAt = now - minute))
     }
 }

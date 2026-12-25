@@ -181,8 +181,8 @@
     <string name="settings_about">关于</string>
     <string name="settings_version">版本</string>
     <string name="update_available">有新版本</string>
-    <string name="update_available_summary">clearlauncher.eu 上已有版本 %1$s。点按即可打开下载页面。</string>
-    <string name="update_url">https://clearlauncher.eu/zh-hans/#download</string>
+    <string name="update_available_summary">clearapps.eu 上已有版本 %1$s。点按即可打开下载页面。</string>
+    <string name="update_url">https://clearapps.eu/zh-hans/clearlauncher/#download</string>
     <string name="update_check">检查新版本</string>
     <string name="update_check_summary">打开设置时向 clearlauncher.eu 查询，每天最多一次</string>
     <string name="settings_weather_data">天气数据</string>

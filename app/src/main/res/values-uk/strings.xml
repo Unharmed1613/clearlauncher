@@ -181,8 +181,8 @@
     <string name="settings_about">Про застосунок</string>
     <string name="settings_version">Версія</string>
     <string name="update_available">Доступна нова версія</string>
-    <string name="update_available_summary">Версія %1$s є на clearlauncher.eu. Торкнися, щоб відкрити сторінку завантаження.</string>
-    <string name="update_url">https://clearlauncher.eu/uk/#download</string>
+    <string name="update_available_summary">Версія %1$s є на clearapps.eu. Торкнися, щоб відкрити сторінку завантаження.</string>
+    <string name="update_url">https://clearapps.eu/uk/clearlauncher/#download</string>
     <string name="update_check">Перевіряти нові версії</string>
     <string name="update_check_summary">Запит до clearlauncher.eu не частіше ніж раз на день, коли ти відкриваєш налаштування</string>
     <string name="settings_weather_data">Дані про погоду</string>

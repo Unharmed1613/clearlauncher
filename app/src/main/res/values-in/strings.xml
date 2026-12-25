@@ -181,8 +181,8 @@
     <string name="settings_about">Tentang</string>
     <string name="settings_version">Versi</string>
     <string name="update_available">Versi baru tersedia</string>
-    <string name="update_available_summary">Versi %1$s ada di clearlauncher.eu. Ketuk untuk membuka halaman unduhan.</string>
-    <string name="update_url">https://clearlauncher.eu/id/#download</string>
+    <string name="update_available_summary">Versi %1$s ada di clearapps.eu. Ketuk untuk membuka halaman unduhan.</string>
+    <string name="update_url">https://clearapps.eu/id/clearlauncher/#download</string>
     <string name="update_check">Periksa versi baru</string>
     <string name="update_check_summary">Menanyakan ke clearlauncher.eu paling banyak sekali sehari saat kamu membuka setelan</string>
     <string name="settings_weather_data">Data cuaca</string>
