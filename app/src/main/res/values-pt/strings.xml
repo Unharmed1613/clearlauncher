@@ -178,16 +178,11 @@
     <string name="tab_drawer">Gaveta</string>
     <string name="settings_wallpaper_summary">Sugestões do Unsplash, suas próprias fotos</string>
     <string name="settings_agenda_summary">Eventos e tarefas à esquerda da tela inicial</string>
-    <string name="settings_about">Sobre</string>
-    <string name="settings_version">Versão</string>
     <string name="update_available">Nova versão disponível</string>
     <string name="update_available_summary">A versão %1$s está em clearapps.eu. Toque para abrir a página de download.</string>
     <string name="update_url">https://clearapps.eu/pt-br/clearlauncher/#download</string>
     <string name="update_check">Procurar novas versões</string>
     <string name="update_check_summary">Consulta clearlauncher.eu no máximo uma vez por dia ao abrir as configurações</string>
-    <string name="settings_weather_data">Dados do clima</string>
-    <string name="settings_developer">Desenvolvedor</string>
-    <string name="settings_website">Site</string>
     <string name="settings_set_default">Definir o clearlauncher como launcher padrão</string>
     <string name="summary_icons">Para todas as áreas: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">com nomes</string>
@@ -398,8 +393,6 @@
         <item quantity="other">Os %1$d itens desta página serão removidos da tela inicial. Os apps continuam instalados e na gaveta de apps.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacidade</string>
-    <string name="settings_privacy_summary">Quais dados o clearlauncher usa</string>
     <string name="continue_button">Continuar</string>
     <string name="wallpaper_take">Usar este plano de fundo</string>
     <string name="wallpaper_take_button">Tirar foto</string>
@@ -444,11 +437,7 @@
     <string name="search_agenda">calendário, compromissos, eventos, tarefas</string>
     <string name="search_backup">backup, salvar, exportar, arquivo, restaurar, importar, carregar</string>
     <string name="search_update_check">atualização, nova versão, atualizar</string>
-    <string name="search_version">número da versão, build, sobre</string>
-    <string name="search_weather_data">clima, tempo, previsão, met norway, licença</string>
-    <string name="search_developer">desenvolvedor, autor, contato</string>
-    <string name="search_website">site, página, internet</string>
-    <string name="search_privacy">privacidade, proteção de dados, dados</string>
+    <string name="search_info">sobre, versão, desenvolvedor, site, privacidade, dados do clima, número da versão, build, clima, tempo, previsão, met norway, licença, autor, contato, página, internet, proteção de dados, dados, enviar feedback, ajuda, novidades, recomendar, política de privacidade, aviso legal, código-fonte no github, bibliotecas utilizadas</string>
     <string name="search_icon_pack">pacote de ícones, icon pack, tema</string>
     <string name="search_icon_pack_fallback">ícones ausentes, adaptar, sem tema, pacote de ícones, icon pack, tema</string>
     <string name="search_icon_background">fundo, painel, placa</string>

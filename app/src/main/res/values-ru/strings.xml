@@ -178,16 +178,11 @@
     <string name="tab_drawer">Меню</string>
     <string name="settings_wallpaper_summary">Предложения от Unsplash, свои фото</string>
     <string name="settings_agenda_summary">Мероприятия и задачи слева от главного экрана</string>
-    <string name="settings_about">О приложении</string>
-    <string name="settings_version">Версия</string>
     <string name="update_available">Доступна новая версия</string>
     <string name="update_available_summary">Версия %1$s есть на clearapps.eu. Нажми, чтобы открыть страницу загрузки.</string>
     <string name="update_url">https://clearapps.eu/ru/clearlauncher/#download</string>
     <string name="update_check">Проверять новые версии</string>
     <string name="update_check_summary">Запрос к clearlauncher.eu не чаще раза в день, когда ты открываешь настройки</string>
-    <string name="settings_weather_data">Данные о погоде</string>
-    <string name="settings_developer">Разработчик</string>
-    <string name="settings_website">Сайт</string>
     <string name="settings_set_default">Сделать clearlauncher лаунчером по умолчанию</string>
     <string name="summary_icons">Для всех разделов: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">с подписями</string>
@@ -406,8 +401,6 @@
         <item quantity="other">%1$d элемента на этой странице будут убраны с главного экрана. Приложения останутся установленными и в меню приложений.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Конфиденциальность</string>
-    <string name="settings_privacy_summary">Какие данные использует clearlauncher</string>
     <string name="continue_button">Продолжить</string>
     <string name="wallpaper_take">Использовать эти обои</string>
     <string name="wallpaper_take_button">Сделать снимок</string>
@@ -452,11 +445,7 @@
     <string name="search_agenda">календарь, встречи, события, задачи</string>
     <string name="search_backup">резервная копия, бэкап, сохранить, экспорт, файл, восстановить, импорт, загрузить</string>
     <string name="search_update_check">обновление, новая версия, обновить</string>
-    <string name="search_version">номер версии, сборка, о приложении</string>
-    <string name="search_weather_data">погода, прогноз, met norway, лицензия</string>
-    <string name="search_developer">разработчик, автор, контакт</string>
-    <string name="search_website">сайт, веб-сайт, интернет</string>
-    <string name="search_privacy">конфиденциальность, защита данных, данные</string>
+    <string name="search_info">о приложении, версия, разработчик, сайт, конфиденциальность, данные о погоде, номер версии, сборка, погода, прогноз, met norway, лицензия, автор, контакт, веб-сайт, интернет, защита данных, данные, отправить отзыв, справка, история изменений, порекомендовать, политика конфиденциальности, выходные данные, исходный код на github, используемые библиотеки</string>
     <string name="search_icon_pack">набор иконок, icon pack, тема</string>
     <string name="search_icon_pack_fallback">недостающие иконки, подогнать, без темы, набор иконок, icon pack, тема</string>
     <string name="search_icon_background">фон, подложка, панель</string>

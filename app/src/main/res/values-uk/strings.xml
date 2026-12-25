@@ -178,16 +178,11 @@
     <string name="tab_drawer">Меню</string>
     <string name="settings_wallpaper_summary">Пропозиції від Unsplash, власні фото</string>
     <string name="settings_agenda_summary">Події й завдання ліворуч від головного екрана</string>
-    <string name="settings_about">Про застосунок</string>
-    <string name="settings_version">Версія</string>
     <string name="update_available">Доступна нова версія</string>
     <string name="update_available_summary">Версія %1$s є на clearapps.eu. Торкнися, щоб відкрити сторінку завантаження.</string>
     <string name="update_url">https://clearapps.eu/uk/clearlauncher/#download</string>
     <string name="update_check">Перевіряти нові версії</string>
     <string name="update_check_summary">Запит до clearlauncher.eu не частіше ніж раз на день, коли ти відкриваєш налаштування</string>
-    <string name="settings_weather_data">Дані про погоду</string>
-    <string name="settings_developer">Розробник</string>
-    <string name="settings_website">Сайт</string>
     <string name="settings_set_default">Зробити clearlauncher лаунчером за замовчуванням</string>
     <string name="summary_icons">Для всіх розділів: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">з підписами</string>
@@ -406,8 +401,6 @@
         <item quantity="other">%1$d елемента на цій сторінці буде прибрано з головного екрана. Застосунки залишаться встановленими й у меню застосунків.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Конфіденційність</string>
-    <string name="settings_privacy_summary">Які дані використовує clearlauncher</string>
     <string name="continue_button">Продовжити</string>
     <string name="wallpaper_take">Використати ці шпалери</string>
     <string name="wallpaper_take_button">Зробити знімок</string>
@@ -452,11 +445,7 @@
     <string name="search_agenda">календар, зустрічі, події, завдання</string>
     <string name="search_backup">резервна копія, бекап, зберегти, експорт, файл, відновити, імпорт, завантажити</string>
     <string name="search_update_check">оновлення, нова версія, оновити</string>
-    <string name="search_version">номер версії, збірка, про застосунок</string>
-    <string name="search_weather_data">погода, прогноз, met norway, ліцензія</string>
-    <string name="search_developer">розробник, автор, контакт</string>
-    <string name="search_website">сайт, вебсайт, інтернет</string>
-    <string name="search_privacy">конфіденційність, захист даних, дані</string>
+    <string name="search_info">про застосунок, версія, розробник, сайт, конфіденційність, дані про погоду, номер версії, збірка, погода, прогноз, met norway, ліцензія, автор, контакт, вебсайт, інтернет, захист даних, дані, надіслати відгук, довідка, історія змін, порекомендувати, політика конфіденційності, вихідні дані, вихідний код на github, використані бібліотеки</string>
     <string name="search_icon_pack">набір іконок, icon pack, тема</string>
     <string name="search_icon_pack_fallback">відсутні іконки, підлаштувати, без теми, набір іконок, icon pack, тема</string>
     <string name="search_icon_background">фон, підкладка, панель</string>

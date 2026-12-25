@@ -178,16 +178,11 @@
     <string name="tab_drawer">Lade</string>
     <string name="settings_wallpaper_summary">Suggesties van Unsplash, je eigen foto\'s</string>
     <string name="settings_agenda_summary">Afspraken en taken links van het startscherm</string>
-    <string name="settings_about">Over</string>
-    <string name="settings_version">Versie</string>
     <string name="update_available">Nieuwe versie beschikbaar</string>
     <string name="update_available_summary">Versie %1$s staat op clearapps.eu. Tik om de downloadpagina te openen.</string>
     <string name="update_url">https://clearapps.eu/nl/clearlauncher/#download</string>
     <string name="update_check">Op nieuwe versies controleren</string>
     <string name="update_check_summary">Vraagt het hooguit één keer per dag aan clearlauncher.eu als je de instellingen opent</string>
-    <string name="settings_weather_data">Weergegevens</string>
-    <string name="settings_developer">Ontwikkelaar</string>
-    <string name="settings_website">Website</string>
     <string name="settings_set_default">clearlauncher instellen als standaard-launcher</string>
     <string name="summary_icons">Voor alle onderdelen: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">met labels</string>
@@ -390,8 +385,6 @@
         <item quantity="other">De %1$d items op deze pagina worden van het startscherm verwijderd. Apps blijven geïnstalleerd en in de app-lade.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_summary">Welke gegevens clearlauncher gebruikt</string>
     <string name="continue_button">Doorgaan</string>
     <string name="wallpaper_take">Deze achtergrond gebruiken</string>
     <string name="wallpaper_take_button">Foto maken</string>
@@ -436,11 +429,7 @@
     <string name="search_agenda">kalender, afspraken, gebeurtenissen, taken</string>
     <string name="search_backup">back-up, opslaan, exporteren, bestand, herstellen, importeren, laden</string>
     <string name="search_update_check">update, nieuwe versie, bijwerken</string>
-    <string name="search_version">versienummer, build, over</string>
-    <string name="search_weather_data">weer, weersverwachting, met norway, licentie</string>
-    <string name="search_developer">ontwikkelaar, maker, contact</string>
-    <string name="search_website">website, site, internet</string>
-    <string name="search_privacy">privacy, gegevensbescherming, gegevens</string>
+    <string name="search_info">over, versie, ontwikkelaar, website, privacy, weergegevens, versienummer, build, weer, weersverwachting, met norway, licentie, maker, contact, site, internet, gegevensbescherming, gegevens, feedback sturen, help, wijzigingen, aanbevelen, privacybeleid, colofon, broncode op github, gebruikte bibliotheken</string>
     <string name="search_icon_pack">icoonpakket, icon pack, thema</string>
     <string name="search_icon_pack_fallback">ontbrekende iconen, aanpassen, zonder thema, icoonpakket, icon pack, thema</string>
     <string name="search_icon_background">achtergrond, paneel, vlak</string>

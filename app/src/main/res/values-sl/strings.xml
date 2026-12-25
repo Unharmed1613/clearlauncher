@@ -178,16 +178,11 @@
     <string name="tab_drawer">Predal</string>
     <string name="settings_wallpaper_summary">Predlogi z Unsplasha, vaše fotografije</string>
     <string name="settings_agenda_summary">Dogodki in opravila levo od začetnega zaslona</string>
-    <string name="settings_about">O aplikaciji</string>
-    <string name="settings_version">Različica</string>
     <string name="update_available">Na voljo je nova različica</string>
     <string name="update_available_summary">Različica %1$s je na clearapps.eu. Dotaknite se, da odprete stran za prenos.</string>
     <string name="update_url">https://clearapps.eu/sl/clearlauncher/#download</string>
     <string name="update_check">Preverjaj nove različice</string>
     <string name="update_check_summary">Ko odprete nastavitve, največ enkrat na dan vpraša clearlauncher.eu</string>
-    <string name="settings_weather_data">Vremenski podatki</string>
-    <string name="settings_developer">Razvijalec</string>
-    <string name="settings_website">Spletna stran</string>
     <string name="settings_set_default">Nastavite clearlauncher kot privzeti zaganjalnik</string>
     <string name="summary_icons">Za vsa področja: %1$d %%, %2$s, %3$s</string>
     <string name="summary_with_labels">z imeni</string>
@@ -406,8 +401,6 @@
         <item quantity="other">%1$d elementov na tej strani bo odstranjenih z začetnega zaslona. Aplikacije ostanejo nameščene in v predalu z aplikacijami.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Zasebnost</string>
-    <string name="settings_privacy_summary">Katere podatke uporablja clearlauncher</string>
     <string name="continue_button">Nadaljuj</string>
     <string name="wallpaper_take">Uporabi to ozadje</string>
     <string name="wallpaper_take_button">Posnemi sliko</string>
@@ -452,11 +445,7 @@
     <string name="search_agenda">koledar, sestanki, dogodki, opravila, razpored, agenda</string>
     <string name="search_backup">shrani, izvozi, datoteka, varnostna kopija, uvozi, naloži, obnovi</string>
     <string name="search_update_check">posodobitev, nova različica, nadgradnja</string>
-    <string name="search_version">številka različice, gradnja, o aplikaciji</string>
-    <string name="search_weather_data">vreme, napoved, met norway, licenca</string>
-    <string name="search_developer">razvijalec, avtor, kontakt, impresum</string>
-    <string name="search_website">domača stran, internet, spletna stran</string>
-    <string name="search_privacy">pravilnik o zasebnosti, varstvo podatkov, podatki</string>
+    <string name="search_info">o aplikaciji, različica, razvijalec, spletna stran, zasebnost, vremenski podatki, številka različice, gradnja, vreme, napoved, met norway, licenca, avtor, kontakt, impresum, domača stran, internet, pravilnik o zasebnosti, varstvo podatkov, podatki, pošlji povratne informacije, pomoč, seznam sprememb, priporoči, izvorna koda na githubu, uporabljene knjižnice</string>
     <string name="search_icon_pack">paket ikon, icon pack, tema, tema ikon</string>
     <string name="search_icon_pack_fallback">manjkajoče ikone, prilagodi, brez teme, paket ikon, tema, tema ikon</string>
     <string name="search_icon_background">podlaga, plošča, ozadje</string>

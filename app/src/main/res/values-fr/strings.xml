@@ -178,16 +178,11 @@
     <string name="tab_drawer">Tiroir</string>
     <string name="settings_wallpaper_summary">Suggestions d’Unsplash, vos propres photos</string>
     <string name="settings_agenda_summary">Événements et tâches à gauche de l’écran d’accueil</string>
-    <string name="settings_about">À propos</string>
-    <string name="settings_version">Version</string>
     <string name="update_available">Nouvelle version disponible</string>
     <string name="update_available_summary">La version %1$s est disponible sur clearapps.eu. Appuyez pour ouvrir la page de téléchargement.</string>
     <string name="update_url">https://clearapps.eu/fr/clearlauncher/#download</string>
     <string name="update_check">Rechercher les nouvelles versions</string>
     <string name="update_check_summary">Interroge clearlauncher.eu au plus une fois par jour, quand vous ouvrez les paramètres</string>
-    <string name="settings_weather_data">Données météo</string>
-    <string name="settings_developer">Développeur</string>
-    <string name="settings_website">Site web</string>
     <string name="settings_set_default">Définir clearlauncher comme launcher par défaut</string>
     <string name="summary_icons">Pour toutes les zones : %1$d %%, %2$s, %3$s</string>
     <string name="summary_with_labels">avec libellés</string>
@@ -398,8 +393,6 @@
         <item quantity="other">Les %1$d éléments de cette page seront retirés de l’écran d’accueil. Les applis restent installées et dans le tiroir d’applis.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Confidentialité</string>
-    <string name="settings_privacy_summary">Les données utilisées par clearlauncher</string>
     <string name="continue_button">Continuer</string>
     <string name="wallpaper_take">Utiliser ce fond d’écran</string>
     <string name="wallpaper_take_button">Prendre l’image</string>
@@ -444,11 +437,7 @@
     <string name="search_agenda">calendrier, rendez-vous, événements, tâches</string>
     <string name="search_backup">sauvegarde, enregistrer, exporter, fichier, restaurer, importer, charger</string>
     <string name="search_update_check">mise à jour, nouvelle version</string>
-    <string name="search_version">numéro de version, build, à propos</string>
-    <string name="search_weather_data">météo, prévisions, met norway, licence</string>
-    <string name="search_developer">développeur, auteur, contact, mentions légales</string>
-    <string name="search_website">site web, site, internet</string>
-    <string name="search_privacy">confidentialité, données personnelles, données</string>
+    <string name="search_info">à propos, version, développeur, site web, confidentialité, données météo, numéro de version, build, météo, prévisions, met norway, licence, auteur, contact, mentions légales, site, internet, données personnelles, données, envoyer un commentaire, aide, nouveautés, recommander, politique de confidentialité, code source sur github, bibliothèques utilisées</string>
     <string name="search_icon_pack">pack d\'icônes, icon pack, thème</string>
     <string name="search_icon_pack_fallback">icônes manquantes, adapter, sans thème, pack d\'icônes, icon pack, thème</string>
     <string name="search_icon_background">fond, arrière-plan, panneau</string>

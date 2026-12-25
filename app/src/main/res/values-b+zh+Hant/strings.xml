@@ -178,16 +178,11 @@
     <string name="tab_drawer">應用程式匣</string>
     <string name="settings_wallpaper_summary">來自 Unsplash 的推薦、你自己的相片</string>
     <string name="settings_agenda_summary">主畫面左側的活動和待辦事項</string>
-    <string name="settings_about">關於</string>
-    <string name="settings_version">版本</string>
     <string name="update_available">有新版本</string>
     <string name="update_available_summary">clearapps.eu 已提供版本 %1$s。輕觸即可開啟下載頁面。</string>
     <string name="update_url">https://clearapps.eu/zh-hant/clearlauncher/#download</string>
     <string name="update_check">檢查新版本</string>
     <string name="update_check_summary">開啟設定時向 clearlauncher.eu 查詢，每天最多一次</string>
-    <string name="settings_weather_data">天氣資料</string>
-    <string name="settings_developer">開發人員</string>
-    <string name="settings_website">網站</string>
     <string name="settings_set_default">將 clearlauncher 設為預設啟動器</string>
     <string name="summary_icons">所有區域：%1$d%%，%2$s，%3$s</string>
     <string name="summary_with_labels">顯示名稱</string>
@@ -382,8 +377,6 @@
         <item quantity="other">這個頁面上的 %1$d 個項目會從主畫面移除。應用程式不會被解除安裝，也會留在應用程式匣中。</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">隱私權</string>
-    <string name="settings_privacy_summary">clearlauncher 使用哪些資料</string>
     <string name="continue_button">繼續</string>
     <string name="wallpaper_take">使用這張桌布</string>
     <string name="wallpaper_take_button">拍攝圖片</string>
@@ -428,11 +421,7 @@
     <string name="search_agenda">日曆, 行程, 活動, 工作</string>
     <string name="search_backup">備份, 儲存, 匯出, 檔案, 還原, 匯入, 載入</string>
     <string name="search_update_check">更新, 新版本, 升級</string>
-    <string name="search_version">版本號碼, 建置, 關於</string>
-    <string name="search_weather_data">天氣, 預報, met norway, 授權</string>
-    <string name="search_developer">開發人員, 作者, 聯絡</string>
-    <string name="search_website">網站, 網頁, 網際網路</string>
-    <string name="search_privacy">隱私權, 資料保護, 資料</string>
+    <string name="search_info">關於, 版本, 開發人員, 網站, 隱私權, 天氣資料, 版本號碼, 建置, 天氣, 預報, met norway, 授權, 作者, 聯絡, 網頁, 網際網路, 資料保護, 資料, 提供意見, 說明, 更新記錄, 推薦, 隱私權政策, 營運者資訊, github 上的原始碼, 使用的程式庫</string>
     <string name="search_icon_pack">圖示包, icon pack, 主題</string>
     <string name="search_icon_pack_fallback">缺少的圖示, 調整, 無主題, 圖示包, icon pack, 主題</string>
     <string name="search_icon_background">背景, 底板, 面板</string>

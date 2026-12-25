@@ -178,16 +178,11 @@
     <string name="tab_drawer">抽屉</string>
     <string name="settings_wallpaper_summary">来自 Unsplash 的推荐、你自己的照片</string>
     <string name="settings_agenda_summary">主屏幕左侧的活动和任务</string>
-    <string name="settings_about">关于</string>
-    <string name="settings_version">版本</string>
     <string name="update_available">有新版本</string>
     <string name="update_available_summary">clearapps.eu 上已有版本 %1$s。点按即可打开下载页面。</string>
     <string name="update_url">https://clearapps.eu/zh-hans/clearlauncher/#download</string>
     <string name="update_check">检查新版本</string>
     <string name="update_check_summary">打开设置时向 clearlauncher.eu 查询，每天最多一次</string>
-    <string name="settings_weather_data">天气数据</string>
-    <string name="settings_developer">开发者</string>
-    <string name="settings_website">网站</string>
     <string name="settings_set_default">将 clearlauncher 设为默认启动器</string>
     <string name="summary_icons">所有区域：%1$d%%，%2$s，%3$s</string>
     <string name="summary_with_labels">显示名称</string>
@@ -382,8 +377,6 @@
         <item quantity="other">此页面上的 %1$d 项将从主屏幕移除。应用仍会保留安装，并留在应用抽屉中。</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">隐私</string>
-    <string name="settings_privacy_summary">clearlauncher 使用哪些数据</string>
     <string name="continue_button">继续</string>
     <string name="wallpaper_take">使用此壁纸</string>
     <string name="wallpaper_take_button">拍摄图片</string>
@@ -428,11 +421,7 @@
     <string name="search_agenda">日历, 日程, 事件, 任务</string>
     <string name="search_backup">备份, 保存, 导出, 文件, 恢复, 导入, 载入</string>
     <string name="search_update_check">更新, 新版本, 升级</string>
-    <string name="search_version">版本号, 构建, 关于</string>
-    <string name="search_weather_data">天气, 预报, met norway, 许可</string>
-    <string name="search_developer">开发者, 作者, 联系</string>
-    <string name="search_website">网站, 网页, 互联网</string>
-    <string name="search_privacy">隐私, 数据保护, 数据</string>
+    <string name="search_info">关于, 版本, 开发者, 网站, 隐私, 天气数据, 版本号, 构建, 天气, 预报, met norway, 许可, 作者, 联系, 网页, 互联网, 数据保护, 数据, 发送反馈, 帮助, 更新日志, 推荐, 隐私权政策, 运营者信息, github 上的源代码, 使用的开源库</string>
     <string name="search_icon_pack">图标包, icon pack, 主题</string>
     <string name="search_icon_pack_fallback">缺失图标, 适配, 无主题, 图标包, icon pack, 主题</string>
     <string name="search_icon_background">背景, 底板, 面板</string>

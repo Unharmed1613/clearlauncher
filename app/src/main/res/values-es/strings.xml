@@ -178,16 +178,11 @@
     <string name="tab_drawer">Cajón</string>
     <string name="settings_wallpaper_summary">Sugerencias de Unsplash, tus propias fotos</string>
     <string name="settings_agenda_summary">Eventos y tareas a la izquierda de la pantalla de inicio</string>
-    <string name="settings_about">Información</string>
-    <string name="settings_version">Versión</string>
     <string name="update_available">Nueva versión disponible</string>
     <string name="update_available_summary">La versión %1$s está en clearapps.eu. Toca para abrir la página de descarga.</string>
     <string name="update_url">https://clearapps.eu/es/clearlauncher/#download</string>
     <string name="update_check">Buscar versiones nuevas</string>
     <string name="update_check_summary">Consulta clearlauncher.eu como máximo una vez al día al abrir los ajustes</string>
-    <string name="settings_weather_data">Datos del tiempo</string>
-    <string name="settings_developer">Desarrollador</string>
-    <string name="settings_website">Sitio web</string>
     <string name="settings_set_default">Establecer clearlauncher como launcher predeterminado</string>
     <string name="summary_icons">Para todas las áreas: %1$d %%, %2$s, %3$s</string>
     <string name="summary_with_labels">con nombres</string>
@@ -398,8 +393,6 @@
         <item quantity="other">Los %1$d elementos de esta página se quitarán de la pantalla de inicio. Las aplicaciones siguen instaladas y en el cajón de aplicaciones.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacidad</string>
-    <string name="settings_privacy_summary">Qué datos usa clearlauncher</string>
     <string name="continue_button">Continuar</string>
     <string name="wallpaper_take">Usar este fondo de pantalla</string>
     <string name="wallpaper_take_button">Hacer imagen</string>
@@ -444,11 +437,7 @@
     <string name="search_agenda">calendario, citas, eventos, tareas</string>
     <string name="search_backup">copia de seguridad, guardar, exportar, archivo, restaurar, importar, cargar</string>
     <string name="search_update_check">actualización, nueva versión, actualizar</string>
-    <string name="search_version">número de versión, compilación, acerca de</string>
-    <string name="search_weather_data">tiempo, clima, pronóstico, met norway, licencia</string>
-    <string name="search_developer">desarrollador, autor, contacto</string>
-    <string name="search_website">página web, sitio, internet</string>
-    <string name="search_privacy">privacidad, protección de datos, datos</string>
+    <string name="search_info">información, versión, desarrollador, sitio web, privacidad, datos del tiempo, número de versión, compilación, acerca de, tiempo, clima, pronóstico, met norway, licencia, autor, contacto, página web, sitio, internet, protección de datos, datos, enviar comentarios, ayuda, novedades, recomendar, política de privacidad, aviso legal, código fuente en github, bibliotecas utilizadas</string>
     <string name="search_icon_pack">paquete de iconos, icon pack, tema</string>
     <string name="search_icon_pack_fallback">iconos faltantes, adaptar, sin tema, paquete de iconos, icon pack, tema</string>
     <string name="search_icon_background">fondo, panel, placa</string>

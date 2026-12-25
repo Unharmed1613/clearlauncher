@@ -179,16 +179,11 @@
     <string name="tab_drawer">Drawer</string>
     <string name="settings_wallpaper_summary">Suggestions from Unsplash, your own photos</string>
     <string name="settings_agenda_summary">Events and tasks to the left of the home screen</string>
-    <string name="settings_about">About</string>
-    <string name="settings_version">Version</string>
     <string name="update_available">New version available</string>
     <string name="update_available_summary">Version %1$s is on clearapps.eu. Tap to open the download page.</string>
     <string name="update_url">https://clearapps.eu/clearlauncher/#download</string>
     <string name="update_check">Check for new versions</string>
     <string name="update_check_summary">Asks clearlauncher.eu at most once a day when you open the settings</string>
-    <string name="settings_weather_data">Weather data</string>
-    <string name="settings_developer">Developer</string>
-    <string name="settings_website">Website</string>
     <string name="settings_set_default">Set clearlauncher as your default launcher</string>
     <string name="summary_icons">For all areas: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">with labels</string>
@@ -391,8 +386,6 @@
         <item quantity="other">The %1$d items on this page will be removed from the home screen. Apps stay installed and in the app drawer.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_summary">What data clearlauncher uses</string>
     <string name="continue_button">Continue</string>
     <string name="wallpaper_take">Use this wallpaper</string>
     <string name="wallpaper_take_button">Take picture</string>
@@ -437,11 +430,7 @@
     <string name="search_agenda">calendar, appointments, events, tasks</string>
     <string name="search_backup">save, export, file, backup, import, load, restore</string>
     <string name="search_update_check">update, new version, upgrade</string>
-    <string name="search_version">version number, build, about</string>
-    <string name="search_weather_data">weather, forecast, met norway, license</string>
-    <string name="search_developer">developer, author, contact, imprint</string>
-    <string name="search_website">homepage, internet, site</string>
-    <string name="search_privacy">privacy policy, data protection, data</string>
+    <string name="search_info">about, version, developer, website, privacy, weather data, version number, build, weather, forecast, met norway, license, author, contact, imprint, homepage, internet, site, privacy policy, data protection, data, send feedback, help, changelog, recommend, source code on github, libraries used</string>
     <string name="search_icon_pack">icon pack, theme, icon theme</string>
     <string name="search_icon_pack_fallback">missing icons, adapt, unthemed, icon pack, theme, icon theme</string>
     <string name="search_icon_background">background, panel, plate, backdrop</string>

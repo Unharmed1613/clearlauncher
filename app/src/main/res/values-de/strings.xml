@@ -178,16 +178,11 @@
     <string name="tab_drawer">Apps</string>
     <string name="settings_wallpaper_summary">Vorschläge von Unsplash, eigene Fotos</string>
     <string name="settings_agenda_summary">Termine und Aufgaben links vom Homescreen</string>
-    <string name="settings_about">Über</string>
-    <string name="settings_version">Version</string>
     <string name="update_available">Neue Version verfügbar</string>
     <string name="update_available_summary">Version %1$s gibt es auf clearapps.eu. Tippe, um die Download-Seite zu öffnen.</string>
     <string name="update_url">https://clearapps.eu/de/clearlauncher/#download</string>
     <string name="update_check">Nach neuen Versionen suchen</string>
     <string name="update_check_summary">Fragt höchstens einmal am Tag bei clearlauncher.eu nach, wenn du die Einstellungen öffnest</string>
-    <string name="settings_weather_data">Wetterdaten</string>
-    <string name="settings_developer">Entwickler</string>
-    <string name="settings_website">Website</string>
     <string name="settings_set_default">clearlauncher als Standard-Launcher festlegen</string>
     <string name="summary_icons">Für alle Bereiche: %1$d %%, %2$s, %3$s</string>
     <string name="summary_with_labels">mit Beschriftung</string>
@@ -390,8 +385,6 @@
         <item quantity="other">Die %1$d Elemente auf dieser Seite verschwinden vom Startbildschirm. Apps bleiben installiert und in „Alle Apps“ verfügbar.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Datenschutz</string>
-    <string name="settings_privacy_summary">Welche Daten clearlauncher nutzt</string>
     <string name="continue_button">Weiter</string>
     <string name="wallpaper_take">Hintergrund übernehmen</string>
     <string name="wallpaper_take_button">Bild aufnehmen</string>
@@ -436,11 +429,7 @@
     <string name="search_agenda">kalender, termine, ereignisse, aufgaben</string>
     <string name="search_backup">sicherung, backup, speichern, exportieren, datei, wiederherstellen, importieren, laden</string>
     <string name="search_update_check">update, aktualisierung, neue version</string>
-    <string name="search_version">versionsnummer, build, über</string>
-    <string name="search_weather_data">wetter, vorhersage, met norway, lizenz</string>
-    <string name="search_developer">entwickler, autor, kontakt, impressum</string>
-    <string name="search_website">homepage, internetseite, internet</string>
-    <string name="search_privacy">datenschutzerklärung, privatsphäre, daten</string>
+    <string name="search_info">über, version, entwickler, website, datenschutz, wetterdaten, versionsnummer, build, wetter, vorhersage, met norway, lizenz, autor, kontakt, impressum, homepage, internetseite, internet, datenschutzerklärung, privatsphäre, daten, feedback senden, hilfe, changelog, weiterempfehlen, quellcode auf github, verwendete bibliotheken</string>
     <string name="search_icon_pack">icon-pack, symbolpaket, theme, design</string>
     <string name="search_icon_pack_fallback">fehlende icons, anpassen, ohne pack, icon-pack, symbolpaket, theme, design</string>
     <string name="search_icon_background">hintergrund, fläche, platte, unterlage</string>

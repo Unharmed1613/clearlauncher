@@ -1,8 +1,11 @@
 package eu.clearlauncher.app.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.info.InfoScreen
+import eu.clearlauncher.app.info.ThisApp
 import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
 import eu.clearlauncher.app.model.DefaultAppearance
 import eu.clearlauncher.app.model.GRID_COLUMNS
@@ -53,9 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
@@ -155,12 +156,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import eu.clearlauncher.app.BuildConfig
 import eu.clearlauncher.app.ClearLauncherApp
 import eu.clearlauncher.app.data.UnsplashClient
 import okhttp3.OkHttpClient
@@ -226,6 +228,7 @@ internal enum class Screen(@param:StringRes val title: Int) {
     SecretApps(R.string.apps_private),
     Backup(R.string.backup),
     AppIcon(R.string.app_icon),
+    Info(R.string.info_page_title),
 }
 
 /** [tab] is the short name in the area switch, where four long names do not fit. */
@@ -477,6 +480,8 @@ class SettingsActivity : ComponentActivity() {
                         Screen.SecretApps -> ListScreen(Screen.SecretApps) { SecretAppsSettings(it) }
                         Screen.Backup -> ListScreen(Screen.Backup) { BackupSettings(it) }
                         Screen.AppIcon -> ListScreen(Screen.AppIcon) { AppIconSettings(it) }
+                        // Its links open like the settings' own: the settings stay unlocked meanwhile.
+                        Screen.Info -> CompositionLocalProvider(LocalUriHandler provides uriHandler) { InfoScreen(ThisApp, onBack = ::back) }
                     }
                 }
             }
@@ -516,6 +521,7 @@ class SettingsActivity : ComponentActivity() {
             Screen.Look -> if (openedDirectly) return finish() else Screen.Main
             Screen.Backup -> Screen.Main
             Screen.AppIcon -> Screen.Main
+            Screen.Info -> Screen.Main
             Screen.Agenda -> if (openedDirectly) return finish() else Screen.Main
             Screen.HiddenApps -> if (openedDirectly) return finish() else Screen.Look
             Screen.SecretApps -> secretBack
@@ -650,6 +656,11 @@ class SettingsActivity : ComponentActivity() {
                                 AppLogo()
                                 Spacer(Modifier.width(16.dp))
                                 Text(stringResource(screen.title), maxLines = 1, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = { this@SettingsActivity.screen = Screen.Info }) {
+                                Icon(painterResource(R.drawable.info_page_info), stringResource(R.string.info_page_title))
                             }
                         },
                         colors = barColors,
@@ -793,11 +804,9 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(stringResource(R.string.app_icon), stringResource(appIcon.label), PhoneSymbol, Accent.Blue) {
                 screen = Screen.AppIcon
             }
-            SectionDivider()
-            SectionHeader(stringResource(R.string.settings_about))
-            InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, Icons.Outlined.Info, Modifier.settingAnchor(SettingId.Version))
             model.updates?.let { updates ->
                 val enabled by updates.enabled.collectAsState()
+                SectionDivider()
                 SwitchRow(
                     stringResource(R.string.update_check), stringResource(R.string.update_check_summary), enabled, Icons.Outlined.Refresh,
                     Modifier.settingAnchor(SettingId.UpdateCheck),
@@ -807,18 +816,6 @@ class SettingsActivity : ComponentActivity() {
                     if (on) model.scope.launch { updates.check() }
                 }
             }
-            InfoRow(stringResource(R.string.settings_weather_data), "MET Norway (CC BY 4.0)", Icons.Outlined.Info, Modifier.settingAnchor(SettingId.WeatherData))
-            InfoRow(stringResource(R.string.settings_developer), "Timo Genzen · timogenzen.de", Icons.Outlined.Person, Modifier.settingAnchor(SettingId.Developer)) {
-                openUrl("https://timogenzen.de")
-            }
-            InfoRow(stringResource(R.string.settings_website), "clearapps.eu/clearlauncher", Icons.Outlined.Home, Modifier.settingAnchor(SettingId.Website)) {
-                // The website in the app's language: the download page without its anchor.
-                openUrl(getString(R.string.update_url).substringBefore('#'))
-            }
-            InfoRow(stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_summary), Icons.Outlined.Lock, Modifier.settingAnchor(SettingId.Privacy)) {
-                // Legal texts exist in English only, so both languages open the same page.
-                openUrl("https://clearapps.eu/clearlauncher/privacy.html")
-            }
         }
         if (confirmResetAppearance) {
             ConfirmDialog(
@@ -827,6 +824,10 @@ class SettingsActivity : ComponentActivity() {
                 onDismiss = { confirmResetAppearance = false },
             ) { update { it.resetAppearance() } }
         }
+    }
+
+    private val uriHandler = object : UriHandler {
+        override fun openUri(uri: String) = openUrl(uri)
     }
 
     private fun openUrl(url: String) {
@@ -1753,25 +1754,6 @@ private fun NavigationRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** A fact that cannot be changed, laid out like [NavigationRow]; with [onClick] it opens a link. */
-@Composable
-private fun InfoRow(title: String, value: String, symbol: ImageVector, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(symbol, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.width(24.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -14,9 +14,11 @@ class FileText(override val locale: Locale, override val is24h: Boolean = true) 
 
     init {
         val folder = if (locale.language == "de") "values-de" else "values"
-        val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$folder/strings.xml")).documentElement
-        strings = root.elements("string").associate { it.getAttribute("name") to it.text() }
-        plurals = root.elements("plurals").associate { p ->
+        // strings.xml and the texts of the shared info page (strings_info_page.xml).
+        val roots = File("src/main/res/$folder").listFiles { file -> file.name.startsWith("strings") }!!.sorted()
+            .map { DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(it).documentElement }
+        strings = roots.flatMap { it.elements("string") }.associate { it.getAttribute("name") to it.text() }
+        plurals = roots.flatMap { it.elements("plurals") }.associate { p ->
             p.getAttribute("name") to p.elements("item").associate { it.getAttribute("quantity") to it.text() }
         }
     }

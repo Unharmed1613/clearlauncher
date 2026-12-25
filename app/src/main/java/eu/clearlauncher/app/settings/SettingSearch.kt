@@ -88,11 +88,8 @@ internal enum class SettingId(
     Backup(Screen.Backup, null, R.string.backup, R.string.search_backup, page = true),
     AppIcon(Screen.AppIcon, null, R.string.app_icon, R.string.search_app_icon, page = true),
     UpdateCheck(Screen.Main, null, R.string.update_check, R.string.search_update_check),
-    Version(Screen.Main, null, R.string.settings_version, R.string.search_version),
-    WeatherData(Screen.Main, null, R.string.settings_weather_data, R.string.search_weather_data),
-    Developer(Screen.Main, null, R.string.settings_developer, R.string.search_developer),
-    Website(Screen.Main, null, R.string.settings_website, R.string.search_website),
-    Privacy(Screen.Main, null, R.string.settings_privacy, R.string.search_privacy),
+    // The page behind the (i) at the top right: version, developer, website, privacy, licenses.
+    Info(Screen.Info, null, R.string.info_page_title, R.string.search_info, page = true),
 
     // Icons
     IconPack(Screen.Look, Area.Icons, R.string.icon_pack, R.string.search_icon_pack),
@@ -204,9 +201,8 @@ internal val SettingId.place: Int
         Area.Drawer -> R.string.app_drawer
         Area.Glass -> R.string.glass
         null -> when {
-            this == SettingId.ResetAppearance -> R.string.settings
+            this == SettingId.ResetAppearance || this == SettingId.UpdateCheck -> R.string.settings
             this == SettingId.LockHome || this == SettingId.LockSettings -> R.string.locks
-            screen == Screen.Main -> R.string.settings_about
             else -> screen.title
         }
     }

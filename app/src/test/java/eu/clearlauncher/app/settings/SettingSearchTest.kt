@@ -40,6 +40,13 @@ class SettingSearchTest {
     }
 
     @Test
+    fun infoPageIsFoundByWhatItShows() {
+        for (word in listOf("info", "über", "version", "datenschutz", "impressum", "entwickler", "met norway", "lizenz")) {
+            assertTrue(word, SettingId.Info in find(word))
+        }
+    }
+
+    @Test
     fun emptySearchFindsNothing() {
         assertEquals(emptyList<SettingId>(), find(""))
         assertEquals(emptyList<SettingId>(), find("   "))
