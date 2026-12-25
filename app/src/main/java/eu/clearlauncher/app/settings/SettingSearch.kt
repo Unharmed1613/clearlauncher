@@ -190,10 +190,10 @@ internal fun SettingId.visible(layout: Layout, glassShown: Boolean): Boolean {
     }
 }
 
-/** Name of the place a row is in, as on the main page. */
+/** Name of the place a row is in, as on the main page; the pages themselves are in the settings. */
 @get:StringRes
 internal val SettingId.place: Int
-    get() = when (area) {
+    get() = if (page) R.string.settings else when (area) {
         Area.Icons -> R.string.icons
         Area.Home -> R.string.homescreen
         Area.Dock -> R.string.dock
