@@ -34,7 +34,7 @@
     <string name="system">Sistem</string>
     <string name="wallpaper">Duvar kağıdı</string>
     <string name="background">Arka plan</string>
-    <string name="widgets">Pencereler</string>
+    <string name="widgets">Widget’lar</string>
     <string name="calendar_access_needed">clearlauncher, etkinlikleri gösterebilmek için takvimlerinize erişmek ister.</string>
     <string name="calendar_allow">Takvim erişimine izin ver</string>
     <string name="private_apps">Özel uygulamalar</string>
@@ -79,7 +79,7 @@
     <string name="task_done_named">Tamamlandı: %1$s</string>
     <string name="tasks_show">Görevleri göster</string>
     <!-- Startbildschirm und Menüs -->
-    <string name="widget_unavailable">Pencere kullanılamıyor</string>
+    <string name="widget_unavailable">Widget kullanılamıyor</string>
     <string name="app_info">Uygulama bilgisi</string>
     <string name="unpin">Sabitlemeyi kaldır</string>
     <string name="add_to_home">Ana ekrana ekle</string>
@@ -127,8 +127,8 @@
     <string name="granted">Verildi</string>
     <string name="permission_home">Varsayılan ana ekran uygulaması</string>
     <string name="permission_home_why">Böylece ana ekran tuşu clearlauncher’ı açar ve bir uygulamaya uzun basınca kısayolları görünür.</string>
-    <string name="permission_widgets">Pencere ekle</string>
-    <string name="permission_widgets_why">Pencereler her seferinde sorulmadan ana ekrana eklenebilsin diye. İletişim kutusunda „Her zaman izin ver“i işaretleyin.</string>
+    <string name="permission_widgets">Widget ekle</string>
+    <string name="permission_widgets_why">Widget’lar her seferinde sorulmadan ana ekrana eklenebilsin diye. İletişim kutusunda „Her zaman izin ver“i işaretleyin.</string>
     <string name="permission_location">Konum</string>
     <string name="permission_location_why">Ana ekrandaki hava durumunun nerede olduğunuzu göstermesi için. Yaklaşık konum yeterli.</string>
     <string name="permission_calendar">Takvim</string>
@@ -208,7 +208,7 @@
     <string name="restore">Geri yükle</string>
     <string name="restore_summary">Ana ekranı, görünümü ve ajanda seçimini değiştirir</string>
     <string name="restore_title">Her şey değiştirilsin mi?</string>
-    <string name="restore_text">%1$s tarihli yedek; ana ekranınızı, dock’u, klasörlerinizi, pencerelerinizi, görünümünüzü ve ajanda seçiminizi değiştirir.</string>
+    <string name="restore_text">%1$s tarihli yedek; ana ekranınızı, dock’u, klasörlerinizi, widget’larınızı, görünümünüzü ve ajanda seçiminizi değiştirir.</string>
     <string name="restore_done">Geri yüklendi</string>
     <string name="and">%1$s ve %2$s</string>
     <!-- Einstellungen: Darstellung -->
@@ -216,9 +216,9 @@
     <string name="reset_look_title">%1$s: görünüm sıfırlansın mı?</string>
     <string name="reset_all_look_summary">Simgeler, ana ekran, dock, klasörler, çekmece ve cam varsayılanlara döner</string>
     <string name="reset_all_look_title">Tüm görünüm sıfırlansın mı?</string>
-    <string name="reset_all_look_text">Simgeler, ana ekranın görünümü (simge boyutu, şekli, etiketler), dock’un arka planı ve simge boyutu, klasörler, çekmecenin görünümü ve cam varsayılanlara döner. Izgara, dock’un yuvaları ve gösterilip gösterilmediği ile çekmecenin klavye ayarı kalır; uygulamalar, klasörler ve pencereler, ajanda, gizli ve özel uygulamalar ile duvar kağıdı da kalır.</string>
+    <string name="reset_all_look_text">Simgeler, ana ekranın görünümü (simge boyutu, şekli, etiketler), dock’un arka planı ve simge boyutu, klasörler, çekmecenin görünümü ve cam varsayılanlara döner. Izgara, dock’un yuvaları ve gösterilip gösterilmediği ile çekmecenin klavye ayarı kalır; uygulamalar, klasörler ve widget’lar, ajanda, gizli ve özel uygulamalar ile duvar kağıdı da kalır.</string>
     <string name="reset_icons">Bu sayfadaki simge paketi, arka plan, simge boyutu, simge şekli ve etiketler varsayılanlara döner. Ana ekran, dock ve çekmece ayarlarını korur.</string>
-    <string name="reset_home">4 × 8 ızgara, simge boyutu, simge şekli, etiketler, köşe yarıçapı ve sayfa göstergesi varsayılanlara döner. Artık sığmayan uygulamalar ve pencereler boş yerlere taşınır.</string>
+    <string name="reset_home">4 × 8 ızgara, simge boyutu, simge şekli, etiketler, köşe yarıçapı ve sayfa göstergesi varsayılanlara döner. Artık sığmayan uygulamalar ve widget’lar boş yerlere taşınır.</string>
     <string name="reset_dock">Dock’un görünürlüğü, yuvaları, simge boyutu ve arka planı varsayılanlara döner. Dock’taki uygulamalar kalır.</string>
     <string name="reset_folder">Klasörlerin önizlemesi, arka planı, opaklığı ve sütunları varsayılanlara döner. Klasörleriniz ve içindeki uygulamalar kalır.</string>
     <string name="reset_drawer">Çekmecenin ızgarası, simgeleri, arka planı ve klavye ayarı varsayılanlara döner. Sabitlenmiş, gizli ve özel uygulamalar olduğu gibi kalır.</string>
@@ -263,9 +263,9 @@
     <string name="drawer_glass_hint">Çekmeceyi diğer cam panellerden daha koyu yapar. Bulanıklık ve tonu „Cam“ altında ayarlayın.</string>
     <string name="opacity">Opaklık</string>
     <string name="panels">Paneller</string>
-    <string name="corner_radius_hint">Dock’un arka planına ve saat, hava durumu ve ajanda pencerelerine uygulanır. Diğer uygulamaların pencereleri kendi köşelerini korur.</string>
-    <string name="dock_glass_look_hint">Dock cam: bulanıklığı, rengi ve opaklığı „Cam“ altında, köşe yarıçapını „Ana ekran“ altında ayarlayın. Pencerelere de uygulanır.</string>
-    <string name="dock_radius_hint">Köşe yarıçapını „Ana ekran“ altında ayarlayın; pencerelerle ortaktır.</string>
+    <string name="corner_radius_hint">Dock’un arka planına ve saat, hava durumu ve ajanda widget’larına uygulanır. Diğer uygulamaların widget’ları kendi köşelerini korur.</string>
+    <string name="dock_glass_look_hint">Dock cam: bulanıklığı, rengi ve opaklığı „Cam“ altında, köşe yarıçapını „Ana ekran“ altında ayarlayın. Widget’lara da uygulanır.</string>
+    <string name="dock_radius_hint">Köşe yarıçapını „Ana ekran“ altında ayarlayın; widget’larla ortaktır.</string>
     <string name="corner_radius">Köşe yarıçapı</string>
     <string name="dock_folder_hint">Dock’ta bir klasör oluşturmak için bir uygulamayı dock’taki bir uygulamanın üstüne sürükleyin.</string>
     <string name="folder_icon">Klasör simgesi</string>
@@ -370,8 +370,8 @@
         <item quantity="other">Geri yüklendi, %1$s eksik</item>
     </plurals>
     <plurals name="missing_widgets">
-        <item quantity="one">%1$d pencere</item>
-        <item quantity="other">%1$d pencere</item>
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widget</item>
     </plurals>
     <plurals name="missing_apps">
         <item quantity="one">%1$d uygulama</item>
@@ -415,7 +415,7 @@
     <string name="label_shadow">Gölge</string>
     <string name="label_shadow_summary">Adların arkasında yumuşak gölge</string>
     <string name="text_color">Yazı rengi</string>
-    <string name="widget_search_empty">Pencere bulunamadı</string>
+    <string name="widget_search_empty">Widget bulunamadı</string>
     <string name="settings_search">Ayarlarda ara</string>
     <string name="settings_search_empty">Ayar bulunamadı</string>
     <string name="cleartasks">cleartasks</string>
