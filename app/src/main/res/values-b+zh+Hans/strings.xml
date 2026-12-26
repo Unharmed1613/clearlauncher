@@ -76,7 +76,7 @@
     <string name="events_none">没有活动</string>
     <string name="task_done">完成</string>
     <string name="task_done_named">已完成：%1$s</string>
-    <string name="tasks_show">显示 Google Tasks 中的任务</string>
+    <string name="tasks_show">显示任务</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">小部件不可用</string>
     <string name="app_info">应用信息</string>

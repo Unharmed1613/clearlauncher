@@ -76,7 +76,7 @@
     <string name="events_none">Tidak ada acara</string>
     <string name="task_done">Selesai</string>
     <string name="task_done_named">Selesai: %1$s</string>
-    <string name="tasks_show">Tampilkan tugas dari Google Tasks</string>
+    <string name="tasks_show">Tampilkan tugas</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget tidak tersedia</string>
     <string name="app_info">Info aplikasi</string>

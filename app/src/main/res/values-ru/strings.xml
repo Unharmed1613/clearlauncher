@@ -76,7 +76,7 @@
     <string name="events_none">Нет мероприятий</string>
     <string name="task_done">Выполнено</string>
     <string name="task_done_named">Выполнено: %1$s</string>
-    <string name="tasks_show">Показывать задачи из Google Tasks</string>
+    <string name="tasks_show">Показывать задачи</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Виджет недоступен</string>
     <string name="app_info">О приложении</string>

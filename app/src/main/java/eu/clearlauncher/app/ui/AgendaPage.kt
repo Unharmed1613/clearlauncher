@@ -230,15 +230,15 @@ internal fun AgendaBody(
         Header(snapshot?.today ?: LocalDate.now(), accent, compact)
         when {
             snapshot == null -> Unit
-            !snapshot.permitted -> Hint(
-                stringResource(R.string.calendar_access_needed),
-                stringResource(R.string.calendar_allow),
-                compact,
-                onRequestPermission,
-            )
-            else -> AgendaList(snapshot.agenda.days, accent, showConnect = !snapshot.tasksConnected, compact, scrollEnabled) { ref ->
-                model.agenda.complete(ref)
-            }
+            !snapshot.permitted && !snapshot.tasksConnected -> CalendarHint(compact, onRequestPermission)
+            else -> AgendaList(
+                snapshot.agenda.days, accent, compact, scrollEnabled,
+                hint = when {
+                    !snapshot.permitted -> { { CalendarHint(compact, onRequestPermission) } }
+                    !snapshot.tasksConnected -> { { ConnectTasks(if (compact) Modifier.padding(top = 8.dp) else Modifier.padding(bottom = 12.dp)) } }
+                    else -> null
+                },
+            ) { ref -> model.agenda.complete(ref) }
         }
     }
 }
@@ -346,6 +346,10 @@ private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> 
     }
 }
 
+@Composable
+private fun CalendarHint(compact: Boolean, onRequestPermission: () -> Unit) =
+    Hint(stringResource(R.string.calendar_access_needed), stringResource(R.string.calendar_allow), compact, onRequestPermission)
+
 /** One entry of a day; [item] is null for "Keine Termine". */
 private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: Int) {
     val first get() = index == 0
@@ -353,7 +357,14 @@ private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: In
 }
 
 @Composable
-private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, scrollEnabled: Boolean, onComplete: (TaskRef) -> Unit) {
+private fun AgendaList(
+    days: List<AgendaDay>,
+    accent: AgendaAccent,
+    compact: Boolean,
+    scrollEnabled: Boolean,
+    hint: (@Composable () -> Unit)?,
+    onComplete: (TaskRef) -> Unit,
+) {
     val lines = remember(days) {
         days.flatMap { day ->
             if (day.items.isEmpty()) listOf(Line(day, null, 0)) else day.items.mapIndexed { i, item -> Line(day, item, i) }
@@ -365,11 +376,11 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
         contentPadding = PaddingValues(bottom = if (compact) 8.dp else 24.dp),
     ) {
         // On the page above the days, where it is seen at once. The small widget keeps its room for events.
-        if (showConnect && !compact) item(key = "connect") { ConnectTasks(Modifier.padding(bottom = 12.dp)) }
+        if (hint != null && !compact) item(key = "hint") { hint() }
         items(lines, key = { "${it.day.date.toEpochDay()}-${it.index}-${it.item?.id}" }) { line ->
             AgendaLine(line, accent, onComplete)
         }
-        if (showConnect && compact) item(key = "connect") { ConnectTasks(Modifier.padding(top = 8.dp)) }
+        if (hint != null && compact) item(key = "hint") { hint() }
         if (!compact) item(key = "end") { Spacer(Modifier.navigationBarsPadding()) }
     }
 }

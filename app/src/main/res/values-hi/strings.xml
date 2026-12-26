@@ -76,7 +76,7 @@
     <string name="events_none">कोई इवेंट नहीं</string>
     <string name="task_done">हो गया</string>
     <string name="task_done_named">हो गया: %1$s</string>
-    <string name="tasks_show">Google Tasks के टास्क दिखाएं</string>
+    <string name="tasks_show">टास्क दिखाएं</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">विजेट उपलब्ध नहीं है</string>
     <string name="app_info">ऐप की जानकारी</string>

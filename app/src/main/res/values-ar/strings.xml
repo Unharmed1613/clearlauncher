@@ -76,7 +76,7 @@
     <string name="events_none">لا توجد أحداث</string>
     <string name="task_done">تم</string>
     <string name="task_done_named">تم: %1$s</string>
-    <string name="tasks_show">عرض المهام من Google Tasks</string>
+    <string name="tasks_show">عرض المهام</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">التطبيق المصغّر غير متاح</string>
     <string name="app_info">معلومات التطبيق</string>

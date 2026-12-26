@@ -76,7 +76,7 @@
     <string name="events_none">Немає подій</string>
     <string name="task_done">Виконано</string>
     <string name="task_done_named">Виконано: %1$s</string>
-    <string name="tasks_show">Показувати завдання з Google Tasks</string>
+    <string name="tasks_show">Показувати завдання</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Віджет недоступний</string>
     <string name="app_info">Про застосунок</string>

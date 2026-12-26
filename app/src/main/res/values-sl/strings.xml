@@ -76,7 +76,7 @@
     <string name="events_none">Ni dogodkov</string>
     <string name="task_done">Opravljeno</string>
     <string name="task_done_named">Opravljeno: %1$s</string>
-    <string name="tasks_show">Prikaži opravila iz Google Opravil</string>
+    <string name="tasks_show">Prikaži opravila</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Pripomoček ni na voljo</string>
     <string name="app_info">Podatki o aplikaciji</string>

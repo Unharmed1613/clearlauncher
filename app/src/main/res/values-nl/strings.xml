@@ -76,7 +76,7 @@
     <string name="events_none">Geen afspraken</string>
     <string name="task_done">Klaar</string>
     <string name="task_done_named">Klaar: %1$s</string>
-    <string name="tasks_show">Taken uit Google Tasks tonen</string>
+    <string name="tasks_show">Taken tonen</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget niet beschikbaar</string>
     <string name="app_info">App-info</string>

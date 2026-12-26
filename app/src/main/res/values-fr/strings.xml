@@ -76,7 +76,7 @@
     <string name="events_none">Aucun événement</string>
     <string name="task_done">Terminé</string>
     <string name="task_done_named">Terminé : %1$s</string>
-    <string name="tasks_show">Afficher les tâches de Google Tasks</string>
+    <string name="tasks_show">Afficher les tâches</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget indisponible</string>
     <string name="app_info">Infos sur l’appli</string>

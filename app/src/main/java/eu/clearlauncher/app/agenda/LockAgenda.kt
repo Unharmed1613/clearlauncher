@@ -147,22 +147,19 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
     }
 
     private fun watchCalendar() {
-        if (jobs.getPendingJob(JOB) == null) watchAgain()
+        // Not the same once cleartasks was switched on or off.
+        if (jobs.getPendingJob(JOB)?.triggerContentUris?.toSet() != triggers()) watchAgain()
     }
+
+    private fun triggers(): Set<JobInfo.TriggerContentUri> = listOfNotNull(CalendarContract.CONTENT_URI, agenda.cleartasks.source())
+        .mapTo(mutableSetOf()) { JobInfo.TriggerContentUri(it, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS) }
 
     /** One run per change: Android forgets the job afterwards, and after a restart. */
     fun watchAgain() {
         if (!isOn() || !agenda.hasCalendarPermission()) return
         jobs.schedule(
             JobInfo.Builder(JOB, ComponentName(app, LockAgendaJob::class.java))
-                .addTriggerContentUri(
-                    JobInfo.TriggerContentUri(CalendarContract.CONTENT_URI, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS),
-                )
-                .apply {
-                    agenda.cleartasks.source()?.let {
-                        addTriggerContentUri(JobInfo.TriggerContentUri(it, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
-                    }
-                }
+                .apply { triggers().forEach(::addTriggerContentUri) }
                 // Calendar sync writes in bursts.
                 .setTriggerContentUpdateDelay(1_000)
                 .setTriggerContentMaxDelay(10_000)

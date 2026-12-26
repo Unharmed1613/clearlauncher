@@ -35,6 +35,8 @@ class CleartasksSource(private val context: Context) {
     /** The installed cleartasks that offers its tasks; null if there is none, or only an older version. */
     fun app(): String? = PACKAGES.firstOrNull { context.packageManager.resolveContentProvider("$it.tasks", 0) != null }
 
+    fun isCleartasks(packageName: String): Boolean = packageName in PACKAGES
+
     /** What Android has to ask the user for. */
     fun permissions(app: String): Array<String> = arrayOf("$app.permission.READ_TASKS", "$app.permission.WRITE_TASKS")
 
@@ -59,14 +61,16 @@ class CleartasksSource(private val context: Context) {
 
     fun lists(): List<CleartasksList> = read("tasklists", "_uid", "list_name", "list_color") { c ->
         CleartasksList(c.getString(0), c.getString(1).orEmpty(), c.colorAt(2))
-    }
+    }.orEmpty()
 
     /** Open tasks of the lists that are shown, due before [dueBefore]. */
     fun tasks(dueBefore: Long, zone: ZoneId): List<Task> {
         val source = source() ?: return emptyList()
         val hidden = hiddenLists
         val hiddenIds = if (hidden.isEmpty()) emptySet() else
-            read("tasklists", "_id", "_uid") { c -> c.getLong(0) to c.getString(1) }.filter { it.second in hidden }.map { it.first }.toSet()
+            // Unknown which ones are hidden: better no tasks than those of a hidden list.
+            (read("tasklists", "_id", "_uid") { c -> c.getLong(0) to c.getString(1) } ?: return emptyList())
+                .filter { it.second in hidden }.map { it.first }.toSet()
         return read("tasks", "_id", "title", "due", "is_allday", "status", "list_id", "list_color") { c ->
             if (c.isNull(2) || c.getInt(4) >= STATUS_COMPLETED || c.getLong(5) in hiddenIds) return@read null
             val id = c.getLong(0)
@@ -74,13 +78,14 @@ class CleartasksSource(private val context: Context) {
             val due = cleartasksDue(c.getLong(2), allDay, zone)
             Task(id, c.getString(1).orEmpty(), due, allDay, CleartasksRef(source.authority!!, id, seenDue = c.getLong(2)), c.colorAt(6))
                 .takeIf { due < dueBefore }
-        }
+        }.orEmpty()
     }
 
     /** Checks a task off, unless it is due at another time by now than the user saw. */
     fun complete(ref: CleartasksRef): Boolean = runCatching {
         val task = ref.uri.buildUpon().appendQueryParameter("seen_due", "${ref.seenDue}").build()
-        resolver.update(task, ContentValues().apply { put("status", STATUS_COMPLETED) }, null, null) > 0
+        val done = ContentValues().apply { put("status", STATUS_COMPLETED) }
+        resolver.acquireUnstableContentProviderClient(task)?.use { it.update(task, done, null, null) > 0 } ?: false
     }.onFailure { Log.w(TAG, "Cannot check off a task", it) }.getOrDefault(false)
 
     /** False if there is nothing to follow. */
@@ -90,14 +95,17 @@ class CleartasksSource(private val context: Context) {
             .onFailure { Log.w(TAG, "Cannot follow cleartasks", it) }.isSuccess
     }
 
-    private fun <T : Any> read(table: String, vararg columns: String, row: (Cursor) -> T?): List<T> {
-        val uri = Uri.withAppendedPath(source() ?: return emptyList(), table)
-        // The other app may be updated, uninstalled or lose the permission this very moment.
+    /** Null if it cannot be read: the other app may be updated, uninstalled or lose the permission this very moment. */
+    private fun <T : Any> read(table: String, vararg columns: String, row: (Cursor) -> T?): List<T>? {
+        val uri = Uri.withAppendedPath(source() ?: return null, table)
         return runCatching {
-            resolver.query(uri, columns, null, null, null)?.use { c ->
-                buildList { while (c.moveToNext()) row(c)?.let(::add) }
-            }.orEmpty()
-        }.onFailure { Log.w(TAG, "Cannot read $table from cleartasks", it) }.getOrDefault(emptyList())
+            // Unstable: with resolver.query() Android would end the launcher too if cleartasks dies meanwhile.
+            resolver.acquireUnstableContentProviderClient(uri)?.use { client ->
+                client.query(uri, columns, null, null, null)?.use { c ->
+                    buildList { while (c.moveToNext()) row(c)?.let(::add) }
+                }
+            }
+        }.onFailure { Log.w(TAG, "Cannot read $table from cleartasks", it) }.getOrNull()
     }
 
     private fun Cursor.colorAt(index: Int): Int = if (isNull(index)) CLEARTASKS_COLOR else getInt(index)

@@ -76,7 +76,7 @@
     <string name="events_none">Nessun evento</string>
     <string name="task_done">Fatto</string>
     <string name="task_done_named">Fatto: %1$s</string>
-    <string name="tasks_show">Mostra le attività di Google Tasks</string>
+    <string name="tasks_show">Mostra le attività</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget non disponibile</string>
     <string name="app_info">Info app</string>

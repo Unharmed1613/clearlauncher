@@ -91,6 +91,8 @@ class LauncherModel(app: Application) {
                     .mapNotNull { (it.icon as? CustomIcon.Image)?.file }
                     .forEach(apps.customIcons::delete)
                 store.removePackage(pkg, serial)
+                // Its tasks leave the lock screen too.
+                if (agenda.cleartasks.isCleartasks(pkg)) agenda.reload()
             }
         }
         scope.launch {
