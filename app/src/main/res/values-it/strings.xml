@@ -425,6 +425,11 @@
     <string name="widget_search_empty">Nessun widget trovato</string>
     <string name="settings_search">Cerca nelle impostazioni</string>
     <string name="settings_search_empty">Nessuna impostazione trovata</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Mostra le attività di cleartasks</string>
+    <string name="cleartasks_show_summary">Attività con una data, direttamente dall’app su questo telefono</string>
+    <string name="cleartasks_missing">Installa o aggiorna cleartasks per vedere qui le sue attività.</string>
+    <string name="cleartasks_refused">clearlauncher non è autorizzato a vedere le tue attività. Puoi consentirlo nelle info app.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">sfondo, wallpaper, immagine, foto, unsplash</string>
@@ -490,6 +495,7 @@
     <string name="search_wallpaper_other">galleria, sfondo animato, mie foto, stili, sfondo, wallpaper, immagine, foto, unsplash</string>
     <string name="search_agenda_page">calendario, appuntamenti, eventi, attività</string>
     <string name="search_lock_agenda">schermata di blocco, notifica, blocco</string>
+    <string name="search_cleartasks">attività, cose da fare, elenchi, to-do, cleartasks</string>
     <string name="search_google_tasks">attività, cose da fare, to-do, sincronizza, google</string>
     <string name="search_calendars">calendario, appuntamenti, eventi</string>
     <string name="search_backup_save">backup, salva, esporta, file</string>

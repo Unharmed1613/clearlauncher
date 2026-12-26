@@ -417,6 +417,11 @@
     <string name="widget_search_empty">Geen widget gevonden</string>
     <string name="settings_search">Instellingen doorzoeken</string>
     <string name="settings_search_empty">Geen instelling gevonden</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Taken uit cleartasks tonen</string>
+    <string name="cleartasks_show_summary">Taken met een datum, rechtstreeks uit de app op deze telefoon</string>
+    <string name="cleartasks_missing">Installeer of update cleartasks om de taken hier te zien.</string>
+    <string name="cleartasks_refused">clearlauncher mag je taken niet zien. Je kunt dit toestaan in de app-info.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">achtergrond, wallpaper, afbeelding, foto, unsplash</string>
@@ -482,6 +487,7 @@
     <string name="search_wallpaper_other">galerij, live-achtergrond, eigen foto\'s, stijlen, achtergrond, wallpaper, afbeelding, foto, unsplash</string>
     <string name="search_agenda_page">kalender, afspraken, gebeurtenissen, taken</string>
     <string name="search_lock_agenda">vergrendelscherm, melding, vergrendeling</string>
+    <string name="search_cleartasks">taken, takenlijst, lijsten, to-do, cleartasks</string>
     <string name="search_google_tasks">Google Taken, taken, to-do, takenlijst, synchroniseren, google</string>
     <string name="search_calendars">kalender, afspraken, gebeurtenissen</string>
     <string name="search_backup_save">back-up, opslaan, exporteren, bestand</string>

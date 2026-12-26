@@ -2,7 +2,7 @@ package eu.clearlauncher.app.agenda
 
 import eu.clearlauncher.app.agenda.AgendaBuilder
 import eu.clearlauncher.app.agenda.ItemKind
-import eu.clearlauncher.app.agenda.TaskRef
+import eu.clearlauncher.app.agenda.GoogleTaskRef
 import eu.clearlauncher.app.agenda.TimeLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -28,7 +28,7 @@ class GoogleTasksJsonTest {
         assertEquals("Berliner Brot", task.title)
         assertEquals(true, task.dueAllDay)
         assertEquals(LocalDate.of(2026, 12, 12).atStartOfDay(zone).toInstant().toEpochMilli(), task.due)
-        assertEquals(TaskRef("L1", "T1", "https://tasks.google.com/task/T1"), task.ref)
+        assertEquals(GoogleTaskRef("L1", "T1", "https://tasks.google.com/task/T1"), task.ref)
         assertNull(page.nextPageToken)
     }
 
@@ -49,7 +49,7 @@ class GoogleTasksJsonTest {
     @Test
     fun `missing webViewLink stays null`() {
         val json = """{"items":[{"id":"T","title":"x","status":"needsAction","due":"2026-12-12T00:00:00.000Z"}]}"""
-        assertEquals(TaskRef("L1", "T", null), GoogleTasksJson.tasks(json, "L1", zone).tasks.single().ref)
+        assertEquals(GoogleTaskRef("L1", "T", null), GoogleTasksJson.tasks(json, "L1", zone).tasks.single().ref)
     }
 
     @Test
@@ -69,6 +69,6 @@ class GoogleTasksJsonTest {
         val item = agenda.days.single { it.date == LocalDate.of(2026, 12, 12) }.items.single()
         assertEquals(ItemKind.TASK, item.kind)
         assertEquals(TimeLabel.AllDay, item.time)
-        assertEquals(TaskRef("L1", "T1", null), item.task)
+        assertEquals(GoogleTaskRef("L1", "T1", null), item.task)
     }
 }

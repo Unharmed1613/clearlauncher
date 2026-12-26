@@ -425,6 +425,11 @@
     <string name="widget_search_empty">Nenhum widget encontrado</string>
     <string name="settings_search">Pesquisar configurações</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Mostrar tarefas do cleartasks</string>
+    <string name="cleartasks_show_summary">Tarefas com data, direto do app neste celular</string>
+    <string name="cleartasks_missing">Instale ou atualize o cleartasks para ver as tarefas aqui.</string>
+    <string name="cleartasks_refused">O clearlauncher não tem permissão para ver suas tarefas. Você pode permitir isso nas informações do app.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">papel de parede, wallpaper, imagem, foto, unsplash</string>
@@ -490,6 +495,7 @@
     <string name="search_wallpaper_other">galeria, papel de parede animado, minhas fotos, estilos, papel de parede, wallpaper, imagem, foto, unsplash</string>
     <string name="search_agenda_page">calendário, compromissos, eventos, tarefas</string>
     <string name="search_lock_agenda">tela de bloqueio, notificação, bloqueio</string>
+    <string name="search_cleartasks">tarefas, pendências, listas, to-do, cleartasks</string>
     <string name="search_google_tasks">Google Tarefas, tarefas, pendências, to-do, sincronizar, google</string>
     <string name="search_calendars">calendário, compromissos, eventos</string>
     <string name="search_backup_save">backup, salvar, exportar, arquivo</string>

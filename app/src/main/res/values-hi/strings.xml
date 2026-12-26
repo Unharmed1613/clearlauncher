@@ -417,6 +417,11 @@
     <string name="widget_search_empty">कोई विजेट नहीं मिला</string>
     <string name="settings_search">सेटिंग खोजें</string>
     <string name="settings_search_empty">कोई सेटिंग नहीं मिली</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">cleartasks के टास्क दिखाएं</string>
+    <string name="cleartasks_show_summary">तारीख वाले टास्क, सीधे इस फ़ोन के ऐप से</string>
+    <string name="cleartasks_missing">यहां टास्क देखने के लिए cleartasks इंस्टॉल या अपडेट करें।</string>
+    <string name="cleartasks_refused">clearlauncher को आपके टास्क देखने की अनुमति नहीं है। आप ऐप की जानकारी में इसकी अनुमति दे सकते हैं।</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">वॉलपेपर, बैकग्राउंड, पृष्ठभूमि, तस्वीर, फ़ोटो, unsplash, wallpaper</string>
@@ -482,6 +487,7 @@
     <string name="search_wallpaper_other">गैलरी, लाइव वॉलपेपर, अपनी फ़ोटो, स्टाइल, वॉलपेपर, बैकग्राउंड, पृष्ठभूमि, तस्वीर, फ़ोटो, unsplash, wallpaper</string>
     <string name="search_agenda_page">कैलेंडर, अपॉइंटमेंट, इवेंट, कार्य</string>
     <string name="search_lock_agenda">लॉक स्क्रीन, सूचना, लॉक</string>
+    <string name="search_cleartasks">कार्य, टास्क, सूची, टू-डू, to-do, cleartasks</string>
     <string name="search_google_tasks">कार्य, टू-डू, to-do, सिंक, google</string>
     <string name="search_calendars">कैलेंडर, अपॉइंटमेंट, इवेंट</string>
     <string name="search_backup_save">बैकअप, सहेजें, एक्सपोर्ट, फ़ाइल</string>

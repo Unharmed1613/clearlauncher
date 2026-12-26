@@ -409,6 +409,11 @@
     <string name="widget_search_empty">Widget tidak ditemukan</string>
     <string name="settings_search">Cari setelan</string>
     <string name="settings_search_empty">Setelan tidak ditemukan</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Tampilkan tugas dari cleartasks</string>
+    <string name="cleartasks_show_summary">Tugas yang bertanggal, langsung dari aplikasi di ponsel ini</string>
+    <string name="cleartasks_missing">Instal atau perbarui cleartasks untuk melihat tugasnya di sini.</string>
+    <string name="cleartasks_refused">clearlauncher tidak diizinkan melihat tugasmu. Kamu bisa mengizinkannya di info aplikasi.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">wallpaper, latar belakang, gambar, foto, unsplash</string>
@@ -474,6 +479,7 @@
     <string name="search_wallpaper_other">galeri, wallpaper live, foto sendiri, gaya, wallpaper, latar belakang, gambar, foto, unsplash</string>
     <string name="search_agenda_page">kalender, janji, acara, tugas</string>
     <string name="search_lock_agenda">layar kunci, notifikasi, kunci</string>
+    <string name="search_cleartasks">tugas, daftar tugas, daftar, to-do, cleartasks</string>
     <string name="search_google_tasks">tugas, to-do, daftar tugas, sinkronisasi, google</string>
     <string name="search_calendars">kalender, janji, acara</string>
     <string name="search_backup_save">cadangan, backup, simpan, ekspor, file</string>

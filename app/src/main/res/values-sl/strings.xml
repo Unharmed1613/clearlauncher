@@ -433,6 +433,11 @@
     <string name="widget_search_empty">Ni najdenih pripomočkov</string>
     <string name="settings_search">Iskanje po nastavitvah</string>
     <string name="settings_search_empty">Ni najdenih nastavitev</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Prikaži opravila iz aplikacije cleartasks</string>
+    <string name="cleartasks_show_summary">Opravila z datumom, neposredno iz aplikacije v tem telefonu</string>
+    <string name="cleartasks_missing">Namestite ali posodobite cleartasks, da bodo opravila prikazana tukaj.</string>
+    <string name="cleartasks_refused">clearlauncher nima dovoljenja za ogled vaših opravil. Dovolite ga lahko v podatkih o aplikaciji.</string>
     <string name="google_tasks">Google Opravila</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">ozadje, slika ozadja, fotografija, slika, unsplash, tapeta</string>
@@ -498,6 +503,7 @@
     <string name="search_wallpaper_other">galerija, živo ozadje, lastne fotografije, slogi, ozadje, slika ozadja, fotografija, slika, unsplash</string>
     <string name="search_agenda_page">koledar, sestanki, dogodki, opravila, razpored</string>
     <string name="search_lock_agenda">zaklenjen zaslon, zaklepni zaslon, obvestilo</string>
+    <string name="search_cleartasks">opravila, seznami, seznam opravil, todo, cleartasks</string>
     <string name="search_google_tasks">opravila, opomniki, seznam opravil, todo, sinhronizacija, google</string>
     <string name="search_calendars">koledar, sestanki, dogodki</string>
     <string name="search_backup_save">shrani, izvozi, datoteka, varnostna kopija</string>

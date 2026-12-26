@@ -34,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,17 +45,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.agenda.CleartasksList
 import eu.clearlauncher.app.agenda.GoogleTasksSignIn
 import eu.clearlauncher.app.agenda.GoogleTasksSource
 import eu.clearlauncher.app.text.rememberAppText
 import eu.clearlauncher.app.text.time
 import eu.clearlauncher.app.ui.LocalLauncherModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Settings of the agenda page: the page itself, the connection to Google Tasks with the lists
- * to show, and which calendars it shows. [resumed] changes on every return to the settings.
+ * Settings of the agenda page: the page itself, the tasks from cleartasks and Google Tasks with
+ * the lists to show, and which calendars it shows. [resumed] changes on every return to the settings.
  */
 @Composable
 internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
@@ -100,6 +104,30 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
     // Back from Android's settings with the rights granted.
     // Not when the settings came back locked (left with Home meanwhile).
     LaunchedEffect(resumed) { if (lockBlocked && canLock() && !lock.locked) setLock(true) }
+
+    // cleartasks
+    val cleartasks = agenda.cleartasks
+    val cleartasksApp = remember(version, resumed) { cleartasks.app() }
+    val cleartasksOn = remember(version, resumed) { cleartasks.isOn() }
+    val cleartasksLists by produceState(emptyList<CleartasksList>(), cleartasksOn, version, resumed) {
+        value = withContext(Dispatchers.IO) { cleartasks.lists() }
+    }
+    val cleartasksHidden = remember(version) { cleartasks.hiddenLists }
+    // Switched on, but the permission was refused.
+    var cleartasksRefused by remember { mutableStateOf(false) }
+    fun setCleartasks(on: Boolean) {
+        cleartasks.setOn(on)
+        cleartasksRefused = false
+        agenda.reload()
+        version++
+    }
+    val askForCleartasks = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (cleartasks.app()?.let(cleartasks::allowed) == true) setCleartasks(true) else cleartasksRefused = true
+    }
+    // Back from Android's settings with the permission granted.
+    LaunchedEffect(resumed) {
+        if (cleartasksRefused && cleartasksApp != null && cleartasks.allowed(cleartasksApp) && !lock.locked) setCleartasks(true)
+    }
 
     // Google Tasks
     val lists = remember(version, syncing) { agenda.tasks.cachedLists() }
@@ -182,6 +210,43 @@ internal fun AgendaSettings(padding: PaddingValues, resumed: Int) {
 
         SectionDivider()
         // Above the calendars: their list can be long, and "show tasks" on the agenda page leads here.
+        Column(Modifier.settingAnchor(SettingId.Cleartasks)) {
+            SectionHeader(stringResource(R.string.cleartasks))
+            if (cleartasksApp == null) {
+                Hint(stringResource(R.string.cleartasks_missing))
+            } else {
+                SwitchRow(stringResource(R.string.cleartasks_show), stringResource(R.string.cleartasks_show_summary), cleartasksOn) { on ->
+                    when {
+                        lock.locked -> Unit
+                        !on || cleartasks.allowed(cleartasksApp) -> setCleartasks(on)
+                        else -> {
+                            askForCleartasks.launch(cleartasks.permissions(cleartasksApp))
+                            lock.externalStarted()
+                        }
+                    }
+                }
+            }
+            if (cleartasksRefused) {
+                ActionRow(stringResource(R.string.cleartasks_refused), stringResource(R.string.lock_agenda_open_app_info)) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                    )
+                    lock.externalStarted()
+                }
+            }
+        }
+        if (cleartasksOn) {
+            cleartasksLists.forEach { list ->
+                ColorSwitchRow(list.name, stringResource(R.string.tasks_list), Color(list.color), list.uid !in cleartasksHidden) { on ->
+                    if (lock.locked) return@ColorSwitchRow
+                    cleartasks.setListShown(list.uid, on)
+                    agenda.reload()
+                    version++
+                }
+            }
+        }
+
+        SectionDivider()
         Column(Modifier.settingAnchor(SettingId.GoogleTasks)) {
             SectionHeader(stringResource(R.string.google_tasks))
             Hint(status)

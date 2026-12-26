@@ -449,6 +449,11 @@
     <string name="widget_search_empty">لم يتم العثور على أي أداة</string>
     <string name="settings_search">البحث في الإعدادات</string>
     <string name="settings_search_empty">لم يتم العثور على أي إعداد</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">عرض المهام من cleartasks</string>
+    <string name="cleartasks_show_summary">المهام التي لها تاريخ، مباشرةً من التطبيق على هذا الهاتف</string>
+    <string name="cleartasks_missing">ثبّت cleartasks أو حدّثه لعرض مهامه هنا.</string>
+    <string name="cleartasks_refused">لا يُسمح لتطبيق clearlauncher برؤية مهامك. يمكنك السماح بذلك في معلومات التطبيق.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
@@ -514,6 +519,7 @@
     <string name="search_wallpaper_other">المعرض, خلفية حية, صوري, أنماط, خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
     <string name="search_agenda_page">تقويم, مواعيد, أحداث, مهام</string>
     <string name="search_lock_agenda">شاشة القفل, إشعار, قفل</string>
+    <string name="search_cleartasks">مهام, قائمة المهام, قوائم, to-do, cleartasks</string>
     <string name="search_google_tasks">مهام Google, مهام, قائمة المهام, to-do, مزامنة, google</string>
     <string name="search_calendars">تقويم, مواعيد, أحداث</string>
     <string name="search_backup_save">نسخة احتياطية, حفظ, تصدير, ملف</string>

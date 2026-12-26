@@ -89,7 +89,10 @@ import eu.clearlauncher.app.agenda.AgendaDay
 import eu.clearlauncher.app.agenda.AgendaItem
 import eu.clearlauncher.app.agenda.AgendaSnapshot
 import eu.clearlauncher.app.agenda.ItemKind
+import eu.clearlauncher.app.agenda.CleartasksRef
+import eu.clearlauncher.app.agenda.GoogleTaskRef
 import eu.clearlauncher.app.agenda.TaskRef
+import eu.clearlauncher.app.agenda.openIntent
 import eu.clearlauncher.app.agenda.calendarTimeUri
 import eu.clearlauncher.app.settings.SettingsActivity
 import kotlinx.coroutines.delay
@@ -371,7 +374,7 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
     }
 }
 
-/** Leads to the Google Tasks sign-in in the settings, as long as it is not connected. */
+/** Leads to the task apps in the settings, as long as none is connected. */
 @Composable
 private fun ConnectTasks(modifier: Modifier) {
     val context = LocalContext.current
@@ -551,10 +554,11 @@ private fun openIntent(context: Context, item: AgendaItem): Intent =
 
 private const val GOOGLE_TASKS = "com.google.android.apps.tasks"
 
-/** Opens the task in Google Tasks (Google's link, the app opens it), else the app or the website. */
+/** Opens the task in cleartasks or in Google Tasks (Google's link, the app opens it), else the app or the website. */
 private fun taskIntent(context: Context, ref: TaskRef?): Intent {
+    if (ref is CleartasksRef) return ref.openIntent()
     val tasksApp = context.packageManager.getLaunchIntentForPackage(GOOGLE_TASKS)
-    val link = ref?.webLink
+    val link = (ref as? GoogleTaskRef)?.webLink
     return when {
         link == null -> tasksApp ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://tasks.google.com"))
         tasksApp != null -> Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(GOOGLE_TASKS)

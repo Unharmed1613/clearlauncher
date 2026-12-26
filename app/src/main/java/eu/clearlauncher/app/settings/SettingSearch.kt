@@ -161,6 +161,7 @@ internal enum class SettingId(
     WallpaperOther(Screen.Wallpaper, null, R.string.wallpaper_other, R.string.search_wallpaper_other),
     AgendaPage(Screen.Agenda, null, R.string.agenda_page, R.string.search_agenda_page),
     LockAgenda(Screen.Agenda, null, R.string.lock_agenda, R.string.search_lock_agenda),
+    Cleartasks(Screen.Agenda, null, R.string.cleartasks, R.string.search_cleartasks),
     GoogleTasks(Screen.Agenda, null, R.string.google_tasks, R.string.search_google_tasks),
     Calendars(Screen.Agenda, null, R.string.calendars, R.string.search_calendars),
     BackupSave(Screen.Backup, null, R.string.backup_save, R.string.search_backup_save),

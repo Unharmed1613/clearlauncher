@@ -18,6 +18,9 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Agenda page left of the homescreen: events of the calendars on the phone. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Tasks from cleartasks in the agenda, off until switched on; the permissions are cleartasks' own. -->
+    <uses-permission android:name="eu.cleartasks.app.permission.READ_TASKS" />
+    <uses-permission android:name="eu.cleartasks.app.permission.WRITE_TASKS" />
     <!-- Contacts in the search, off until switched on; read on the phone only. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Agenda on the lock screen, off until switched on in the settings. -->

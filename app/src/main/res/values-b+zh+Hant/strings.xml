@@ -409,6 +409,11 @@
     <string name="widget_search_empty">找不到小工具</string>
     <string name="settings_search">搜尋設定</string>
     <string name="settings_search_empty">找不到設定</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">顯示 cleartasks 中的待辦事項</string>
+    <string name="cleartasks_show_summary">有日期的待辦事項，直接來自此手機上的應用程式</string>
+    <string name="cleartasks_missing">安裝或更新 cleartasks，即可在此查看其中的待辦事項。</string>
+    <string name="cleartasks_refused">clearlauncher 無權查看你的待辦事項。你可以在應用程式資訊中允許。</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">桌布, 背景, 圖片, 相片, unsplash, wallpaper</string>
@@ -474,6 +479,7 @@
     <string name="search_wallpaper_other">圖庫, 動態桌布, 我的相片, 風格, 桌布, 背景, 圖片, 相片, unsplash, wallpaper</string>
     <string name="search_agenda_page">日曆, 行程, 活動, 工作</string>
     <string name="search_lock_agenda">螢幕鎖定, 通知, 鎖定</string>
+    <string name="search_cleartasks">工作, 待辦事項, 清單, to-do, cleartasks</string>
     <string name="search_google_tasks">工作, 待辦事項, to-do, 同步, google</string>
     <string name="search_calendars">日曆, 行程, 活動</string>
     <string name="search_backup_save">備份, 儲存, 匯出, 檔案</string>

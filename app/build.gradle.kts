@@ -46,6 +46,8 @@ android {
             // Searching Unsplash from the wallpaper settings. Off in what users get until Unsplash
             // grants the production rate limit; then true everywhere (demo: 50 requests an hour for all).
             buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
+            // Where tasks for the agenda may come from, the first one installed counts.
+            buildConfigField("String", "CLEARTASKS_PACKAGES", "\"eu.cleartasks.app\"")
         }
         release {
             isMinifyEnabled = true
@@ -67,6 +69,7 @@ android {
         create("playTest") {
             initWith(getByName("play"))
             applicationIdSuffix = ".playtest"
+            buildConfigField("String", "CLEARTASKS_PACKAGES", "\"eu.cleartasks.app.debug,eu.cleartasks.app\"")
             buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
@@ -84,6 +87,11 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+// The builds for testing also know "dev cleartasks".
+androidComponents {
+    onVariants { if (it.buildType == "playTest") it.sources.manifests.addStaticManifestFile("src/dev/AndroidManifest.xml") }
 }
 
 dependencies {
