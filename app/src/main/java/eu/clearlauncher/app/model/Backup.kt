@@ -27,6 +27,8 @@ data class AgendaBackup(
     val pageEnabled: Boolean = true,
     val hiddenCalendars: List<CalendarRef> = emptyList(),
     val hiddenGoogleLists: List<String> = emptyList(),
+    /** By their uid, which cleartasks keeps in its own backups. */
+    val hiddenCleartasksLists: List<String> = emptyList(),
     /** Events and tasks on the lock screen. */
     val lockScreen: Boolean = false,
 )

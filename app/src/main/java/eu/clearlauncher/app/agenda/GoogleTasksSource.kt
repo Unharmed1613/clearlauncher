@@ -29,7 +29,7 @@ class GoogleTasksSource(private val context: Context) {
     fun cachedTasks(dueBeforeMillis: Long): List<Task> {
         val hidden = settings.hiddenGoogleLists
         return readCache().filter { t ->
-            t.ref?.listId !in hidden && t.due < dueBeforeMillis
+            (t.ref as? GoogleTaskRef)?.listId !in hidden && t.due < dueBeforeMillis
         }
     }
 
@@ -61,7 +61,7 @@ class GoogleTasksSource(private val context: Context) {
             call(token, path, method = "PATCH", body = """{"status":"completed"}""")
         }.isSuccess
         if (ok) {
-            val rest = readCache().filterNot { it.ref?.taskId == taskId }
+            val rest = readCache().filterNot { (it.ref as? GoogleTaskRef)?.taskId == taskId }
             tasksFile.writeText(GoogleTasksJson.toCache(rest))
         }
         return ok

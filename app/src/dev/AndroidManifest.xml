@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the builds for testing: tasks from "dev cleartasks" too. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="eu.cleartasks.app.debug.permission.READ_TASKS" />
+    <uses-permission android:name="eu.cleartasks.app.debug.permission.WRITE_TASKS" />
+    <queries>
+        <package android:name="eu.cleartasks.app.debug" />
+    </queries>
+</manifest>

@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -220,6 +221,8 @@ fun ResizeFrame(
             Modifier
                 .offset { IntOffset((cx - half).roundToInt(), (cy - half).roundToInt()) }
                 .size(handle)
+                // At the edge of the screen Android would take the drag for its back gesture.
+                .systemGestureExclusion()
                 .pointerInput(key, r) {
                     detectDragGestures(onDragEnd = { commit() }, onDragCancel = { commit() }) { change, amount ->
                         change.consume()
@@ -331,8 +334,8 @@ fun WidgetPicker(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = sheetShape,
-        containerColor = if (glass) Color.Transparent else PixelRole.Folder.color(),
-        // The folder colour is not one of the theme's, so the sheet would not find its text colour
+        containerColor = if (glass) Color.Transparent else wallpaperPanelColor(),
+        // The panel colour is not one of the theme's, so the sheet would not find its text colour
         // and fall back to black: title, app and widget names were dark on the dark sheet.
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = if (glass) 0.dp else BottomSheetDefaults.Elevation,
@@ -456,7 +459,8 @@ private fun PickerRow(label: String, size: String, preview: @Composable () -> Un
             Modifier
                 .size(width = 120.dp, height = 88.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                // A veil over the sheet, so the tile takes on its colour, or the glass's, instead of a grey of its own.
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center,
         ) { preview() }
         Spacer(Modifier.width(16.dp))

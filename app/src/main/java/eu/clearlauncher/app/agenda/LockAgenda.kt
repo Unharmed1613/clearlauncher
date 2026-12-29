@@ -33,7 +33,7 @@ import java.time.ZoneId
  * tomorrow. Android lets apps show nothing else there without the user setting it up.
  *
  * No service runs for it. It is renewed when the launcher reads the agenda, when the phone's
- * calendar changes ([LockAgendaJob]) and when an entry is over ([LockAgendaReceiver]).
+ * calendar or a task in cleartasks changes ([LockAgendaJob]) and when an entry is over ([LockAgendaReceiver]).
  */
 class LockAgenda(context: Context, private val agenda: AgendaRepository, private val scope: CoroutineScope) {
     private val app = context.applicationContext
@@ -147,17 +147,19 @@ class LockAgenda(context: Context, private val agenda: AgendaRepository, private
     }
 
     private fun watchCalendar() {
-        if (jobs.getPendingJob(JOB) == null) watchAgain()
+        // Not the same once cleartasks was switched on or off.
+        if (jobs.getPendingJob(JOB)?.triggerContentUris?.toSet() != triggers()) watchAgain()
     }
+
+    private fun triggers(): Set<JobInfo.TriggerContentUri> = listOfNotNull(CalendarContract.CONTENT_URI, agenda.cleartasks.source())
+        .mapTo(mutableSetOf()) { JobInfo.TriggerContentUri(it, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS) }
 
     /** One run per change: Android forgets the job afterwards, and after a restart. */
     fun watchAgain() {
         if (!isOn() || !agenda.hasCalendarPermission()) return
         jobs.schedule(
             JobInfo.Builder(JOB, ComponentName(app, LockAgendaJob::class.java))
-                .addTriggerContentUri(
-                    JobInfo.TriggerContentUri(CalendarContract.CONTENT_URI, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS),
-                )
+                .apply { triggers().forEach(::addTriggerContentUri) }
                 // Calendar sync writes in bursts.
                 .setTriggerContentUpdateDelay(1_000)
                 .setTriggerContentMaxDelay(10_000)
@@ -213,7 +215,7 @@ class LockAgendaReceiver : BroadcastReceiver() {
     }
 }
 
-/** Runs when the phone's calendar has changed. */
+/** Runs when the phone's calendar or a task in cleartasks has changed. */
 class LockAgendaJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val model = (application as ClearLauncherApp).model

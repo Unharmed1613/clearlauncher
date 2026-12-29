@@ -63,6 +63,7 @@ import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.collectAsState
 import eu.clearlauncher.app.ui.ProvideGlass
 import eu.clearlauncher.app.ui.ProvideWallpaperShade
+import eu.clearlauncher.app.ui.WallpaperCover
 
 class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
@@ -204,6 +205,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                 CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)
+                    WallpaperCover()
                     ProvideGlass(appearance) {
                         ProvideWallpaperShade {
                             LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)

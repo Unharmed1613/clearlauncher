@@ -65,7 +65,7 @@ object AgendaBuilder {
             )
 
             fun of(task: Task, label: TimeLabel) = Placed(
-                AgendaItem(task.id, task.title, TASK_COLOR, label, task.due, task.due, kind = ItemKind.TASK, task = task.ref),
+                AgendaItem(task.id, task.title, task.color, label, task.due, task.due, kind = ItemKind.TASK, task = task.ref),
             )
         }
     }

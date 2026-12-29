@@ -27,13 +27,13 @@ data class AgendaSnapshot(
     val agenda: Agenda,
     /** Calendar access granted. */
     val permitted: Boolean,
-    /** Google Tasks synced at least once, so tasks can show up. */
+    /** Google Tasks synced at least once or cleartasks switched on, so tasks can show up. */
     val tasksConnected: Boolean,
 )
 
 /**
  * Events and tasks for the agenda page left of the homescreen. Events come straight from the
- * phone's calendar storage, tasks from the cache of the last Google Tasks sync.
+ * phone's calendar storage, tasks from cleartasks and the cache of the last Google Tasks sync.
  */
 class AgendaRepository(context: Context, private val scope: CoroutineScope) {
     private val app = context.applicationContext
@@ -41,6 +41,7 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
     private val events = CalendarEventSource(app)
     val tasks = GoogleTasksSource(app)
     val taskSettings = TaskSourceSettings(app)
+    val cleartasks = CleartasksSource(app)
     val calendarSelection = CalendarSelection(app)
 
     private val _pageEnabled = MutableStateFlow(prefs.getBoolean(KEY_PAGE, true))
@@ -74,7 +75,7 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
 
     private fun load(): AgendaSnapshot {
         val agenda = read(AGENDA_DAYS, System.currentTimeMillis(), ZoneId.systemDefault())
-        return AgendaSnapshot(agenda.days.first { it.isToday }.date, agenda, events.hasPermission(), taskSettings.lastSync != 0L)
+        return AgendaSnapshot(agenda.days.first { it.isToday }.date, agenda, events.hasPermission(), taskSettings.lastSync != 0L || cleartasks.isOn())
     }
 
     /** Events and cached tasks of the next [days] days as of [now]; not on the main thread. */
@@ -82,7 +83,8 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
         val to = today.plusDays(days.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
-        return AgendaBuilder.build(events.events(from, to), today, zone, days, tasks.cachedTasks(dueBeforeMillis = to), now)
+        val due = tasks.cachedTasks(dueBeforeMillis = to) + cleartasks.tasks(dueBefore = to, zone)
+        return AgendaBuilder.build(events.events(from, to), today, zone, days, due, now)
     }
 
     /** Signed in to Google Tasks, even if the last sync failed for another reason. */
@@ -101,18 +103,24 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    /** Ticks a task off: gone from the page at once, back if Google refuses. */
+    /** Ticks a task off: gone from the page at once, back if Google or cleartasks refuses. */
     fun complete(ref: TaskRef) {
         _snapshot.value = _snapshot.value?.let { s ->
             s.copy(agenda = Agenda(s.agenda.days.map { day -> day.copy(items = day.items.filterNot { it.task == ref }) }))
         }
         scope.launch {
-            withContext(Dispatchers.IO) { tasks.complete(ref.listId, ref.taskId) }
+            withContext(Dispatchers.IO) {
+                when (ref) {
+                    is GoogleTaskRef -> tasks.complete(ref.listId, ref.taskId)
+                    is CleartasksRef -> cleartasks.complete(ref)
+                }
+            }
             reload()
         }
     }
 
-    private val calendarObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+    /** For the calendar and for cleartasks. */
+    private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             // Calendar sync writes in bursts: wait for it to settle.
             reloadJob?.cancel()
@@ -124,19 +132,22 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
     private var observing = false
+    private var observingCleartasks = false
 
-    /** While the launcher is visible: follow calendar changes. */
+    /** While the launcher is visible: follow changes of the calendar and in cleartasks. */
     fun startWatching() {
         if (!observing && events.hasPermission()) {
-            app.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, calendarObserver)
+            app.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
             observing = true
         }
+        if (!observingCleartasks) observingCleartasks = cleartasks.watch(observer)
         reload()
     }
 
     fun stopWatching() {
-        if (observing) app.contentResolver.unregisterContentObserver(calendarObserver)
+        if (observing || observingCleartasks) app.contentResolver.unregisterContentObserver(observer)
         observing = false
+        observingCleartasks = false
     }
 
     fun calendars(): List<CalendarInfo> = events.calendars()

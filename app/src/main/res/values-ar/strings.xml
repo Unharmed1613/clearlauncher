@@ -76,7 +76,7 @@
     <string name="events_none">لا توجد أحداث</string>
     <string name="task_done">تم</string>
     <string name="task_done_named">تم: %1$s</string>
-    <string name="tasks_show">عرض المهام من Google Tasks</string>
+    <string name="tasks_show">عرض المهام</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">التطبيق المصغّر غير متاح</string>
     <string name="app_info">معلومات التطبيق</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">الدرج</string>
     <string name="settings_wallpaper_summary">اقتراحات من Unsplash، وصورك الخاصة</string>
     <string name="settings_agenda_summary">الأحداث والمهام على يسار الشاشة الرئيسية</string>
-    <string name="settings_about">حول التطبيق</string>
-    <string name="settings_version">الإصدار</string>
     <string name="update_available">يتوفر إصدار جديد</string>
-    <string name="update_available_summary">الإصدار %1$s متوفر على clearlauncher.eu. انقر لفتح صفحة التنزيل.</string>
-    <string name="update_url">https://clearlauncher.eu/ar/#download</string>
+    <string name="update_available_summary">الإصدار %1$s متوفر على clearapps.eu. انقر لفتح صفحة التنزيل.</string>
+    <string name="update_url">https://clearapps.eu/ar/clearlauncher/#download</string>
     <string name="update_check">البحث عن إصدارات جديدة</string>
     <string name="update_check_summary">يسأل clearlauncher.eu مرة واحدة في اليوم على الأكثر عند فتح الإعدادات</string>
-    <string name="settings_weather_data">بيانات الطقس</string>
-    <string name="settings_developer">المطوّر</string>
-    <string name="settings_website">الموقع الإلكتروني</string>
     <string name="settings_set_default">ضبط clearlauncher كتطبيق الشاشة الرئيسية التلقائي</string>
     <string name="summary_icons">لكل المناطق: %1$d%%، %2$s، %3$s</string>
     <string name="summary_with_labels">مع الأسماء</string>
@@ -422,8 +417,6 @@
         <item quantity="other">سيُزال %1$d عنصر من هذه الصفحة من الشاشة الرئيسية. تبقى التطبيقات مثبّتة وفي درج التطبيقات.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">الخصوصية</string>
-    <string name="settings_privacy_summary">البيانات التي يستخدمها clearlauncher</string>
     <string name="continue_button">متابعة</string>
     <string name="wallpaper_take">استخدام هذه الخلفية</string>
     <string name="wallpaper_take_button">التقاط صورة</string>
@@ -456,6 +449,11 @@
     <string name="widget_search_empty">لم يتم العثور على أي أداة</string>
     <string name="settings_search">البحث في الإعدادات</string>
     <string name="settings_search_empty">لم يتم العثور على أي إعداد</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">عرض المهام من cleartasks</string>
+    <string name="cleartasks_show_summary">المهام التي لها تاريخ، مباشرةً من التطبيق على هذا الهاتف</string>
+    <string name="cleartasks_missing">ثبّت cleartasks أو حدّثه لعرض مهامه هنا.</string>
+    <string name="cleartasks_refused">لا يُسمح لتطبيق clearlauncher برؤية مهامك. يمكنك السماح بذلك في معلومات التطبيق.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
@@ -468,11 +466,7 @@
     <string name="search_agenda">تقويم, مواعيد, أحداث, مهام</string>
     <string name="search_backup">نسخة احتياطية, حفظ, تصدير, ملف, استعادة, استيراد, تحميل</string>
     <string name="search_update_check">تحديث, إصدار جديد</string>
-    <string name="search_version">رقم الإصدار, بناء, حول</string>
-    <string name="search_weather_data">الطقس, توقعات, met norway, ترخيص</string>
-    <string name="search_developer">المطور, المؤلف, تواصل</string>
-    <string name="search_website">موقع, الموقع الإلكتروني, إنترنت</string>
-    <string name="search_privacy">الخصوصية, حماية البيانات, بيانات</string>
+    <string name="search_info">حول التطبيق, الإصدار, المطوّر, الموقع الإلكتروني, الخصوصية, بيانات الطقس, رقم الإصدار, بناء, حول, الطقس, توقعات, met norway, ترخيص, المطور, المؤلف, تواصل, موقع, إنترنت, حماية البيانات, بيانات, إرسال ملاحظات, المساعدة, سجلّ التغييرات, التوصية بالتطبيق, سياسة الخصوصية, بيانات الناشر, الترخيص, شيفرة المصدر على github, المكتبات المستخدمة</string>
     <string name="search_icon_pack">حزمة أيقونات, icon pack, سمة</string>
     <string name="search_icon_pack_fallback">أيقونات ناقصة, ملاءمة, بدون سمة, حزمة أيقونات, icon pack, سمة</string>
     <string name="search_icon_background">خلفية, لوحة, قاعدة</string>
@@ -525,6 +519,7 @@
     <string name="search_wallpaper_other">المعرض, خلفية حية, صوري, أنماط, خلفية, ورق الجدران, صورة, unsplash, wallpaper</string>
     <string name="search_agenda_page">تقويم, مواعيد, أحداث, مهام</string>
     <string name="search_lock_agenda">شاشة القفل, إشعار, قفل</string>
+    <string name="search_cleartasks">مهام, قائمة المهام, قوائم, to-do, cleartasks</string>
     <string name="search_google_tasks">مهام Google, مهام, قائمة المهام, to-do, مزامنة, google</string>
     <string name="search_calendars">تقويم, مواعيد, أحداث</string>
     <string name="search_backup_save">نسخة احتياطية, حفظ, تصدير, ملف</string>

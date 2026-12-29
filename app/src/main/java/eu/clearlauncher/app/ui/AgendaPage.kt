@@ -89,7 +89,10 @@ import eu.clearlauncher.app.agenda.AgendaDay
 import eu.clearlauncher.app.agenda.AgendaItem
 import eu.clearlauncher.app.agenda.AgendaSnapshot
 import eu.clearlauncher.app.agenda.ItemKind
+import eu.clearlauncher.app.agenda.CleartasksRef
+import eu.clearlauncher.app.agenda.GoogleTaskRef
 import eu.clearlauncher.app.agenda.TaskRef
+import eu.clearlauncher.app.agenda.openIntent
 import eu.clearlauncher.app.agenda.calendarTimeUri
 import eu.clearlauncher.app.settings.SettingsActivity
 import kotlinx.coroutines.delay
@@ -227,15 +230,15 @@ internal fun AgendaBody(
         Header(snapshot?.today ?: LocalDate.now(), accent, compact)
         when {
             snapshot == null -> Unit
-            !snapshot.permitted -> Hint(
-                stringResource(R.string.calendar_access_needed),
-                stringResource(R.string.calendar_allow),
-                compact,
-                onRequestPermission,
-            )
-            else -> AgendaList(snapshot.agenda.days, accent, showConnect = !snapshot.tasksConnected, compact, scrollEnabled) { ref ->
-                model.agenda.complete(ref)
-            }
+            !snapshot.permitted && !snapshot.tasksConnected -> CalendarHint(compact, onRequestPermission)
+            else -> AgendaList(
+                snapshot.agenda.days, accent, compact, scrollEnabled,
+                hint = when {
+                    !snapshot.permitted -> { { CalendarHint(compact, onRequestPermission) } }
+                    !snapshot.tasksConnected -> { { ConnectTasks(if (compact) Modifier.padding(top = 8.dp) else Modifier.padding(bottom = 12.dp)) } }
+                    else -> null
+                },
+            ) { ref -> model.agenda.complete(ref) }
         }
     }
 }
@@ -343,6 +346,10 @@ private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> 
     }
 }
 
+@Composable
+private fun CalendarHint(compact: Boolean, onRequestPermission: () -> Unit) =
+    Hint(stringResource(R.string.calendar_access_needed), stringResource(R.string.calendar_allow), compact, onRequestPermission)
+
 /** One entry of a day; [item] is null for "Keine Termine". */
 private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: Int) {
     val first get() = index == 0
@@ -350,7 +357,14 @@ private data class Line(val day: AgendaDay, val item: AgendaItem?, val index: In
 }
 
 @Composable
-private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect: Boolean, compact: Boolean, scrollEnabled: Boolean, onComplete: (TaskRef) -> Unit) {
+private fun AgendaList(
+    days: List<AgendaDay>,
+    accent: AgendaAccent,
+    compact: Boolean,
+    scrollEnabled: Boolean,
+    hint: (@Composable () -> Unit)?,
+    onComplete: (TaskRef) -> Unit,
+) {
     val lines = remember(days) {
         days.flatMap { day ->
             if (day.items.isEmpty()) listOf(Line(day, null, 0)) else day.items.mapIndexed { i, item -> Line(day, item, i) }
@@ -362,16 +376,16 @@ private fun AgendaList(days: List<AgendaDay>, accent: AgendaAccent, showConnect:
         contentPadding = PaddingValues(bottom = if (compact) 8.dp else 24.dp),
     ) {
         // On the page above the days, where it is seen at once. The small widget keeps its room for events.
-        if (showConnect && !compact) item(key = "connect") { ConnectTasks(Modifier.padding(bottom = 12.dp)) }
+        if (hint != null && !compact) item(key = "hint") { hint() }
         items(lines, key = { "${it.day.date.toEpochDay()}-${it.index}-${it.item?.id}" }) { line ->
             AgendaLine(line, accent, onComplete)
         }
-        if (showConnect && compact) item(key = "connect") { ConnectTasks(Modifier.padding(top = 8.dp)) }
+        if (hint != null && compact) item(key = "hint") { hint() }
         if (!compact) item(key = "end") { Spacer(Modifier.navigationBarsPadding()) }
     }
 }
 
-/** Leads to the Google Tasks sign-in in the settings, as long as it is not connected. */
+/** Leads to the task apps in the settings, as long as none is connected. */
 @Composable
 private fun ConnectTasks(modifier: Modifier) {
     val context = LocalContext.current
@@ -551,10 +565,11 @@ private fun openIntent(context: Context, item: AgendaItem): Intent =
 
 private const val GOOGLE_TASKS = "com.google.android.apps.tasks"
 
-/** Opens the task in Google Tasks (Google's link, the app opens it), else the app or the website. */
+/** Opens the task in cleartasks or in Google Tasks (Google's link, the app opens it), else the app or the website. */
 private fun taskIntent(context: Context, ref: TaskRef?): Intent {
+    if (ref is CleartasksRef) return ref.openIntent()
     val tasksApp = context.packageManager.getLaunchIntentForPackage(GOOGLE_TASKS)
-    val link = ref?.webLink
+    val link = (ref as? GoogleTaskRef)?.webLink
     return when {
         link == null -> tasksApp ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://tasks.google.com"))
         tasksApp != null -> Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(GOOGLE_TASKS)

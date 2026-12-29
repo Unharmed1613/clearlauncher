@@ -76,7 +76,7 @@
     <string name="events_none">Nenhum evento</string>
     <string name="task_done">Concluída</string>
     <string name="task_done_named">Concluída: %1$s</string>
-    <string name="tasks_show">Mostrar tarefas do Google Tasks</string>
+    <string name="tasks_show">Mostrar tarefas</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget indisponível</string>
     <string name="app_info">Informações do app</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">Gaveta</string>
     <string name="settings_wallpaper_summary">Sugestões do Unsplash, suas próprias fotos</string>
     <string name="settings_agenda_summary">Eventos e tarefas à esquerda da tela inicial</string>
-    <string name="settings_about">Sobre</string>
-    <string name="settings_version">Versão</string>
     <string name="update_available">Nova versão disponível</string>
-    <string name="update_available_summary">A versão %1$s está em clearlauncher.eu. Toque para abrir a página de download.</string>
-    <string name="update_url">https://clearlauncher.eu/pt-br/#download</string>
+    <string name="update_available_summary">A versão %1$s está em clearapps.eu. Toque para abrir a página de download.</string>
+    <string name="update_url">https://clearapps.eu/pt-br/clearlauncher/#download</string>
     <string name="update_check">Procurar novas versões</string>
     <string name="update_check_summary">Consulta clearlauncher.eu no máximo uma vez por dia ao abrir as configurações</string>
-    <string name="settings_weather_data">Dados do clima</string>
-    <string name="settings_developer">Desenvolvedor</string>
-    <string name="settings_website">Site</string>
     <string name="settings_set_default">Definir o clearlauncher como launcher padrão</string>
     <string name="summary_icons">Para todas as áreas: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">com nomes</string>
@@ -398,8 +393,6 @@
         <item quantity="other">Os %1$d itens desta página serão removidos da tela inicial. Os apps continuam instalados e na gaveta de apps.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacidade</string>
-    <string name="settings_privacy_summary">Quais dados o clearlauncher usa</string>
     <string name="continue_button">Continuar</string>
     <string name="wallpaper_take">Usar este plano de fundo</string>
     <string name="wallpaper_take_button">Tirar foto</string>
@@ -432,6 +425,11 @@
     <string name="widget_search_empty">Nenhum widget encontrado</string>
     <string name="settings_search">Pesquisar configurações</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Mostrar tarefas do cleartasks</string>
+    <string name="cleartasks_show_summary">Tarefas com data, direto do app neste celular</string>
+    <string name="cleartasks_missing">Instale ou atualize o cleartasks para ver as tarefas aqui.</string>
+    <string name="cleartasks_refused">O clearlauncher não tem permissão para ver suas tarefas. Você pode permitir isso nas informações do app.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">papel de parede, wallpaper, imagem, foto, unsplash</string>
@@ -444,11 +442,7 @@
     <string name="search_agenda">calendário, compromissos, eventos, tarefas</string>
     <string name="search_backup">backup, salvar, exportar, arquivo, restaurar, importar, carregar</string>
     <string name="search_update_check">atualização, nova versão, atualizar</string>
-    <string name="search_version">número da versão, build, sobre</string>
-    <string name="search_weather_data">clima, tempo, previsão, met norway, licença</string>
-    <string name="search_developer">desenvolvedor, autor, contato</string>
-    <string name="search_website">site, página, internet</string>
-    <string name="search_privacy">privacidade, proteção de dados, dados</string>
+    <string name="search_info">sobre, versão, desenvolvedor, site, privacidade, dados do clima, número da versão, build, clima, tempo, previsão, met norway, licença, autor, contato, página, internet, proteção de dados, dados, enviar feedback, ajuda, novidades, recomendar, política de privacidade, aviso legal, código-fonte no github, bibliotecas utilizadas</string>
     <string name="search_icon_pack">pacote de ícones, icon pack, tema</string>
     <string name="search_icon_pack_fallback">ícones ausentes, adaptar, sem tema, pacote de ícones, icon pack, tema</string>
     <string name="search_icon_background">fundo, painel, placa</string>
@@ -501,6 +495,7 @@
     <string name="search_wallpaper_other">galeria, papel de parede animado, minhas fotos, estilos, papel de parede, wallpaper, imagem, foto, unsplash</string>
     <string name="search_agenda_page">calendário, compromissos, eventos, tarefas</string>
     <string name="search_lock_agenda">tela de bloqueio, notificação, bloqueio</string>
+    <string name="search_cleartasks">tarefas, pendências, listas, to-do, cleartasks</string>
     <string name="search_google_tasks">Google Tarefas, tarefas, pendências, to-do, sincronizar, google</string>
     <string name="search_calendars">calendário, compromissos, eventos</string>
     <string name="search_backup_save">backup, salvar, exportar, arquivo</string>

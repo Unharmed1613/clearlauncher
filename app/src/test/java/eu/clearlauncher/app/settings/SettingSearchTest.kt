@@ -40,6 +40,19 @@ class SettingSearchTest {
     }
 
     @Test
+    fun infoPageIsFoundByWhatItShows() {
+        for (word in listOf("info", "über", "version", "datenschutz", "impressum", "entwickler", "met norway", "lizenz")) {
+            assertTrue(word, SettingId.Info in find(word))
+        }
+    }
+
+    @Test
+    fun noHitNamesItselfAsItsPlace() {
+        val entries = settingEntries(Layout(), glassShown = true, updateCheck = true) { de.get(it) }
+        assertEquals(emptyList<String>(), entries.filter { it.title == it.area }.map { it.title })
+    }
+
+    @Test
     fun emptySearchFindsNothing() {
         assertEquals(emptyList<SettingId>(), find(""))
         assertEquals(emptyList<SettingId>(), find("   "))

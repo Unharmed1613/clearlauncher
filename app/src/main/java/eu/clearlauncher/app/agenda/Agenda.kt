@@ -28,12 +28,18 @@ data class Task(
     val title: String,
     val due: Long,
     val dueAllDay: Boolean,
-    /** Wo die Aufgabe in Google Tasks liegt, zum Abhaken und Öffnen. */
+    /** Wo die Aufgabe liegt, zum Abhaken und Öffnen. */
     val ref: TaskRef? = null,
+    val color: Int = TASK_COLOR,
 )
 
+sealed interface TaskRef
+
 /** Aufgabe in Google Tasks. [webLink]: Link aus Google, den die Google-Tasks-App öffnet. */
-data class TaskRef(val listId: String, val taskId: String, val webLink: String?)
+data class GoogleTaskRef(val listId: String, val taskId: String, val webLink: String?) : TaskRef
+
+/** Aufgabe in cleartasks. [seenDue]: Fälligkeit, wie cleartasks sie gemeldet hat. */
+data class CleartasksRef(val authority: String, val id: Long, val seenDue: Long) : TaskRef
 
 /** Aufgabenfarbe wie in Google Kalender (Dunkelmodus, gemessen). */
 const val TASK_COLOR = 0xFFDC793A.toInt()

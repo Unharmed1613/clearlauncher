@@ -39,7 +39,7 @@ object GoogleTasksJson {
                 title = o.optString("title"),
                 due = LocalDate.parse(due.substring(0, 10)).atStartOfDay(zone).toInstant().toEpochMilli(),
                 dueAllDay = true,
-                ref = TaskRef(listId, taskId, o.optString("webViewLink").takeIf { it.isNotEmpty() }),
+                ref = GoogleTaskRef(listId, taskId, o.optString("webViewLink").takeIf { it.isNotEmpty() }),
             )
         }
         return GoogleTaskPage(tasks, root.optString("nextPageToken").takeIf { it.isNotEmpty() })
@@ -47,7 +47,7 @@ object GoogleTasksJson {
 
     fun toCache(tasks: List<Task>): String = JSONArray().apply {
         for (t in tasks) {
-            val ref = t.ref ?: continue
+            val ref = t.ref as? GoogleTaskRef ?: continue
             put(JSONObject().apply {
                 put("title", t.title)
                 put("due", t.due)
@@ -68,7 +68,7 @@ object GoogleTasksJson {
                 title = o.getString("title"),
                 due = o.getLong("due"),
                 dueAllDay = true,
-                ref = TaskRef(o.getString("list"), taskId, o.optString("link").takeIf { it.isNotEmpty() }),
+                ref = GoogleTaskRef(o.getString("list"), taskId, o.optString("link").takeIf { it.isNotEmpty() }),
             )
         }
     }

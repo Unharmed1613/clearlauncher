@@ -76,7 +76,7 @@
     <string name="events_none">Ni dogodkov</string>
     <string name="task_done">Opravljeno</string>
     <string name="task_done_named">Opravljeno: %1$s</string>
-    <string name="tasks_show">Prikaži opravila iz Google Opravil</string>
+    <string name="tasks_show">Prikaži opravila</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Pripomoček ni na voljo</string>
     <string name="app_info">Podatki o aplikaciji</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">Predal</string>
     <string name="settings_wallpaper_summary">Predlogi z Unsplasha, vaše fotografije</string>
     <string name="settings_agenda_summary">Dogodki in opravila levo od začetnega zaslona</string>
-    <string name="settings_about">O aplikaciji</string>
-    <string name="settings_version">Različica</string>
     <string name="update_available">Na voljo je nova različica</string>
-    <string name="update_available_summary">Različica %1$s je na clearlauncher.eu. Dotaknite se, da odprete stran za prenos.</string>
-    <string name="update_url">https://clearlauncher.eu/sl/#download</string>
+    <string name="update_available_summary">Različica %1$s je na clearapps.eu. Dotaknite se, da odprete stran za prenos.</string>
+    <string name="update_url">https://clearapps.eu/sl/clearlauncher/#download</string>
     <string name="update_check">Preverjaj nove različice</string>
     <string name="update_check_summary">Ko odprete nastavitve, največ enkrat na dan vpraša clearlauncher.eu</string>
-    <string name="settings_weather_data">Vremenski podatki</string>
-    <string name="settings_developer">Razvijalec</string>
-    <string name="settings_website">Spletna stran</string>
     <string name="settings_set_default">Nastavite clearlauncher kot privzeti zaganjalnik</string>
     <string name="summary_icons">Za vsa področja: %1$d %%, %2$s, %3$s</string>
     <string name="summary_with_labels">z imeni</string>
@@ -406,8 +401,6 @@
         <item quantity="other">%1$d elementov na tej strani bo odstranjenih z začetnega zaslona. Aplikacije ostanejo nameščene in v predalu z aplikacijami.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Zasebnost</string>
-    <string name="settings_privacy_summary">Katere podatke uporablja clearlauncher</string>
     <string name="continue_button">Nadaljuj</string>
     <string name="wallpaper_take">Uporabi to ozadje</string>
     <string name="wallpaper_take_button">Posnemi sliko</string>
@@ -440,6 +433,11 @@
     <string name="widget_search_empty">Ni najdenih pripomočkov</string>
     <string name="settings_search">Iskanje po nastavitvah</string>
     <string name="settings_search_empty">Ni najdenih nastavitev</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Prikaži opravila iz aplikacije cleartasks</string>
+    <string name="cleartasks_show_summary">Opravila z datumom, neposredno iz aplikacije v tem telefonu</string>
+    <string name="cleartasks_missing">Namestite ali posodobite cleartasks, da bodo opravila prikazana tukaj.</string>
+    <string name="cleartasks_refused">clearlauncher nima dovoljenja za ogled vaših opravil. Dovolite ga lahko v podatkih o aplikaciji.</string>
     <string name="google_tasks">Google Opravila</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">ozadje, slika ozadja, fotografija, slika, unsplash, tapeta</string>
@@ -452,11 +450,7 @@
     <string name="search_agenda">koledar, sestanki, dogodki, opravila, razpored, agenda</string>
     <string name="search_backup">shrani, izvozi, datoteka, varnostna kopija, uvozi, naloži, obnovi</string>
     <string name="search_update_check">posodobitev, nova različica, nadgradnja</string>
-    <string name="search_version">številka različice, gradnja, o aplikaciji</string>
-    <string name="search_weather_data">vreme, napoved, met norway, licenca</string>
-    <string name="search_developer">razvijalec, avtor, kontakt, impresum</string>
-    <string name="search_website">domača stran, internet, spletna stran</string>
-    <string name="search_privacy">pravilnik o zasebnosti, varstvo podatkov, podatki</string>
+    <string name="search_info">o aplikaciji, različica, razvijalec, spletna stran, zasebnost, vremenski podatki, številka različice, gradnja, vreme, napoved, met norway, licenca, avtor, kontakt, impresum, domača stran, internet, pravilnik o zasebnosti, varstvo podatkov, podatki, pošlji povratne informacije, pomoč, seznam sprememb, priporoči, izvorna koda na githubu, uporabljene knjižnice</string>
     <string name="search_icon_pack">paket ikon, icon pack, tema, tema ikon</string>
     <string name="search_icon_pack_fallback">manjkajoče ikone, prilagodi, brez teme, paket ikon, tema, tema ikon</string>
     <string name="search_icon_background">podlaga, plošča, ozadje</string>
@@ -509,6 +503,7 @@
     <string name="search_wallpaper_other">galerija, živo ozadje, lastne fotografije, slogi, ozadje, slika ozadja, fotografija, slika, unsplash</string>
     <string name="search_agenda_page">koledar, sestanki, dogodki, opravila, razpored</string>
     <string name="search_lock_agenda">zaklenjen zaslon, zaklepni zaslon, obvestilo</string>
+    <string name="search_cleartasks">opravila, seznami, seznam opravil, todo, cleartasks</string>
     <string name="search_google_tasks">opravila, opomniki, seznam opravil, todo, sinhronizacija, google</string>
     <string name="search_calendars">koledar, sestanki, dogodki</string>
     <string name="search_backup_save">shrani, izvozi, datoteka, varnostna kopija</string>

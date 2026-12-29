@@ -76,7 +76,7 @@
     <string name="events_none">Tidak ada acara</string>
     <string name="task_done">Selesai</string>
     <string name="task_done_named">Selesai: %1$s</string>
-    <string name="tasks_show">Tampilkan tugas dari Google Tasks</string>
+    <string name="tasks_show">Tampilkan tugas</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget tidak tersedia</string>
     <string name="app_info">Info aplikasi</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">Laci</string>
     <string name="settings_wallpaper_summary">Saran dari Unsplash, foto milikmu</string>
     <string name="settings_agenda_summary">Acara dan tugas di sebelah kiri layar utama</string>
-    <string name="settings_about">Tentang</string>
-    <string name="settings_version">Versi</string>
     <string name="update_available">Versi baru tersedia</string>
-    <string name="update_available_summary">Versi %1$s ada di clearlauncher.eu. Ketuk untuk membuka halaman unduhan.</string>
-    <string name="update_url">https://clearlauncher.eu/id/#download</string>
+    <string name="update_available_summary">Versi %1$s ada di clearapps.eu. Ketuk untuk membuka halaman unduhan.</string>
+    <string name="update_url">https://clearapps.eu/id/clearlauncher/#download</string>
     <string name="update_check">Periksa versi baru</string>
     <string name="update_check_summary">Menanyakan ke clearlauncher.eu paling banyak sekali sehari saat kamu membuka setelan</string>
-    <string name="settings_weather_data">Data cuaca</string>
-    <string name="settings_developer">Pengembang</string>
-    <string name="settings_website">Situs web</string>
     <string name="settings_set_default">Jadikan clearlauncher launcher default</string>
     <string name="summary_icons">Untuk semua area: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">dengan label</string>
@@ -382,8 +377,6 @@
         <item quantity="other">%1$d item di halaman ini akan dihapus dari layar utama. Aplikasi tetap terpasang dan ada di laci aplikasi.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privasi</string>
-    <string name="settings_privacy_summary">Data apa yang dipakai clearlauncher</string>
     <string name="continue_button">Lanjutkan</string>
     <string name="wallpaper_take">Gunakan wallpaper ini</string>
     <string name="wallpaper_take_button">Ambil gambar</string>
@@ -416,6 +409,11 @@
     <string name="widget_search_empty">Widget tidak ditemukan</string>
     <string name="settings_search">Cari setelan</string>
     <string name="settings_search_empty">Setelan tidak ditemukan</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Tampilkan tugas dari cleartasks</string>
+    <string name="cleartasks_show_summary">Tugas yang bertanggal, langsung dari aplikasi di ponsel ini</string>
+    <string name="cleartasks_missing">Instal atau perbarui cleartasks untuk melihat tugasnya di sini.</string>
+    <string name="cleartasks_refused">clearlauncher tidak diizinkan melihat tugasmu. Kamu bisa mengizinkannya di info aplikasi.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">wallpaper, latar belakang, gambar, foto, unsplash</string>
@@ -428,11 +426,7 @@
     <string name="search_agenda">kalender, janji, acara, tugas</string>
     <string name="search_backup">cadangan, backup, simpan, ekspor, file, pulihkan, impor, muat</string>
     <string name="search_update_check">pembaruan, versi baru, update</string>
-    <string name="search_version">nomor versi, build, tentang</string>
-    <string name="search_weather_data">cuaca, prakiraan, met norway, lisensi</string>
-    <string name="search_developer">pengembang, pembuat, kontak</string>
-    <string name="search_website">situs web, situs, internet</string>
-    <string name="search_privacy">privasi, perlindungan data, data</string>
+    <string name="search_info">tentang, versi, pengembang, situs web, privasi, data cuaca, nomor versi, build, cuaca, prakiraan, met norway, lisensi, pembuat, kontak, situs, internet, perlindungan data, data, kirim masukan, bantuan, log perubahan, rekomendasikan, kebijakan privasi, informasi penerbit, kode sumber di github, pustaka yang digunakan</string>
     <string name="search_icon_pack">paket ikon, icon pack, tema</string>
     <string name="search_icon_pack_fallback">ikon yang hilang, sesuaikan, tanpa tema, paket ikon, icon pack, tema</string>
     <string name="search_icon_background">latar, panel, alas</string>
@@ -485,6 +479,7 @@
     <string name="search_wallpaper_other">galeri, wallpaper live, foto sendiri, gaya, wallpaper, latar belakang, gambar, foto, unsplash</string>
     <string name="search_agenda_page">kalender, janji, acara, tugas</string>
     <string name="search_lock_agenda">layar kunci, notifikasi, kunci</string>
+    <string name="search_cleartasks">tugas, daftar tugas, daftar, to-do, cleartasks</string>
     <string name="search_google_tasks">tugas, to-do, daftar tugas, sinkronisasi, google</string>
     <string name="search_calendars">kalender, janji, acara</string>
     <string name="search_backup_save">cadangan, backup, simpan, ekspor, file</string>

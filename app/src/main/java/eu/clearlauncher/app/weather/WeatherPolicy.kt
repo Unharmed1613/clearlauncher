@@ -28,22 +28,37 @@ data class WeatherEntry(
 )
 
 object WeatherPolicy {
-    const val MIN_AGE_MS = 30 * 60_000L
-    const val STALE_MS = 2 * 60 * 60_000L
+    // MET's Locationforecast documentation, "Update intervals". Expires alone is only about 30 minutes.
+    private const val NORDIC_MIN_AGE_MS = 30 * 60_000L
+    private const val MIN_AGE_MS = 3 * 60 * 60_000L
+
+    /** Longer than [MIN_AGE_MS], so the hint only shows when a refresh was missed. */
+    private const val STALE_MS = 4 * 60 * 60_000L
 
     const val BACKOFF_MS = 30 * 60_000L
     const val THROTTLED_BACKOFF_MS = 2 * 60 * 60_000L
 
-    /** At most every 30 minutes, never before MET's Expires time, never before [retryAt] after a failure. */
-    fun shouldFetch(entry: WeatherEntry?, now: Long, retryAt: Long? = null): Boolean =
+    /** How long MET wants us to wait before asking for [coord] again: 30 minutes in the Nordics, else 3 hours. */
+    fun minAgeMs(coord: Coord): Long = if (isNordic(coord)) NORDIC_MIN_AGE_MS else MIN_AGE_MS
+
+    /**
+     * MET does not say where its Nordic region ends. Two boxes that stay clear of the neighbours: Denmark,
+     * southern Norway and Sweden, then everything north of 60° up to western Finland. Edges and Iceland
+     * count as the rest of the world, because waiting longer is always allowed.
+     */
+    private fun isNordic(coord: Coord): Boolean =
+        (coord.lat in 55.1..60.0 && coord.lon in 4.5..19.5) || (coord.lat in 60.0..71.5 && coord.lon in 4.5..27.5)
+
+    /** Never before [minAgeMs] is over, never before MET's Expires time, never before [retryAt] after a failure. */
+    fun shouldFetch(coord: Coord, entry: WeatherEntry?, now: Long, retryAt: Long? = null): Boolean =
         (retryAt == null || now >= retryAt) &&
-            (entry == null || (now - entry.fetchedAt >= MIN_AGE_MS && now >= entry.expiresAt))
+            (entry == null || (now - entry.fetchedAt >= minAgeMs(coord) && now >= entry.expiresAt))
 
     /** When to try again after a failed fetch; [code] is null when there was no answer. MET asks to back off on 429. */
     fun retryAt(code: Int?, now: Long): Long =
         now + if (code == 429 || code == 403) THROTTLED_BACKOFF_MS else BACKOFF_MS
 
-    /** When the shown data is older than two hours: its time, for "Stand 14:05". */
+    /** When the shown data is older than four hours: its time, for "Stand 14:05". */
     fun staleSince(entry: WeatherEntry, now: Long): Long? =
         entry.fetchedAt.takeIf { now - it > STALE_MS }
 }

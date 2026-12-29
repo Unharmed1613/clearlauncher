@@ -76,7 +76,7 @@
     <string name="events_none">Nessun evento</string>
     <string name="task_done">Fatto</string>
     <string name="task_done_named">Fatto: %1$s</string>
-    <string name="tasks_show">Mostra le attività di Google Tasks</string>
+    <string name="tasks_show">Mostra le attività</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">Widget non disponibile</string>
     <string name="app_info">Info app</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">Drawer</string>
     <string name="settings_wallpaper_summary">Suggerimenti da Unsplash, le tue foto</string>
     <string name="settings_agenda_summary">Eventi e attività a sinistra della schermata Home</string>
-    <string name="settings_about">Informazioni</string>
-    <string name="settings_version">Versione</string>
     <string name="update_available">Nuova versione disponibile</string>
-    <string name="update_available_summary">La versione %1$s è su clearlauncher.eu. Tocca per aprire la pagina di download.</string>
-    <string name="update_url">https://clearlauncher.eu/it/#download</string>
+    <string name="update_available_summary">La versione %1$s è su clearapps.eu. Tocca per aprire la pagina di download.</string>
+    <string name="update_url">https://clearapps.eu/it/clearlauncher/#download</string>
     <string name="update_check">Cerca nuove versioni</string>
     <string name="update_check_summary">Chiede a clearlauncher.eu al massimo una volta al giorno, quando apri le impostazioni</string>
-    <string name="settings_weather_data">Dati meteo</string>
-    <string name="settings_developer">Sviluppatore</string>
-    <string name="settings_website">Sito web</string>
     <string name="settings_set_default">Imposta clearlauncher come launcher predefinito</string>
     <string name="summary_icons">Per tutte le aree: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">con etichette</string>
@@ -398,8 +393,6 @@
         <item quantity="other">I %1$d elementi di questa pagina verranno rimossi dalla schermata Home. Le app restano installate e nel drawer delle app.</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_summary">Quali dati usa clearlauncher</string>
     <string name="continue_button">Continua</string>
     <string name="wallpaper_take">Usa questo sfondo</string>
     <string name="wallpaper_take_button">Scatta immagine</string>
@@ -432,6 +425,11 @@
     <string name="widget_search_empty">Nessun widget trovato</string>
     <string name="settings_search">Cerca nelle impostazioni</string>
     <string name="settings_search_empty">Nessuna impostazione trovata</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">Mostra le attività di cleartasks</string>
+    <string name="cleartasks_show_summary">Attività con una data, direttamente dall’app su questo telefono</string>
+    <string name="cleartasks_missing">Installa o aggiorna cleartasks per vedere qui le sue attività.</string>
+    <string name="cleartasks_refused">clearlauncher non è autorizzato a vedere le tue attività. Puoi consentirlo nelle info app.</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">sfondo, wallpaper, immagine, foto, unsplash</string>
@@ -444,11 +442,7 @@
     <string name="search_agenda">calendario, appuntamenti, eventi, attività</string>
     <string name="search_backup">backup, salva, esporta, file, ripristina, importa, carica</string>
     <string name="search_update_check">aggiornamento, nuova versione, aggiorna</string>
-    <string name="search_version">numero di versione, build, informazioni</string>
-    <string name="search_weather_data">meteo, previsioni, met norway, licenza</string>
-    <string name="search_developer">sviluppatore, autore, contatto</string>
-    <string name="search_website">sito web, sito, internet</string>
-    <string name="search_privacy">privacy, protezione dei dati, dati</string>
+    <string name="search_info">informazioni, versione, sviluppatore, sito web, privacy, dati meteo, numero di versione, build, meteo, previsioni, met norway, licenza, autore, contatto, sito, internet, protezione dei dati, dati, invia feedback, guida, novità, consiglia, informativa sulla privacy, note legali, codice sorgente su github, librerie utilizzate</string>
     <string name="search_icon_pack">pacchetto icone, icon pack, tema</string>
     <string name="search_icon_pack_fallback">icone mancanti, adatta, senza tema, pacchetto icone, icon pack, tema</string>
     <string name="search_icon_background">sfondo, pannello, piastra</string>
@@ -501,6 +495,7 @@
     <string name="search_wallpaper_other">galleria, sfondo animato, mie foto, stili, sfondo, wallpaper, immagine, foto, unsplash</string>
     <string name="search_agenda_page">calendario, appuntamenti, eventi, attività</string>
     <string name="search_lock_agenda">schermata di blocco, notifica, blocco</string>
+    <string name="search_cleartasks">attività, cose da fare, elenchi, to-do, cleartasks</string>
     <string name="search_google_tasks">attività, cose da fare, to-do, sincronizza, google</string>
     <string name="search_calendars">calendario, appuntamenti, eventi</string>
     <string name="search_backup_save">backup, salva, esporta, file</string>

@@ -76,7 +76,7 @@
     <string name="events_none">कोई इवेंट नहीं</string>
     <string name="task_done">हो गया</string>
     <string name="task_done_named">हो गया: %1$s</string>
-    <string name="tasks_show">Google Tasks के टास्क दिखाएं</string>
+    <string name="tasks_show">टास्क दिखाएं</string>
     <!-- Startbildschirm und Menüs -->
     <string name="widget_unavailable">विजेट उपलब्ध नहीं है</string>
     <string name="app_info">ऐप की जानकारी</string>
@@ -178,16 +178,11 @@
     <string name="tab_drawer">ड्रॉअर</string>
     <string name="settings_wallpaper_summary">Unsplash के सुझाव, आपकी अपनी फ़ोटो</string>
     <string name="settings_agenda_summary">होम स्क्रीन के बाईं ओर इवेंट और टास्क</string>
-    <string name="settings_about">जानकारी</string>
-    <string name="settings_version">वर्शन</string>
     <string name="update_available">नया वर्शन उपलब्ध है</string>
-    <string name="update_available_summary">वर्शन %1$s clearlauncher.eu पर है। डाउनलोड पेज खोलने के लिए टैप करें।</string>
-    <string name="update_url">https://clearlauncher.eu/hi/#download</string>
+    <string name="update_available_summary">वर्शन %1$s clearapps.eu पर है। डाउनलोड पेज खोलने के लिए टैप करें।</string>
+    <string name="update_url">https://clearapps.eu/hi/clearlauncher/#download</string>
     <string name="update_check">नए वर्शन देखें</string>
     <string name="update_check_summary">सेटिंग खोलने पर, दिन में ज़्यादा से ज़्यादा एक बार clearlauncher.eu से पूछता है</string>
-    <string name="settings_weather_data">मौसम का डेटा</string>
-    <string name="settings_developer">डेवलपर</string>
-    <string name="settings_website">वेबसाइट</string>
     <string name="settings_set_default">clearlauncher को डिफ़ॉल्ट लॉन्चर बनाएं</string>
     <string name="summary_icons">सभी जगहों के लिए: %1$d%%, %2$s, %3$s</string>
     <string name="summary_with_labels">नामों के साथ</string>
@@ -390,8 +385,6 @@
         <item quantity="other">इस पेज के %1$d आइटम होम स्क्रीन से हट जाएंगे। ऐप इंस्टॉल रहेंगे और ऐप ड्रॉअर में बने रहेंगे।</item>
     </plurals>
     <!-- Play build and privacy -->
-    <string name="settings_privacy">निजता</string>
-    <string name="settings_privacy_summary">clearlauncher कौन-सा डेटा इस्तेमाल करता है</string>
     <string name="continue_button">जारी रखें</string>
     <string name="wallpaper_take">यह वॉलपेपर इस्तेमाल करें</string>
     <string name="wallpaper_take_button">तस्वीर लें</string>
@@ -424,6 +417,11 @@
     <string name="widget_search_empty">कोई विजेट नहीं मिला</string>
     <string name="settings_search">सेटिंग खोजें</string>
     <string name="settings_search_empty">कोई सेटिंग नहीं मिली</string>
+    <string name="cleartasks">cleartasks</string>
+    <string name="cleartasks_show">cleartasks के टास्क दिखाएं</string>
+    <string name="cleartasks_show_summary">तारीख वाले टास्क, सीधे इस फ़ोन के ऐप से</string>
+    <string name="cleartasks_missing">यहां टास्क देखने के लिए cleartasks इंस्टॉल या अपडेट करें।</string>
+    <string name="cleartasks_refused">clearlauncher को आपके टास्क देखने की अनुमति नहीं है। आप ऐप की जानकारी में इसकी अनुमति दे सकते हैं।</string>
     <string name="google_tasks">Google Tasks</string>
     <!-- Search words of the settings search: comma-separated, the words people use in this language. -->
     <string name="search_wallpaper">वॉलपेपर, बैकग्राउंड, पृष्ठभूमि, तस्वीर, फ़ोटो, unsplash, wallpaper</string>
@@ -436,11 +434,7 @@
     <string name="search_agenda">कैलेंडर, अपॉइंटमेंट, इवेंट, कार्य</string>
     <string name="search_backup">बैकअप, सहेजें, एक्सपोर्ट, फ़ाइल, पुनर्स्थापित, इंपोर्ट, लोड</string>
     <string name="search_update_check">अपडेट, नया संस्करण</string>
-    <string name="search_version">संस्करण संख्या, बिल्ड, जानकारी</string>
-    <string name="search_weather_data">मौसम, पूर्वानुमान, met norway, लाइसेंस</string>
-    <string name="search_developer">डेवलपर, लेखक, संपर्क</string>
-    <string name="search_website">वेबसाइट, साइट, इंटरनेट</string>
-    <string name="search_privacy">गोपनीयता, डेटा सुरक्षा, डेटा</string>
+    <string name="search_info">जानकारी, वर्शन, डेवलपर, वेबसाइट, निजता, मौसम का डेटा, संस्करण संख्या, बिल्ड, मौसम, पूर्वानुमान, met norway, लाइसेंस, लेखक, संपर्क, साइट, इंटरनेट, गोपनीयता, डेटा सुरक्षा, डेटा, सुझाव भेजें, सहायता, बदलावों की सूची, दूसरों को ऐप का सुझाव दें, निजता नीति, प्रकाशक की जानकारी, github पर सोर्स कोड, इस्तेमाल की गई लाइब्रेरी</string>
     <string name="search_icon_pack">आइकन पैक, icon pack, थीम</string>
     <string name="search_icon_pack_fallback">गायब आइकन, मिलाएँ, बिना थीम, आइकन पैक, icon pack, थीम</string>
     <string name="search_icon_background">बैकग्राउंड, पैनल, प्लेट</string>
@@ -493,6 +487,7 @@
     <string name="search_wallpaper_other">गैलरी, लाइव वॉलपेपर, अपनी फ़ोटो, स्टाइल, वॉलपेपर, बैकग्राउंड, पृष्ठभूमि, तस्वीर, फ़ोटो, unsplash, wallpaper</string>
     <string name="search_agenda_page">कैलेंडर, अपॉइंटमेंट, इवेंट, कार्य</string>
     <string name="search_lock_agenda">लॉक स्क्रीन, सूचना, लॉक</string>
+    <string name="search_cleartasks">कार्य, टास्क, सूची, टू-डू, to-do, cleartasks</string>
     <string name="search_google_tasks">कार्य, टू-डू, to-do, सिंक, google</string>
     <string name="search_calendars">कैलेंडर, अपॉइंटमेंट, इवेंट</string>
     <string name="search_backup_save">बैकअप, सहेजें, एक्सपोर्ट, फ़ाइल</string>

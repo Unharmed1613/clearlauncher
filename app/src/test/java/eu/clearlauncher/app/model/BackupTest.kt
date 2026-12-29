@@ -35,7 +35,7 @@ class BackupTest {
             nextId = 5,
         ),
         workUserSerials = listOf(10),
-        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x"), lockScreen = true),
+        agenda = AgendaBackup(pageEnabled = false, hiddenCalendars = listOf(CalendarRef("t@g.com", "Feiertage")), hiddenGoogleLists = listOf("x"), hiddenCleartasksLists = listOf("u-1"), lockScreen = true),
     )
 
     @Test
