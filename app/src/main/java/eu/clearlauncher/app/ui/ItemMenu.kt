@@ -2,6 +2,8 @@ package eu.clearlauncher.app.ui
 
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.model.revealSecret
 import eu.clearlauncher.app.model.makeSecret
 import eu.clearlauncher.app.model.showInDrawer
@@ -113,6 +115,19 @@ import androidx.compose.ui.unit.Dp
 
 private val BubbleCorner = 22.dp
 
+/** What an app's menu can offer beyond its fixed rows; looked up off the main thread, all at once. */
+private data class AppExtras(
+    val shortcuts: List<ShortcutInfo> = emptyList(),
+    val hasWidgets: Boolean = false,
+    val inPlayStore: Boolean = false,
+)
+
+private fun LauncherModel.appExtras(key: AppKey, ownPackage: String) = AppExtras(
+    shortcuts = apps.shortcuts(key),
+    hasWidgets = key.packageName == ownPackage || widgetsOf(key).isNotEmpty(),
+    inPlayStore = apps.isFromPlayStore(key),
+)
+
 @Composable
 fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions, drag: DragController) {
     val model = LocalLauncherModel.current
@@ -150,8 +165,24 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
             Column(Modifier.padding(bubblePadding(tip, horizontal = 0.dp, vertical = 6.dp))) {
                 when (val kind = request.kind) {
                     is MenuKind.App -> {
-                        val shortcuts by produceState(emptyList<ShortcutInfo>(), kind.key) {
-                            value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
+                        val extras by produceState(AppExtras(), kind.key) {
+                            value = withContext(Dispatchers.IO) { model.appExtras(kind.key, ownPackage = context.packageName) }
+                        }
+                        val shortcuts = extras.shortcuts
+                        val storeRow: @Composable () -> Unit = {
+                            if (extras.inPlayStore) MenuRow(PlayStoreSymbol, stringResource(R.string.open_in_store)) {
+                                dismiss()
+                                model.apps.openInPlayStore(kind.key)
+                            }
+                        }
+                        val widgetsRow: @Composable () -> Unit = {
+                            if (extras.hasWidgets) MenuRow(WidgetsSymbol, stringResource(R.string.widgets)) {
+                                dismiss()
+                                // The widget goes onto the homescreen: what covers it closes.
+                                ui.openFolderId = null
+                                ui.drawer.close()
+                                ui.openWidgetPicker(kind.key)
+                            }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
                             if (!locked) {
@@ -182,6 +213,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                     dismiss()
                                     drag.addToHome(kind.key)
                                 }
+                                widgetsRow()
                             }
                             if (kind.key in layout.drawerPinned) {
                                 MenuRow(PushPinSymbol, stringResource(R.string.unpin)) {
@@ -209,6 +241,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 dismiss()
                                 model.store.updateUndoable(UndoKind.Secret, null) { it.makeSecret(kind.key) }
                             }
+                            storeRow()
                             if (locked) unlockRow()
                             if (model.apps.find(kind.key)?.isSystem == false) {
                                 DangerSection {
@@ -220,8 +253,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             }
                         } else if (locked) {
                             if (shortcuts.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                            storeRow()
                             unlockRow()
                         } else {
+                            if (shortcuts.isNotEmpty() && (extras.hasWidgets || extras.inPlayStore)) {
+                                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                            }
+                            widgetsRow()
+                            storeRow()
                             DangerSection {
                                 MenuRow(RemoveSymbol, stringResource(R.string.remove), danger = true) {
                                     dismiss()
@@ -235,8 +274,15 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     }
                     is MenuKind.SecretApp -> {
                         // Like the drawer's menu, minus pinning and hiding: secret apps show up nowhere else.
-                        val shortcuts by produceState(emptyList<ShortcutInfo>(), kind.key) {
-                            value = withContext(Dispatchers.IO) { model.apps.shortcuts(kind.key) }
+                        val extras by produceState(AppExtras(), kind.key) {
+                            value = withContext(Dispatchers.IO) { model.appExtras(kind.key, ownPackage = context.packageName) }
+                        }
+                        val shortcuts = extras.shortcuts
+                        val storeRow: @Composable () -> Unit = {
+                            if (extras.inPlayStore) MenuRow(PlayStoreSymbol, stringResource(R.string.open_in_store)) {
+                                dismiss()
+                                model.apps.openInPlayStore(kind.key)
+                            }
                         }
                         MenuHeader(model.apps.find(kind.key)?.label ?: "") {
                             if (!locked) {
@@ -262,6 +308,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                             dismiss()
                             model.store.update { it.revealSecret(kind.key) }
                         }
+                        storeRow()
                         if (model.apps.find(kind.key)?.isSystem == false) {
                             DangerSection {
                                 MenuRow(Icons.Outlined.Delete, stringResource(R.string.uninstall), danger = true) {
@@ -356,7 +403,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                         val layout by model.store.layout.collectAsState()
                         MenuRow(Icons.Outlined.Add, stringResource(R.string.widgets)) {
                             dismiss()
-                            ui.widgetPickerOpen = true
+                            ui.openWidgetPicker()
                         }
                         MenuRow(Icons.Outlined.Home, stringResource(R.string.add_apps)) {
                             dismiss()

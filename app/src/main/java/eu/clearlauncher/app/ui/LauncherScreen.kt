@@ -290,6 +290,7 @@ fun LauncherScreen(
 
         if (ui.widgetPickerOpen) {
             WidgetPicker(
+                app = ui.widgetPickerApp,
                 cellWidthPx = ui.gridBounds.width / layout.columns,
                 cellHeightPx = ui.gridBounds.height / layout.rows,
                 onPick = { info, spanX, spanY ->

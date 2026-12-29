@@ -189,6 +189,15 @@ class LauncherUiState(scope: CoroutineScope) {
     var menu by mutableStateOf<MenuRequest?>(null)
     var resizingWidgetId by mutableStateOf<Long?>(null)
     var widgetPickerOpen by mutableStateOf(false)
+    /** "Widgets" in an app's menu: the picker lists only this app's; null lists all. */
+    var widgetPickerApp by mutableStateOf<AppKey?>(null)
+        private set
+
+    fun openWidgetPicker(app: AppKey? = null) {
+        widgetPickerApp = app
+        widgetPickerOpen = true
+    }
+
     /** The "Apps hinzufügen" sheet, and the page it was opened from (new apps start there). */
     var addAppsOpen by mutableStateOf(false)
     var addAppsPage by mutableIntStateOf(0)

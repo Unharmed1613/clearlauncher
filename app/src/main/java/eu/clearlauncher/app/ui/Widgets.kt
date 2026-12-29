@@ -74,6 +74,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.drawToBitmap
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.BuiltinKind
@@ -283,9 +285,17 @@ internal fun <T> filterWidgetGroups(
     }
 }
 
+/** The widgets [app] offers in its own profile. */
+internal fun LauncherModel.widgetsOf(app: AppKey): List<AppWidgetProviderInfo> {
+    val user = apps.userOf(app.userSerial) ?: return emptyList()
+    return runCatching { widgetManager.getInstalledProvidersForPackage(app.packageName, user) }.getOrDefault(emptyList())
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetPicker(
+    /** Only this app's widgets, without the search; null for all. */
+    app: AppKey?,
     cellWidthPx: Float,
     cellHeightPx: Float,
     onPick: (AppWidgetProviderInfo, Int, Int) -> Unit,
@@ -307,8 +317,10 @@ fun WidgetPicker(
         value = withContext(Dispatchers.Default) {
             val pm = context.packageManager
             val launcherApps = context.getSystemService(android.content.pm.LauncherApps::class.java)
-            launcherApps.profiles
-                .flatMap { model.widgetManager.getInstalledProvidersForProfile(it) }
+            val providers =
+                if (app != null) model.widgetsOf(app)
+                else launcherApps.profiles.flatMap { model.widgetManager.getInstalledProvidersForProfile(it) }
+            providers
                 .groupBy { it.provider.packageName to it.profile }
                 .map { (key, list) ->
                     val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(key.first, 0)).toString() }
@@ -325,7 +337,8 @@ fun WidgetPicker(
     }
     var query by remember { mutableStateOf("") }
     val shown = remember(providerGroups, query, builtins) {
-        filterWidgetGroups(listOf(WidgetGroup("builtin", "clearlauncher", builtins)) + providerGroups.orEmpty(), query) { it.label }
+        val own = if (app == null || app.packageName == context.packageName) listOf(WidgetGroup("builtin", "clearlauncher", builtins)) else emptyList()
+        filterWidgetGroups(own + providerGroups.orEmpty(), query) { it.label }
     }
     val kind = model.store.layout.collectAsState().value.appearance.glass.kind
     val glass = glassActive(kind)
@@ -355,7 +368,7 @@ fun WidgetPicker(
               .statusBarsPadding()
               .navigationBarsPadding()
               .imePadding()
-              .fillMaxHeight(),
+              .then(if (app == null) Modifier.fillMaxHeight() else Modifier),
       ) {
         if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Text(
@@ -363,7 +376,7 @@ fun WidgetPicker(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        OutlinedTextField(
+        if (app == null) OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(stringResource(R.string.drawer_search)) },

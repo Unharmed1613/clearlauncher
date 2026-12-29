@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,8 +119,19 @@ fun Context.openWeather(coord: Coord) {
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_SHORT).show()
     }
 }
+
+/** What a tap on the weather widget does. */
+sealed interface WeatherTap {
+    /** The widget's settings, to choose a place or allow the location. */
+    data object Settings : WeatherTap
+    data class Forecast(val coord: Coord) : WeatherTap
+}
+
+/** [coord] of the widget's place; null while it is unknown. A tap always does something. */
+fun weatherTap(coord: Coord?): WeatherTap = if (coord == null) WeatherTap.Settings else WeatherTap.Forecast(coord)
 
 /** clearlauncher's own weather widget on the homescreen: drawn here, grows with its size. */
 @Composable
@@ -128,10 +140,9 @@ fun WeatherWidget(item: BuiltinWidgetItem, width: Dp, height: Dp, ui: LauncherUi
     val shown = rememberWeather(item)
     val device by LocalLauncherModel.current.weather.device.collectAsState()
     BuiltinWidgetFrame(item, ui, drag, onTap = {
-        when (shown) {
-            WeatherShown.NeedsPlace -> ui.weatherSettingsFor = item.id
-            // Without a known place there is nothing to look up: the tap does nothing.
-            else -> item.place.coord(device)?.let { context.openWeather(it) }
+        when (val tap = weatherTap(item.place.coord(device))) {
+            WeatherTap.Settings -> ui.weatherSettingsFor = item.id
+            is WeatherTap.Forecast -> context.openWeather(tap.coord)
         }
     }) {
         WeatherCard(item, shown, width - BuiltinPadding * 2, height - BuiltinPadding * 2)

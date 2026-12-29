@@ -270,6 +270,17 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     fun searchPlayStore(query: String): Boolean =
         start(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=${Uri.encode(query)}&c=apps")).setPackage(PLAY_STORE))
 
+    /** Whether the Play Store installed [key]'s app; false for work apps, which have a store of their own. */
+    fun isFromPlayStore(key: AppKey): Boolean {
+        if (userOf(key.userSerial) != android.os.Process.myUserHandle()) return false
+        val source = runCatching { context.packageManager.getInstallSourceInfo(key.packageName) }.getOrNull()
+        return source?.installingPackageName == PLAY_STORE && hasPlayStore()
+    }
+
+    /** Opens the app's own page in the Play Store. */
+    fun openInPlayStore(key: AppKey): Boolean =
+        start(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${key.packageName}")).setPackage(PLAY_STORE))
+
     fun hasPlayStore(): Boolean = context.packageManager.getLaunchIntentForPackage(PLAY_STORE) != null
 
     private fun start(intent: Intent): Boolean = try {

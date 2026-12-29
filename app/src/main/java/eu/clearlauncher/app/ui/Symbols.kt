@@ -194,3 +194,12 @@ val BoltSymbol: ImageVector by lazy {
 val BatterySymbol: ImageVector by lazy {
     symbol("Battery", "M15.67,4H14V2h-4v2H8.33C7.6,4 7,4.6 7,5.33v15.33C7,21.4 7.6,22 8.33,22h7.33c0.74,0 1.34,-0.6 1.34,-1.33V5.33C17,4.6 16.4,4 15.67,4zM15,20H9V6h6V20zM10,11h4v8h-4V11z")
 }
+
+/** "widgets" (outlined): three squares and a tilted one. */
+val WidgetsSymbol: ImageVector by lazy {
+    symbol(
+        "Widgets",
+        "M16.66,4.52l2.83,2.83l-2.83,2.83l-2.83,-2.83L16.66,4.52M9,5v4H5V5H9M19,15v4h-4v-4H19M9,15v4H5v-4H9" +
+            "M16.66,1.69L11,7.34L16.66,13l5.66,-5.66L16.66,1.69zM11,3H3v8h8V3zM21,13h-8v8h8V13zM11,13H3v8h8V13z",
+    )
+}
