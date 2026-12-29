@@ -560,4 +560,15 @@
     <string name="app_icon_hint">W clearlauncher ikona zostaje na swoim miejscu. Inne aplikacje ekranu głównego mogą po zmianie ikony usunąć clearlauncher ze swojego ekranu; dodaj go tam ponownie.</string>
     <string name="search_app_icon">ikona, ikona aplikacji, logo, symbol, wygląd</string>
     <string name="search_app_icon_choice">ikona, oryginalna, ciemna, minimalna, czarna, płaska, oled</string>
+    <string name="battery">Bateria</string>
+    <string name="battery_percent">Bateria %1$s</string>
+    <string name="battery_full_in">Pełna za %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d godz. %2$d min</string>
+    <string name="photo">Zdjęcie</string>
+    <string name="photo_choose">Wybierz zdjęcia</string>
+    <string name="photo_failed">Nie udało się odczytać zdjęć</string>
+    <string name="backup_photos">Kopia zapasowa zawiera zdjęcia z widżetów zdjęć.</string>
+    <string name="no_app_for_link">Żadna aplikacja nie może otworzyć tego linku</string>
+    <string name="open_in_store">Otwórz w sklepie</string>
 </resources>

@@ -275,16 +275,18 @@ class BackupTest {
     }
 
     @Test
-    fun versionTwoWritten() {
-        // Older versions do not know the search widget and must refuse the file instead of failing on it.
-        assertEquals(2, sample().version)
-        assertEquals(true, encodeBackup(sample()).contains("\"version\": 2"))
+    fun versionThreeWritten() {
+        // Older versions do not know the battery, photo and music widgets and must refuse the file instead of failing on it.
+        assertEquals(3, sample().version)
+        assertEquals(true, encodeBackup(sample()).contains("\"version\": 3"))
     }
 
     @Test
-    fun versionOneStillRead() {
-        val old = encodeBackup(sample().copy(version = 1))
-        assertEquals(sample().layout, decodeBackup(old)!!.layout)
+    fun versionsOneAndTwoStillRead() {
+        for (version in 1..2) {
+            val old = encodeBackup(sample().copy(version = version))
+            assertEquals(sample().layout, decodeBackup(old)!!.layout)
+        }
     }
 
     @Test
@@ -294,6 +296,15 @@ class BackupTest {
         val restored = decodeBackup(encodeBackup(s.copy(layout = layout.setBuiltinOnGlass(id, true))))!!
         val item = restored.layout.item(id) as BuiltinWidgetItem
         assertEquals(BuiltinKind.Search, item.kind)
+        assertEquals(true, item.onGlass)
+    }
+
+    @Test
+    fun batteryWidgetRoundTrip() {
+        val s = sample()
+        val (layout, id) = s.layout.addBuiltinWidget(BuiltinKind.Battery, 2, 2, 1)
+        val item = decodeBackup(encodeBackup(s.copy(layout = layout)))!!.layout.item(id) as BuiltinWidgetItem
+        assertEquals(BuiltinKind.Battery, item.kind)
         assertEquals(true, item.onGlass)
     }
 }

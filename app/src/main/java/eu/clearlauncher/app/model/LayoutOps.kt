@@ -234,7 +234,7 @@ fun Layout.addWidget(
 
 /** Places a new built-in widget like [addWidget]; returns the layout and the new item's id. */
 fun Layout.addBuiltinWidget(kind: BuiltinKind, w: Int, h: Int, preferredPage: Int): Pair<Layout, Long> =
-    placeWidget(w, h, preferredPage) { id, rect -> BuiltinWidgetItem(id, rect, kind) } to nextId
+    placeWidget(w, h, preferredPage) { id, rect -> BuiltinWidgetItem(id, rect, kind, onGlass = kind.startsOnGlass()) } to nextId
 
 /** Puts [app] on the first free cell of [preferredPage] or the next page with room; adds a page if needed. */
 fun Layout.addAppToHome(app: AppKey, preferredPage: Int): Layout =
@@ -301,7 +301,11 @@ fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Clock -> 4 to 2
     BuiltinKind.Agenda -> 4 to 3
     BuiltinKind.Search -> 4 to 1
+    BuiltinKind.Battery -> 2 to 2
 }
+
+/** Whether a newly placed widget lies on glass; the others keep the look they always had. */
+fun BuiltinKind.startsOnGlass(): Boolean = this == BuiltinKind.Battery
 
 /** The smallest size a built-in widget can be resized to. */
 fun BuiltinKind.minSize(): Pair<Int, Int> = when (this) {

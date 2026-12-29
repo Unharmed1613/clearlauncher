@@ -541,4 +541,16 @@
     <string name="app_icon_hint">In clearlauncher the icon keeps its place. Other home screen apps may take clearlauncher off their home screen when the icon changes; add it there again.</string>
     <string name="search_app_icon">icon, app icon, logo, symbol, look</string>
     <string name="search_app_icon_choice">icon, original, dark, minimal, black, flat, oled</string>
+    <!-- Update 4: battery, photo, app menu -->
+    <string name="battery">Battery</string>
+    <string name="battery_percent">Battery %1$s</string>
+    <string name="battery_full_in">Full in %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Photo</string>
+    <string name="photo_choose">Choose photos</string>
+    <string name="photo_failed">Could not read the photos</string>
+    <string name="backup_photos">The backup includes the photos of your photo widgets.</string>
+    <string name="no_app_for_link">No app can open this link</string>
+    <string name="open_in_store">Open in store</string>
 </resources>

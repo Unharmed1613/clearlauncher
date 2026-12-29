@@ -530,4 +530,15 @@
     <string name="app_icon_hint">Di clearlauncher ikon tetap di tempatnya. Aplikasi layar utama lain mungkin menghapus clearlauncher dari layar utamanya saat ikon diganti; tambahkan lagi di sana.</string>
     <string name="search_app_icon">ikon, ikon aplikasi, logo, simbol, tampilan</string>
     <string name="search_app_icon_choice">ikon, asli, gelap, minimal, hitam, datar, oled</string>
+    <string name="battery">Baterai</string>
+    <string name="battery_percent">Baterai %1$s</string>
+    <string name="battery_full_in">Penuh dalam %1$s</string>
+    <string name="duration_min">%1$d mnt</string>
+    <string name="duration_h_min">%1$d j %2$d mnt</string>
+    <string name="photo">Foto</string>
+    <string name="photo_choose">Pilih foto</string>
+    <string name="photo_failed">Foto tidak dapat dibaca</string>
+    <string name="backup_photos">Cadangan menyertakan foto dari widget foto Anda.</string>
+    <string name="no_app_for_link">Tidak ada aplikasi yang dapat membuka tautan ini</string>
+    <string name="open_in_store">Buka di toko</string>
 </resources>

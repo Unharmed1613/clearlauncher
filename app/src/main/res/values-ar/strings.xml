@@ -580,4 +580,15 @@
     <string name="app_icon_hint">في clearlauncher تبقى الأيقونة في مكانها. قد تزيل تطبيقات الشاشة الرئيسية الأخرى clearlauncher من شاشتها عند تغيير الأيقونة؛ أضفه هناك مجددًا.</string>
     <string name="search_app_icon">أيقونة, أيقونة التطبيق, شعار, رمز, مظهر</string>
     <string name="search_app_icon_choice">أيقونة, أصلية, داكنة, بسيطة, أسود, مسطحة, oled</string>
+    <string name="battery">البطارية</string>
+    <string name="battery_percent">البطارية %1$s</string>
+    <string name="battery_full_in">تكتمل خلال %1$s</string>
+    <string name="duration_min">%1$d د</string>
+    <string name="duration_h_min">%1$d س %2$d د</string>
+    <string name="photo">صورة</string>
+    <string name="photo_choose">اختيار الصور</string>
+    <string name="photo_failed">تعذّرت قراءة الصور</string>
+    <string name="backup_photos">تتضمن النسخة الاحتياطية صور أدوات الصور.</string>
+    <string name="no_app_for_link">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
+    <string name="open_in_store">الفتح في المتجر</string>
 </resources>

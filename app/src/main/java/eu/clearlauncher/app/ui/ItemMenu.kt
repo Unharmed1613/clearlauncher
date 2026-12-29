@@ -431,20 +431,16 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                     } else {
                         val layout by model.store.layout.collectAsState()
                         val builtin = layout.item(kind.itemId) as? BuiltinWidgetItem
-                        val clock = builtin?.kind == BuiltinKind.Clock
-                        val agenda = builtin?.kind == BuiltinKind.Agenda
-                        val search = builtin?.kind == BuiltinKind.Search
-                        MenuHeader(
-                            when {
-                                clock -> stringResource(R.string.clock)
-                                agenda -> stringResource(R.string.agenda)
-                                search -> stringResource(R.string.search)
-                                else -> stringResource(R.string.weather)
-                            },
-                        ) {}
-                        if (agenda) {
+                        MenuHeader(stringResource((builtin?.kind ?: BuiltinKind.Weather).nameId())) {}
+                        val glassRow: @Composable () -> Unit = {
+                            // Stays open, so the change shows behind the menu.
+                            ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
+                                model.homeEdits.edit { it.setBuiltinOnGlass(kind.itemId, on) }
+                            }
+                        }
+                        when (builtin?.kind) {
                             // Calendars and lists are the same for the page and every agenda widget.
-                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
+                            BuiltinKind.Agenda -> MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 context.startActivity(
@@ -452,16 +448,14 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                         .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
                                 )
                             }
-                        } else if (clock || search) {
-                            // Stays open, so the change shows behind the menu.
-                            ToggleRow(stringResource(R.string.on_glass), checked = builtin?.onGlass == true) { on ->
-                                model.homeEdits.edit { it.setBuiltinOnGlass(kind.itemId, on) }
+                            BuiltinKind.Clock -> {
+                                glassRow()
+                                ToggleRow(stringResource(R.string.alarm_show), checked = builtin.showAlarm) { on ->
+                                    model.homeEdits.edit { it.setClockShowsAlarm(kind.itemId, on) }
+                                }
                             }
-                            if (clock) ToggleRow(stringResource(R.string.alarm_show), checked = builtin?.showAlarm != false) { on ->
-                                model.homeEdits.edit { it.setClockShowsAlarm(kind.itemId, on) }
-                            }
-                        } else {
-                            MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
+                            BuiltinKind.Search, BuiltinKind.Battery -> glassRow()
+                            BuiltinKind.Weather, null -> MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null
                                 ui.weatherSettingsFor = kind.itemId
@@ -475,7 +469,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 model.homeEdits.editUndoable(UndoKind.Removed, name) { it.removeItem(kind.itemId) }
                             }
                         }
-                        if (!clock && !agenda && !search) {
+                        if (builtin?.kind == BuiltinKind.Weather) {
                             Text(
                                 stringResource(R.string.weather_source_short),
                                 style = MaterialTheme.typography.labelSmall,

@@ -540,4 +540,15 @@
     <string name="app_icon_hint">In clearlauncher blijft het pictogram op zijn plek. Andere startscherm-apps halen clearlauncher bij het wisselen mogelijk van hun startscherm; voeg het daar opnieuw toe.</string>
     <string name="search_app_icon">pictogram, app-pictogram, icoon, logo, symbool, uiterlijk</string>
     <string name="search_app_icon_choice">pictogram, icoon, origineel, donker, minimaal, zwart, plat, oled</string>
+    <string name="battery">Batterij</string>
+    <string name="battery_percent">Batterij %1$s</string>
+    <string name="battery_full_in">Vol over %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d u %2$d min</string>
+    <string name="photo">Foto</string>
+    <string name="photo_choose">Foto’s kiezen</string>
+    <string name="photo_failed">De foto’s konden niet worden gelezen</string>
+    <string name="backup_photos">De back-up bevat de foto’s van je fotowidgets.</string>
+    <string name="no_app_for_link">Geen app kan deze link openen</string>
+    <string name="open_in_store">Openen in store</string>
 </resources>

@@ -550,4 +550,15 @@
     <string name="app_icon_hint">No clearlauncher o ícone mantém seu lugar. Outros apps de tela inicial podem tirar o clearlauncher da tela inicial ao trocar o ícone; adicione-o de novo lá.</string>
     <string name="search_app_icon">ícone, ícone do app, logo, símbolo, aparência</string>
     <string name="search_app_icon_choice">ícone, original, escuro, mínimo, preto, plano, oled</string>
+    <string name="battery">Bateria</string>
+    <string name="battery_percent">Bateria %1$s</string>
+    <string name="battery_full_in">Completa em %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Foto</string>
+    <string name="photo_choose">Escolher fotos</string>
+    <string name="photo_failed">Não foi possível ler as fotos</string>
+    <string name="backup_photos">O backup inclui as fotos dos seus widgets de fotos.</string>
+    <string name="no_app_for_link">Nenhum app pode abrir este link</string>
+    <string name="open_in_store">Abrir na loja</string>
 </resources>

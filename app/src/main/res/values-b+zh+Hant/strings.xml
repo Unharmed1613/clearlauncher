@@ -530,4 +530,15 @@
     <string name="app_icon_hint">在 clearlauncher 中圖示會保持原位。更換圖示時，其他桌面應用程式可能會將 clearlauncher 從其主畫面移除，請在那裡重新新增。</string>
     <string name="search_app_icon">圖示, 應用程式圖示, 標誌, 符號, 外觀</string>
     <string name="search_app_icon_choice">圖示, 原版, 深色, 簡約, 黑色, 扁平, oled</string>
+    <string name="battery">電池</string>
+    <string name="battery_percent">電池 %1$s</string>
+    <string name="battery_full_in">%1$s後充飽</string>
+    <string name="duration_min">%1$d 分鐘</string>
+    <string name="duration_h_min">%1$d 小時 %2$d 分鐘</string>
+    <string name="photo">相片</string>
+    <string name="photo_choose">選擇相片</string>
+    <string name="photo_failed">無法讀取相片</string>
+    <string name="backup_photos">備份包含相片小工具中的相片。</string>
+    <string name="no_app_for_link">沒有應用程式可以開啟此連結</string>
+    <string name="open_in_store">在商店中開啟</string>
 </resources>

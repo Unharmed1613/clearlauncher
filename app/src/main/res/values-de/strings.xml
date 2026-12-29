@@ -540,4 +540,15 @@
     <string name="app_icon_hint">In clearlauncher bleibt das Symbol an seinem Platz. Andere Startbildschirm-Apps nehmen clearlauncher beim Wechsel eventuell vom Startbildschirm; dort dann neu hinzufügen.</string>
     <string name="search_app_icon">symbol, app-symbol, icon, logo, aussehen</string>
     <string name="search_app_icon_choice">symbol, icon, original, dunkel, minimal, schwarz, flach, oled</string>
+    <string name="battery">Akku</string>
+    <string name="battery_percent">Akku %1$s</string>
+    <string name="battery_full_in">Voll in %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Foto</string>
+    <string name="photo_choose">Fotos auswählen</string>
+    <string name="photo_failed">Fotos ließen sich nicht lesen</string>
+    <string name="backup_photos">Die Sicherung enthält die Fotos deiner Foto-Widgets.</string>
+    <string name="no_app_for_link">Keine App kann diesen Link öffnen</string>
+    <string name="open_in_store">Im Store öffnen</string>
 </resources>

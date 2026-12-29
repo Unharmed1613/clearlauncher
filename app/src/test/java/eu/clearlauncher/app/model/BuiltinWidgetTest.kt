@@ -153,4 +153,18 @@ class BuiltinWidgetTest {
         assertEquals(4 to 1, BuiltinKind.Search.defaultSize())
         assertEquals(2 to 1, BuiltinKind.Search.minSize())
     }
+
+    @Test
+    fun batterySizesAndGlass() {
+        assertEquals(2 to 2, BuiltinKind.Battery.defaultSize())
+        assertEquals(1 to 1, BuiltinKind.Battery.minSize())
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Battery, 2, 2, 0)
+        assertEquals(true, (layout.item(id) as BuiltinWidgetItem).onGlass)
+    }
+
+    @Test
+    fun clockStillStartsWithoutGlass() {
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
+        assertEquals(false, (layout.item(id) as BuiltinWidgetItem).onGlass)
+    }
 }

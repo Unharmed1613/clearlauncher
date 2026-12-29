@@ -13,9 +13,9 @@ fun backupFileName(now: LocalDateTime): String =
 
 /**
  * Format version of backup files; files from a newer version are refused.
- * 2: the search widget, a kind that older versions do not know.
+ * 2: the search widget, a kind that older versions do not know. 3: battery, photo and music widgets.
  */
-const val BACKUP_VERSION = 2
+const val BACKUP_VERSION = 3
 
 /** A calendar by account and name: its id in the calendar storage differs from phone to phone. */
 @Serializable

@@ -540,4 +540,15 @@
     <string name="app_icon_hint">clearlauncher में आइकन अपनी जगह पर रहता है। आइकन बदलने पर दूसरे होम स्क्रीन ऐप clearlauncher को अपनी होम स्क्रीन से हटा सकते हैं; उसे वहाँ फिर से जोड़ें।</string>
     <string name="search_app_icon">आइकन, ऐप आइकन, लोगो, चिह्न, रूप</string>
     <string name="search_app_icon_choice">आइकन, मूल, गहरा, मिनिमल, काला, सपाट, oled</string>
+    <string name="battery">बैटरी</string>
+    <string name="battery_percent">बैटरी %1$s</string>
+    <string name="battery_full_in">%1$s में फ़ुल</string>
+    <string name="duration_min">%1$d मिनट</string>
+    <string name="duration_h_min">%1$d घंटे %2$d मिनट</string>
+    <string name="photo">फ़ोटो</string>
+    <string name="photo_choose">फ़ोटो चुनें</string>
+    <string name="photo_failed">फ़ोटो पढ़ी नहीं जा सकीं</string>
+    <string name="backup_photos">बैकअप में आपके फ़ोटो विजेट की फ़ोटो शामिल हैं।</string>
+    <string name="no_app_for_link">कोई ऐप यह लिंक नहीं खोल सकता</string>
+    <string name="open_in_store">स्टोर में खोलें</string>
 </resources>

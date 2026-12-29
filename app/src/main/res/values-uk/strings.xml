@@ -560,4 +560,15 @@
     <string name="app_icon_hint">У clearlauncher значок лишається на своєму місці. Інші лаунчери можуть прибрати clearlauncher зі свого головного екрана під час зміни значка; додайте його знову.</string>
     <string name="search_app_icon">значок, іконка, логотип, символ, вигляд</string>
     <string name="search_app_icon_choice">значок, іконка, оригінал, темний, мінімальний, чорний, плаский, oled</string>
+    <string name="battery">Батарея</string>
+    <string name="battery_percent">Батарея %1$s</string>
+    <string name="battery_full_in">Повна через %1$s</string>
+    <string name="duration_min">%1$d хв</string>
+    <string name="duration_h_min">%1$d год %2$d хв</string>
+    <string name="photo">Фото</string>
+    <string name="photo_choose">Вибрати фото</string>
+    <string name="photo_failed">Не вдалося прочитати фото</string>
+    <string name="backup_photos">Резервна копія містить фото з ваших фотовіджетів.</string>
+    <string name="no_app_for_link">Немає застосунку, який може відкрити це посилання</string>
+    <string name="open_in_store">Відкрити в магазині</string>
 </resources>

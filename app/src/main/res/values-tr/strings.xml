@@ -541,4 +541,15 @@
     <string name="app_icon_hint">clearlauncher’da simge yerinde kalır. Simge değiştiğinde ana ekrandaki diğer uygulamalar clearlauncher’ı oradan kaldırabilir; orada yeniden ekleyin.</string>
     <string name="search_app_icon">simge, uygulama simgesi, logo, sembol, görünüm</string>
     <string name="search_app_icon_choice">simge, özgün, koyu, minimal, siyah, düz, oled</string>
+    <string name="battery">Pil</string>
+    <string name="battery_percent">Pil %1$s</string>
+    <string name="battery_full_in">%1$s içinde dolar</string>
+    <string name="duration_min">%1$d dk</string>
+    <string name="duration_h_min">%1$d sa %2$d dk</string>
+    <string name="photo">Fotoğraf</string>
+    <string name="photo_choose">Fotoğraf seç</string>
+    <string name="photo_failed">Fotoğraflar okunamadı</string>
+    <string name="backup_photos">Yedek, fotoğraf widget’larındaki fotoğrafları içerir.</string>
+    <string name="no_app_for_link">Bu bağlantıyı açabilecek uygulama yok</string>
+    <string name="open_in_store">Mağazada aç</string>
 </resources>

@@ -250,6 +250,7 @@ fun HomePreview(
                                     BuiltinKind.Clock -> ClockFace(item, w, h)
                                     BuiltinKind.Agenda -> AgendaWidgetFace(interactive = false)
                                     BuiltinKind.Search -> SearchBarFace(item.onGlass)
+                                    BuiltinKind.Battery -> BatteryFace(item, w, h)
                                 }
                             }
                         }

@@ -240,17 +240,21 @@ internal fun LauncherModel.removedName(context: Context, layout: Layout, source:
     is DragSource.Home -> layout.item(source.itemId)?.let { itemName(context, it) }
 }
 
+/** Name of one of clearlauncher's own widgets. */
+internal fun BuiltinKind.nameId(): Int = when (this) {
+    BuiltinKind.Clock -> R.string.clock
+    BuiltinKind.Agenda -> R.string.agenda
+    BuiltinKind.Search -> R.string.search
+    BuiltinKind.Weather -> R.string.weather
+    BuiltinKind.Battery -> R.string.battery
+}
+
 /** Name of a homescreen item; a foreign widget goes by the name of the app that provides it. */
 internal fun LauncherModel.itemName(context: Context, item: HomeItem): String = when (item) {
     is AppItem -> appName(item.app)
     is FolderItem -> folderName(context, item)
     is BuiltinWidgetItem -> context.getString(
-        when (item.kind) {
-            BuiltinKind.Clock -> R.string.clock
-            BuiltinKind.Agenda -> R.string.agenda
-            BuiltinKind.Search -> R.string.search
-            BuiltinKind.Weather -> R.string.weather
-        },
+        item.kind.nameId(),
     )
     is WidgetItem -> widgetAppName(context, item)
 }

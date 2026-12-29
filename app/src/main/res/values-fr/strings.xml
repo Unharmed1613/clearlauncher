@@ -550,4 +550,15 @@
     <string name="app_icon_hint">Dans clearlauncher, l\'icône garde sa place. D\'autres lanceurs peuvent retirer clearlauncher de leur écran d\'accueil au changement d\'icône ; ajoutez-le de nouveau.</string>
     <string name="search_app_icon">icône, icône de l\'app, logo, symbole, apparence</string>
     <string name="search_app_icon_choice">icône, original, sombre, minimal, noir, plat, oled</string>
+    <string name="battery">Batterie</string>
+    <string name="battery_percent">Batterie %1$s</string>
+    <string name="battery_full_in">Pleine dans %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Photo</string>
+    <string name="photo_choose">Choisir des photos</string>
+    <string name="photo_failed">Impossible de lire les photos</string>
+    <string name="backup_photos">La sauvegarde contient les photos de vos widgets photo.</string>
+    <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien</string>
+    <string name="open_in_store">Ouvrir dans le store</string>
 </resources>

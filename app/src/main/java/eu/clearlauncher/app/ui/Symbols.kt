@@ -184,3 +184,13 @@ val CopySymbol: ImageVector by lazy {
 val MessageSymbol: ImageVector by lazy {
     symbol("Message", "M20,2H4c-1.1,0 -2,0.9 -2,2v18l4,-4h14c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM20,16H6l-2,2V4h16v12z")
 }
+
+/** "bolt": charging. */
+val BoltSymbol: ImageVector by lazy {
+    symbol("Bolt", "M11,21h-1l1,-7H7.5c-0.58,0 -0.57,-0.32 -0.38,-0.66c0.19,-0.34 0.05,-0.08 0.07,-0.12C8.48,10.94 10.42,7.54 13,3h1l-1,7h3.5c0.49,0 0.56,0.33 0.47,0.51l-0.07,0.15C12.96,17.55 11,21 11,21z")
+}
+
+/** "battery_full" upright, outlined, for the widget list. */
+val BatterySymbol: ImageVector by lazy {
+    symbol("Battery", "M15.67,4H14V2h-4v2H8.33C7.6,4 7,4.6 7,5.33v15.33C7,21.4 7.6,22 8.33,22h7.33c0.74,0 1.34,-0.6 1.34,-1.33V5.33C17,4.6 16.4,4 15.67,4zM15,20H9V6h6V20zM10,11h4v8h-4V11z")
+}

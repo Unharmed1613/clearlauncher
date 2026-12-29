@@ -550,4 +550,15 @@
     <string name="app_icon_hint">In clearlauncher l\'icona resta al suo posto. Altre app home possono togliere clearlauncher dalla loro schermata Home quando cambia l\'icona; aggiungilo di nuovo.</string>
     <string name="search_app_icon">icona, icona dell\'app, logo, simbolo, aspetto</string>
     <string name="search_app_icon_choice">icona, originale, scura, minimal, nero, piatta, oled</string>
+    <string name="battery">Batteria</string>
+    <string name="battery_percent">Batteria %1$s</string>
+    <string name="battery_full_in">Carica tra %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Foto</string>
+    <string name="photo_choose">Scegli foto</string>
+    <string name="photo_failed">Impossibile leggere le foto</string>
+    <string name="backup_photos">Il backup include le foto dei tuoi widget foto.</string>
+    <string name="no_app_for_link">Nessuna app può aprire questo link</string>
+    <string name="open_in_store">Apri nello store</string>
 </resources>

@@ -560,4 +560,15 @@
     <string name="app_icon_hint">V clearlauncherju ikona obdrži svoje mesto. Druge aplikacije za začetni zaslon lahko ob spremembi ikone clearlauncher odstranijo s svojega začetnega zaslona; tam ga dodajte znova.</string>
     <string name="search_app_icon">ikona, ikona aplikacije, logotip, simbol, videz</string>
     <string name="search_app_icon_choice">ikona, izvirna, temna, minimalna, črna, ploska, oled</string>
+    <string name="battery">Baterija</string>
+    <string name="battery_percent">Baterija %1$s</string>
+    <string name="battery_full_in">Polna čez %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="photo">Fotografija</string>
+    <string name="photo_choose">Izberi fotografije</string>
+    <string name="photo_failed">Fotografij ni bilo mogoče prebrati</string>
+    <string name="backup_photos">Varnostna kopija vsebuje fotografije vaših pripomočkov s fotografijami.</string>
+    <string name="no_app_for_link">Nobena aplikacija ne more odpreti te povezave</string>
+    <string name="open_in_store">Odpri v trgovini</string>
 </resources>
