@@ -53,7 +53,10 @@ import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.model.WeatherPlace
 import eu.clearlauncher.app.model.addBuiltinWidget
+import eu.clearlauncher.app.model.MAX_PHOTOS
 import eu.clearlauncher.app.model.defaultSize
+import eu.clearlauncher.app.model.setPhotos
+import androidx.activity.result.PickVisualMediaRequest
 import eu.clearlauncher.app.model.weatherPlaces
 import eu.clearlauncher.app.weather.refreshWeather
 import kotlinx.coroutines.launch
@@ -269,10 +272,37 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
     override fun addBuiltinWidget(kind: BuiltinKind, page: Int) {
         val (w, h) = kind.defaultSize()
-        if (!model.homeEdits.edit { it.addBuiltinWidget(kind, w, h, page).first }) return
+        var id = 0L
+        if (!model.homeEdits.edit { layout -> layout.addBuiltinWidget(kind, w, h, page).let { (added, new) -> id = new; added } }) return
+        if (kind == BuiltinKind.Photo) pickPhotos(id)
         // A new weather widget follows the location: ask once; without it the widget asks for a place.
         if (kind == BuiltinKind.Weather && !model.location.hasPermission()) {
             requestLocation { granted -> if (granted) model.refreshWeather(setOf(WeatherPlace.Device)) }
+        }
+    }
+
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)) { uris ->
+        val itemId = model.photoTarget ?: return@registerForActivityResult
+        model.photoTarget = null
+        // Closed without a choice: the widget keeps what it has.
+        if (uris.isEmpty()) return@registerForActivityResult
+        // Not the activity's scope: turning the phone must not lose the choice.
+        model.scope.launch {
+            val files = model.photos.save(uris)
+            if (files.isEmpty()) Toast.makeText(applicationContext, R.string.photo_failed, Toast.LENGTH_LONG).show()
+            else model.homeEdits.edit { it.setPhotos(itemId, files) }
+            model.photos.done(files)
+        }
+    }
+
+    override fun pickPhotos(itemId: Long) {
+        if (model.locks.homeLocked.value) return
+        model.photoTarget = itemId
+        try {
+            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No photo picker", e)
+            model.photoTarget = null
         }
     }
 

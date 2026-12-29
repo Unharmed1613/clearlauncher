@@ -243,7 +243,7 @@ fun LauncherScreen(
                     .onGloballyPositioned { ui.gridBounds = it.boundsInWindow() }
                     .screenRows(null) { gridRows = it },
             ) { page ->
-                HomePage(page, layout, ui, drag, gridLabels)
+                HomePage(page, layout, ui, drag, actions, gridLabels)
             }
             if (layout.appearance.pageIndicator) {
                 PageIndicator(pageCount = pageCount, current = pager.currentPage, visible = pageCount > 1)
@@ -367,7 +367,7 @@ fun LauncherScreen(
 }
 
 @Composable
-private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragController, labels: AreaLabels) {
+private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragController, actions: LauncherActions, labels: AreaLabels) {
     val model = LocalLauncherModel.current
     BoxWithConstraints(
         Modifier
@@ -418,6 +418,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                             BuiltinKind.Agenda -> AgendaWidget(item, ui, drag)
                             BuiltinKind.Search -> SearchWidget(item, ui, drag)
                             BuiltinKind.Battery -> BatteryWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
+                            BuiltinKind.Photo -> PhotoWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag, actions)
                         }
                     }
                 }

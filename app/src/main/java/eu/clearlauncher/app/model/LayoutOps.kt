@@ -301,7 +301,7 @@ fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Clock -> 4 to 2
     BuiltinKind.Agenda -> 4 to 3
     BuiltinKind.Search -> 4 to 1
-    BuiltinKind.Battery -> 2 to 2
+    BuiltinKind.Battery, BuiltinKind.Photo -> 2 to 2
 }
 
 /** Whether a newly placed widget lies on glass; the others keep the look they always had. */

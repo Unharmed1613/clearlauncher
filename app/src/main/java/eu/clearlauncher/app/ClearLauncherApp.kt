@@ -9,11 +9,14 @@ import eu.clearlauncher.app.data.Locks
 import eu.clearlauncher.app.data.iconSettings
 import eu.clearlauncher.app.model.CustomIcon
 import eu.clearlauncher.app.model.firstStart
+import eu.clearlauncher.app.model.photoFiles
 import eu.clearlauncher.app.model.removePackage
+import eu.clearlauncher.app.model.unusedPhotos
 import eu.clearlauncher.app.model.widgetIds
 import eu.clearlauncher.app.ui.HomeEdits
 import eu.clearlauncher.app.widget.LauncherWidgetHost
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -66,6 +69,10 @@ class LauncherModel(app: Application) {
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val contacts = eu.clearlauncher.app.data.ContactSearch(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
+    /** The photo widgets' own copies of the user's photos. */
+    val photos = eu.clearlauncher.app.data.PhotoStore(app)
+    /** The photo widget the system's photo picker is open for. */
+    var photoTarget: Long? = null
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
     /** Homescreen and settings locks; not part of the layout or the backup. */
     val locks = Locks(app)
@@ -97,6 +104,17 @@ class LauncherModel(app: Application) {
         }
         scope.launch {
             store.layout.map { it.iconSettings() }.distinctUntilChanged().collect(apps::setIconSettings)
+        }
+        // Photos go once neither a widget nor "Rückgängig" needs them; also once at every start.
+        scope.launch {
+            combine(
+                store.layout.map { it.photoFiles() }.distinctUntilChanged(),
+                store.undo.map { it?.before?.photoFiles().orEmpty() }.distinctUntilChanged(),
+                photos.pending,
+            ) { _, _, _ -> }.collect {
+                // The state is read here, on the main thread that changes it, and is never half changed.
+                photos.deleteUnused { all -> unusedPhotos(all, store.layout.value, store.undo.value, photos.pending.value) }
+            }
         }
         scope.launch {
             apps.apps.first { it.isNotEmpty() }

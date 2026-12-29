@@ -251,6 +251,7 @@ fun HomePreview(
                                     BuiltinKind.Agenda -> AgendaWidgetFace(interactive = false)
                                     BuiltinKind.Search -> SearchBarFace(item.onGlass)
                                     BuiltinKind.Battery -> BatteryFace(item, w, h)
+                                    BuiltinKind.Photo -> PhotoOfTheDay(item, w, h)
                                 }
                             }
                         }

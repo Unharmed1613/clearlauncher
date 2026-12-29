@@ -455,6 +455,11 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                 }
                             }
                             BuiltinKind.Search, BuiltinKind.Battery -> glassRow()
+                            BuiltinKind.Photo -> MenuRow(WallpaperSymbol, stringResource(R.string.photo_choose)) {
+                                dismiss()
+                                ui.resizingWidgetId = null
+                                actions.pickPhotos(kind.itemId)
+                            }
                             BuiltinKind.Weather, null -> MenuRow(Icons.Outlined.Settings, stringResource(R.string.settings)) {
                                 dismiss()
                                 ui.resizingWidgetId = null

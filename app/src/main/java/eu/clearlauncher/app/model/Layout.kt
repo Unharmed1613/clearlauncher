@@ -51,7 +51,7 @@ data class AppItem(
 ) : HomeItem
 
 /** Widgets clearlauncher draws itself. */
-enum class BuiltinKind { Weather, Clock, Agenda, Search, Battery }
+enum class BuiltinKind { Weather, Clock, Agenda, Search, Battery, Photo }
 
 /** Where a weather widget takes its forecast from. */
 @Serializable
@@ -78,6 +78,8 @@ data class BuiltinWidgetItem(
     val onGlass: Boolean = false,
     /** Clock only: the next alarm below the date. */
     val showAlarm: Boolean = true,
+    /** Photo only: file names in [eu.clearlauncher.app.data.PhotoStore], in the order shown. */
+    val photos: List<String> = emptyList(),
 ) : HomeItem
 
 @Serializable

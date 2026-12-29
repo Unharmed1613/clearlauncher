@@ -307,4 +307,19 @@ class BackupTest {
         assertEquals(BuiltinKind.Battery, item.kind)
         assertEquals(true, item.onGlass)
     }
+
+    @Test
+    fun photosRoundTrip() {
+        val s = sample()
+        val (added, id) = s.layout.addBuiltinWidget(BuiltinKind.Photo, 2, 2, 1)
+        val backup = s.copy(layout = added.setPhotos(id, listOf("a.jpg")), photos = mapOf("a.jpg" to "AAEC"))
+        assertEquals(backup, decodeBackup(encodeBackup(backup)))
+    }
+
+    @Test
+    fun backupWithoutPhotosReads() {
+        val old = encodeBackup(sample()).replace(Regex(""",\s*"photos": (\{\}|\[\])"""), "")
+        assertEquals(false, old.contains("photos"))
+        assertEquals(sample(), decodeBackup(old))
+    }
 }

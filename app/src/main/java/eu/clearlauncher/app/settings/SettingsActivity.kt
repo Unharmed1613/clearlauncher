@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.info.InfoScreen
 import eu.clearlauncher.app.info.ThisApp
+import eu.clearlauncher.app.model.photoFiles
 import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
 import eu.clearlauncher.app.model.DefaultAppearance
 import eu.clearlauncher.app.model.GRID_COLUMNS
@@ -857,6 +858,8 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
             }
+            val layout by model.store.layout.collectAsState()
+            if (layout.photoFiles().isNotEmpty()) Hint(stringResource(R.string.backup_photos))
             NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore).lockable()) {
                 unlessLocked {
                     try {

@@ -48,6 +48,8 @@ interface LauncherActions {
      */
     fun requestLocation(openSettingsIfBlocked: Boolean = false, onResult: (Boolean) -> Unit)
     fun reconfigureWidget(appWidgetId: Int)
+    /** Opens the system's photo picker for the photo widget [itemId]; nothing while the homescreen is locked. */
+    fun pickPhotos(itemId: Long)
     fun openWallpaperPicker()
     fun openSettings()
     /** Asks for the device lock (biometrics or PIN); runs [onSuccess] only when it passes. */
@@ -192,6 +194,7 @@ class LauncherUiState(scope: CoroutineScope) {
     var addAppsPage by mutableIntStateOf(0)
     /** Raised to make all widget views again, so they receive updates (see LauncherWidgetHost). */
     var widgetViews by mutableIntStateOf(0)
+    val photoTaps = PhotoTaps()
     /** Id of the weather widget whose settings sheet is open. */
     var weatherSettingsFor by mutableStateOf<Long?>(null)
     /** App whose "Bearbeiten" sheet is open. */

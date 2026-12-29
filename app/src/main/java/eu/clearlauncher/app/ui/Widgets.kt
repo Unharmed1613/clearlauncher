@@ -300,6 +300,7 @@ fun WidgetPicker(
         PickerEntry.Builtin(BuiltinKind.Agenda, stringResource(R.string.agenda)),
         PickerEntry.Builtin(BuiltinKind.Search, stringResource(R.string.search)),
         PickerEntry.Builtin(BuiltinKind.Battery, stringResource(R.string.battery)),
+        PickerEntry.Builtin(BuiltinKind.Photo, stringResource(R.string.photo)),
     )
     // Installed providers with their labels, loaded once off the main thread; null while loading.
     val providerGroups by produceState<List<WidgetGroup<PickerEntry>>?>(null) {
@@ -419,6 +420,7 @@ private fun BuiltinRow(kind: BuiltinKind, label: String, onPickBuiltin: (Builtin
                 BuiltinKind.Clock -> Text("12:30", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 BuiltinKind.Search -> Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
                 BuiltinKind.Agenda -> Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
+                BuiltinKind.Photo -> Icon(WallpaperSymbol, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
                 BuiltinKind.Battery -> Icon(BatterySymbol, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
         },

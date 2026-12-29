@@ -47,6 +47,8 @@ data class Backup(
     val agenda: AgendaBackup = AgendaBackup(),
     /** Gallery pictures used as app icons: file name to PNG in Base64. */
     val customImages: Map<String, String> = emptyMap(),
+    /** Photos of the photo widgets: file name to JPEG in Base64. */
+    val photos: Map<String, String> = emptyMap(),
 )
 
 private const val BACKUP_APP = "clearlauncher"
