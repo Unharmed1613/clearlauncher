@@ -12,13 +12,13 @@
 
 ## Global Constraints
 
-- Worktree `C:\Users\localuser\code\clearlauncher-update-4`, Branch `update-4` (abgezweigt von `update-3`). In `C:\Users\localuser\code\clearlauncher` nie Branch wechseln. Vor jeder Etappe `git merge update-3`.
+- Worktree `C:\Users\localuser\code\clearlauncher-update-4`, Branch `update-4` (abgezweigt von `update-3`). In `C:\Users\localuser\code\clearlauncher` nie Branch wechseln. Update 3 ist seit 26.12.2026 in `main`; vor jeder Etappe `git merge origin/main`.
 - Gradle nur über PowerShell: `.\gradlew.bat :app:testDebugUnitTest --tests "<Klasse>"`; ganzer Lauf ohne `--tests`; Bau: `.\gradlew.bat :app:assemblePlayTest`.
 - Pfade ohne Präfix liegen unter `app/src/main/java/eu/clearlauncher/app/`, Tests unter `app/src/test/java/eu/clearlauncher/app/`.
 - minSdk 31, targetSdk 37. Kein neues Recht außer dem Dienst mit `BIND_NOTIFICATION_LISTENER_SERVICE`. Kein Galerie-Recht, kein Bluetooth-Recht.
 - Titel, Text und `extras` einer Mitteilung nie lesen, auch nicht für Log-Ausgaben.
 - Nach dem Update sieht bei bestehenden Nutzern nichts anders aus: `notificationDots = false`, keine neuen Widgets in `firstStart`.
-- Jeder Task mit neuen Texten legt sie in allen 16 Sprachen an: `values`, `-de`, `-ar`, `-b+zh+Hans`, `-b+zh+Hant`, `-es`, `-fr`, `-hi`, `-in`, `-it`, `-nl`, `-pl`, `-pt`, `-ru`, `-sl`, `-uk`. Unten stehen (en) und (de), der Rest wird übersetzt.
+- Jeder Task mit neuen Texten legt sie in allen 17 Sprachen an: `values`, `-de`, `-ar`, `-b+zh+Hans`, `-b+zh+Hant`, `-es`, `-fr`, `-hi`, `-in`, `-it`, `-nl`, `-pl`, `-pt`, `-ru`, `-sl`, `-tr`, `-uk`. Unten stehen (en) und (de), der Rest wird übersetzt.
 - Änderungen am Homescreen nur über `model.homeEdits` (Sperre). Rechts nach links beachten.
 - Test-App ist `eu.clearlauncher.app.playtest` („dev clearlauncher“) auf `emulator-5582`, immer `adb -s emulator-5582`. Die Play-Version dort nie überschreiben. Echte Kontakte dort nicht anfassen. Home-Rolle nach jeder Installation prüfen, nicht ungefragt umstellen.
 - Sobald ein `update-4`-Stand installiert ist, keinen `update-3`- oder `main`-Stand mehr als Test-App darüber installieren: Er kennt die neuen `BuiltinKind` nicht und startet mit leerem Homescreen.
@@ -179,6 +179,30 @@
 - [ ] **Step 4:** `PhotoFace`: Bild mit `ContentScale.Crop`, Ecken `appearance.panelRadius()`; geladen mit `produceState` in der Größe des Widgets. Ohne Foto `BuiltinSurface` mit Bild-Symbol und `photo_choose`. Tag aus `rememberMinuteClock()` in der Zeitzone des Geräts. Tipp: ohne Foto auswählen, ab 2 Fotos blättern, bei einem nichts.
 - [ ] **Step 5:** Menü: „Fotos auswählen“ und Entfernen. Eintrag in Auswahl, Rückgängig, Vorschau. In `BackupSettings` bei `layout.photoFiles().isNotEmpty()` die Zeile `backup_photos`. Texte: `photo` „Photo“/„Foto“, `photo_choose` „Choose photos“/„Fotos auswählen“, `photo_failed` „Could not read the photos“/„Fotos ließen sich nicht lesen“, `backup_photos` „The backup includes the photos of your photo widgets.“/„Die Sicherung enthält die Fotos deiner Foto-Widgets.“
 - [ ] **Step 6:** Ganzer Testlauf → PASS; `assemblePlayTest` baut. Commit `Update 4: Foto-Widget`.
+
+### Task 3a: Wetter-Tipp
+
+**Files:** Modify `ui/WeatherWidget.kt`, `res/values*/strings.xml`. Test `weather/WeatherTapTest.kt`.
+
+- [ ] **Step 1: Failing test** für `fun weatherTap(coord: Coord?): WeatherTap` (`Settings` ohne Ort, sonst `Forecast(coord)`).
+- [ ] **Step 2:** Umsetzen; `openWeather` zeigt bei `ActivityNotFoundException` den Toast `no_app_for_link` „No app can open this link“/„Keine App kann diesen Link öffnen“.
+- [ ] **Step 3:** Testlauf, Commit `Wetter-Widget: Tipp tut immer etwas`.
+
+### Task 3b: „Im Store öffnen“ und „Widgets“ im App-Menü
+
+**Files:** Modify `data/AppRepository.kt`, `ui/ItemMenu.kt`, `ui/Widgets.kt`, `ui/LauncherState.kt`, `ui/LauncherScreen.kt`, `res/values*/strings.xml`. Test `ui/WidgetSearchTest.kt` oder neue Datei.
+
+- [ ] **Step 1: Failing test** für `fun <T> widgetGroupsOf(groups: List<WidgetGroup<T>>, key: String?): List<WidgetGroup<T>>` (`null` → alle, sonst nur diese Gruppe).
+- [ ] **Step 2:** `AppRepository.isFromPlayStore(key)` über `getInstallSourceInfo(...).installingPackageName`, nur eigenes Profil; `openInPlayStore(key)` mit `market://details?id=`.
+- [ ] **Step 3:** `LauncherUiState.widgetPickerApp: AppKey?`; beim Schließen der Auswahl zurücksetzen. Hinzugefügt wird auf der gerade sichtbaren Seite, der Drawer schließt sich.
+- [ ] **Step 4:** Texte `open_in_store` „Open in store“/„Im Store öffnen“; „Widgets“ gibt es schon. Testlauf, Commit.
+
+### Task 3c: Kachel in den Schnelleinstellungen
+
+**Files:** Create `settings/SettingsTile.kt`, `res/drawable/ic_tile.xml`. Modify `AndroidManifest.xml`.
+
+- [ ] **Step 1:** `TileService` mit `BIND_QUICK_SETTINGS_TILE`; `onClick` → `unlockAndRun`, ab Android 14 `startActivityAndCollapse(PendingIntent)`, davor mit `Intent`. Kachel ohne An/Aus (`STATE_INACTIVE`).
+- [ ] **Step 2:** Bau, im Emulator mit `cmd statusbar add-tile` und `click-tile` prüfen, danach `remove-tile`. Commit.
 
 ### Task 4: Abschluss Etappe 1
 

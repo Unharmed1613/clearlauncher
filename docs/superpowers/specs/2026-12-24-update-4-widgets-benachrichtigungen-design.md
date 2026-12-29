@@ -68,6 +68,15 @@ Auf dem Homescreen soll man sehen, was gerade wichtig ist, ohne eine App zu öff
 - Musik aus einer versteckten App wird nicht gezeigt und nicht gemerkt (Claude). Musik aus dem Arbeitsprofil gibt Android nicht heraus.
 - Android wird nur beobachtet, solange der Homescreen sichtbar ist. „Letztes Lied“ heißt deshalb: das letzte, das clearlauncher gesehen hat. Bei jeder Rückkehr wird sofort nachgesehen, und Musik-Apps bleiben nach dem Pausieren meist bereit. Beendet sich die App vorher ganz, steht ein älteres Lied da (Claude; die Alternative wäre ein Dienst rund um die Uhr).
 
+## 6. Kleine Ergänzungen (von Timo freigegeben am 29.12.2026, Etappe 1)
+
+Version 0.9.0 = Update 4 plus diese drei Punkte.
+
+- **Wetter-Tipp:** Der gemeldete Fehler (24.12.2026, „Tipp tut nichts“) ließ sich im Emulator nicht nachstellen, yr.no öffnet sich. Zwei Fälle taten aber wirklich nichts: Ort noch unbekannt, kein Browser nimmt den Link an. Künftig öffnet der Tipp im ersten Fall die Wetter-Einstellungen des Widgets, im zweiten erscheint ein kurzer Hinweis.
+- **App-Menü „Im Store öffnen“:** nur bei Apps, die der Play Store installiert hat, und nur im eigenen Profil; auch bei versteckten Apps und gesperrtem Homescreen. Verworfen (Claude): bei allen Apps zeigen, dann landet man bei anderen Quellen auf „Nicht gefunden“.
+- **App-Menü „Widgets“:** nur bei Apps mit Widgets und nur bei entsperrtem Homescreen; öffnet die Widget-Auswahl mit nur dieser App und ohne Suchfeld (Claude). Nicht bei versteckten Apps, ein Widget würde sie verraten. Bei clearlauncher selbst zeigt es die eigenen Widgets (Claude).
+- **Kachel in den Schnelleinstellungen:** Antippen öffnet die Einstellungen von clearlauncher (Timo). Der Nutzer fügt sie selbst hinzu, kein Recht nötig. Bei gesperrtem Handy wird zuerst entsperrt.
+
 ## Einstellungen, Sicherung, Suche
 
 - `Layout.notificationDots` (aus). In der Sicherung als Wunsch: beim Wiederherstellen nur an, wenn der Zugriff da ist. „Aussehen zurücksetzen“ lässt ihn unverändert.
@@ -92,7 +101,7 @@ Auf dem Homescreen soll man sehen, was gerade wichtig ist, ohne eine App zu öff
 
 - Für den Zugriff auf Benachrichtigungen war am 24.12.2026 auf den gelesenen Google-Play-Seiten keine eigene Erklärung zu finden. Das ist kein Beweis, dass keine nötig ist; vor dem Upload in der Play Console prüfen.
 - Datenschutzerklärung: Absätze zu Zugriff auf Benachrichtigungen, Musik und Fotos, gültig für alte und neue Version. Der Satz zur Sicherungsdatei nennt auch die Fotos.
-- Neue Texte in allen 16 Sprachen.
+- Neue Texte in allen 17 Sprachen (Türkisch seit 26.12.2026).
 
 ## Bauen und Prüfen
 
