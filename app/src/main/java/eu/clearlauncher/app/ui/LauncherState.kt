@@ -50,6 +50,8 @@ interface LauncherActions {
     fun reconfigureWidget(appWidgetId: Int)
     /** Opens the system's photo picker for the photo widget [itemId]; nothing while the homescreen is locked. */
     fun pickPhotos(itemId: Long)
+    /** Explains the access to notifications and opens Android's page for it; nothing if it is already there. */
+    fun requestNotificationAccess()
     fun openWallpaperPicker()
     fun openSettings()
     /** Asks for the device lock (biometrics or PIN); runs [onSuccess] only when it passes. */

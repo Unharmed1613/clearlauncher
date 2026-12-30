@@ -570,4 +570,24 @@
     <string name="photo_failed">Nie udało się odczytać zdjęć</string>
     <string name="backup_photos">Kopia zapasowa zawiera zdjęcia z widżetów zdjęć.</string>
     <string name="open_in_store">Otwórz w sklepie</string>
+    <string name="notification_dots">Kropki powiadomień</string>
+    <string name="notification_dots_summary">Kropka na ikonie, gdy aplikacja ma nowe powiadomienie</string>
+    <string name="search_notification_dots">kropki, plakietka, powiadomienia, nieprzeczytane</string>
+    <string name="permission_notifications">Kropki powiadomień i muzyka</string>
+    <string name="permission_notifications_why">Pokazuje, które aplikacje mają coś nowego i co jest odtwarzane. Treść powiadomień nie jest odczytywana.</string>
+    <string name="access_title">Zezwolić na dostęp do powiadomień?</string>
+    <string name="access_text">clearlauncher potrzebuje tego do kropek i widżetu muzyki. Sprawdza tylko, która aplikacja ma powiadomienie i jaki utwór jest odtwarzany. Nie odczytuje ani nie zapisuje treści powiadomień i nic nie opuszcza Twojego telefonu. Na następnej stronie Android wyświetla ogólne ostrzeżenie.</string>
+    <string name="access_continue">Dalej</string>
+    <string name="access_later">Nie teraz</string>
+    <string name="restricted_title">Przełącznik był zablokowany?</string>
+    <string name="restricted_text">Android blokuje to w aplikacjach zainstalowanych z pliku. Otwórz informacje o aplikacji, dotknij ⋮ u góry i wybierz „Zezwól na ustawienia z ograniczeniami”. Potem spróbuj ponownie.</string>
+    <string name="try_again">Spróbuj ponownie</string>
+    <string name="new_notification">Nowe powiadomienie</string>
+    <string name="music">Muzyka</string>
+    <string name="music_none">Brak muzyki</string>
+    <string name="music_access">Zezwól na dostęp</string>
+    <string name="music_play">Odtwórz</string>
+    <string name="music_pause">Wstrzymaj</string>
+    <string name="music_previous">Poprzedni</string>
+    <string name="music_next">Następny</string>
 </resources>

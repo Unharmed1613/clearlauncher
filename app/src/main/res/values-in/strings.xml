@@ -540,4 +540,24 @@
     <string name="photo_failed">Foto tidak dapat dibaca</string>
     <string name="backup_photos">Cadangan menyertakan foto dari widget foto Anda.</string>
     <string name="open_in_store">Buka di toko</string>
+    <string name="notification_dots">Titik notifikasi</string>
+    <string name="notification_dots_summary">Titik pada ikon saat aplikasi punya notifikasi baru</string>
+    <string name="search_notification_dots">titik, lencana, notifikasi, belum dibaca</string>
+    <string name="permission_notifications">Titik notifikasi dan musik</string>
+    <string name="permission_notifications_why">Menampilkan aplikasi mana yang punya hal baru dan apa yang sedang diputar. Teks notifikasimu tidak dibaca.</string>
+    <string name="access_title">Izinkan akses ke notifikasi?</string>
+    <string name="access_text">clearlauncher memerlukannya untuk titik dan widget musik. Aplikasi ini hanya melihat aplikasi mana yang punya notifikasi dan lagu yang sedang diputar. Teks notifikasimu tidak dibaca atau disimpan, dan tidak ada yang keluar dari ponselmu. Android menampilkan peringatan umum di halaman berikutnya.</string>
+    <string name="access_continue">Lanjutkan</string>
+    <string name="access_later">Jangan sekarang</string>
+    <string name="restricted_title">Apakah tombolnya diblokir?</string>
+    <string name="restricted_text">Android memblokir ini untuk aplikasi yang dipasang dari file. Buka info aplikasi, ketuk ⋮ di atas, lalu pilih “Izinkan setelan terbatas”. Kemudian coba lagi.</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="new_notification">Notifikasi baru</string>
+    <string name="music">Musik</string>
+    <string name="music_none">Tidak ada musik</string>
+    <string name="music_access">Izinkan akses</string>
+    <string name="music_play">Putar</string>
+    <string name="music_pause">Jeda</string>
+    <string name="music_previous">Sebelumnya</string>
+    <string name="music_next">Berikutnya</string>
 </resources>

@@ -550,4 +550,24 @@
     <string name="photo_failed">फ़ोटो पढ़ी नहीं जा सकीं</string>
     <string name="backup_photos">बैकअप में आपके फ़ोटो विजेट की फ़ोटो शामिल हैं।</string>
     <string name="open_in_store">स्टोर में खोलें</string>
+    <string name="notification_dots">सूचना बिंदु</string>
+    <string name="notification_dots_summary">जब किसी ऐप की नई सूचना हो तो आइकॉन पर एक बिंदु</string>
+    <string name="search_notification_dots">बिंदु, बैज, सूचनाएं, अपठित</string>
+    <string name="permission_notifications">सूचना बिंदु और संगीत</string>
+    <string name="permission_notifications_why">दिखाता है कि किन ऐप में कुछ नया है और क्या चल रहा है। आपकी सूचनाओं का टेक्स्ट नहीं पढ़ा जाता।</string>
+    <string name="access_title">सूचनाओं के ऐक्सेस की अनुमति दें?</string>
+    <string name="access_text">clearlauncher को बिंदुओं और संगीत विजेट के लिए इसकी ज़रूरत है। यह सिर्फ़ देखता है कि किस ऐप की सूचना है और कौन सा गाना चल रहा है। यह आपकी सूचनाओं का टेक्स्ट न पढ़ता है, न सेव करता है, और कुछ भी आपके फ़ोन से बाहर नहीं जाता। अगले पेज पर Android एक सामान्य चेतावनी दिखाता है।</string>
+    <string name="access_continue">जारी रखें</string>
+    <string name="access_later">अभी नहीं</string>
+    <string name="restricted_title">क्या स्विच ब्लॉक था?</string>
+    <string name="restricted_text">Android फ़ाइल से इंस्टॉल किए गए ऐप के लिए इसे ब्लॉक करता है। ऐप की जानकारी खोलें, ऊपर ⋮ पर टैप करें और “पाबंदी वाली सेटिंग की अनुमति दें” चुनें। फिर दोबारा कोशिश करें।</string>
+    <string name="try_again">फिर कोशिश करें</string>
+    <string name="new_notification">नई सूचना</string>
+    <string name="music">संगीत</string>
+    <string name="music_none">कोई संगीत नहीं</string>
+    <string name="music_access">ऐक्सेस की अनुमति दें</string>
+    <string name="music_play">चलाएं</string>
+    <string name="music_pause">रोकें</string>
+    <string name="music_previous">पिछला</string>
+    <string name="music_next">अगला</string>
 </resources>

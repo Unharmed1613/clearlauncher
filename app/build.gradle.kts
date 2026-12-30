@@ -46,6 +46,8 @@ android {
             // Searching Unsplash from the wallpaper settings. Off in what users get until Unsplash
             // grants the production rate limit; then true everywhere (demo: 50 requests an hour for all).
             buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
+            // Installed from a file, Android blocks the access to notifications at first: explain the way.
+            buildConfigField("boolean", "SIDELOAD_HELP", "true")
             // Where tasks for the agenda may come from, the first one installed counts.
             buildConfigField("String", "CLEARTASKS_PACKAGES", "\"eu.cleartasks.app\"")
         }
@@ -62,6 +64,7 @@ android {
         create("play") {
             initWith(getByName("release"))
             buildConfigField("boolean", "UPDATE_CHECK", "false")
+            buildConfigField("boolean", "SIDELOAD_HELP", "false")
             signingConfig = uploadKey
             matchingFallbacks += "release"
         }
@@ -69,6 +72,8 @@ android {
         create("playTest") {
             initWith(getByName("play"))
             applicationIdSuffix = ".playtest"
+            // -PsideloadHelp: to try the help of the website version next to the real app.
+            buildConfigField("boolean", "SIDELOAD_HELP", "${providers.gradleProperty("sideloadHelp").isPresent}")
             buildConfigField("String", "CLEARTASKS_PACKAGES", "\"eu.cleartasks.app.debug,eu.cleartasks.app\"")
             buildConfigField("boolean", "WALLPAPER_SEARCH", "true")
             signingConfig = signingConfigs.getByName("debug")

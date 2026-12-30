@@ -560,4 +560,24 @@
     <string name="photo_failed">No se pudieron leer las fotos</string>
     <string name="backup_photos">La copia de seguridad incluye las fotos de tus widgets de fotos.</string>
     <string name="open_in_store">Abrir en la tienda</string>
+    <string name="notification_dots">Puntos de notificación</string>
+    <string name="notification_dots_summary">Un punto en el icono cuando una aplicación tiene una notificación nueva</string>
+    <string name="search_notification_dots">puntos, globo, notificaciones, sin leer</string>
+    <string name="permission_notifications">Puntos de notificación y música</string>
+    <string name="permission_notifications_why">Muestra qué aplicaciones tienen algo nuevo y qué está sonando. No se lee el texto de tus notificaciones.</string>
+    <string name="access_title">¿Permitir el acceso a las notificaciones?</string>
+    <string name="access_text">clearlauncher lo necesita para los puntos y el widget de música. Solo mira qué aplicación tiene una notificación y qué canción está sonando. No lee ni guarda el texto de tus notificaciones, y nada sale de tu teléfono. En la página siguiente, Android muestra una advertencia general.</string>
+    <string name="access_continue">Continuar</string>
+    <string name="access_later">Ahora no</string>
+    <string name="restricted_title">¿Estaba bloqueado el interruptor?</string>
+    <string name="restricted_text">Android lo bloquea en las aplicaciones instaladas desde un archivo. Abre la información de la aplicación, toca ⋮ arriba y elige «Permitir ajustes restringidos». Después, inténtalo de nuevo.</string>
+    <string name="try_again">Reintentar</string>
+    <string name="new_notification">Notificación nueva</string>
+    <string name="music">Música</string>
+    <string name="music_none">Sin música</string>
+    <string name="music_access">Permitir acceso</string>
+    <string name="music_play">Reproducir</string>
+    <string name="music_pause">Pausa</string>
+    <string name="music_previous">Anterior</string>
+    <string name="music_next">Siguiente</string>
 </resources>

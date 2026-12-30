@@ -34,6 +34,7 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import eu.clearlauncher.app.agenda.GoogleTasksSignIn
 import eu.clearlauncher.app.model.addWidget
+import eu.clearlauncher.app.ui.AccessFlow
 import eu.clearlauncher.app.ui.LauncherActions
 import eu.clearlauncher.app.ui.LauncherPermission
 import eu.clearlauncher.app.ui.LauncherScreen
@@ -128,6 +129,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
         refreshGranted()
     }
 
+    private val accessFlow = AccessFlow(this, { model.notifications }) { if (onboarding) refreshGranted() }
+
     /** Signed in on the welcome page just now; the first sync, which remembers it, may still be running. */
     private var tasksSignedIn = false
     private val requestTasks = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -215,6 +218,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                         }
                     }
                     if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)
+                    accessFlow.Dialogs()
                 }
             }
         }
@@ -229,6 +233,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         super.onStart()
         if (model.widgetHost.screenStarted(this)) launcherUi?.let { it.widgetViews++ }
         model.dropContactsWithoutPermission()
+        model.dropDotsWithoutAccess()
         model.apps.refreshUsage()
         model.apps.refreshWallpaperTone()
         model.agenda.startWatching()
@@ -313,6 +318,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
         locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
+    override fun requestNotificationAccess() = accessFlow.request()
+
     override fun addWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int, page: Int) {
         val id = model.widgetHost.allocateAppWidgetId()
         val p = PendingWidget(id, info, spanX, spanY, page)
@@ -384,6 +391,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             LauncherPermission.Location to model.location.hasPermission(),
             LauncherPermission.Calendar to model.agenda.hasCalendarPermission(),
             LauncherPermission.Contacts to model.contacts.hasPermission(),
+            LauncherPermission.Notifications to model.notifications.isGranted(),
             LauncherPermission.Usage to model.apps.hasUsageAccess(),
         )
         if (GoogleTasksSignIn.isAvailable(this)) map[LauncherPermission.GoogleTasks] = tasksSignedIn || model.agenda.isSignedIn()
@@ -396,6 +404,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
         // Allowed on the welcome page, in Android's dialog or its settings: the search uses them right away.
         if (granted[LauncherPermission.Contacts] == false && map[LauncherPermission.Contacts] == true) {
             model.store.update { it.copy(searchContacts = true) }
+        }
+        // Likewise for the dots, but only from the welcome page: allowed for the music widget, they stay off.
+        if (onboarding && granted[LauncherPermission.Notifications] == false && map[LauncherPermission.Notifications] == true) {
+            model.store.update { it.copy(notificationDots = true) }
         }
         granted = map
     }
@@ -442,6 +454,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
             }
             LauncherPermission.Calendar -> requestCalendar.launch(android.Manifest.permission.READ_CALENDAR)
             LauncherPermission.Contacts -> requestContacts.launch(android.Manifest.permission.READ_CONTACTS)
+            LauncherPermission.Notifications -> accessFlow.request()
             LauncherPermission.GoogleTasks -> GoogleTasksSignIn.start(
                 this,
                 onAsk = { requestTasks.launch(IntentSenderRequest.Builder(it).build()) },

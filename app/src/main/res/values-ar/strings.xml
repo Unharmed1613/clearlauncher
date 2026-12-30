@@ -590,4 +590,24 @@
     <string name="photo_failed">تعذّرت قراءة الصور</string>
     <string name="backup_photos">تتضمن النسخة الاحتياطية صور أدوات الصور.</string>
     <string name="open_in_store">الفتح في المتجر</string>
+    <string name="notification_dots">نقاط الإشعارات</string>
+    <string name="notification_dots_summary">نقطة على الرمز عند وصول إشعار جديد إلى التطبيق</string>
+    <string name="search_notification_dots">نقاط, شارة, إشعارات, غير مقروء</string>
+    <string name="permission_notifications">نقاط الإشعارات والموسيقى</string>
+    <string name="permission_notifications_why">يعرض التطبيقات التي لديها جديد وما يتم تشغيله الآن. لا يُقرأ نص إشعاراتك.</string>
+    <string name="access_title">هل تريد السماح بالوصول إلى الإشعارات؟</string>
+    <string name="access_text">يحتاج clearlauncher إلى ذلك من أجل النقاط وأداة الموسيقى. ينظر فقط إلى التطبيق الذي لديه إشعار وإلى الأغنية قيد التشغيل. لا يقرأ نص إشعاراتك ولا يحفظه، ولا يغادر أي شيء هاتفك. يعرض Android تحذيرًا عامًا في الصفحة التالية.</string>
+    <string name="access_continue">متابعة</string>
+    <string name="access_later">ليس الآن</string>
+    <string name="restricted_title">هل كان المفتاح محظورًا؟</string>
+    <string name="restricted_text">يحظر Android ذلك للتطبيقات المثبّتة من ملف. افتح معلومات التطبيق، وانقر على ⋮ في الأعلى واختر «السماح بالإعدادات المحظورة». ثم حاول مرة أخرى.</string>
+    <string name="try_again">إعادة المحاولة</string>
+    <string name="new_notification">إشعار جديد</string>
+    <string name="music">الموسيقى</string>
+    <string name="music_none">لا توجد موسيقى</string>
+    <string name="music_access">السماح بالوصول</string>
+    <string name="music_play">تشغيل</string>
+    <string name="music_pause">إيقاف مؤقت</string>
+    <string name="music_previous">السابق</string>
+    <string name="music_next">التالي</string>
 </resources>

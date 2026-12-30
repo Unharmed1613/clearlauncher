@@ -560,4 +560,24 @@
     <string name="photo_failed">Impossible de lire les photos</string>
     <string name="backup_photos">La sauvegarde contient les photos de vos widgets photo.</string>
     <string name="open_in_store">Ouvrir dans le store</string>
+    <string name="notification_dots">Pastilles de notification</string>
+    <string name="notification_dots_summary">Une pastille sur l’icône quand une appli a une nouvelle notification</string>
+    <string name="search_notification_dots">pastilles, badge, notifications, non lu</string>
+    <string name="permission_notifications">Pastilles de notification et musique</string>
+    <string name="permission_notifications_why">Montre quelles applis ont du nouveau et ce qui est en cours de lecture. Le texte de vos notifications n’est pas lu.</string>
+    <string name="access_title">Autoriser l’accès aux notifications ?</string>
+    <string name="access_text">clearlauncher en a besoin pour les pastilles et le widget de musique. Il regarde seulement quelle appli a une notification et quel titre est en cours de lecture. Il ne lit pas et n’enregistre pas le texte de vos notifications, et rien ne quitte votre téléphone. Android affiche un avertissement général à la page suivante.</string>
+    <string name="access_continue">Continuer</string>
+    <string name="access_later">Pas maintenant</string>
+    <string name="restricted_title">Le bouton était-il bloqué ?</string>
+    <string name="restricted_text">Android bloque cet accès pour les applis installées à partir d’un fichier. Ouvrez les infos sur l’appli, touchez ⋮ en haut et choisissez « Autoriser les paramètres restreints ». Réessayez ensuite.</string>
+    <string name="try_again">Réessayer</string>
+    <string name="new_notification">Nouvelle notification</string>
+    <string name="music">Musique</string>
+    <string name="music_none">Pas de musique</string>
+    <string name="music_access">Autoriser l’accès</string>
+    <string name="music_play">Lecture</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_previous">Précédent</string>
+    <string name="music_next">Suivant</string>
 </resources>

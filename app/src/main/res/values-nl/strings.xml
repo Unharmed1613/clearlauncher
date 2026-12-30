@@ -550,4 +550,24 @@
     <string name="photo_failed">De foto’s konden niet worden gelezen</string>
     <string name="backup_photos">De back-up bevat de foto’s van je fotowidgets.</string>
     <string name="open_in_store">Openen in store</string>
+    <string name="notification_dots">Meldingsstippen</string>
+    <string name="notification_dots_summary">Een stip op het pictogram als een app een nieuwe melding heeft</string>
+    <string name="search_notification_dots">stippen, badge, meldingen, ongelezen</string>
+    <string name="permission_notifications">Meldingsstippen en muziek</string>
+    <string name="permission_notifications_why">Laat zien welke apps iets nieuws hebben en wat er speelt. De tekst van je meldingen wordt niet gelezen.</string>
+    <string name="access_title">Toegang tot meldingen toestaan?</string>
+    <string name="access_text">clearlauncher heeft dit nodig voor de stippen en de muziekwidget. Het kijkt alleen welke app een melding heeft en welk nummer er speelt. De tekst van je meldingen wordt niet gelezen of opgeslagen, en niets verlaat je telefoon. Android toont op de volgende pagina een algemene waarschuwing.</string>
+    <string name="access_continue">Doorgaan</string>
+    <string name="access_later">Niet nu</string>
+    <string name="restricted_title">Was de schakelaar geblokkeerd?</string>
+    <string name="restricted_text">Android blokkeert dit voor apps die uit een bestand zijn geïnstalleerd. Open de app-info, tik bovenaan op ⋮ en kies ‘Beperkte instellingen toestaan’. Probeer het daarna opnieuw.</string>
+    <string name="try_again">Opnieuw proberen</string>
+    <string name="new_notification">Nieuwe melding</string>
+    <string name="music">Muziek</string>
+    <string name="music_none">Geen muziek</string>
+    <string name="music_access">Toegang toestaan</string>
+    <string name="music_play">Afspelen</string>
+    <string name="music_pause">Pauzeren</string>
+    <string name="music_previous">Vorige</string>
+    <string name="music_next">Volgende</string>
 </resources>

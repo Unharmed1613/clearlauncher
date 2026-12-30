@@ -550,4 +550,24 @@
     <string name="photo_failed">Fotos ließen sich nicht lesen</string>
     <string name="backup_photos">Die Sicherung enthält die Fotos deiner Foto-Widgets.</string>
     <string name="open_in_store">Im Store öffnen</string>
+    <string name="notification_dots">Benachrichtigungspunkte</string>
+    <string name="notification_dots_summary">Ein Punkt am Icon, wenn eine App eine neue Mitteilung hat</string>
+    <string name="search_notification_dots">punkte, badge, mitteilungen, benachrichtigungen, ungelesen</string>
+    <string name="permission_notifications">Benachrichtigungspunkte und Musik</string>
+    <string name="permission_notifications_why">Zeigt, welche Apps etwas Neues haben und welche Musik läuft. Die Texte deiner Mitteilungen werden nicht gelesen.</string>
+    <string name="access_title">Zugriff auf Benachrichtigungen erlauben?</string>
+    <string name="access_text">clearlauncher braucht das für die Punkte und das Musik-Widget. Es schaut nur, welche App eine Mitteilung hat und welches Lied läuft. Die Texte deiner Mitteilungen werden nicht gelesen oder gespeichert, und nichts verlässt dein Handy. Auf der nächsten Seite zeigt Android einen allgemeinen Warnhinweis.</string>
+    <string name="access_continue">Weiter</string>
+    <string name="access_later">Nicht jetzt</string>
+    <string name="restricted_title">War der Schalter gesperrt?</string>
+    <string name="restricted_text">Android sperrt das bei Apps, die als Datei installiert wurden. Öffne die App-Info, tippe oben auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“. Versuche es dann erneut.</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="new_notification">Neue Mitteilung</string>
+    <string name="music">Musik</string>
+    <string name="music_none">Keine Musik</string>
+    <string name="music_access">Zugriff erlauben</string>
+    <string name="music_play">Abspielen</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_previous">Zurück</string>
+    <string name="music_next">Weiter</string>
 </resources>

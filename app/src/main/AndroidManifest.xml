@@ -156,6 +156,20 @@
             </intent-filter>
         </service>
 
+        <!-- Notification dots and the music widget, only once allowed; reads which app has one, never its text. -->
+        <service
+            android:name=".notify.DotService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="conversations|alerting|silent" />
+        </service>
+
         <service
             android:name=".agenda.LockAgendaJob"
             android:exported="false"

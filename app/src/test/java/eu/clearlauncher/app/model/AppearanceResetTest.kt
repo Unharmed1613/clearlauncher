@@ -98,4 +98,8 @@ class AppearanceResetTest {
         assertEquals(plain, plain.resetAppearance())
         assertTrue(Layout().resetAppearance().items.isEmpty())
     }
+
+    @Test
+    fun resetAppearanceKeepsNotificationDots() =
+        assertTrue(layout.copy(notificationDots = true).resetAppearance().notificationDots)
 }

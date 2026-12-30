@@ -570,4 +570,24 @@
     <string name="photo_failed">Fotografij ni bilo mogoče prebrati</string>
     <string name="backup_photos">Varnostna kopija vsebuje fotografije vaših pripomočkov s fotografijami.</string>
     <string name="open_in_store">Odpri v trgovini</string>
+    <string name="notification_dots">Pike za obvestila</string>
+    <string name="notification_dots_summary">Pika na ikoni, ko ima aplikacija novo obvestilo</string>
+    <string name="search_notification_dots">pike, značka, obvestila, neprebrano</string>
+    <string name="permission_notifications">Pike za obvestila in glasba</string>
+    <string name="permission_notifications_why">Pokaže, katere aplikacije imajo kaj novega in kaj se predvaja. Besedilo vaših obvestil se ne bere.</string>
+    <string name="access_title">Želite dovoliti dostop do obvestil?</string>
+    <string name="access_text">clearlauncher to potrebuje za pike in pripomoček za glasbo. Pogleda samo, katera aplikacija ima obvestilo in katera skladba se predvaja. Besedila vaših obvestil ne bere in ne shranjuje, nič ne zapusti vašega telefona. Android na naslednji strani prikaže splošno opozorilo.</string>
+    <string name="access_continue">Naprej</string>
+    <string name="access_later">Ne zdaj</string>
+    <string name="restricted_title">Je bilo stikalo blokirano?</string>
+    <string name="restricted_text">Android to blokira pri aplikacijah, nameščenih iz datoteke. Odprite podatke o aplikaciji, se zgoraj dotaknite ⋮ in izberite »Dovoli omejene nastavitve«. Nato poskusite znova.</string>
+    <string name="try_again">Poskusi znova</string>
+    <string name="new_notification">Novo obvestilo</string>
+    <string name="music">Glasba</string>
+    <string name="music_none">Ni glasbe</string>
+    <string name="music_access">Dovoli dostop</string>
+    <string name="music_play">Predvajaj</string>
+    <string name="music_pause">Zaustavi</string>
+    <string name="music_previous">Prejšnja</string>
+    <string name="music_next">Naslednja</string>
 </resources>

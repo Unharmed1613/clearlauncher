@@ -133,6 +133,8 @@ data class Layout(
     val appEdits: List<AppEdit> = emptyList(),
     /** The drawer's search also finds contacts; needs the contacts permission (Update 3). Not part of the look. */
     val searchContacts: Boolean = false,
+    /** Dots on the icons of apps with a notification; needs the access to notifications (Update 4). Not part of the look. */
+    val notificationDots: Boolean = false,
 )
 
 /** An icon chosen for one app. */

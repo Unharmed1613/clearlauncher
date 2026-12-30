@@ -98,6 +98,7 @@ internal enum class SettingId(
     IconSize(Screen.Look, Area.Icons, R.string.icon_size, R.string.search_icon_size),
     IconShape(Screen.Look, Area.Icons, R.string.icon_shape, R.string.search_icon_shape),
     IconLabels(Screen.Look, Area.Icons, R.string.labels, R.string.search_icon_labels),
+    NotificationDots(Screen.Look, Area.Icons, R.string.notification_dots, R.string.search_notification_dots),
     IconsApply(Screen.Look, Area.Icons, R.string.icons_apply, R.string.search_icons_apply),
 
     // Homescreen

@@ -215,6 +215,8 @@ import eu.clearlauncher.app.ui.centerWallpaper
 import eu.clearlauncher.app.ui.rememberWallpaper
 import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.effectiveSearchContacts
+import eu.clearlauncher.app.notify.effectiveDots
+import eu.clearlauncher.app.ui.AccessFlow
 import eu.clearlauncher.app.data.WallpaperState
 import eu.clearlauncher.app.wallpaper.takeWallpaper
 import eu.clearlauncher.app.ui.LocalLauncherModel
@@ -390,6 +392,13 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    private val accessFlow = AccessFlow(this, { model.notifications }, { relock.externalStarted() }) {
+        update { it.copy(notificationDots = true) }
+    }
+
+    private fun setNotificationDots(on: Boolean) =
+        if (on) accessFlow.request() else update { it.copy(notificationDots = false) }
+
     private val wallpapers: WallpaperBrowser by viewModels {
         viewModelFactory { initializer { WallpaperBrowser(UnsplashClient(OkHttpClient())) } }
     }
@@ -465,6 +474,7 @@ class SettingsActivity : ComponentActivity() {
                             jump.target = null
                         }
                     }
+                    accessFlow.Dialogs()
                     when (screen) {
                         Screen.Main -> ListScreen(Screen.Main) { MainSettings(it) }
                         Screen.Wallpaper -> {
@@ -580,6 +590,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         relock.onResume()
+        model.dropDotsWithoutAccess()
         resumed++
         if (contactsWanted && model.contacts.hasPermission()) {
             contactsWanted = false
@@ -1242,6 +1253,13 @@ class SettingsActivity : ComponentActivity() {
         SwitchRow(stringResource(R.string.labels), stringResource(R.string.labels_summary), icons.labels, modifier = Modifier.settingAnchor(SettingId.IconLabels)) { on ->
             updateIcons { it.copy(labels = on) }
         }
+        val dotsAllowed = remember(resumed) { model.notifications.isGranted() }
+        SwitchRow(
+            stringResource(R.string.notification_dots), stringResource(R.string.notification_dots_summary),
+            effectiveDots(layout.notificationDots, dotsAllowed),
+            modifier = Modifier.settingAnchor(SettingId.NotificationDots),
+            onChange = ::setNotificationDots,
+        )
         val applied = a.withGlobalIcons() == a
         var confirmApply by remember { mutableStateOf(false) }
         FilledTonalButton(

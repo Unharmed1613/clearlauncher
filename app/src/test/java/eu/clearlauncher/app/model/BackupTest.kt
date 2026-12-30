@@ -322,4 +322,11 @@ class BackupTest {
         assertEquals(false, old.contains("photos"))
         assertEquals(sample(), decodeBackup(old))
     }
+
+    @Test
+    fun oldBackupHasDotsOff() {
+        val old = encodeBackup(sample()).replace(Regex(""",\s*"notificationDots": (true|false)"""), "")
+        assertEquals(false, old.contains("notificationDots"))
+        assertEquals(false, decodeBackup(old)!!.layout.notificationDots)
+    }
 }

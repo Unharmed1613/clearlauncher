@@ -570,4 +570,24 @@
     <string name="photo_failed">Не вдалося прочитати фото</string>
     <string name="backup_photos">Резервна копія містить фото з ваших фотовіджетів.</string>
     <string name="open_in_store">Відкрити в магазині</string>
+    <string name="notification_dots">Крапки сповіщень</string>
+    <string name="notification_dots_summary">Крапка на значку, коли застосунок має нове сповіщення</string>
+    <string name="search_notification_dots">крапки, значок, сповіщення, непрочитане</string>
+    <string name="permission_notifications">Крапки сповіщень і музика</string>
+    <string name="permission_notifications_why">Показує, у яких застосунках є щось нове та що зараз грає. Текст сповіщень не читається.</string>
+    <string name="access_title">Дозволити доступ до сповіщень?</string>
+    <string name="access_text">clearlauncher потребує цього для крапок і віджета музики. Він дивиться лише, який застосунок має сповіщення і яка пісня грає. Текст сповіщень не читається й не зберігається, і ніщо не залишає твій телефон. На наступній сторінці Android покаже загальне попередження.</string>
+    <string name="access_continue">Продовжити</string>
+    <string name="access_later">Не зараз</string>
+    <string name="restricted_title">Перемикач був заблокований?</string>
+    <string name="restricted_text">Android блокує це для застосунків, установлених із файлу. Відкрий відомості про застосунок, торкнися ⋮ угорі й вибери «Дозволити обмежені налаштування». Потім спробуй ще раз.</string>
+    <string name="try_again">Спробувати ще раз</string>
+    <string name="new_notification">Нове сповіщення</string>
+    <string name="music">Музика</string>
+    <string name="music_none">Немає музики</string>
+    <string name="music_access">Дозволити доступ</string>
+    <string name="music_play">Відтворити</string>
+    <string name="music_pause">Пауза</string>
+    <string name="music_previous">Назад</string>
+    <string name="music_next">Вперед</string>
 </resources>

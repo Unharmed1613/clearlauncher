@@ -29,6 +29,7 @@ import eu.clearlauncher.app.model.mapUsers
 import eu.clearlauncher.app.model.photoFiles
 import eu.clearlauncher.app.model.rebindWidgets
 import eu.clearlauncher.app.model.restoreMessage
+import eu.clearlauncher.app.notify.restoreNotificationDots
 import eu.clearlauncher.app.text.ResourceText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,7 +133,11 @@ class BackupManager(context: Context, private val model: LauncherModel) {
             }
         }
         val layout = rebound.keepPhotos(photos::exists)
-        model.store.update { layout.restoreSearchContacts(backup.layout.searchContacts, model.contacts.hasPermission()) }
+        model.store.update {
+            layout
+                .restoreSearchContacts(backup.layout.searchContacts, model.contacts.hasPermission())
+                .restoreNotificationDots(backup.layout.notificationDots, model.notifications.isGranted())
+        }
         photos.done(wanted)
         // Pictures no app uses any more (from the replaced settings).
         val used = customImageFiles(layout)

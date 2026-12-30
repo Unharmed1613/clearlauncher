@@ -552,4 +552,24 @@
     <string name="photo_failed">Could not read the photos</string>
     <string name="backup_photos">The backup includes the photos of your photo widgets.</string>
     <string name="open_in_store">Open in store</string>
+    <string name="notification_dots">Notification dots</string>
+    <string name="notification_dots_summary">A dot on the icon when an app has a new notification</string>
+    <string name="search_notification_dots">dots, badge, notifications, unread</string>
+    <string name="permission_notifications">Notification dots and music</string>
+    <string name="permission_notifications_why">Shows which apps have something new, and what is playing. The text of your notifications is not read.</string>
+    <string name="access_title">Allow access to notifications?</string>
+    <string name="access_text">clearlauncher needs this for the dots and the music widget. It only looks at which app has a notification and at the song that is playing. It does not read or store the text of your notifications, and nothing leaves your phone. Android shows a general warning on the next page.</string>
+    <string name="access_continue">Continue</string>
+    <string name="access_later">Not now</string>
+    <string name="restricted_title">Was the switch blocked?</string>
+    <string name="restricted_text">Android blocks this for apps installed from a file. Open the app info, tap ⋮ at the top and choose “Allow restricted settings”. Then try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="new_notification">New notification</string>
+    <string name="music">Music</string>
+    <string name="music_none">No music</string>
+    <string name="music_access">Allow access</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_previous">Previous</string>
+    <string name="music_next">Next</string>
 </resources>

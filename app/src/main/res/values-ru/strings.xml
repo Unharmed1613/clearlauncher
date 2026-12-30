@@ -570,4 +570,24 @@
     <string name="photo_failed">Не удалось прочитать фото</string>
     <string name="backup_photos">Резервная копия содержит фото из ваших фотовиджетов.</string>
     <string name="open_in_store">Открыть в магазине</string>
+    <string name="notification_dots">Точки уведомлений</string>
+    <string name="notification_dots_summary">Точка на значке, когда у приложения есть новое уведомление</string>
+    <string name="search_notification_dots">точки, значок, уведомления, непрочитанное</string>
+    <string name="permission_notifications">Точки уведомлений и музыка</string>
+    <string name="permission_notifications_why">Показывает, в каких приложениях есть новое и что сейчас играет. Текст уведомлений не читается.</string>
+    <string name="access_title">Разрешить доступ к уведомлениям?</string>
+    <string name="access_text">clearlauncher нужен этот доступ для точек и виджета музыки. Он смотрит только, у какого приложения есть уведомление и какая песня играет. Текст уведомлений не читается и не сохраняется, и ничего не покидает твой телефон. На следующей странице Android покажет общее предупреждение.</string>
+    <string name="access_continue">Продолжить</string>
+    <string name="access_later">Не сейчас</string>
+    <string name="restricted_title">Переключатель был заблокирован?</string>
+    <string name="restricted_text">Android блокирует это для приложений, установленных из файла. Открой сведения о приложении, нажми ⋮ вверху и выбери «Разрешить настройки с ограниченным доступом». Затем попробуй снова.</string>
+    <string name="try_again">Попробовать снова</string>
+    <string name="new_notification">Новое уведомление</string>
+    <string name="music">Музыка</string>
+    <string name="music_none">Нет музыки</string>
+    <string name="music_access">Разрешить доступ</string>
+    <string name="music_play">Воспроизвести</string>
+    <string name="music_pause">Пауза</string>
+    <string name="music_previous">Назад</string>
+    <string name="music_next">Вперёд</string>
 </resources>

@@ -551,4 +551,24 @@
     <string name="photo_failed">Fotoğraflar okunamadı</string>
     <string name="backup_photos">Yedek, fotoğraf widget’larındaki fotoğrafları içerir.</string>
     <string name="open_in_store">Mağazada aç</string>
+    <string name="notification_dots">Bildirim noktaları</string>
+    <string name="notification_dots_summary">Bir uygulamanın yeni bildirimi olduğunda simgede bir nokta</string>
+    <string name="search_notification_dots">noktalar, rozet, bildirimler, okunmamış</string>
+    <string name="permission_notifications">Bildirim noktaları ve müzik</string>
+    <string name="permission_notifications_why">Hangi uygulamalarda yenilik olduğunu ve ne çaldığını gösterir. Bildirimlerinizin metni okunmaz.</string>
+    <string name="access_title">Bildirimlere erişime izin verilsin mi?</string>
+    <string name="access_text">clearlauncher buna noktalar ve müzik widget’ı için ihtiyaç duyar. Yalnızca hangi uygulamanın bildirimi olduğuna ve çalan şarkıya bakar. Bildirimlerinizin metnini okumaz veya kaydetmez, hiçbir şey telefonunuzdan çıkmaz. Android sonraki sayfada genel bir uyarı gösterir.</string>
+    <string name="access_continue">Devam</string>
+    <string name="access_later">Şimdi değil</string>
+    <string name="restricted_title">Anahtar engellendi mi?</string>
+    <string name="restricted_text">Android, dosyadan yüklenen uygulamalarda bunu engeller. Uygulama bilgisini açın, üstteki ⋮ simgesine dokunun ve “Kısıtlanmış ayarlara izin ver” seçeneğini seçin. Sonra tekrar deneyin.</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="new_notification">Yeni bildirim</string>
+    <string name="music">Müzik</string>
+    <string name="music_none">Müzik yok</string>
+    <string name="music_access">Erişime izin ver</string>
+    <string name="music_play">Çal</string>
+    <string name="music_pause">Duraklat</string>
+    <string name="music_previous">Önceki</string>
+    <string name="music_next">Sonraki</string>
 </resources>

@@ -560,4 +560,24 @@
     <string name="photo_failed">Impossibile leggere le foto</string>
     <string name="backup_photos">Il backup include le foto dei tuoi widget foto.</string>
     <string name="open_in_store">Apri nello store</string>
+    <string name="notification_dots">Indicatori di notifica</string>
+    <string name="notification_dots_summary">Un puntino sull’icona quando un’app ha una nuova notifica</string>
+    <string name="search_notification_dots">puntini, indicatori, badge, notifiche, non letto</string>
+    <string name="permission_notifications">Indicatori di notifica e musica</string>
+    <string name="permission_notifications_why">Mostra quali app hanno novità e cosa è in riproduzione. Il testo delle notifiche non viene letto.</string>
+    <string name="access_title">Consentire l’accesso alle notifiche?</string>
+    <string name="access_text">clearlauncher ne ha bisogno per gli indicatori e il widget della musica. Guarda solo quale app ha una notifica e quale brano è in riproduzione. Non legge e non salva il testo delle notifiche, e nulla lascia il telefono. Nella pagina successiva Android mostra un avviso generico.</string>
+    <string name="access_continue">Continua</string>
+    <string name="access_later">Non ora</string>
+    <string name="restricted_title">L’interruttore era bloccato?</string>
+    <string name="restricted_text">Android lo blocca per le app installate da un file. Apri le info dell’app, tocca ⋮ in alto e scegli “Consenti impostazioni con limitazioni”. Poi riprova.</string>
+    <string name="try_again">Riprova</string>
+    <string name="new_notification">Nuova notifica</string>
+    <string name="music">Musica</string>
+    <string name="music_none">Nessuna musica</string>
+    <string name="music_access">Consenti accesso</string>
+    <string name="music_play">Riproduci</string>
+    <string name="music_pause">Pausa</string>
+    <string name="music_previous">Precedente</string>
+    <string name="music_next">Successivo</string>
 </resources>

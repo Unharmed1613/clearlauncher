@@ -68,6 +68,8 @@ class LauncherModel(app: Application) {
     val weather = eu.clearlauncher.app.weather.WeatherRepository(app, scope)
     val location = eu.clearlauncher.app.weather.LocationSource(app)
     val contacts = eu.clearlauncher.app.data.ContactSearch(app)
+    /** The access to notifications, for the dots and the music widget. */
+    val notifications = eu.clearlauncher.app.notify.NotificationAccess(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
     /** The photo widgets' own copies of the user's photos. */
     val photos = eu.clearlauncher.app.data.PhotoStore(app)
@@ -105,6 +107,9 @@ class LauncherModel(app: Application) {
         scope.launch {
             store.layout.map { it.iconSettings() }.distinctUntilChanged().collect(apps::setIconSettings)
         }
+        scope.launch {
+            store.layout.map { it.notificationDots }.distinctUntilChanged().collect(notifications::setWanted)
+        }
         // Photos go once neither a widget nor "Rückgängig" needs them; also once at every start.
         scope.launch {
             combine(
@@ -132,6 +137,11 @@ class LauncherModel(app: Application) {
     /** Switches the contacts in the search off once Android no longer allows them, so they do not come back unasked. */
     fun dropContactsWithoutPermission() {
         if (store.layout.value.searchContacts && !contacts.hasPermission()) store.update { it.copy(searchContacts = false) }
+    }
+
+    /** Switches the dots off once Android no longer allows them, so they do not come back unasked. */
+    fun dropDotsWithoutAccess() {
+        if (store.layout.value.notificationDots && !notifications.isGranted()) store.update { it.copy(notificationDots = false) }
     }
 
     /**

@@ -540,4 +540,24 @@
     <string name="photo_failed">无法读取照片</string>
     <string name="backup_photos">备份包含照片小组件中的照片。</string>
     <string name="open_in_store">在商店中打开</string>
+    <string name="notification_dots">通知圆点</string>
+    <string name="notification_dots_summary">应用有新通知时，图标上显示一个圆点</string>
+    <string name="search_notification_dots">圆点, 角标, 通知, 未读</string>
+    <string name="permission_notifications">通知圆点和音乐</string>
+    <string name="permission_notifications_why">显示哪些应用有新内容以及正在播放什么。不会读取通知的文字。</string>
+    <string name="access_title">允许访问通知？</string>
+    <string name="access_text">clearlauncher 需要此权限来显示圆点和音乐小部件。它只查看哪个应用有通知以及正在播放的歌曲，不会读取或保存通知的文字，任何内容都不会离开你的手机。Android 会在下一页显示一般性警告。</string>
+    <string name="access_continue">继续</string>
+    <string name="access_later">以后再说</string>
+    <string name="restricted_title">开关被阻止了吗？</string>
+    <string name="restricted_text">Android 会对通过文件安装的应用阻止此权限。请打开应用信息，点按顶部的 ⋮，选择“允许受限制的设置”，然后重试。</string>
+    <string name="try_again">重试</string>
+    <string name="new_notification">新通知</string>
+    <string name="music">音乐</string>
+    <string name="music_none">没有音乐</string>
+    <string name="music_access">允许访问</string>
+    <string name="music_play">播放</string>
+    <string name="music_pause">暂停</string>
+    <string name="music_previous">上一首</string>
+    <string name="music_next">下一首</string>
 </resources>
