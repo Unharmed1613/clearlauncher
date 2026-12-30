@@ -13,6 +13,7 @@
     <string name="edit">Uredi</string>
     <string name="reset">Ponastavi</string>
     <string name="search">Iskanje</string>
+    <string name="search_clear">Počisti iskanje</string>
     <string name="shortcuts">Bližnjice</string>
     <string name="contacts">Stiki</string>
     <string name="no_results">Ni zadetkov</string>

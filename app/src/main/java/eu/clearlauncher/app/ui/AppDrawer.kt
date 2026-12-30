@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -833,7 +834,7 @@ private fun SearchField(
                     .height(SearchFieldHeight)
                     .clip(RoundedCornerShape(26.dp))
                     .background(searchBarColor())
-                    .padding(horizontal = 18.dp),
+                    .padding(start = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
@@ -848,6 +849,12 @@ private fun SearchField(
                         )
                     }
                     inner()
+                }
+                // Empties the field; the keyboard stays as it is.
+                if (state.text.isEmpty()) {
+                    Spacer(Modifier.width(18.dp))
+                } else {
+                    HeaderButton(Icons.Outlined.Close, stringResource(R.string.search_clear)) { state.clearText() }
                 }
             }
         },

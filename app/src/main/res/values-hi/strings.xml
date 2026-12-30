@@ -13,6 +13,7 @@
     <string name="edit">बदलाव करें</string>
     <string name="reset">रीसेट करें</string>
     <string name="search">खोजें</string>
+    <string name="search_clear">खोज मिटाएं</string>
     <string name="shortcuts">शॉर्टकट</string>
     <string name="contacts">संपर्क</string>
     <string name="no_results">कुछ नहीं मिला</string>

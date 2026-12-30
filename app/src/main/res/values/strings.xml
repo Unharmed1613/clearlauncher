@@ -14,6 +14,7 @@
     <string name="edit">Edit</string>
     <string name="reset">Reset</string>
     <string name="search">Search</string>
+    <string name="search_clear">Clear search</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="contacts">Contacts</string>
     <string name="no_results">Nothing found</string>

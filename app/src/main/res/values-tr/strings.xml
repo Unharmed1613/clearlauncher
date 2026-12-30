@@ -14,6 +14,7 @@
     <string name="edit">Düzenle</string>
     <string name="reset">Sıfırla</string>
     <string name="search">Ara</string>
+    <string name="search_clear">Aramayı temizle</string>
     <string name="shortcuts">Kısayollar</string>
     <string name="contacts">Kişiler</string>
     <string name="no_results">Hiçbir şey bulunamadı</string>

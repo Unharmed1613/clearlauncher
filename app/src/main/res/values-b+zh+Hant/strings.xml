@@ -13,6 +13,7 @@
     <string name="edit">編輯</string>
     <string name="reset">重設</string>
     <string name="search">搜尋</string>
+    <string name="search_clear">清除搜尋內容</string>
     <string name="shortcuts">捷徑</string>
     <string name="contacts">聯絡人</string>
     <string name="no_results">找不到結果</string>
