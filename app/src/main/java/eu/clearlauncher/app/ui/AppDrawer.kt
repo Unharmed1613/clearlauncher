@@ -413,7 +413,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         UsageAccessHint { model.apps.openUsageAccessSettings() }
                     }
                 DrawerSection.Personal ->
-                    items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                    items(personal, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style, showDot = query.isBlank()) }
                 DrawerSection.WorkHeader ->
                     item(span = { GridItemSpan(maxLineSpan) }, key = "work-header") {
                         Text(
@@ -424,7 +424,7 @@ fun AppDrawer(ui: LauncherUiState, drag: DragController, actions: LauncherAction
                         )
                     }
                 DrawerSection.Work ->
-                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style) }
+                    items(work, key = { it.key.toString() }) { app -> DrawerApp(app, ui, drag, style, showDot = query.isBlank()) }
                 DrawerSection.SecretDivider ->
                     item(span = { GridItemSpan(maxLineSpan) }, key = "secret-divider") { DrawerDivider() }
                 DrawerSection.Secret ->
@@ -732,7 +732,7 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
         Layout(
             content = {
                 pinned.forEach { app ->
-                    key(app.key) { DrawerApp(app, ui, drag, style, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
+                    key(app.key) { DrawerApp(app, ui, drag, style, showDot = true, Modifier.alpha(if (app.key == dragged) 0f else 1f)) }
                 }
             },
             modifier = Modifier.fillMaxWidth().onGloballyPositioned {
@@ -757,9 +757,17 @@ private fun PinnedSection(pinned: List<AppInfo>, ui: LauncherUiState, drag: Drag
 }
 
 @Composable
-private fun DrawerApp(app: AppInfo, ui: LauncherUiState, drag: DragController, style: DrawerStyle, modifier: Modifier = Modifier) {
-    DrawerCell(app.label, style, modifier.itemGestures(app.key, appCallbacks(app.key, DragSource.Drawer(app.key), ui, drag))) {
-        AppIconImage(app.key, it)
+private fun DrawerApp(
+    app: AppInfo,
+    ui: LauncherUiState,
+    drag: DragController,
+    style: DrawerStyle,
+    /** Search results show no dots. */
+    showDot: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    DrawerCell(app.label, style, modifier.itemGestures(app.key, appCallbacks(app.key, DragSource.Drawer(app.key), ui, drag))) { size ->
+        WithDot(app.key.takeIf { showDot }, size) { AppIconImage(app.key, size) }
     }
 }
 

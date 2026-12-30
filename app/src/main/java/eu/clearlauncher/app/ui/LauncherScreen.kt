@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.notify.folderDotApp
 import eu.clearlauncher.app.model.AppItem
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.CellRect
@@ -455,7 +456,7 @@ private fun HomeApp(item: AppItem, drag: DragController, ui: LauncherUiState, ic
         label = label,
         labels = labels,
         modifier = Modifier.itemGestures(item.id, appCallbacks(item.app, DragSource.Home(item.id), ui, drag)),
-    ) { AppIconImage(item.app, iconSize) }
+    ) { WithDot(item.app, iconSize) { AppIconImage(item.app, iconSize) } }
 }
 
 @Composable
@@ -486,7 +487,7 @@ private fun HomeFolder(
         label = item.displayName(),
         labels = labels,
         modifier = modifier.itemGestures(item.id, callbacks),
-    ) { FolderIcon(item, iconSize) }
+    ) { WithDot(folderDotApp(item.apps, LocalNotificationDots.current), iconSize) { FolderIcon(item, iconSize) } }
 }
 
 /** Standard gestures of an app icon: tap launches, long press opens the menu, drag moves it. */
@@ -526,7 +527,7 @@ private fun Dock(layout: Layout, ui: LauncherUiState, drag: DragController, modi
                 modifier = Modifier
                     .alpha(if (hidden) 0f else 1f)
                     .itemGestures(app to slot, appCallbacks(app, DragSource.Dock(slot), ui, drag)),
-            ) { AppIconImage(app, iconSize) }
+            ) { WithDot(app, iconSize) { AppIconImage(app, iconSize) } }
         } else if (folder != null) {
             HomeFolder(folder, DragSource.Dock(slot), drag, ui, iconSize, labels, Modifier.alpha(if (hidden) 0f else 1f))
         }

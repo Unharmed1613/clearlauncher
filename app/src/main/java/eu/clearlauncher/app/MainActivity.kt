@@ -66,6 +66,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.collectAsState
 import eu.clearlauncher.app.ui.ProvideGlass
+import eu.clearlauncher.app.ui.ProvideNotificationDots
 import eu.clearlauncher.app.ui.ProvideWallpaperShade
 import eu.clearlauncher.app.ui.WallpaperCover
 
@@ -214,7 +215,9 @@ class MainActivity : ComponentActivity(), LauncherActions {
                     WallpaperCover()
                     ProvideGlass(appearance) {
                         ProvideWallpaperShade {
-                            LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)
+                            ProvideNotificationDots {
+                                LauncherScreen(ui, this, homeEvents, wallpaperHint = !onboarding && !settingWallpaper)
+                            }
                         }
                     }
                     if (onboarding) OnboardingScreen(granted, ::requestPermission, ::finishOnboarding)

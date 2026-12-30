@@ -153,7 +153,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
                                             ui.openFolderId = null
                                         },
                                     ),
-                            ) { AppIconImage(app, iconSize) }
+                            ) { WithDot(app, iconSize) { AppIconImage(app, iconSize) } }
                         }
                         repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }

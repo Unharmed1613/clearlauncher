@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.iconColorKey
+import eu.clearlauncher.app.model.iconMainColor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -317,17 +318,37 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         val keys = withContext(Dispatchers.Default) {
             apps.associate { app ->
                 val cacheKey = app.key to shape
-                app.key to (colourCache[cacheKey] ?: icon(app.key, COLOUR_ICON_PX, shape)?.let { bitmap ->
-                    val small = Bitmap.createScaledBitmap(
-                        bitmap.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false), COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX, true,
-                    )
-                    val pixels = IntArray(COLOUR_SAMPLE_PX * COLOUR_SAMPLE_PX)
-                    small.getPixels(pixels, 0, COLOUR_SAMPLE_PX, 0, 0, COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX)
+                app.key to (colourCache[cacheKey] ?: iconSample(app.key, shape)?.let { pixels ->
                     iconColorKey(pixels).also { colourCache[cacheKey] = it }
                 } ?: Float.MAX_VALUE)
             }
         }
         _colourKeys.value = keys
+    }
+
+    /** The pixels of an icon as shown, scaled down to work out its colour. */
+    private suspend fun iconSample(key: AppKey, shape: IconShape): IntArray? = icon(key, COLOUR_ICON_PX, shape)?.let { bitmap ->
+        val small = Bitmap.createScaledBitmap(
+            bitmap.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false), COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX, true,
+        )
+        IntArray(COLOUR_SAMPLE_PX * COLOUR_SAMPLE_PX).also {
+            small.getPixels(it, 0, COLOUR_SAMPLE_PX, 0, 0, COLOUR_SAMPLE_PX, COLOUR_SAMPLE_PX)
+        }
+    }
+
+    /** Main colours per [iconVersion]; an icon without a clear one is kept as [NO_COLOUR]. */
+    private val mainColours = ConcurrentHashMap<Triple<AppKey, IconShape, Int>, Int>()
+
+    /** The strongest colour of the app's icon as shown, for its dot; null without a clear one. */
+    suspend fun mainColor(key: AppKey, shape: IconShape): Int? {
+        val version = _iconVersion.value
+        val cacheKey = Triple(key, shape, version)
+        mainColours[cacheKey]?.let { return it.takeIf { c -> c != NO_COLOUR } }
+        val pixels = withContext(Dispatchers.Default) { iconSample(key, shape) } ?: return null
+        val color = iconMainColor(pixels)
+        mainColours.keys.removeIf { it.third != version }
+        mainColours[cacheKey] = color ?: NO_COLOUR
+        return color
     }
 
     suspend fun icon(key: AppKey, sizePx: Int, shape: IconShape): ImageBitmap? {
@@ -585,6 +606,8 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         const val OWN_KEY_CLASS = "eu.clearlauncher.app.MainActivity"
         private const val PLAY_STORE = "com.android.vending"
         private const val COLOUR_ICON_PX = 96
+        /** Transparent, which a main colour never is. */
+        private const val NO_COLOUR = 0
         private const val COLOUR_SAMPLE_PX = 24
         private const val USAGE_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
     }

@@ -79,6 +79,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import eu.clearlauncher.app.model.AppItem
+import eu.clearlauncher.app.model.AppKey
+import eu.clearlauncher.app.notify.DotKey
+import eu.clearlauncher.app.notify.effectiveDots
+import eu.clearlauncher.app.notify.folderDotApp
 import eu.clearlauncher.app.model.CellRect
 import eu.clearlauncher.app.model.dockFolderAt
 import eu.clearlauncher.app.model.FolderItem
@@ -155,6 +159,15 @@ private fun ScaledScreen(
     }
 }
 
+/** Example dots on [apps] while the user has the dots on. */
+@Composable
+private fun rememberPreviewDots(layout: Layout, apps: List<AppKey>): Set<DotKey> {
+    val model = LocalLauncherModel.current
+    return remember(layout.notificationDots, apps) {
+        if (effectiveDots(layout.notificationDots, model.notifications.isGranted())) previewDots(apps.distinct()) else emptySet()
+    }
+}
+
 /**
  * The first homescreen page with page indicator and dock, as [layout] would show them.
  * Shown from the top, it starts at the first row holding an app or folder, so widgets above
@@ -191,8 +204,10 @@ fun HomePreview(
         if (showBottom) layout.previewFill(apps.filter { !it.isWork }.map { it.key }, rows = 3) else emptyList()
     }
 
+    val dots = rememberPreviewDots(layout, examples.map { it.second } + layout.homeApps() + layout.dock.filterNotNull())
     ScaledScreen(modifier, showBottom, skip) {
       CompositionLocalProvider(
+          LocalNotificationDots provides dots,
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides layout.appearance.folder,
           LocalFolderGlass provides layout.appearance.glass.kind,
@@ -224,7 +239,7 @@ fun HomePreview(
                         Modifier.offset(cellW * cell.x, cellH * cell.y).size(cellW, cellH),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LabeledIcon(label(app), cellLabels) { AppIconImage(app, iconSize) }
+                        LabeledIcon(label(app), cellLabels) { WithDot(app, iconSize) { AppIconImage(app, iconSize) } }
                     }
                 }
                 for (item in layout.itemsOnPage(0)) {
@@ -236,10 +251,10 @@ fun HomePreview(
                     ) {
                         when (item) {
                             is AppItem -> LabeledIcon(label(item.app), labels) {
-                                AppIconImage(item.app, iconSize)
+                                WithDot(item.app, iconSize) { AppIconImage(item.app, iconSize) }
                             }
                             is FolderItem -> LabeledIcon(item.displayName(), labels) {
-                                FolderIcon(item, iconSize)
+                                WithDot(folderDotApp(item.apps, dots), iconSize) { FolderIcon(item, iconSize) }
                             }
                             is WidgetItem -> WidgetPreview(item)
                             is BuiltinWidgetItem -> Box(Modifier.padding(6.dp)) {
@@ -267,9 +282,9 @@ fun HomePreview(
                     val folder = layout.dockFolderAt(slot)
                     Box(Modifier.fillMaxSize().cellLines(gridLines, if (layout.appearance.dock.background) layout.appearance.dockMargins.coercedDock().vertical.dp else 0.dp), contentAlignment = Alignment.Center) {
                         if (app != null) {
-                            LabeledIcon(label(app), dockLabels) { AppIconImage(app, iconSize) }
+                            LabeledIcon(label(app), dockLabels) { WithDot(app, iconSize) { AppIconImage(app, iconSize) } }
                         } else if (folder != null) {
-                            LabeledIcon(folder.displayName(), dockLabels) { FolderIcon(folder, iconSize) }
+                            LabeledIcon(folder.displayName(), dockLabels) { WithDot(folderDotApp(folder.apps, dots), iconSize) { FolderIcon(folder, iconSize) } }
                         }
                     }
                 }
@@ -295,8 +310,9 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
         val rest = apps.filter { !it.isWork && it.key !in layout.secretApps }
         (favourites + rest).distinctBy { it.key }.take(layout.columns * layout.rows)
     }
+    val dots = rememberPreviewDots(layout, sample.map { it.key })
     ScaledScreen(modifier) {
-        CompositionLocalProvider(LocalIconShape provides icons.shape) {
+        CompositionLocalProvider(LocalIconShape provides icons.shape, LocalNotificationDots provides dots) {
             // The global switch with the homescreen's label details, which applying keeps.
             var rows by remember { mutableStateOf<ScreenRows?>(null) }
             val labels = homeLabels(layout.appearance.copy(home = style), rows)
@@ -315,7 +331,7 @@ fun IconsPreview(layout: Layout, modifier: Modifier = Modifier) {
                         Row(Modifier.fillMaxWidth().height(cellH)) {
                             row.forEach { app ->
                                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    LabeledIcon(app.label, cellLabels) { AppIconImage(app.key, iconSize) }
+                                    LabeledIcon(app.label, cellLabels) { WithDot(app.key, iconSize) { AppIconImage(app.key, iconSize) } }
                                 }
                             }
                             repeat(layout.columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -341,8 +357,10 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
     }
     val style = layout.appearance.folder
     val colors = MaterialTheme.colorScheme
+    val dots = rememberPreviewDots(layout, folder.apps)
     ScaledScreen(modifier) {
       CompositionLocalProvider(
+          LocalNotificationDots provides dots,
           LocalIconShape provides layout.appearance.iconShape,
           LocalFolderStyle provides style,
           LocalFolderGlass provides layout.appearance.glass.kind,
@@ -357,7 +375,8 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             LabeledIcon(folder.displayName(), gridLabels, Modifier.width(120.dp).screenRows(frame) { rows = it }) {
-                FolderIcon(folder, IconSize * (layout.appearance.home.sizePercent / 100f))
+                val size = IconSize * (layout.appearance.home.sizePercent / 100f)
+                WithDot(folderDotApp(folder.apps, dots), size) { FolderIcon(folder, size) }
             }
             Spacer(Modifier.height(24.dp))
             val kind = layout.appearance.glass.kind
@@ -391,7 +410,7 @@ fun FolderSettingsPreview(layout: Layout, modifier: Modifier = Modifier) {
                                     folderLabel.panelTextStyle(),
                                     Modifier.weight(1f).padding(vertical = 8.dp),
                                     lines = folderLabel.lines,
-                                ) { AppIconImage(app, iconSize) }
+                                ) { WithDot(app, iconSize) { AppIconImage(app, iconSize) } }
                             }
                             repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
@@ -494,9 +513,10 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Bool
     val glassKind = appearance.drawerGlass()
     val panel = drawerPanelColor(appearance)
     val dark = drawerDarkContent(appearance)
+    val dots = rememberPreviewDots(layout, (pinned + others).map { it.key })
     // With the keyboard open the search field stands above it: move up until only its top rows show.
     ScaledScreen(modifier, bottom = appearance.drawerFromBottom, raise = if (appearance.drawerKeyboard) 170.dp else 0.dp) {
-      CompositionLocalProvider(LocalIconShape provides style.iconShape, LocalDrawerLabel provides appearance.drawerLabelStyle()) {
+      CompositionLocalProvider(LocalIconShape provides style.iconShape, LocalDrawerLabel provides appearance.drawerLabelStyle(), LocalNotificationDots provides dots) {
       DrawerContentColors(dark) {
         val colors = MaterialTheme.colorScheme
         val glass = glassActive(glassKind)
@@ -553,7 +573,7 @@ fun DrawerPreview(layout: Layout, modifier: Modifier = Modifier, gridLines: Bool
                     } else {
                         Row(Modifier.fillMaxWidth()) {
                             row.forEach { app ->
-                                DrawerCell(app.label, style, Modifier.weight(1f).cellLines(gridLines)) { AppIconImage(app.key, it) }
+                                DrawerCell(app.label, style, Modifier.weight(1f).cellLines(gridLines)) { size -> WithDot(app.key, size) { AppIconImage(app.key, size) } }
                             }
                             repeat(style.columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }

@@ -121,7 +121,7 @@ fun SecretFolderOverlay(apps: List<AppInfo>, ui: LauncherUiState, style: DrawerS
                             override fun onDragEnd(pointer: Offset) = Unit
                             override fun onDragCancel() = Unit
                         }),
-                ) { AppIconImage(app.key, it) }
+                ) { size -> WithDot(app.key, size) { AppIconImage(app.key, size) } }
             }
             item(span = { GridItemSpan(maxLineSpan) }, key = "bottom") {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
