@@ -13,6 +13,7 @@
     <string name="edit">Modifier</string>
     <string name="reset">Réinitialiser</string>
     <string name="search">Rechercher</string>
+    <string name="search_clear">Effacer la recherche</string>
     <string name="shortcuts">Raccourcis</string>
     <string name="contacts">Contacts</string>
     <string name="no_results">Aucun résultat</string>

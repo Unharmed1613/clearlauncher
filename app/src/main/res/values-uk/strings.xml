@@ -13,6 +13,7 @@
     <string name="edit">Змінити</string>
     <string name="reset">Скинути</string>
     <string name="search">Пошук</string>
+    <string name="search_clear">Очистити пошук</string>
     <string name="shortcuts">Ярлики</string>
     <string name="contacts">Контакти</string>
     <string name="no_results">Нічого не знайдено</string>

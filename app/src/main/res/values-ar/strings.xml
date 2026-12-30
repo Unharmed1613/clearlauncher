@@ -13,6 +13,7 @@
     <string name="edit">تعديل</string>
     <string name="reset">إعادة الضبط</string>
     <string name="search">بحث</string>
+    <string name="search_clear">مسح البحث</string>
     <string name="shortcuts">الاختصارات</string>
     <string name="contacts">جهات الاتصال</string>
     <string name="no_results">لا توجد نتائج</string>

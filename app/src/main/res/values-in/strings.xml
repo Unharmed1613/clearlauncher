@@ -13,6 +13,7 @@
     <string name="edit">Edit</string>
     <string name="reset">Reset</string>
     <string name="search">Cari</string>
+    <string name="search_clear">Hapus pencarian</string>
     <string name="shortcuts">Pintasan</string>
     <string name="contacts">Kontak</string>
     <string name="no_results">Tidak ada hasil</string>
