@@ -302,15 +302,16 @@ fun BuiltinKind.defaultSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Agenda -> 4 to 3
     BuiltinKind.Search -> 4 to 1
     BuiltinKind.Battery, BuiltinKind.Photo -> 2 to 2
+    BuiltinKind.Music -> 4 to 2
 }
 
 /** Whether a newly placed widget lies on glass; the others keep the look they always had. */
-fun BuiltinKind.startsOnGlass(): Boolean = this == BuiltinKind.Battery
+fun BuiltinKind.startsOnGlass(): Boolean = this == BuiltinKind.Battery || this == BuiltinKind.Music
 
 /** The smallest size a built-in widget can be resized to. */
 fun BuiltinKind.minSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.Agenda -> 3 to 2
-    BuiltinKind.Search -> 2 to 1
+    BuiltinKind.Search, BuiltinKind.Music -> 2 to 1
     else -> 1 to 1
 }
 

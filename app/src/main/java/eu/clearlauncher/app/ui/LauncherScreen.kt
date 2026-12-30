@@ -421,6 +421,7 @@ private fun HomePage(page: Int, layout: Layout, ui: LauncherUiState, drag: DragC
                             BuiltinKind.Search -> SearchWidget(item, ui, drag)
                             BuiltinKind.Battery -> BatteryWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag)
                             BuiltinKind.Photo -> PhotoWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag, actions)
+                            BuiltinKind.Music -> MusicWidget(item, cellW * item.rect.w, cellH * item.rect.h, ui, drag, actions)
                         }
                     }
                 }

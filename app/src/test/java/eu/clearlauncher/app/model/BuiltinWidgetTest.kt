@@ -163,6 +163,14 @@ class BuiltinWidgetTest {
     }
 
     @Test
+    fun musicSizesAndGlass() {
+        assertEquals(4 to 2, BuiltinKind.Music.defaultSize())
+        assertEquals(2 to 1, BuiltinKind.Music.minSize())
+        val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Music, 4, 2, 0)
+        assertEquals(true, (layout.item(id) as BuiltinWidgetItem).onGlass)
+    }
+
+    @Test
     fun clockStillStartsWithoutGlass() {
         val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Clock, 4, 2, 0)
         assertEquals(false, (layout.item(id) as BuiltinWidgetItem).onGlass)

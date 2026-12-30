@@ -240,6 +240,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         model.apps.refreshUsage()
         model.apps.refreshWallpaperTone()
         model.agenda.startWatching()
+        model.music.start()
     }
 
     override fun onResume() {
@@ -256,6 +257,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
         launcherUi?.lockSecret()
         model.widgetHost.screenStopped(this)
         model.agenda.stopWatching()
+        model.music.stop()
     }
 
     override fun onDestroy() {
@@ -283,6 +285,8 @@ class MainActivity : ComponentActivity(), LauncherActions {
         var id = 0L
         if (!model.homeEdits.edit { layout -> layout.addBuiltinWidget(kind, w, h, page).let { (added, new) -> id = new; added } }) return
         if (kind == BuiltinKind.Photo) pickPhotos(id)
+        // Only for the song: the dots stay as they are.
+        if (kind == BuiltinKind.Music && !model.notifications.isGranted()) accessFlow.request()
         // A new weather widget follows the location: ask once; without it the widget asks for a place.
         if (kind == BuiltinKind.Weather && !model.location.hasPermission()) {
             requestLocation { granted -> if (granted) model.refreshWeather(setOf(WeatherPlace.Device)) }

@@ -71,6 +71,8 @@ class LauncherModel(app: Application) {
     /** The access to notifications, for the dots and the music widget. */
     val notifications = eu.clearlauncher.app.notify.NotificationAccess(app)
     val store = LayoutStore(app.filesDir, scope) { ids -> ids.forEach(widgetHost::deleteAppWidgetId) }
+    /** The song for the music widget. */
+    val music = eu.clearlauncher.app.music.MusicRepository(app, scope, apps, notifications, store)
     /** The photo widgets' own copies of the user's photos. */
     val photos = eu.clearlauncher.app.data.PhotoStore(app)
     /** The photo widget the system's photo picker is open for. */

@@ -195,6 +195,23 @@ val BatterySymbol: ImageVector by lazy {
     symbol("Battery", "M15.67,4H14V2h-4v2H8.33C7.6,4 7,4.6 7,5.33v15.33C7,21.4 7.6,22 8.33,22h7.33c0.74,0 1.34,-0.6 1.34,-1.33V5.33C17,4.6 16.4,4 15.67,4zM15,20H9V6h6V20zM10,11h4v8h-4V11z")
 }
 
+/** "music_note". */
+val MusicSymbol: ImageVector by lazy {
+    symbol("Music", "M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55c-2.21,0 -4,1.79 -4,4s1.79,4 4,4s4,-1.79 4,-4V7h4V3H12z")
+}
+
+/** "play_arrow". */
+val PlaySymbol: ImageVector by lazy { symbol("Play", "M8,5v14l11,-7z") }
+
+/** "pause". */
+val PauseSymbol: ImageVector by lazy { symbol("Pause", "M6,19h4V5H6V19zM14,5v14h4V5H14z") }
+
+/** "skip_previous". */
+val PreviousSymbol: ImageVector by lazy { symbol("Previous", "M6,6h2v12H6V6zM9.5,12l8.5,6V6L9.5,12z") }
+
+/** "skip_next". */
+val NextSymbol: ImageVector by lazy { symbol("Next", "M6,18l8.5,-6L6,6V18zM16,6v12h2V6H16z") }
+
 /** "widgets" (outlined): three squares and a tilted one. */
 val WidgetsSymbol: ImageVector by lazy {
     symbol(

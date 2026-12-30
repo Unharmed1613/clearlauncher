@@ -248,6 +248,7 @@ internal fun BuiltinKind.nameId(): Int = when (this) {
     BuiltinKind.Weather -> R.string.weather
     BuiltinKind.Battery -> R.string.battery
     BuiltinKind.Photo -> R.string.photo
+    BuiltinKind.Music -> R.string.music
 }
 
 /** Name of a homescreen item; a foreign widget goes by the name of the app that provides it. */

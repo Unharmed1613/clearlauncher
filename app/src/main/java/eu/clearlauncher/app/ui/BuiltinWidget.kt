@@ -1,6 +1,9 @@
 package eu.clearlauncher.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,7 +32,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -42,6 +52,7 @@ import eu.clearlauncher.app.model.DragSource
 import eu.clearlauncher.app.model.panelRadius
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * True inside a built-in widget's face: parts that take taps there must leave long presses and
@@ -98,6 +109,41 @@ fun BuiltinWidgetFrame(
             },
     ) {
         CompositionLocalProvider(LocalInBuiltinWidget provides true) { content() }
+    }
+}
+
+/**
+ * A tap target. In the widget it takes only short taps and leaves the press untouched, so a long
+ * press on it opens the widget's menu and drags the widget like anywhere else on it. Switched off, it
+ * still takes the tap, so that does not do what a tap on the rest of the widget does.
+ */
+@Composable
+internal fun Modifier.widgetPartClick(label: String? = null, enabled: Boolean = true, onClick: () -> Unit): Modifier {
+    if (!LocalInBuiltinWidget.current) return clickable(enabled, onClickLabel = label, onClick = onClick)
+    val current by rememberUpdatedState(onClick)
+    return semantics {
+        role = Role.Button
+        if (enabled) onClick(label) { current(); true } else disabled()
+    }.pointerInput(enabled) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull null
+                    if (change.changedToUp()) return@withTimeoutOrNull change
+                    if (change.isConsumed || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                        return@withTimeoutOrNull null
+                    }
+                }
+                @Suppress("UNREACHABLE_CODE")
+                null
+            }
+            // Consumed: a tap target inside this one (the tick in a pill) already took it.
+            if (up != null && !up.isConsumed) {
+                up.consume()
+                if (enabled) current()
+            }
+        }
     }
 }
 

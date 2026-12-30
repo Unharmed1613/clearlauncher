@@ -14,18 +14,11 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import eu.clearlauncher.app.text.rememberAppText
-import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -243,40 +236,6 @@ internal fun AgendaBody(
     }
 }
 
-/**
- * A tap target. In the widget it takes only short taps and leaves the press untouched, so a long
- * press on it opens the widget's menu and drags the widget like anywhere else on it.
- */
-@Composable
-private fun Modifier.agendaClick(label: String? = null, onClick: () -> Unit): Modifier {
-    if (!LocalInBuiltinWidget.current) return clickable(onClickLabel = label, onClick = onClick)
-    val current by rememberUpdatedState(onClick)
-    return semantics {
-        role = Role.Button
-        onClick(label) { current(); true }
-    }.pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown()
-            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull null
-                    if (change.changedToUp()) return@withTimeoutOrNull change
-                    if (change.isConsumed || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                        return@withTimeoutOrNull null
-                    }
-                }
-                @Suppress("UNREACHABLE_CODE")
-                null
-            }
-            // Consumed: a tap target inside this one (the tick in a pill) already took it.
-            if (up != null && !up.isConsumed) {
-                up.consume()
-                current()
-            }
-        }
-    }
-}
-
 /** The wallpaper, blurred and darkened; without a copy of it only the darkening. */
 @Composable
 private fun FrostedGlass() {
@@ -312,7 +271,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
             style = TextStyle(fontSize = if (compact) 18.sp else 22.sp),
             modifier = Modifier
                 .weight(1f)
-                .agendaClick { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
+                .widgetPartClick { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
         )
         Box(
             Modifier
@@ -320,7 +279,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
                 .height(32.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(accent.container))
-                .agendaClick { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
+                .widgetPartClick { context.startSafely(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.event_new), tint = Color(accent.onContainer), modifier = Modifier.size(20.dp))
@@ -338,7 +297,7 @@ private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> 
             Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .background(ink.copy(alpha = 0.18f))
-                .agendaClick(onClick = onClick)
+                .widgetPartClick(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
         ) {
             Text(action, color = ink, style = TextStyle(fontSize = 15.sp))
@@ -398,7 +357,7 @@ private fun ConnectTasks(modifier: Modifier) {
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .background(ink.copy(alpha = 0.18f))
-                .agendaClick {
+                .widgetPartClick {
                     context.startSafely(
                         Intent(context, SettingsActivity::class.java)
                             .putExtra(SettingsActivity.EXTRA_SCREEN, SettingsActivity.SCREEN_AGENDA),
@@ -514,7 +473,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
             .then(if (height != null) Modifier.height(height) else Modifier.heightIn(min = 32.dp))
             .clip(RoundedCornerShape(12.dp))
             .background(Color(item.color))
-            .agendaClick { context.startSafely(openIntent(context, item)) }
+            .widgetPartClick { context.startSafely(openIntent(context, item)) }
             .padding(horizontal = 9.dp)
             .then(if (height == null) Modifier.padding(vertical = 5.5.dp) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
@@ -525,7 +484,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
                 Modifier
                     .width(24.dp)
                     .fillMaxHeight()
-                    .agendaClick(stringResource(R.string.task_done)) { onComplete(ref) },
+                    .widgetPartClick(stringResource(R.string.task_done)) { onComplete(ref) },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = stringResource(R.string.task_done_named, item.title), modifier = Modifier.size(17.dp))

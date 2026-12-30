@@ -501,7 +501,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
                                     model.homeEdits.edit { it.setClockShowsAlarm(kind.itemId, on) }
                                 }
                             }
-                            BuiltinKind.Search, BuiltinKind.Battery -> glassRow()
+                            BuiltinKind.Search, BuiltinKind.Battery, BuiltinKind.Music -> glassRow()
                             BuiltinKind.Photo -> MenuRow(WallpaperSymbol, stringResource(R.string.photo_choose)) {
                                 dismiss()
                                 ui.resizingWidgetId = null

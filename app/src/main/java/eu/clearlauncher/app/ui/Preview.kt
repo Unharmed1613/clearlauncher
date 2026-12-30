@@ -267,6 +267,7 @@ fun HomePreview(
                                     BuiltinKind.Search -> SearchBarFace(item.onGlass)
                                     BuiltinKind.Battery -> BatteryFace(item, w, h)
                                     BuiltinKind.Photo -> PhotoOfTheDay(item, w, h)
+                                    BuiltinKind.Music -> MusicPreview(item, w, h)
                                 }
                             }
                         }
