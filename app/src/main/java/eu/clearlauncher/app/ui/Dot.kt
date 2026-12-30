@@ -89,8 +89,7 @@ fun previewDots(apps: List<AppKey>): Set<DotKey> =
 @Composable
 fun ProvideNotificationDots(content: @Composable () -> Unit) {
     val model = LocalLauncherModel.current
-    val on by remember { model.store.layout.map { it.notificationDots }.distinctUntilChanged() }
-        .collectAsState(model.store.layout.value.notificationDots)
+    val on by remember { model.store.layout.map { it.notificationDots }.distinctUntilChanged() }.collectAsState(false)
     val dots by model.notifications.dots.collectAsState()
     CompositionLocalProvider(LocalNotificationDots provides if (on) dots else emptySet(), content = content)
 }
