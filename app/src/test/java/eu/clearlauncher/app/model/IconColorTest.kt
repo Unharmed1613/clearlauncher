@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -48,5 +49,16 @@ class IconColorTest {
     @Test
     fun emptyIconSortsLast() {
         assertTrue(iconColorKey(IntArray(0)) > iconColorKey(solid(black)))
+    }
+
+    @Test
+    fun mainColourOfWhiteTileWithBlueLogoIsBlue() =
+        assertEquals(blue, iconMainColor(solid(white, 80) + solid(blue, 20)))
+
+    @Test
+    fun greyOrEmptyIconHasNoMainColour() {
+        assertNull(iconMainColor(solid(white)))
+        assertNull(iconMainColor(solid(black)))
+        assertNull(iconMainColor(solid(clear)))
     }
 }
