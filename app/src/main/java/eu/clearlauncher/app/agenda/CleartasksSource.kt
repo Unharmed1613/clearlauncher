@@ -82,11 +82,21 @@ class CleartasksSource(private val context: Context) {
     }
 
     /** Checks a task off, unless it is due at another time by now than the user saw. */
-    fun complete(ref: CleartasksRef): Boolean = runCatching {
+    fun complete(ref: CleartasksRef): Boolean = setStatus(ref, STATUS_COMPLETED)
+
+    /** Takes [complete] back, a repeating task to the date it had. */
+    fun reopen(ref: CleartasksRef): Boolean = setStatus(ref, STATUS_NEEDS_ACTION)
+
+    /** Whether the installed cleartasks can take a check-off back; the first versions with an agenda could not. */
+    fun canReopen(ref: CleartasksRef): Boolean =
+        context.packageManager.resolveContentProvider(ref.authority, PackageManager.GET_META_DATA)
+            ?.metaData?.getBoolean("eu.cleartasks.CAN_UNDO") == true
+
+    private fun setStatus(ref: CleartasksRef, status: Int): Boolean = runCatching {
         val task = ref.uri.buildUpon().appendQueryParameter("seen_due", "${ref.seenDue}").build()
-        val done = ContentValues().apply { put("status", STATUS_COMPLETED) }
-        resolver.acquireUnstableContentProviderClient(task)?.use { it.update(task, done, null, null) > 0 } ?: false
-    }.onFailure { Log.w(TAG, "Cannot check off a task", it) }.getOrDefault(false)
+        val values = ContentValues().apply { put("status", status) }
+        resolver.acquireUnstableContentProviderClient(task)?.use { it.update(task, values, null, null) > 0 } ?: false
+    }.onFailure { Log.w(TAG, "Cannot set a task to status $status", it) }.getOrDefault(false)
 
     /** False if there is nothing to follow. */
     fun watch(observer: ContentObserver): Boolean {
@@ -114,6 +124,7 @@ class CleartasksSource(private val context: Context) {
         const val TAG = "Cleartasks"
         const val KEY_ON = "on"
         const val KEY_HIDDEN = "hidden_lists"
+        const val STATUS_NEEDS_ACTION = 0
         const val STATUS_COMPLETED = 2
 
         /** The first one installed counts. */

@@ -103,20 +103,41 @@ class AgendaRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    /** Ticks a task off: gone from the page at once, back if Google or cleartasks refuses. */
-    fun complete(ref: TaskRef) {
-        _snapshot.value = _snapshot.value?.let { s ->
-            s.copy(agenda = Agenda(s.agenda.days.map { day -> day.copy(items = day.items.filterNot { it.task == ref }) }))
-        }
-        scope.launch {
+    private val checkOffs = TaskCheckOffs(
+        scope,
+        canReopen = { it is GoogleTaskRef || it is CleartasksRef && cleartasks.canReopen(it) },
+        complete = { ref ->
             withContext(Dispatchers.IO) {
                 when (ref) {
                     is GoogleTaskRef -> tasks.complete(ref.listId, ref.taskId)
                     is CleartasksRef -> cleartasks.complete(ref)
                 }
             }
-            reload()
+        },
+        reopen = { ref ->
+            withContext(Dispatchers.IO) {
+                when (ref) {
+                    is GoogleTaskRef -> tasks.reopen(ref.listId, ref.taskId)
+                    is CleartasksRef -> cleartasks.reopen(ref)
+                }
+            }
+        },
+        onDone = ::reload,
+    )
+
+    /** The task ticked off last, for the undo bar. */
+    val checkedOff: StateFlow<CheckedOffTask?> = checkOffs.offer
+
+    fun undoCheckOff() = checkOffs.undo()
+
+    fun dismissCheckedOff() = checkOffs.dismiss()
+
+    /** Ticks a task off: gone from the page at once, back if Google or cleartasks refuses. */
+    fun complete(ref: TaskRef, title: String) {
+        _snapshot.value = _snapshot.value?.let { s ->
+            s.copy(agenda = Agenda(s.agenda.days.map { day -> day.copy(items = day.items.filterNot { it.task == ref }) }))
         }
+        checkOffs.checkOff(ref, title)
     }
 
     /** For the calendar and for cleartasks. */

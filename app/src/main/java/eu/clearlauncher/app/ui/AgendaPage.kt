@@ -231,7 +231,11 @@ internal fun AgendaBody(
                     !snapshot.tasksConnected -> { { ConnectTasks(if (compact) Modifier.padding(top = 8.dp) else Modifier.padding(bottom = 12.dp)) } }
                     else -> null
                 },
-            ) { ref -> model.agenda.complete(ref) }
+            ) { ref, title ->
+                // One bar at a time: the newest step.
+                model.store.dismissUndo()
+                model.agenda.complete(ref, title)
+            }
         }
     }
 }
@@ -322,7 +326,7 @@ private fun AgendaList(
     compact: Boolean,
     scrollEnabled: Boolean,
     hint: (@Composable () -> Unit)?,
-    onComplete: (TaskRef) -> Unit,
+    onComplete: (TaskRef, String) -> Unit,
 ) {
     val lines = remember(days) {
         days.flatMap { day ->
@@ -369,7 +373,7 @@ private fun ConnectTasks(modifier: Modifier) {
 }
 
 @Composable
-private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef) -> Unit) {
+private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef, String) -> Unit) {
     val day = line.day
     val dim = LocalAgendaInk.current.copy(alpha = 0.72f)
     val top = when {
@@ -457,7 +461,7 @@ private fun capHeight(paint: Paint, text: String): Float {
 }
 
 @Composable
-private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComplete: (TaskRef) -> Unit) {
+private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComplete: (TaskRef, String) -> Unit) {
     val context = LocalContext.current
     val second = item.secondLine(rememberAppText())
     // Measured at Google: one line 32 dp, the first pill of a day as tall as the date column.
@@ -484,7 +488,7 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
                 Modifier
                     .width(24.dp)
                     .fillMaxHeight()
-                    .widgetPartClick(stringResource(R.string.task_done)) { onComplete(ref) },
+                    .widgetPartClick(stringResource(R.string.task_done)) { onComplete(ref, item.title) },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Image(painterResource(R.drawable.ic_agenda_task_check), contentDescription = stringResource(R.string.task_done_named, item.title), modifier = Modifier.size(17.dp))

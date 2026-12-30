@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.agenda
 
 import android.content.Context
+import android.util.Log
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
@@ -61,8 +62,28 @@ class GoogleTasksSource(private val context: Context) {
             call(token, path, method = "PATCH", body = """{"status":"completed"}""")
         }.isSuccess
         if (ok) {
-            val rest = readCache().filterNot { (it.ref as? GoogleTaskRef)?.taskId == taskId }
+            val (gone, rest) = readCache().partition { (it.ref as? GoogleTaskRef)?.taskId == taskId }
+            lastCompleted = gone.firstOrNull()
             tasksFile.writeText(GoogleTasksJson.toCache(rest))
+        }
+        return ok
+    }
+
+    /** Zuletzt abgehakt, um sie beim Zurücknehmen ohne neuen Abgleich wieder zu zeigen. */
+    @Volatile
+    private var lastCompleted: Task? = null
+
+    /** Nimmt [complete] zurück. */
+    fun reopen(listId: String, taskId: String): Boolean {
+        val ok = runCatching {
+            val token = token() ?: throw NeedsSignIn()
+            val path = "$API/lists/${enc(listId)}/tasks/${enc(taskId)}"
+            call(token, path, method = "PATCH", body = """{"status":"needsAction","completed":null}""")
+        }.onFailure { Log.w("GoogleTasks", "Cannot reopen a task", it) }.isSuccess
+        val task = lastCompleted?.takeIf { (it.ref as? GoogleTaskRef)?.taskId == taskId }
+        if (ok && task != null) {
+            val others = readCache().filterNot { (it.ref as? GoogleTaskRef)?.taskId == taskId }
+            tasksFile.writeText(GoogleTasksJson.toCache(others + task))
         }
         return ok
     }

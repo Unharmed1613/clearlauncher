@@ -94,11 +94,11 @@ internal fun undoSwipeTarget(offset: Float, velocity: Float, width: Int): Float 
 }
 
 /**
- * The pill that offers to take the last removing or hiding step back. It goes after six seconds
- * (or the longer time set in Android's accessibility settings) or when swiped sideways.
+ * The pill that offers to take the last step back, said in [text]. It goes after six seconds (or the
+ * longer time set in Android's accessibility settings) or when swiped sideways. Each [offer] starts anew.
  */
 @Composable
-fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun UndoBar(offer: Any, text: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val a11y = LocalAccessibilityManager.current
     val timeout = remember(a11y) {
         a11y?.calculateRecommendedTimeoutMillis(UndoMillis, containsIcons = false, containsText = true, containsControls = true) ?: UndoMillis
@@ -150,7 +150,7 @@ fun UndoBar(offer: UndoOffer, onUndo: () -> Unit, onDismiss: () -> Unit, modifie
         GlassContent(kind) {
             Row(Modifier.padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    offer.text(),
+                    text,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -177,18 +177,24 @@ internal fun undoDrawerRoom(fromBottom: Boolean): Dp = if (fromBottom) DrawerHea
 /**
  * Shows the store's undo offer: on the homescreen above the dock (without a dock above the
  * navigation bar), in the open drawer at its bottom edge or
- * above the search field there. Undoing a removed page goes back to it.
+ * above the search field there. Undoing a removed page goes back to it. A task ticked off in the
+ * agenda is offered here too, on the agenda page at its bottom edge.
  */
 @Composable
 fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
-    val store = LocalLauncherModel.current.store
+    val model = LocalLauncherModel.current
+    val store = model.store
     val offer = store.undo.collectAsState().value
+    // The newer of the two is shown: ticking a task off ends the layout's offer, a layout step ends the task's.
+    val task = model.agenda.checkedOff.collectAsState().value.takeIf { offer == null }
+    LaunchedEffect(offer) { if (offer != null) model.agenda.dismissCheckedOff() }
     val layout by store.layout.collectAsState()
     val density = LocalDensity.current
     // Measured even without an offer, so a new bar starts at its place above the dock.
     var host by remember { mutableStateOf(Rect.Zero) }
     val inDrawer by remember { derivedStateOf { ui.drawer.progress > 0.5f } }
-    val dockTop = ui.dockBounds.top.takeIf { dockShown && ui.dockBounds != Rect.Zero }
+    val inAgenda by remember { derivedStateOf { ui.agenda.progress > 0.5f } }
+    val dockTop = ui.dockBounds.top.takeIf { !inAgenda && dockShown && ui.dockBounds != Rect.Zero }
     val place = when {
         inDrawer -> Modifier
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
@@ -202,13 +208,24 @@ fun BoxScope.UndoHost(ui: LauncherUiState, dockShown: Boolean) {
         Modifier
             .matchParentSize()
             .onGloballyPositioned { host = it.boundsInWindow() }
-            // On the homescreen the bar moves with it when the agenda page pushes it aside.
-            .graphicsLayer { translationX = if (inDrawer) 0f else ui.agenda.progress * size.width },
+            // On the homescreen the bar moves with it when the agenda page pushes it aside; a task's
+            // bar stays, the agenda is on both.
+            .graphicsLayer { translationX = if (inDrawer || task != null) 0f else ui.agenda.progress * size.width },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        if (task != null) {
+            UndoBar(
+                task,
+                if (task.title.isBlank()) stringResource(R.string.task_done) else stringResource(R.string.task_done_named, task.title),
+                onUndo = model.agenda::undoCheckOff,
+                onDismiss = model.agenda::dismissCheckedOff,
+                modifier = place.padding(horizontal = 16.dp),
+            )
+        }
         if (offer == null) return@Box
         UndoBar(
             offer,
+            offer.text(),
             onUndo = {
                 // Back to a removed page only if it really came back.
                 store.undo()?.takeIf { store.layout.value == it.before }?.page?.let { ui.pageRequest = it }
