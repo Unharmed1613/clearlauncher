@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.music
 
+import eu.clearlauncher.app.model.AppKey
 import eu.clearlauncher.app.model.BuiltinKind
 import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.addBuiltinWidget
@@ -56,5 +57,11 @@ class MusicTest {
         val (layout, id) = Layout().addBuiltinWidget(BuiltinKind.Music, 4, 2, 0)
         assertTrue(layout.hasMusic())
         assertFalse(layout.removeItem(id).hasMusic())
+    }
+
+    @Test
+    fun onlyThePersonalCopyCountsAsHidden() {
+        val layout = Layout(secretApps = listOf(AppKey("a", "c", 0), AppKey("b", "c", 10)))
+        assertEquals(setOf("a"), layout.secretPackages(ownSerial = 0))
     }
 }

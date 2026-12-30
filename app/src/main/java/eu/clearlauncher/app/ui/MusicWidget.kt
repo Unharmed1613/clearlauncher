@@ -33,6 +33,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -170,7 +172,12 @@ private fun MusicSong(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (shape == MusicShape.Mini) Arrangement.Center else Arrangement.Start,
     ) {
-        MusicPicture(song, cover, picture, if (shape == MusicShape.Mini) open else Modifier)
+        // Without words next to it the picture says what is playing.
+        val spoken = listOfNotNull(song.title, song.artist).joinToString(", ")
+        MusicPicture(
+            song, cover, picture,
+            if (shape == MusicShape.Mini) open.semantics { contentDescription = spoken } else Modifier,
+        )
         Spacer(Modifier.width(gap))
         when (shape) {
             MusicShape.Mini -> PlayButton(song, controls, onAction)

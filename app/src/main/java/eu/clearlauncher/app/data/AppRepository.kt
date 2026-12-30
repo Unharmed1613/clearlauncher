@@ -389,7 +389,11 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
                 else -> shapedIcon(info.getIcon(density), shape, sizePx, user)
             }
             // Settings that changed meanwhile would leave an outdated icon in the cache.
-            bitmap.asImageBitmap().also { if (_iconVersion.value == version) iconCache[key to shape] = it }
+            bitmap.asImageBitmap().also { if (_iconVersion.value == version) {
+                    // A small copy, loaded for its colour, must not replace the one on screen.
+                    iconCache.merge(key to shape, it) { old, new -> if (old.width > new.width) old else new }
+                }
+            }
         }
     }
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -197,7 +198,8 @@ fun LabeledIcon(
     icon: @Composable () -> Unit,
 ) {
     Column(
-        modifier = modifier.padding(horizontal = 2.dp),
+        // One stop for TalkBack: a dot is read together with the name.
+        modifier = modifier.semantics(mergeDescendants = true) {}.padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

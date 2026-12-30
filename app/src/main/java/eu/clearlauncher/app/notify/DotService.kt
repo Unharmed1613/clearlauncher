@@ -15,6 +15,7 @@ import eu.clearlauncher.app.ClearLauncherApp
 class DotService : NotificationListenerService() {
     private val access get() = (application as ClearLauncherApp).model.notifications
     private val users by lazy { getSystemService(UserManager::class.java) }
+    /** As posted, by key; how Android ranks and groups them is added in [publish]. */
     private val notes = LinkedHashMap<String, NoteInfo>()
     private var reading = false
 
@@ -30,9 +31,8 @@ class DotService : NotificationListenerService() {
             Log.w(TAG, "Not allowed to look at the notifications", e)
             emptyArray()
         }
-        val ranking = currentRanking
-        active.forEach { notes[it.key] = it.info(ranking) }
-        publish()
+        active.forEach { notes[it.key] = it.info() }
+        publish(currentRanking)
     }
 
     override fun onListenerDisconnected() = stopReading()
@@ -44,20 +44,19 @@ class DotService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
         if (!reading) return
-        notes[sbn.key] = sbn.info(rankingMap)
-        publish()
+        notes[sbn.key] = sbn.info()
+        publish(rankingMap)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap) {
         if (!reading) return
         notes.remove(sbn.key)
-        publish()
+        publish(rankingMap)
     }
 
     override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
         if (!reading) return
-        for ((key, note) in notes.toList()) notes[key] = note.ranked(key, rankingMap)
-        publish()
+        publish(rankingMap)
     }
 
     /** Lets go of the notifications until they are wanted again. */
@@ -79,9 +78,10 @@ class DotService : NotificationListenerService() {
         access.disconnected()
     }
 
-    private fun publish() = access.show(dotApps(notes.values, packageName))
+    private fun publish(ranking: RankingMap?) =
+        access.show(dotApps(notes.map { (key, note) -> note.ranked(key, ranking) }, packageName))
 
-    private fun StatusBarNotification.info(ranking: RankingMap?): NoteInfo = NoteInfo(
+    private fun StatusBarNotification.info(): NoteInfo = NoteInfo(
         app = DotKey(packageName, users.getSerialNumberForUser(user)),
         group = groupKey.takeIf { isGroup },
         groupSummary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0,
@@ -90,7 +90,7 @@ class DotService : NotificationListenerService() {
         badge = true,
         badgeSuppressed = false,
         suspended = false,
-    ).ranked(key, ranking)
+    )
 
     private fun NoteInfo.ranked(key: String, map: RankingMap?): NoteInfo {
         val ranking = Ranking()

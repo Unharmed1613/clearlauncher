@@ -46,6 +46,18 @@ val LocalNotificationDots = compositionLocalOf { emptySet<DotKey>() }
 @Composable
 fun WithDot(app: AppKey?, size: Dp, icon: @Composable () -> Unit) {
     val dotted = app?.takeIf { it.dotKey() in LocalNotificationDots.current }
+    // Icons that never had a dot, so all while the dots are off, do nothing more than before.
+    var used by remember { mutableStateOf(false) }
+    if (dotted != null && !used) used = true
+    Box {
+        icon()
+        if (used) Dot(dotted, size, Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** The dot of [dotted], fading out once that is null. */
+@Composable
+private fun Dot(dotted: AppKey?, size: Dp, modifier: Modifier) {
     val repo = LocalLauncherModel.current.apps
     val shape = LocalIconShape.current
     val version by repo.iconVersion.collectAsState()
@@ -55,24 +67,21 @@ fun WithDot(app: AppKey?, size: Dp, icon: @Composable () -> Unit) {
     LaunchedEffect(dotted, shape, version, accent) {
         if (dotted != null) color = repo.mainColor(dotted, shape)?.let { Color(it) } ?: accent
     }
-    Box {
-        icon()
-        AnimatedVisibility(
-            visible = dotted != null && color != null,
-            modifier = Modifier.align(Alignment.TopEnd),
-            enter = fadeIn(tween(FADE_MS)),
-            exit = fadeOut(tween(FADE_MS)),
-        ) {
-            val fill = color ?: accent
-            val description = stringResource(R.string.new_notification)
-            Box(
-                Modifier
-                    .size(dotSize(size))
-                    .background(fill, CircleShape)
-                    .border(1.5.dp, Color(dotBorder(fill.toArgb())), CircleShape)
-                    .semantics { contentDescription = description },
-            )
-        }
+    AnimatedVisibility(
+        visible = dotted != null && color != null,
+        modifier = modifier,
+        enter = fadeIn(tween(FADE_MS)),
+        exit = fadeOut(tween(FADE_MS)),
+    ) {
+        val fill = color ?: accent
+        val description = stringResource(R.string.new_notification)
+        Box(
+            Modifier
+                .size(dotSize(size))
+                .background(fill, CircleShape)
+                .border(1.5.dp, Color(dotBorder(fill.toArgb())), CircleShape)
+                .semantics { contentDescription = description },
+        )
     }
 }
 

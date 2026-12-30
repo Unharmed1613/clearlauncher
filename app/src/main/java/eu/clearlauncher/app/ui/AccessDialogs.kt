@@ -90,7 +90,12 @@ class AccessFlow(
             page.launch(access().settingsIntent())
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "No page for clearlauncher alone", e)
-            if (!start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) return
+            try {
+                page.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "No page for the access to notifications", e)
+                return
+            }
         }
         onExternal()
     }

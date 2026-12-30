@@ -59,6 +59,10 @@ fun Song.controls(): MusicControls {
     )
 }
 
+/** Packages of the hidden apps in the user's own profile, the only one whose players are shown. */
+fun Layout.secretPackages(ownSerial: Long): Set<String> = 
+    secretApps.filter { it.userSerial == ownSerial }.mapTo(HashSet()) { it.packageName }
+
 fun Layout.hasMusic(): Boolean = items.any { it is BuiltinWidgetItem && it.kind == BuiltinKind.Music }
 
 /** How much the widget shows: picture and play; with the title; with all buttons. */

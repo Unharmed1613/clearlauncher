@@ -121,7 +121,7 @@ fun BuiltinWidgetFrame(
 internal fun Modifier.widgetPartClick(label: String? = null, enabled: Boolean = true, onClick: () -> Unit): Modifier {
     if (!LocalInBuiltinWidget.current) return clickable(enabled, onClickLabel = label, onClick = onClick)
     val current by rememberUpdatedState(onClick)
-    return semantics {
+    return semantics(mergeDescendants = true) {
         role = Role.Button
         if (enabled) onClick(label) { current(); true } else disabled()
     }.pointerInput(enabled) {

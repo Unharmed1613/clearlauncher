@@ -11,6 +11,8 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Process
+import android.os.UserManager
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -61,15 +63,18 @@ class MusicRepository(
     private var visible = false
     private var attached = false
     private var last: LastSong? = null
-    private var controllers = emptyList<MediaController>()
+    private var watches = emptyList<Watch>()
     private var current: MediaController? = null
     private var coverOf: LastSong? = null
     private var coverJob: Job? = null
+    /** The picture saved last, so a player repeating itself writes nothing; only used on [io]. */
+    private var savedCover: Bitmap? = null
+    private val ownSerial = context.getSystemService(UserManager::class.java).getSerialNumberForUser(Process.myUserHandle())
 
     private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { watch(it.orEmpty()) }
-    private val playerChanged = object : MediaController.Callback() {
+    private inner class Watch(val controller: MediaController) : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) = refresh()
-        override fun onMetadataChanged(metadata: MediaMetadata?) = refresh(newMetadata = true)
+        override fun onMetadataChanged(metadata: MediaMetadata?) = refresh(changed = controller)
         override fun onSessionDestroyed() = readSessions()
     }
 
@@ -83,7 +88,9 @@ class MusicRepository(
             ) { _, _ -> }.collect { update() }
         }
         scope.launch {
-            apps.removed.collect { (pkg, _) -> if (last?.packageName == pkg) forget() }
+            apps.removed.collect { (pkg, serial) ->
+                if (serial == ownSerial && last?.packageName == pkg) forget()
+            }
         }
     }
 
@@ -136,7 +143,7 @@ class MusicRepository(
         current?.transportControls?.action()
     }
 
-    private fun secretPackages(): Set<String> = store.layout.value.secretApps.mapTo(HashSet()) { it.packageName }
+    private fun secretPackages(): Set<String> = store.layout.value.secretPackages(ownSerial)
 
     /** Watches or stops watching, and forgets the last song once nothing may show it any more. */
     private fun update() {
@@ -166,8 +173,8 @@ class MusicRepository(
         if (!attached) return
         attached = false
         manager.removeOnActiveSessionsChangedListener(sessionsChanged)
-        controllers.forEach { it.unregisterCallback(playerChanged) }
-        controllers = emptyList()
+        watches.forEach { it.controller.unregisterCallback(it) }
+        watches = emptyList()
         current = null
     }
 
@@ -184,23 +191,24 @@ class MusicRepository(
 
     private fun watch(sessions: List<MediaController>) {
         if (!attached) return
-        controllers.forEach { it.unregisterCallback(playerChanged) }
-        controllers = sessions
-        controllers.forEach { it.registerCallback(playerChanged) }
+        watches.forEach { it.controller.unregisterCallback(it) }
+        watches = sessions.map(::Watch)
+        watches.forEach { it.controller.registerCallback(it) }
         refresh()
     }
 
-    private fun refresh(newMetadata: Boolean = false) {
+    /** [changed] is the player that sent a new title or picture. */
+    private fun refresh(changed: MediaController? = null) {
         if (!attached) return
         val secret = secretPackages()
-        val infos = controllers.map { it.info() }
+        val infos = watches.map { it.controller.info() }
         val index = pickSession(infos, secret)
-        current = index?.let(controllers::get)
+        current = index?.let { watches[it].controller }
         val song = shownSong(index?.let(infos::get), last, secret)
         _song.value = song
         val shown = song?.let { LastSong(it.packageName, it.title, it.artist) }
         if (song?.live == true) last = shown
-        if (newMetadata || shown != coverOf) loadCover(shown, current?.metadata)
+        if ((changed != null && changed === current) || shown != coverOf) loadCover(shown, current?.metadata)
     }
 
     /** Takes the picture the player sends along, never one from an address, and keeps it with the song. */
@@ -210,8 +218,10 @@ class MusicRepository(
         coverJob = scope.launch {
             _cover.value = withContext(io) {
                 val sent = metadata?.picture()
-                if (song != null && metadata != null && (sent != null || lastSong.load() != song)) {
+                val newSong = song != null && metadata != null && lastSong.load() != song
+                if (newSong || (song != null && sent != null && savedCover?.sameAs(sent) != true)) {
                     lastSong.save(song, sent?.jpeg())
+                    savedCover = sent
                 }
                 // Some players send the picture only once: the kept one belongs to the same song.
                 sent ?: if (song == null) null else lastSong.cover()?.let { BitmapFactory.decodeFile(it.path) }
@@ -226,7 +236,10 @@ class MusicRepository(
         coverJob?.cancel()
         _song.value = null
         _cover.value = null
-        scope.launch(io) { lastSong.clear() }
+        scope.launch(io) {
+            lastSong.clear()
+            savedCover = null
+        }
     }
 
     private fun MediaController.info(): SessionInfo {

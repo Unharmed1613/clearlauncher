@@ -130,7 +130,15 @@ class MainActivity : ComponentActivity(), LauncherActions {
         refreshGranted()
     }
 
-    private val accessFlow = AccessFlow(this, { model.notifications }) { if (onboarding) refreshGranted() }
+    private val accessFlow = AccessFlow(this, { model.notifications }) {
+        // Allowed on the welcome page, the dots go on; for the music widget they stay as they are. Set here,
+        // not by comparing what was allowed before: the activity may have been built anew meanwhile.
+        if (onboarding) {
+            model.store.update { it.copy(notificationDots = true) }
+            refreshGranted()
+        }
+        model.music.start()
+    }
 
     /** Signed in on the welcome page just now; the first sync, which remembers it, may still be running. */
     private var tasksSignedIn = false
@@ -411,10 +419,6 @@ class MainActivity : ComponentActivity(), LauncherActions {
         // Allowed on the welcome page, in Android's dialog or its settings: the search uses them right away.
         if (granted[LauncherPermission.Contacts] == false && map[LauncherPermission.Contacts] == true) {
             model.store.update { it.copy(searchContacts = true) }
-        }
-        // Likewise for the dots, but only from the welcome page: allowed for the music widget, they stay off.
-        if (onboarding && granted[LauncherPermission.Notifications] == false && map[LauncherPermission.Notifications] == true) {
-            model.store.update { it.copy(notificationDots = true) }
         }
         granted = map
     }

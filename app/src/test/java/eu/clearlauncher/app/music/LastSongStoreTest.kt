@@ -42,4 +42,13 @@ class LastSongStoreTest {
         folder.root.resolve("music/last.json").writeText("{")
         assertNull(store().load())
     }
+
+    @Test
+    fun failedWriteIsNoCrashAndLeavesNoSong() {
+        // Like a full storage: the folder cannot be made.
+        folder.root.resolve("music").writeText("in the way")
+        store().save(song, byteArrayOf(1))
+        assertNull(store().load())
+        assertNull(store().cover())
+    }
 }
