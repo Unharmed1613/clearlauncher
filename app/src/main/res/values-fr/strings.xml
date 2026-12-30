@@ -559,6 +559,5 @@
     <string name="photo_choose">Choisir des photos</string>
     <string name="photo_failed">Impossible de lire les photos</string>
     <string name="backup_photos">La sauvegarde contient les photos de vos widgets photo.</string>
-    <string name="no_app_for_link">Aucune application ne peut ouvrir ce lien</string>
     <string name="open_in_store">Ouvrir dans le store</string>
 </resources>

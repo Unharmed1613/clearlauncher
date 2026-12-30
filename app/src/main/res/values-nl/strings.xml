@@ -549,6 +549,5 @@
     <string name="photo_choose">Foto’s kiezen</string>
     <string name="photo_failed">De foto’s konden niet worden gelezen</string>
     <string name="backup_photos">De back-up bevat de foto’s van je fotowidgets.</string>
-    <string name="no_app_for_link">Geen app kan deze link openen</string>
     <string name="open_in_store">Openen in store</string>
 </resources>

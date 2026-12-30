@@ -16,6 +16,10 @@ class PhotosTest {
     }
 
     @Test
+    fun everyDayShowsTheNextPhotoAndStartsOver() =
+        assertEquals(listOf(0, 1, 2, 0, 1), (9L..13L).map { photoIndex(3, it, 0) })
+
+    @Test
     fun photosHeldByUndoStay() {
         val (empty, id) = Layout().addBuiltinWidget(BuiltinKind.Photo, 2, 2, 0)
         val with = empty.setPhotos(id, listOf("a.jpg"))

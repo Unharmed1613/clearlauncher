@@ -551,6 +551,5 @@
     <string name="photo_choose">Choose photos</string>
     <string name="photo_failed">Could not read the photos</string>
     <string name="backup_photos">The backup includes the photos of your photo widgets.</string>
-    <string name="no_app_for_link">No app can open this link</string>
     <string name="open_in_store">Open in store</string>
 </resources>

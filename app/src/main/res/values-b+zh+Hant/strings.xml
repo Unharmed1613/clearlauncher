@@ -539,6 +539,5 @@
     <string name="photo_choose">選擇相片</string>
     <string name="photo_failed">無法讀取相片</string>
     <string name="backup_photos">備份包含相片小工具中的相片。</string>
-    <string name="no_app_for_link">沒有應用程式可以開啟此連結</string>
     <string name="open_in_store">在商店中開啟</string>
 </resources>

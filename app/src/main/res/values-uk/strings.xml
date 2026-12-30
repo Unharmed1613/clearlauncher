@@ -569,6 +569,5 @@
     <string name="photo_choose">Вибрати фото</string>
     <string name="photo_failed">Не вдалося прочитати фото</string>
     <string name="backup_photos">Резервна копія містить фото з ваших фотовіджетів.</string>
-    <string name="no_app_for_link">Немає застосунку, який може відкрити це посилання</string>
     <string name="open_in_store">Відкрити в магазині</string>
 </resources>

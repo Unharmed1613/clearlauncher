@@ -182,6 +182,8 @@
 
 ### Task 3a: Wetter-Tipp
 
+> Überholt seit 30.12.2026 (Timo): Der Tipp bewirkt nichts mehr, `openWeather`, `yrUrl` und `no_app_for_link` sind entfernt. Es bleibt `WeatherShown.tapOpensSettings()` für „Ort wählen“.
+
 **Files:** Modify `ui/WeatherWidget.kt`, `res/values*/strings.xml`. Test `weather/WeatherTapTest.kt`.
 
 - [ ] **Step 1: Failing test** für `fun weatherTap(coord: Coord?): WeatherTap` (`Settings` ohne Ort, sonst `Forecast(coord)`).

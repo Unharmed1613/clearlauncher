@@ -569,6 +569,5 @@
     <string name="photo_choose">Wybierz zdjęcia</string>
     <string name="photo_failed">Nie udało się odczytać zdjęć</string>
     <string name="backup_photos">Kopia zapasowa zawiera zdjęcia z widżetów zdjęć.</string>
-    <string name="no_app_for_link">Żadna aplikacja nie może otworzyć tego linku</string>
     <string name="open_in_store">Otwórz w sklepie</string>
 </resources>

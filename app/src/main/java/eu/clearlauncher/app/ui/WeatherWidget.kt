@@ -1,10 +1,5 @@
 package eu.clearlauncher.app.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,7 +72,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** The forecast a weather widget shows, or why it shows none. */
@@ -109,42 +102,14 @@ fun rememberWeather(item: BuiltinWidgetItem): WeatherShown {
     return WeatherShown.Data(entry, name)
 }
 
-/** Yr's 10-day forecast for [coord]: the website of MET Norway, whose data the widget shows. */
-fun yrUrl(coord: Coord): String =
-    "https://www.yr.no/en/forecast/daily-table/" + String.format(Locale.ROOT, "%.3f,%.3f", coord.lat, coord.lon)
-
-/** Opens Yr's forecast for [coord] in the browser. */
-fun Context.openWeather(coord: Coord) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(yrUrl(coord))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    try {
-        startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_SHORT).show()
-    }
-}
-
-/** What a tap on the weather widget does. */
-sealed interface WeatherTap {
-    /** The widget's settings, to choose a place or allow the location. */
-    data object Settings : WeatherTap
-    data class Forecast(val coord: Coord) : WeatherTap
-}
-
-/** [coord] of the widget's place; null while it is unknown. A tap always does something. */
-fun weatherTap(coord: Coord?): WeatherTap = if (coord == null) WeatherTap.Settings else WeatherTap.Forecast(coord)
+/** Whether a tap opens the widget's settings: only while it asks for a place. On the weather itself a tap does nothing. */
+fun WeatherShown.tapOpensSettings(): Boolean = this == WeatherShown.NeedsPlace
 
 /** clearlauncher's own weather widget on the homescreen: drawn here, grows with its size. */
 @Composable
 fun WeatherWidget(item: BuiltinWidgetItem, width: Dp, height: Dp, ui: LauncherUiState, drag: DragController) {
-    val context = LocalContext.current
     val shown = rememberWeather(item)
-    val device by LocalLauncherModel.current.weather.device.collectAsState()
-    BuiltinWidgetFrame(item, ui, drag, onTap = {
-        when (val tap = weatherTap(item.place.coord(device))) {
-            WeatherTap.Settings -> ui.weatherSettingsFor = item.id
-            is WeatherTap.Forecast -> context.openWeather(tap.coord)
-        }
-    }) {
+    BuiltinWidgetFrame(item, ui, drag, onTap = { if (shown.tapOpensSettings()) ui.weatherSettingsFor = item.id }) {
         WeatherCard(item, shown, width - BuiltinPadding * 2, height - BuiltinPadding * 2)
     }
 }

@@ -549,6 +549,5 @@
     <string name="photo_choose">फ़ोटो चुनें</string>
     <string name="photo_failed">फ़ोटो पढ़ी नहीं जा सकीं</string>
     <string name="backup_photos">बैकअप में आपके फ़ोटो विजेट की फ़ोटो शामिल हैं।</string>
-    <string name="no_app_for_link">कोई ऐप यह लिंक नहीं खोल सकता</string>
     <string name="open_in_store">स्टोर में खोलें</string>
 </resources>

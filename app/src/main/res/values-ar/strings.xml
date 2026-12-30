@@ -589,6 +589,5 @@
     <string name="photo_choose">اختيار الصور</string>
     <string name="photo_failed">تعذّرت قراءة الصور</string>
     <string name="backup_photos">تتضمن النسخة الاحتياطية صور أدوات الصور.</string>
-    <string name="no_app_for_link">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
     <string name="open_in_store">الفتح في المتجر</string>
 </resources>

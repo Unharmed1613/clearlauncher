@@ -72,7 +72,7 @@ Auf dem Homescreen soll man sehen, was gerade wichtig ist, ohne eine App zu öff
 
 Version 0.9.0 = Update 4 plus diese drei Punkte.
 
-- **Wetter-Tipp:** Der gemeldete Fehler (24.12.2026, „Tipp tut nichts“) ließ sich im Emulator nicht nachstellen, yr.no öffnet sich. Zwei Fälle taten aber wirklich nichts: Ort noch unbekannt, kein Browser nimmt den Link an. Künftig öffnet der Tipp im ersten Fall die Wetter-Einstellungen des Widgets, im zweiten erscheint ein kurzer Hinweis.
+- **Wetter-Tipp (geändert von Timo am 30.12.2026):** Ein Tipp auf das Wetter-Widget bewirkt nichts, es öffnet sich keine Website. Nur solange das Widget „Ort wählen“ zeigt, öffnet er dessen Einstellungen. Ersetzt den Stand vom 29.12.2026 (Yr im Browser, Hinweis ohne Browser).
 - **App-Menü „Im Store öffnen“:** nur bei Apps, die der Play Store installiert hat, und nur im eigenen Profil; auch bei versteckten Apps und gesperrtem Homescreen. Verworfen (Claude): bei allen Apps zeigen, dann landet man bei anderen Quellen auf „Nicht gefunden“.
 - **App-Menü „Widgets“:** nur bei Apps mit Widgets und nur bei entsperrtem Homescreen; öffnet die Widget-Auswahl mit nur dieser App und ohne Suchfeld (Claude). Nicht bei versteckten Apps, ein Widget würde sie verraten. Bei clearlauncher selbst zeigt es die eigenen Widgets (Claude).
 - **Kachel in den Schnelleinstellungen:** Antippen öffnet die Einstellungen von clearlauncher (Timo). Der Nutzer fügt sie selbst hinzu, kein Recht nötig. Bei gesperrtem Handy wird zuerst entsperrt.

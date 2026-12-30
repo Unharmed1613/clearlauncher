@@ -559,6 +559,5 @@
     <string name="photo_choose">Elegir fotos</string>
     <string name="photo_failed">No se pudieron leer las fotos</string>
     <string name="backup_photos">La copia de seguridad incluye las fotos de tus widgets de fotos.</string>
-    <string name="no_app_for_link">Ninguna aplicación puede abrir este enlace</string>
     <string name="open_in_store">Abrir en la tienda</string>
 </resources>
