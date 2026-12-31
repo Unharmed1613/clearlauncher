@@ -12,7 +12,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,7 +61,7 @@ fun AgendaWidgetFace(interactive: Boolean = true, scrollEnabled: Boolean = true)
     val model = LocalLauncherModel.current
     val context = LocalContext.current
     val snapshot by model.agenda.snapshot.collectAsState()
-    val accent = remember(context) { AgendaAccent.of(context) }
+    val accent = AgendaAccent.Clear
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         model.agenda.startWatching()
     }

@@ -133,8 +133,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -155,7 +153,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -221,6 +218,9 @@ import eu.clearlauncher.app.data.WallpaperState
 import eu.clearlauncher.app.wallpaper.takeWallpaper
 import eu.clearlauncher.app.ui.LocalLauncherModel
 import eu.clearlauncher.app.ui.rememberIconShape
+import eu.clearlauncher.app.ui.theme.ClearTheme
+import eu.clearlauncher.app.ui.theme.clearChipColors
+import eu.clearlauncher.app.ui.theme.quietSwitchColors
 
 internal enum class Screen(@param:StringRes val title: Int) {
     Main(R.string.settings),
@@ -452,14 +452,12 @@ class SettingsActivity : ComponentActivity() {
             openedDirectly = true
         }
         setContent {
-            val context = LocalContext.current
             val scope = rememberCoroutineScope()
-            val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             val lockOn by model.locks.settingsLocked.collectAsState()
             val lock = remember(lockOn, unlocked) {
                 SettingsLockState(lockOn && !unlocked, relock::externalStarted, ::requestUnlock)
             }
-            MaterialTheme(colorScheme = scheme) {
+            ClearTheme {
                 CompositionLocalProvider(
                     LocalLauncherModel provides model,
                     LocalWallpaperColor provides rememberWallpaperColor(),
@@ -1881,6 +1879,7 @@ internal fun <T> ChoiceRow(
                     selected = option == current,
                     onClick = { if (locked) lock.requestUnlock() else onChoose(option) },
                     label = { Text(stringResource(label(option))) },
+                    colors = clearChipColors(),
                     modifier = Modifier.lockedState(),
                 )
             }
@@ -1913,7 +1912,7 @@ private fun FolderPreviewPicker(current: FolderPreview, modifier: Modifier = Mod
                     Modifier
                         .width(96.dp)
                         .clip(tile)
-                        .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
+                        .background(if (selected) colors.primaryContainer else colors.surfaceContainerHigh)
                         .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
                         .selectable(selected = selected, role = Role.RadioButton, onClick = { if (locked) lock.requestUnlock() else onChoose(preview) })
                         .padding(vertical = 10.dp),
@@ -1983,7 +1982,7 @@ private fun ShapePicker(current: IconShape, scope: String, modifier: Modifier = 
                     Modifier
                         .width(96.dp)
                         .clip(tile)
-                        .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
+                        .background(if (selected) colors.primaryContainer else colors.surfaceContainerHigh)
                         .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
                         .clickable(onClickLabel = stringResource(shape.label)) { if (locked) lock.requestUnlock() else onChoose(shape) }
                         .padding(vertical = 10.dp),
@@ -2031,7 +2030,7 @@ private fun AppSwitchList(
                         Text(stringResource(R.string.work), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Switch(checked = checked, onCheckedChange = if (locked) null else { on -> onChange(app, on) })
+                Switch(checked = checked, onCheckedChange = if (locked) null else { on -> onChange(app, on) }, colors = quietSwitchColors())
             }
         }
     }
@@ -2066,7 +2065,7 @@ private fun AppIconPicker(current: AppIcon, modifier: Modifier = Modifier, onCho
                 Modifier
                     .width(84.dp)
                     .clip(tile)
-                    .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh)
+                    .background(if (selected) colors.primaryContainer else colors.surfaceContainerHigh)
                     .then(if (selected) Modifier.border(2.dp, colors.primary, tile) else Modifier)
                     .selectable(selected = selected, role = Role.RadioButton, onClick = { if (locked) lock.requestUnlock() else onChoose(variant) })
                     .padding(vertical = 12.dp, horizontal = 4.dp),
@@ -2077,7 +2076,7 @@ private fun AppIconPicker(current: AppIcon, modifier: Modifier = Modifier, onCho
                 Text(
                     stringResource(variant.label),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }

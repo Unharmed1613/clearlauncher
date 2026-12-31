@@ -55,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
+import eu.clearlauncher.app.ui.theme.quietSwitchColors
 
 /**
  * Settings of the agenda page: the page itself, the tasks from cleartasks and Google Tasks with
@@ -346,6 +347,6 @@ private fun ColorSwitchRow(title: String, summary: String, color: Color?, checke
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = if (locked) null else onChange)
+        Switch(checked = checked, onCheckedChange = if (locked) null else onChange, colors = quietSwitchColors())
     }
 }

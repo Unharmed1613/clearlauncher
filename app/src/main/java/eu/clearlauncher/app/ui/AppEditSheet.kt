@@ -81,6 +81,7 @@ import eu.clearlauncher.app.model.setAppLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eu.clearlauncher.app.ui.theme.clearChipColors
 
 /** "Bearbeiten" of one app: own name, a picture of an icon pack, a gallery picture, or back to its own. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,6 +191,7 @@ fun AppEditSheet(app: AppKey, onDismiss: () -> Unit) {
                             selected = edit?.background == option,
                             onClick = { model.homeEdits.edit { it.setAppBackground(app, option) } },
                             label = { Text(stringResource(option?.label ?: R.string.edit_background_default)) },
+                            colors = clearChipColors(),
                         )
                     }
                 }

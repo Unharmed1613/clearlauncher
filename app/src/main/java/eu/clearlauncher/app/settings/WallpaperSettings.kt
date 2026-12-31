@@ -95,6 +95,7 @@ import androidx.compose.ui.text.input.ImeAction
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import eu.clearlauncher.app.ui.theme.clearChipColors
 
 /** The photos of one category or one search loaded so far. */
 class WallpaperFeed(private val client: UnsplashClient, val source: WallpaperSource) {
@@ -380,7 +381,7 @@ private fun CategoryChips(current: WallpaperCategory, onSearch: (() -> Unit)?, o
             )
         }
         WallpaperCategory.entries.forEach { category ->
-            FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(stringResource(category.label)) })
+            FilterChip(selected = category == current, onClick = { onChoose(category) }, label = { Text(stringResource(category.label)) }, colors = clearChipColors())
         }
     }
 }

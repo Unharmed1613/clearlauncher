@@ -95,7 +95,7 @@ fun FolderOverlay(folder: FolderItem, ui: LauncherUiState, drag: DragController)
           val shape = BubbleShape(FolderCorner, tip)
           Surface(
             shape = shape,
-            color = if (glass) Color.Transparent else PixelRole.Folder.color(),
+            color = if (glass) Color.Transparent else PanelRole.Folder.color(),
             border = bubbleBorder(),
             shadowElevation = if (glass) 0.dp else 6.dp,
             modifier = Modifier.fillMaxWidth(0.88f).wrapContentHeight().glass(LocalGlass.current, shape, kind),

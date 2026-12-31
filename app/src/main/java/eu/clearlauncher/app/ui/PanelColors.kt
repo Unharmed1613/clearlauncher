@@ -3,8 +3,9 @@ package eu.clearlauncher.app.ui
 import android.app.WallpaperManager
 import android.os.Handler
 import android.os.Looper
-import androidx.annotation.ColorRes
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -14,30 +15,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import eu.clearlauncher.app.data.mainColor
 import eu.clearlauncher.app.data.readWallpaperColor
 import eu.clearlauncher.app.data.wallpaperTone
 
-/**
- * Material You tones the Pixel Launcher tints its surfaces with, from the system palette
- * (AOSP Launcher3, res/values-v31/colors.xml), light and dark with the system. Folders have
- * no tinted colour there (a fixed grey); here they take the menu's tone, as they look on Pixels.
- * The drawer uses the theme's surfaceDim, Launcher3's allAppsScrimColor.
- */
-enum class PixelRole(@ColorRes val light: Int, @ColorRes val dark: Int) {
-    /** Long-press menu (popupColorPrimary). */
-    Menu(android.R.color.system_accent2_50, android.R.color.system_neutral2_800),
-    /** Rows and round buttons inside the menu (popupColorSecondary). */
-    MenuRow(android.R.color.system_neutral2_100, android.R.color.system_neutral1_900),
-    /** Pressed or highlighted parts of the menu (popupColorTertiary). */
-    MenuHighlight(android.R.color.system_neutral2_300, android.R.color.system_neutral2_700),
+/** What the launcher's own panels are painted with when they are not glass. */
+enum class PanelRole(private val pick: (ColorScheme) -> Color) {
+    /** Long-press menu. */
+    Menu(ColorScheme::surfaceContainerHigh),
+    /** Round buttons inside the menu: a step away from [Menu], or they would vanish on it. */
+    MenuRow(ColorScheme::surfaceContainerHighest),
     /** Opened folder; also panels set to "Hintergrundbild" while the wallpaper's colour is unknown. */
-    Folder(android.R.color.system_accent2_50, android.R.color.system_neutral2_800),
+    Folder(ColorScheme::surfaceContainerHigh);
+
+    fun of(scheme: ColorScheme): Color = pick(scheme)
 }
 
 @Composable
-fun PixelRole.color(): Color = colorResource(if (isSystemInDarkTheme()) dark else light)
+fun PanelRole.color(): Color = of(MaterialTheme.colorScheme)
 
 /** Main colour of the wallpaper ([rememberWallpaperColor]); null while unknown. */
 val LocalWallpaperColor = staticCompositionLocalOf<Int?> { null }
@@ -61,4 +56,4 @@ fun rememberWallpaperColor(): Int? {
 /** What "Hintergrundbild" looks like as a panel, light or dark with the system. */
 @Composable
 fun wallpaperPanelColor(): Color =
-    LocalWallpaperColor.current?.let { Color(wallpaperTone(it, isSystemInDarkTheme())) } ?: PixelRole.Folder.color()
+    LocalWallpaperColor.current?.let { Color(wallpaperTone(it, isSystemInDarkTheme())) } ?: PanelRole.Folder.color()

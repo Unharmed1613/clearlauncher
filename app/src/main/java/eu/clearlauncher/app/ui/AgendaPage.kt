@@ -91,6 +91,7 @@ import eu.clearlauncher.app.settings.SettingsActivity
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.TextStyle as JTextStyle
+import eu.clearlauncher.app.ui.theme.ClearDark
 
 /*
  * The agenda page left of the homescreen: calendar events and Google Tasks in the look of the
@@ -148,7 +149,7 @@ fun AgendaPage(ui: LauncherUiState, widthPx: Float) {
     val model = LocalLauncherModel.current
     val context = LocalContext.current
     val snapshot by model.agenda.snapshot.collectAsState()
-    val accent = remember(context) { AgendaAccent.of(context) }
+    val accent = AgendaAccent.Clear
 
     // Opened: read the calendar again, sync tasks if they are older than 5 minutes, and keep
     // the list current (events that ended drop out) while the page is showing.
@@ -503,17 +504,10 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
     }
 }
 
-/** Colours of the today circle and the plus button, chosen like Google: accent tone 80, white on a grey scheme. */
+/** Colours of the today circle and the plus button. The agenda is always dark glass, so always the dark scheme's. */
 internal data class AgendaAccent(val container: Int, val onContainer: Int) {
     companion object {
-        fun of(context: Context): AgendaAccent {
-            val tone80 = context.getColor(android.R.color.system_accent1_200)
-            val r = (tone80 shr 16) and 0xFF
-            val g = (tone80 shr 8) and 0xFF
-            val b = tone80 and 0xFF
-            val container = if (r == g && g == b) context.getColor(android.R.color.system_accent1_0) else tone80
-            return AgendaAccent(container, context.getColor(android.R.color.system_neutral1_900))
-        }
+        val Clear = AgendaAccent(ClearDark.primary.toArgb(), ClearDark.onPrimary.toArgb())
     }
 }
 

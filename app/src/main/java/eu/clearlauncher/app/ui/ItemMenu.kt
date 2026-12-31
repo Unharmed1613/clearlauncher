@@ -156,7 +156,7 @@ fun ItemMenu(request: MenuRequest, ui: LauncherUiState, actions: LauncherActions
         val glass = glassActive(kind)
         Surface(
             shape = shape,
-            color = if (glass) Color.Transparent else PixelRole.Menu.color(),
+            color = if (glass) Color.Transparent else PanelRole.Menu.color(),
             border = bubbleBorder(),
             shadowElevation = if (glass) 0.dp else 6.dp,
             modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 300.dp).glass(LocalGlass.current, shape, kind),
@@ -570,7 +570,7 @@ private fun HeaderButton(icon: ImageVector, label: String, onClick: () -> Unit) 
             Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(PixelRole.MenuRow.color())
+                .background(PanelRole.MenuRow.color())
                 .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,

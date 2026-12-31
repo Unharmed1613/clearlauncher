@@ -77,7 +77,7 @@ fun AddAppsSheet(onConfirm: (List<AppKey>) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = sheetShape,
-        containerColor = if (glass) Color.Transparent else PixelRole.Folder.color(),
+        containerColor = if (glass) Color.Transparent else PanelRole.Folder.color(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = if (glass) 0.dp else BottomSheetDefaults.Elevation,
         dragHandle = if (glass) null else ({ BottomSheetDefaults.DragHandle() }),

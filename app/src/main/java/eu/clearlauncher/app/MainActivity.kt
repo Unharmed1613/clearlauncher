@@ -17,9 +17,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
@@ -69,6 +65,7 @@ import eu.clearlauncher.app.ui.ProvideGlass
 import eu.clearlauncher.app.ui.ProvideNotificationDots
 import eu.clearlauncher.app.ui.ProvideWallpaperShade
 import eu.clearlauncher.app.ui.WallpaperCover
+import eu.clearlauncher.app.ui.theme.ClearTheme
 
 class MainActivity : ComponentActivity(), LauncherActions {
     private val model: LauncherModel get() = (application as ClearLauncherApp).model
@@ -187,11 +184,6 @@ class MainActivity : ComponentActivity(), LauncherActions {
 
         setContent {
             val dark = isSystemInDarkTheme()
-            val context = LocalContext.current
-            // Remembered: a new scheme object would recompose everything that reads a colour.
-            val scheme = remember(dark, context) {
-                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
             val scope = rememberCoroutineScope()
             val ui = remember { LauncherUiState(scope).also { launcherUi = it } }
 
@@ -216,7 +208,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                     }
             }
 
-            MaterialTheme(colorScheme = scheme) {
+            ClearTheme(dark) {
                 CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)

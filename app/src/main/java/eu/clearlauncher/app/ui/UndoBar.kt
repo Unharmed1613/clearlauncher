@@ -122,7 +122,7 @@ fun UndoBar(offer: Any, text: String, onUndo: () -> Unit, onDismiss: () -> Unit,
 
     Surface(
         shape = CircleShape,
-        color = if (glass) Color.Transparent else PixelRole.Menu.color(),
+        color = if (glass) Color.Transparent else PanelRole.Menu.color(),
         border = bubbleBorder(),
         shadowElevation = if (glass) 0.dp else 6.dp,
         modifier = modifier

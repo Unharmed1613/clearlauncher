@@ -122,17 +122,17 @@ internal fun SettingsLockedBanner(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.secondaryContainer)
+            .background(colors.tertiaryContainer)
             .clickable(onClickLabel = unlock) { lock.requestUnlock() }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Lock, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(20.dp))
+        Icon(Icons.Outlined.Lock, contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
             stringResource(R.string.settings_locked_banner) + " · " + unlock,
             style = MaterialTheme.typography.bodyLarge,
-            color = colors.onSecondaryContainer,
+            color = colors.onTertiaryContainer,
         )
     }
 }
