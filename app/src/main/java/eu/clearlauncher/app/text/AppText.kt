@@ -38,10 +38,13 @@ fun AppText.date(date: LocalDate, skeleton: String): String =
 /** "15:00" or "3:00 PM". */
 fun AppText.time(time: LocalTime): String =
     if (is24h) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute)
-    else "%d:%02d %s".format(Locale.ROOT, hour12(time.hour), time.minute, amPm(time.hour))
+    else isolated("%d:%02d %s".format(Locale.ROOT, hour12(time.hour), time.minute, amPm(time.hour)))
 
 /** A full hour where there is little room: "15" or "3 PM". */
-fun AppText.hour(hour: Int): String = if (is24h) hour.toString() else "${hour12(hour)} ${amPm(hour)}"
+fun AppText.hour(hour: Int): String = if (is24h) hour.toString() else isolated("${hour12(hour)} ${amPm(hour)}")
+
+/** Keeps "3:00 PM" together in Arabic text, where "PM" would otherwise move to the other side of the number. */
+private fun AppText.isolated(time: String) = if (locale.language == "ar") "\u2066$time\u2069" else time
 
 private fun hour12(hour: Int) = if (hour % 12 == 0) 12 else hour % 12
 private fun amPm(hour: Int) = if (hour < 12) "AM" else "PM"

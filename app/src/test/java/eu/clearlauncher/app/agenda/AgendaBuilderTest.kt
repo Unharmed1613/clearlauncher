@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.agenda
 
+import eu.clearlauncher.app.text.AppText
 import eu.clearlauncher.app.text.FileText
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -183,6 +184,9 @@ class AgendaBuilderTest {
     fun englishLabels() {
         val en = FileText.English
         assertEquals("1:00 PM–6:00 PM", TimeLabel.Range(LocalTime.of(13, 0), LocalTime.of(18, 0)).text(en))
+        // In Arabic each time is a left-to-right island, otherwise "PM" jumps to the wrong side.
+        val ar = object : AppText by en { override val locale = java.util.Locale.forLanguageTag("ar") }
+        assertEquals("\u20661:00 PM\u2069–\u20666:00 PM\u2069", TimeLabel.Range(LocalTime.of(13, 0), LocalTime.of(18, 0)).text(ar))
         assertEquals("from 6:00 PM", TimeLabel.From(LocalTime.of(18, 0)).text(en))
         assertEquals("until 10:00 AM", TimeLabel.Until(LocalTime.of(10, 0)).text(en))
         assertEquals("2:00 PM", TimeLabel.At(LocalTime.of(14, 0)).text(en))

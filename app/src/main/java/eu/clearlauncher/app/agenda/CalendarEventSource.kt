@@ -37,7 +37,9 @@ class CalendarEventSource(private val context: Context) {
         )
         val hidden = CalendarSelection(context).hiddenCalendarIds()
         val selection = "${CalendarContract.Instances.VISIBLE} = 1 AND " +
-            "${CalendarContract.Instances.STATUS} != ${CalendarContract.Instances.STATUS_CANCELED}"
+            // Without a status (local calendars) "!=" alone would drop the event: NULL is never unequal in SQL.
+            "(${CalendarContract.Instances.STATUS} IS NULL OR " +
+            "${CalendarContract.Instances.STATUS} != ${CalendarContract.Instances.STATUS_CANCELED})"
         val result = mutableListOf<Event>()
         context.contentResolver.query(uri, projection, selection, null, null)?.use { c ->
             while (c.moveToNext()) {
