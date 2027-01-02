@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: थीम रीसेट करनी है?</string>
     <string name="reset_all_look_summary">आइकॉन, होम स्क्रीन, डॉक, फ़ोल्डर, ऐप ड्रॉअर और ग्लास डिफ़ॉल्ट पर लौटेंगे</string>
     <string name="reset_all_look_title">पूरी थीम रीसेट करनी है?</string>
-    <string name="reset_all_look_text">आइकॉन, होम स्क्रीन का रूप (आइकॉन का साइज़, आकार और नाम), डॉक का बैकग्राउंड और आइकॉन साइज़, फ़ोल्डर, ऐप ड्रॉअर का रूप और ग्लास डिफ़ॉल्ट पर लौट जाएंगे। ग्रिड, डॉक के स्लॉट, डॉक दिखे या नहीं, और ऐप ड्रॉअर की कीबोर्ड सेटिंग वैसी ही रहेंगी, साथ ही होम स्क्रीन के ऐप, फ़ोल्डर और विजेट, एजेंडा, छिपे और निजी ऐप तथा वॉलपेपर भी।</string>
+    <string name="reset_all_look_text">आइकॉन, होम स्क्रीन का रूप (आइकॉन का साइज़, आकार और नाम), डॉक का बैकग्राउंड और आइकॉन साइज़, फ़ोल्डर, ऐप ड्रॉअर का रूप और ग्लास डिफ़ॉल्ट पर लौट जाएंगे। ग्रिड, डॉक के स्लॉट, डॉक दिखे या नहीं, और ऐप ड्रॉअर की कीबोर्ड सेटिंग वैसी ही रहेंगी, साथ ही होम स्क्रीन के ऐप, फ़ोल्डर और विजेट, एजेंडा, छिपे और निजी ऐप तथा वॉलपेपर भी। फ़ॉन्ट फिर से सिस्टम का हो जाता है।</string>
     <string name="reset_icons">इस पेज पर आइकॉन पैक, बैकग्राउंड, आइकॉन का साइज़, आइकॉन का आकार और नाम डिफ़ॉल्ट पर लौट आते हैं। होम स्क्रीन, डॉक और ड्रॉअर की सेटिंग वैसी ही रहती हैं।</string>
     <string name="reset_home">4 × 8 ग्रिड, आइकॉन का साइज़, आइकॉन का आकार, नाम, कोनों की गोलाई और पेज इंडिकेटर डिफ़ॉल्ट पर लौट आते हैं। जो ऐप और विजेट अब फ़िट नहीं होते, वे खाली जगहों पर चले जाते हैं।</string>
     <string name="reset_dock">डॉक का दिखना, स्लॉट, आइकॉन का साइज़ और बैकग्राउंड डिफ़ॉल्ट पर लौट आते हैं। डॉक के ऐप बने रहते हैं।</string>
@@ -571,4 +571,17 @@
     <string name="music_pause">रोकें</string>
     <string name="music_previous">पिछला</string>
     <string name="music_next">अगला</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">फ़ॉन्ट</string>
+    <string name="font_system">सिस्टम फ़ॉन्ट</string>
+    <string name="font_own">अपना फ़ॉन्ट</string>
+    <string name="font_own_summary">TTF या OTF फ़ाइल चुनें</string>
+    <string name="font_replace">दूसरी फ़ाइल चुनें</string>
+    <string name="font_sample">ऋषियों को सताने वाले दुष्ट राक्षसों का अंत हुआ 0123456789</string>
+    <string name="font_partial">इस फ़ॉन्ट में आपकी भाषा के अक्षर नहीं हैं। Android उनके लिए सिस्टम फ़ॉन्ट इस्तेमाल करता है।</string>
+    <string name="font_invalid">clearlauncher इस फ़ाइल को फ़ॉन्ट के रूप में इस्तेमाल नहीं कर सकता।</string>
+    <string name="font_too_large">फ़ॉन्ट 10 MB से बड़ा है।</string>
+    <string name="backup_look_files">बैकअप में आपका अपना फ़ॉन्ट शामिल है।</string>
+    <string name="search_font">फ़ॉन्ट, टेक्स्ट, अक्षर, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">फ़ॉन्ट, फ़ाइल, ttf, otf, इंपोर्ट</string>
 </resources>

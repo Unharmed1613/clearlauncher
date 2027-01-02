@@ -18,6 +18,8 @@ import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.WidgetItem
 import eu.clearlauncher.app.model.keepAvailableIcons
 import eu.clearlauncher.app.model.dedupe
+import eu.clearlauncher.app.model.keepLookFiles
+import eu.clearlauncher.app.model.lookFiles
 import eu.clearlauncher.app.model.profileMapper
 import eu.clearlauncher.app.model.resolveCalendars
 import eu.clearlauncher.app.model.backupFileName
@@ -78,6 +80,11 @@ class BackupManager(context: Context, private val model: LauncherModel) {
                     model.photos.read(file)?.let { file to Base64.getEncoder().encodeToString(it) }
                 }.toMap()
             },
+            lookFiles = withContext(Dispatchers.IO) {
+                model.store.layout.value.lookFiles().mapNotNull { file ->
+                    model.lookFiles.read(file)?.let { file to Base64.getEncoder().encodeToString(it) }
+                }.toMap()
+            },
         )
         val ok = withContext(Dispatchers.IO) {
             try {
@@ -132,13 +139,20 @@ class BackupManager(context: Context, private val model: LauncherModel) {
                 runCatching { Base64.getDecoder().decode(data) }.getOrNull()?.let { photos.writeChecked(file, it) }
             }
         }
-        val layout = rebound.keepPhotos(photos::exists)
+        val looks = model.lookFiles
+        val wantedLooks = rebound.lookFiles()
+        looks.claim(wantedLooks)
+        backup.lookFiles.filterKeys { it in wantedLooks }.forEach { (file, data) ->
+            withContext(Dispatchers.IO) { runCatching { Base64.getDecoder().decode(data) }.getOrNull() }?.let { looks.writeChecked(file, it) }
+        }
+        val layout = rebound.keepPhotos(photos::exists).keepLookFiles { looks.file(it) != null }
         model.store.update {
             layout
                 .restoreSearchContacts(backup.layout.searchContacts, model.contacts.hasPermission())
                 .restoreNotificationDots(backup.layout.notificationDots, model.notifications.isGranted())
         }
         photos.done(wanted)
+        looks.done(wantedLooks)
         // Pictures no app uses any more (from the replaced settings).
         val used = customImageFiles(layout)
         withContext(Dispatchers.IO) { icons.all().filterNot { it in used }.forEach(icons::delete) }

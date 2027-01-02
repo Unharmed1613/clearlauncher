@@ -55,6 +55,7 @@ import eu.clearlauncher.app.model.Layout
 import eu.clearlauncher.app.model.drawerGlass
 import eu.clearlauncher.app.model.usesGlass
 import eu.clearlauncher.app.ui.BackupSymbol
+import eu.clearlauncher.app.ui.FontSymbol
 import eu.clearlauncher.app.ui.PhoneSymbol
 import eu.clearlauncher.app.ui.WallpaperSymbol
 import kotlinx.coroutines.delay
@@ -74,6 +75,7 @@ internal enum class SettingId(
     // Entries of the main page
     Wallpaper(Screen.Wallpaper, null, R.string.wallpaper, R.string.search_wallpaper, page = true),
     Agenda(Screen.Agenda, null, R.string.agenda, R.string.search_agenda, page = true),
+    Font(Screen.Font, null, R.string.font, R.string.search_font, page = true),
     Icons(Screen.Look, Area.Icons, R.string.icons, R.string.search_icons, page = true),
     Homescreen(Screen.Look, Area.Home, R.string.homescreen, R.string.search_homescreen, page = true),
     Dock(Screen.Look, Area.Dock, R.string.dock, R.string.search_dock, page = true),
@@ -158,7 +160,8 @@ internal enum class SettingId(
     GlassTint(Screen.Look, Area.Glass, R.string.tint, R.string.search_glass_tint),
     GlassOpacity(Screen.Look, Area.Glass, R.string.opacity, R.string.search_glass_opacity),
 
-    // Wallpaper, agenda, backup
+    // Font, wallpaper, agenda, backup
+    FontOwn(Screen.Font, null, R.string.font_own, R.string.search_font_own),
     WallpaperOther(Screen.Wallpaper, null, R.string.wallpaper_other, R.string.search_wallpaper_other),
     AgendaPage(Screen.Agenda, null, R.string.agenda_page, R.string.search_agenda_page),
     LockAgenda(Screen.Agenda, null, R.string.lock_agenda, R.string.search_lock_agenda),
@@ -317,6 +320,7 @@ private val SettingId.symbol: ImageVector
     get() = area?.symbol ?: if (this == SettingId.ResetAppearance) EraserSymbol else if (this == SettingId.LockHome || this == SettingId.LockSettings) Icons.Outlined.Lock else when (screen) {
         Screen.Wallpaper -> WallpaperSymbol
         Screen.Agenda -> Icons.Outlined.DateRange
+        Screen.Font -> FontSymbol
         Screen.Backup -> BackupSymbol
         Screen.AppIcon -> PhoneSymbol
         else -> Icons.Outlined.Info
@@ -326,7 +330,7 @@ private val SettingId.accent: Accent?
     get() = area?.accent ?: if (this == SettingId.ResetAppearance) Accent.Orange else when (screen) {
         Screen.Wallpaper -> Accent.Green
         Screen.Agenda -> Accent.Red
-        Screen.Backup -> Accent.Pink
+        Screen.Font, Screen.Backup -> Accent.Pink
         Screen.AppIcon -> Accent.Blue
         else -> null
     }

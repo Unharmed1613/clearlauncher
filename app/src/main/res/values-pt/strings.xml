@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: redefinir aparência?</string>
     <string name="reset_all_look_summary">Ícones, tela inicial, dock, pastas, gaveta e vidro voltam ao padrão</string>
     <string name="reset_all_look_title">Redefinir toda a aparência?</string>
-    <string name="reset_all_look_text">Ícones, a aparência da tela inicial (tamanho, formato e nomes dos ícones), o fundo e o tamanho dos ícones do dock, as pastas, a aparência da gaveta de apps e o vidro voltam ao padrão. A grade, os espaços do dock, se o dock é exibido e a configuração do teclado da gaveta permanecem, assim como apps, pastas e widgets, a agenda, os apps ocultos e privados e o plano de fundo.</string>
+    <string name="reset_all_look_text">Ícones, a aparência da tela inicial (tamanho, formato e nomes dos ícones), o fundo e o tamanho dos ícones do dock, as pastas, a aparência da gaveta de apps e o vidro voltam ao padrão. A grade, os espaços do dock, se o dock é exibido e a configuração do teclado da gaveta permanecem, assim como apps, pastas e widgets, a agenda, os apps ocultos e privados e o plano de fundo. A fonte volta a ser a do sistema.</string>
     <string name="reset_icons">O pacote de ícones, o fundo, o tamanho e o formato dos ícones e os nomes desta página voltam ao padrão. A tela inicial, o dock e a gaveta mantêm suas configurações.</string>
     <string name="reset_home">A grade 4 × 8, o tamanho e o formato dos ícones, os nomes, o raio dos cantos e o indicador de página voltam ao padrão. Apps e widgets que não couberem mais vão para espaços livres.</string>
     <string name="reset_dock">A visibilidade, os espaços, o tamanho dos ícones e o fundo do dock voltam ao padrão. Os apps do dock continuam lá.</string>
@@ -581,4 +581,17 @@
     <string name="music_pause">Pausar</string>
     <string name="music_previous">Anterior</string>
     <string name="music_next">Próxima</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Fonte</string>
+    <string name="font_system">Fonte do sistema</string>
+    <string name="font_own">Fonte própria</string>
+    <string name="font_own_summary">Escolha um arquivo TTF ou OTF</string>
+    <string name="font_replace">Escolher outro arquivo</string>
+    <string name="font_sample">Um pequeno jabuti xereta viu dez cegonhas felizes, 0123456789</string>
+    <string name="font_partial">Esta fonte não tem caracteres para o seu idioma. O Android usa a fonte do sistema para eles.</string>
+    <string name="font_invalid">Este arquivo não é uma fonte que o clearlauncher possa usar.</string>
+    <string name="font_too_large">A fonte tem mais de 10 MB.</string>
+    <string name="backup_look_files">O backup inclui a sua fonte própria.</string>
+    <string name="search_font">letra, tipografia, texto, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">letra, arquivo, ttf, otf, importar</string>
 </resources>

@@ -23,7 +23,7 @@ class SettingSearchTest {
     @Test
     fun mainPageEntriesAreInThePagesOrder() {
         val order = SettingId.entries.filter { it.page }.map { it.name }
-        assertEquals(listOf("Wallpaper", "Agenda", "Icons"), order.take(3))
+        assertEquals(listOf("Wallpaper", "Agenda", "Font", "Icons"), order.take(4))
         val all = SettingId.entries
         // The section "Sperren" sits between "Aussehen zurücksetzen" and "Sichern & Wiederherstellen".
         assertEquals(SettingId.LockHome, all[all.indexOf(SettingId.ResetAppearance) + 1])
@@ -150,5 +150,11 @@ class SettingSearchTest {
         assertTrue(SettingId.HomeMarginH in find("Rand"))
         assertTrue(SettingId.DockMarginV in find("Rand"))
         assertTrue(SettingId.DrawerMarginH in find("Rand"))
+    }
+
+    @Test
+    fun fontIsFoundByItsNames() {
+        for (word in listOf("schrift", "font", "google sans", "inter")) assertTrue(word, SettingId.Font in find(word))
+        for (word in listOf("ttf", "otf", "eigene schrift")) assertTrue(word, SettingId.FontOwn in find(word))
     }
 }

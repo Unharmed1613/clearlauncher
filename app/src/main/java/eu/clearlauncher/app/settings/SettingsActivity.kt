@@ -4,8 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.clearlauncher.app.R
+import eu.clearlauncher.app.data.MAX_FONT_BYTES
+import eu.clearlauncher.app.data.fontExtension
+import eu.clearlauncher.app.data.fontName
+import eu.clearlauncher.app.data.readLimited
 import eu.clearlauncher.app.info.InfoScreen
 import eu.clearlauncher.app.info.ThisApp
+import eu.clearlauncher.app.model.AppFont
+import eu.clearlauncher.app.model.OwnFont
+import eu.clearlauncher.app.model.lookFiles
 import eu.clearlauncher.app.model.photoFiles
 import eu.clearlauncher.app.model.DEFAULT_PANEL_RADIUS
 import eu.clearlauncher.app.model.DefaultAppearance
@@ -21,6 +28,7 @@ import eu.clearlauncher.app.model.DEFAULT_HOME_MARGINS
 import eu.clearlauncher.app.model.Margins
 import eu.clearlauncher.app.model.coerced
 import eu.clearlauncher.app.model.coercedDock
+import eu.clearlauncher.app.ui.FontSymbol
 import eu.clearlauncher.app.ui.GridHint
 import eu.clearlauncher.app.model.GlassKind
 import eu.clearlauncher.app.model.GlassStyle
@@ -81,6 +89,7 @@ import eu.clearlauncher.app.data.AppIcon
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.rememberWallpaperColor
 import eu.clearlauncher.app.ui.theme.rememberAppFont
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
@@ -97,6 +106,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -164,6 +174,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.clearlauncher.app.ClearLauncherApp
 import eu.clearlauncher.app.data.UnsplashClient
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import eu.clearlauncher.app.DeviceAuth
 import eu.clearlauncher.app.data.AppInfo
@@ -226,6 +237,7 @@ import eu.clearlauncher.app.ui.theme.quietSwitchColors
 internal enum class Screen(@param:StringRes val title: Int) {
     Main(R.string.settings),
     Wallpaper(R.string.wallpaper),
+    Font(R.string.font),
     Look(R.string.look),
     Agenda(R.string.agenda),
     HiddenApps(R.string.apps_hide),
@@ -369,6 +381,47 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    private val openFont = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null || locked()) return@registerForActivityResult
+        val app = applicationContext
+        model.scope.launch {
+            val problem = chooseOwnFont(app, uri)
+            if (problem != null) Toast.makeText(app, problem, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Copies the font in [uri] and chooses it; returns the message if that is not possible. */
+    private suspend fun chooseOwnFont(app: android.content.Context, uri: Uri): Int? {
+        val read = withContext(Dispatchers.IO) {
+            runCatching { app.contentResolver.openInputStream(uri)?.use { readLimited(it, MAX_FONT_BYTES) ?: return@withContext null } }
+                .onFailure { Log.w("SettingsActivity", "Cannot read the font", it) }
+                .getOrNull() ?: ByteArray(0)
+        } ?: return R.string.font_too_large
+        val file = fontExtension(read)?.let { model.lookFiles.save(read, it) } ?: return R.string.font_invalid
+        val name = withContext(Dispatchers.IO) {
+            runCatching {
+                app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                    ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            }.getOrNull().orEmpty()
+        }
+        updateAppearance { it.copy(font = AppFont.Own, ownFont = OwnFont(file, fontName(name))) }
+        model.lookFiles.done(setOf(file))
+        return null
+    }
+
+    private fun pickFont() = unlessLocked {
+        try {
+            // Many file apps know no type for fonts, so any other kind of file can be picked too and is then refused.
+            openFont.launch(
+                arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"),
+            )
+            relock.externalStarted()
+        } catch (e: android.content.ActivityNotFoundException) {
+            Log.w("SettingsActivity", "No document app for the font", e)
+            Toast.makeText(this, R.string.font_invalid, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** The contacts were asked for; also counts if they are then allowed in Android's settings. */
     private var contactsWanted = false
     private val requestContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
@@ -484,6 +537,7 @@ class SettingsActivity : ComponentActivity() {
                                 ListScreen(Screen.Wallpaper) { WallpaperSettings(it, wallpapers, scope, ::openOtherWallpapers) }
                             }
                         }
+                        Screen.Font -> FontScreen()
                         Screen.Look -> LookScreen()
                         Screen.Agenda -> ListScreen(Screen.Agenda) { AgendaSettings(it, resumed) }
                         Screen.HiddenApps -> ListScreen(Screen.HiddenApps) { HiddenAppsSettings(it) }
@@ -529,6 +583,7 @@ class SettingsActivity : ComponentActivity() {
                 else -> Screen.Main
             }
             Screen.Look -> if (openedDirectly) return finish() else Screen.Main
+            Screen.Font -> Screen.Main
             Screen.Backup -> Screen.Main
             Screen.AppIcon -> Screen.Main
             Screen.Info -> Screen.Main
@@ -745,6 +800,9 @@ class SettingsActivity : ComponentActivity() {
             NavigationRow(stringResource(R.string.agenda), stringResource(R.string.settings_agenda_summary), Icons.Outlined.DateRange, Accent.Red) {
                 screen = Screen.Agenda
             }
+            NavigationRow(stringResource(R.string.font), layout.appearance.fontTitle(), FontSymbol, Accent.Pink) {
+                screen = Screen.Font
+            }
             NavigationRow(stringResource(R.string.icons), iconsSummary(layout), ShapesSymbol, Accent.Orange) {
                 area = Area.Icons
                 screen = Screen.Look
@@ -870,6 +928,7 @@ class SettingsActivity : ComponentActivity() {
             }
             val layout by model.store.layout.collectAsState()
             if (layout.photoFiles().isNotEmpty()) Hint(stringResource(R.string.backup_photos))
+            if (layout.lookFiles().isNotEmpty()) Hint(stringResource(R.string.backup_look_files))
             NavigationRow(stringResource(R.string.restore), stringResource(R.string.restore_summary), modifier = Modifier.settingAnchor(SettingId.BackupRestore).lockable()) {
                 unlessLocked {
                     try {
@@ -1059,6 +1118,81 @@ class SettingsActivity : ComponentActivity() {
         var showPanels by remember(area, layout.columns, layout.rows, a.home, a.iconShape, a.pageIndicator) { mutableStateOf(false) }
         // Whether panels are really drawn as glass (not without a copy of the wallpaper).
         var glassShown by remember { mutableStateOf(false) }
+        val wallpaperStatus by WallpaperCopy.status.collectAsState()
+        val wallpaperState = wallpaperStatus?.state
+        PreviewPage(
+            title = stringResource(Screen.Look.title),
+            layout = layout,
+            action = {
+                FilledTonalIconButton(
+                    onClick = { unlessLocked { confirmLookReset = true } },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.padding(end = 8.dp).lockable().size(48.dp),
+                ) { Icon(EraserSymbol, stringResource(R.string.reset_look)) }
+            },
+            onGlassShown = { glassShown = it },
+            preview = { previewModifier ->
+                when (area) {
+                    // A grid of apps with the global values, so icons show even under widgets.
+                    Area.Icons -> IconsPreview(layout, previewModifier)
+                    Area.Home -> HomePreview(layout, previewModifier, panels = showPanels, gridLines = gridLines)
+                    // The dock's settings show the bottom of the screen.
+                    Area.Dock -> HomePreview(layout, previewModifier, bottom = true, gridLines = gridLines)
+                    Area.Folder -> FolderSettingsPreview(layout, previewModifier)
+                    Area.Drawer -> DrawerPreview(layout, previewModifier, gridLines = gridLines)
+                    // Glass shows on a folder: its tile and the opened folder.
+                    Area.Glass -> FolderSettingsPreview(layout, previewModifier)
+                }
+            },
+        ) {
+            AreaTabs()
+            Column(Modifier.fillMaxWidth().weight(1f).settingViewport().verticalScroll(rememberScrollState())) {
+                when (area) {
+                    Area.Icons -> GlobalIconSettings(layout)
+                    Area.Home -> HomeSettings(layout, base, grid = gridHint) { showPanels = true }
+                    Area.Dock -> DockSettings(layout, base, glassShown, gridHint)
+                    Area.Folder -> FolderSettings(layout)
+                    Area.Drawer -> DrawerSettings(layout, gridHint)
+                    Area.Glass -> GlassSettings(layout, wallpaperState)
+                }
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
+        }
+    }
+
+    /** The font for everything clearlauncher writes, with the homescreen as it looks in it. */
+    @Composable
+    private fun FontScreen() {
+        val layout by model.store.layout.collectAsState()
+        // With labels even if they are off: without them the preview would show hardly any text.
+        val shown = remember(layout) { layout.copy(appearance = layout.appearance.copy(home = layout.appearance.home.copy(labels = true))) }
+        PreviewPage(stringResource(Screen.Font.title), shown, preview = { HomePreview(shown, it) }) {
+            Column(Modifier.fillMaxWidth().weight(1f).settingViewport().verticalScroll(rememberScrollState())) {
+                FontSettings(
+                    appearance = layout.appearance,
+                    files = model.lookFiles,
+                    language = rememberAppText().locale.language,
+                    onChoose = { font -> updateAppearance { it.copy(font = font) } },
+                    onPickFile = ::pickFont,
+                )
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
+        }
+    }
+
+    /** A page with a live [preview] of [layout] on the wallpaper in its upper third and the settings ([content]) below. */
+    @Composable
+    private fun PreviewPage(
+        title: String,
+        layout: Layout,
+        /** At the end of the row with the back arrow. */
+        action: @Composable () -> Unit = {},
+        /** Whether panels are really drawn as glass (not without a copy of the wallpaper). */
+        onGlassShown: (Boolean) -> Unit = {},
+        preview: @Composable (Modifier) -> Unit,
+        content: @Composable ColumnScope.() -> Unit,
+    ) {
+        val colors = MaterialTheme.colorScheme
         val wallpaper = rememberWallpaper()
         val wallpaperStatus by WallpaperCopy.status.collectAsState()
         val wallpaperState = wallpaperStatus?.state
@@ -1080,14 +1214,10 @@ class SettingsActivity : ComponentActivity() {
             Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.onSurface) }
                 Spacer(Modifier.weight(1f))
-                FilledTonalIconButton(
-                    onClick = { unlessLocked { confirmLookReset = true } },
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.padding(end = 8.dp).lockable().size(48.dp),
-                ) { Icon(EraserSymbol, stringResource(R.string.reset_look)) }
+                action()
             }
             Text(
-                stringResource(Screen.Look.title),
+                title,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface,
@@ -1106,24 +1236,13 @@ class SettingsActivity : ComponentActivity() {
                         else Modifier.background(colors.surfaceContainerHigh),
                     ),
             ) {
-                val previewModifier = Modifier.fillMaxSize()
                 val glassFrame = remember { GlassFrame() }
                 CompositionLocalProvider(LocalPreviewWallpaper provides wallpaper) {
                   ProvideGlass(layout.appearance, glassFrame) {
                   ProvideWallpaperShade {
-                    val shown = glassActive(a.glass.kind)
-                    SideEffect { glassShown = shown }
-                    when (area) {
-                        // A grid of apps with the global values, so icons show even under widgets.
-                        Area.Icons -> IconsPreview(layout, previewModifier)
-                        Area.Home -> HomePreview(layout, previewModifier, panels = showPanels, gridLines = gridLines)
-                        // The dock's settings show the bottom of the screen.
-                        Area.Dock -> HomePreview(layout, previewModifier, bottom = true, gridLines = gridLines)
-                        Area.Folder -> FolderSettingsPreview(layout, previewModifier)
-                        Area.Drawer -> DrawerPreview(layout, previewModifier, gridLines = gridLines)
-                        // Glass shows on a folder: its tile and the opened folder.
-                        Area.Glass -> FolderSettingsPreview(layout, previewModifier)
-                    }
+                    val shown = glassActive(layout.appearance.glass.kind)
+                    SideEffect { onGlassShown(shown) }
+                    preview(Modifier.fillMaxSize())
                   }
                   }
                 }
@@ -1143,20 +1262,7 @@ class SettingsActivity : ComponentActivity() {
                     )
                 }
             }
-            Column(Modifier.fillMaxWidth().weight(2f)) {
-                AreaTabs()
-                Column(Modifier.fillMaxWidth().weight(1f).settingViewport().verticalScroll(rememberScrollState())) {
-                    when (area) {
-                        Area.Icons -> GlobalIconSettings(layout)
-                        Area.Home -> HomeSettings(layout, base, grid = gridHint) { showPanels = true }
-                        Area.Dock -> DockSettings(layout, base, glassShown, gridHint)
-                        Area.Folder -> FolderSettings(layout)
-                        Area.Drawer -> DrawerSettings(layout, gridHint)
-                        Area.Glass -> GlassSettings(layout, wallpaperState)
-                    }
-                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-                }
-            }
+            Column(Modifier.fillMaxWidth().weight(2f), content = content)
         }
     }
 

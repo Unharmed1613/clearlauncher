@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: сбросить оформление?</string>
     <string name="reset_all_look_summary">Значки, главный экран, док, папки, меню приложений и стекло — по умолчанию</string>
     <string name="reset_all_look_title">Сбросить всё оформление?</string>
-    <string name="reset_all_look_text">Значки, оформление главного экрана (размер, форма и подписи значков), фон и размер значков дока, папки, оформление меню приложений и стекло вернутся к значениям по умолчанию. Сетка, места в доке, показ дока и настройка клавиатуры меню приложений останутся, как и приложения, папки и виджеты, агенда, скрытые и личные приложения и обои.</string>
+    <string name="reset_all_look_text">Значки, оформление главного экрана (размер, форма и подписи значков), фон и размер значков дока, папки, оформление меню приложений и стекло вернутся к значениям по умолчанию. Сетка, места в доке, показ дока и настройка клавиатуры меню приложений останутся, как и приложения, папки и виджеты, агенда, скрытые и личные приложения и обои. Шрифт снова станет системным.</string>
     <string name="reset_icons">Набор значков, фон, размер и форма значков и подписи на этой странице вернутся к исходным. Главный экран, док и меню приложений сохранят свои настройки.</string>
     <string name="reset_home">Сетка 4 × 8, размер и форма значков, подписи, радиус углов и индикатор страниц вернутся к исходным. Приложения и виджеты, которые больше не помещаются, переместятся на свободные места.</string>
     <string name="reset_dock">Видимость дока, места, размер значков и фон вернутся к исходным. Приложения в доке останутся.</string>
@@ -591,4 +591,17 @@
     <string name="music_pause">Пауза</string>
     <string name="music_previous">Назад</string>
     <string name="music_next">Вперёд</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Шрифт</string>
+    <string name="font_system">Системный шрифт</string>
+    <string name="font_own">Свой шрифт</string>
+    <string name="font_own_summary">Выберите файл TTF или OTF</string>
+    <string name="font_replace">Выбрать другой файл</string>
+    <string name="font_sample">Съешь ещё этих мягких французских булок, 0123456789</string>
+    <string name="font_partial">В этом шрифте нет букв вашего языка. Android использует для них системный шрифт.</string>
+    <string name="font_invalid">Этот файл не является шрифтом, который может использовать clearlauncher.</string>
+    <string name="font_too_large">Шрифт больше 10 МБ.</string>
+    <string name="backup_look_files">Резервная копия содержит ваш собственный шрифт.</string>
+    <string name="search_font">текст, буквы, гарнитура, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">файл, ttf, otf, импорт</string>
 </resources>

@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s : réinitialiser l’apparence ?</string>
     <string name="reset_all_look_summary">Icônes, écran d’accueil, dock, dossiers, tiroir et verre aux valeurs par défaut</string>
     <string name="reset_all_look_title">Réinitialiser toute l’apparence ?</string>
-    <string name="reset_all_look_text">Les icônes, l’apparence de l’écran d’accueil (taille, forme et libellés des icônes), l’arrière-plan et la taille des icônes du dock, les dossiers, l’apparence du tiroir d’applis et le verre reviennent aux valeurs par défaut. La grille, les emplacements du dock, son affichage et le réglage du clavier du tiroir restent, tout comme les applis, dossiers et widgets, l’agenda, les applis masquées et privées et le fond d’écran.</string>
+    <string name="reset_all_look_text">Les icônes, l’apparence de l’écran d’accueil (taille, forme et libellés des icônes), l’arrière-plan et la taille des icônes du dock, les dossiers, l’apparence du tiroir d’applis et le verre reviennent aux valeurs par défaut. La grille, les emplacements du dock, son affichage et le réglage du clavier du tiroir restent, tout comme les applis, dossiers et widgets, l’agenda, les applis masquées et privées et le fond d’écran. La police redevient celle du système.</string>
     <string name="reset_icons">Le pack d’icônes, l’arrière-plan, la taille et la forme des icônes et les libellés de cette page reviennent aux valeurs par défaut. L’écran d’accueil, le dock et le tiroir gardent leurs réglages.</string>
     <string name="reset_home">La grille 4 × 8, la taille et la forme des icônes, les libellés, le rayon des angles et l’indicateur de page reviennent aux valeurs par défaut. Les applis et widgets qui ne tiennent plus vont sur des emplacements libres.</string>
     <string name="reset_dock">L’affichage du dock, ses emplacements, la taille des icônes et l’arrière-plan reviennent aux valeurs par défaut. Les applis du dock restent.</string>
@@ -581,4 +581,17 @@
     <string name="music_pause">Pause</string>
     <string name="music_previous">Précédent</string>
     <string name="music_next">Suivant</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Police</string>
+    <string name="font_system">Police du système</string>
+    <string name="font_own">Police personnelle</string>
+    <string name="font_own_summary">Choisir un fichier TTF ou OTF</string>
+    <string name="font_replace">Choisir un autre fichier</string>
+    <string name="font_sample">Portez ce vieux whisky au juge blond qui fume, 0123456789</string>
+    <string name="font_partial">Cette police n’a pas de caractères pour votre langue. Android utilise alors la police du système.</string>
+    <string name="font_invalid">Ce fichier n’est pas une police utilisable par clearlauncher.</string>
+    <string name="font_too_large">La police dépasse 10 Mo.</string>
+    <string name="backup_look_files">La sauvegarde contient votre propre police.</string>
+    <string name="search_font">police, caractères, texte, lettres, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">police, fichier, ttf, otf, importer</string>
 </resources>

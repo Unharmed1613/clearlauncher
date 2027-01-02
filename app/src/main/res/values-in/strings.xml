@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: reset tampilan?</string>
     <string name="reset_all_look_summary">Ikon, layar utama, dok, folder, laci aplikasi, dan kaca kembali ke bawaan</string>
     <string name="reset_all_look_title">Reset seluruh tampilan?</string>
-    <string name="reset_all_look_text">Ikon, tampilan layar utama (ukuran, bentuk, dan label ikon), latar dan ukuran ikon dok, folder, tampilan laci aplikasi, dan kaca kembali ke pengaturan bawaan. Kisi, slot dok, apakah dok ditampilkan, dan pengaturan keyboard laci aplikasi tetap, begitu juga aplikasi, folder, dan widget, agenda, aplikasi tersembunyi dan pribadi, serta wallpaper.</string>
+    <string name="reset_all_look_text">Ikon, tampilan layar utama (ukuran, bentuk, dan label ikon), latar dan ukuran ikon dok, folder, tampilan laci aplikasi, dan kaca kembali ke pengaturan bawaan. Kisi, slot dok, apakah dok ditampilkan, dan pengaturan keyboard laci aplikasi tetap, begitu juga aplikasi, folder, dan widget, agenda, aplikasi tersembunyi dan pribadi, serta wallpaper. Font kembali ke font sistem.</string>
     <string name="reset_icons">Paket ikon, latar, ukuran ikon, bentuk ikon, dan label di halaman ini kembali ke bawaan. Layar utama, dok, dan laci tetap dengan setelannya.</string>
     <string name="reset_home">Kisi 4 × 8, ukuran ikon, bentuk ikon, label, radius sudut, dan indikator halaman kembali ke bawaan. Aplikasi dan widget yang tidak muat lagi dipindah ke tempat kosong.</string>
     <string name="reset_dock">Visibilitas dok, slot, ukuran ikon dan latarnya kembali ke bawaan. Aplikasi di dok tetap ada.</string>
@@ -561,4 +561,17 @@
     <string name="music_pause">Jeda</string>
     <string name="music_previous">Sebelumnya</string>
     <string name="music_next">Berikutnya</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Font</string>
+    <string name="font_system">Font sistem</string>
+    <string name="font_own">Font sendiri</string>
+    <string name="font_own_summary">Pilih file TTF atau OTF</string>
+    <string name="font_replace">Pilih file lain</string>
+    <string name="font_sample">Muharjo seorang xenofobia universal yang takut warga jazirah, 0123456789</string>
+    <string name="font_partial">Font ini tidak memiliki karakter untuk bahasa Anda. Android memakai font sistem untuk itu.</string>
+    <string name="font_invalid">File ini bukan font yang dapat digunakan clearlauncher.</string>
+    <string name="font_too_large">Ukuran font lebih dari 10 MB.</string>
+    <string name="backup_look_files">Cadangan ini berisi font Anda sendiri.</string>
+    <string name="search_font">huruf, teks, tulisan, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">huruf, file, ttf, otf, impor</string>
 </resources>

@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: ¿restablecer aspecto?</string>
     <string name="reset_all_look_summary">Iconos, pantalla de inicio, dock, carpetas, cajón y cristal con los valores predeterminados</string>
     <string name="reset_all_look_title">¿Restablecer todo el aspecto?</string>
-    <string name="reset_all_look_text">Los iconos, el aspecto de la pantalla de inicio (tamaño, forma y nombres de los iconos), el fondo y el tamaño de iconos del dock, las carpetas, el aspecto del cajón de aplicaciones y el cristal vuelven a los valores predeterminados. La cuadrícula, las posiciones del dock, si el dock se muestra y el ajuste del teclado del cajón se mantienen, igual que las aplicaciones, carpetas y widgets, la agenda, las aplicaciones ocultas y privadas y el fondo de pantalla.</string>
+    <string name="reset_all_look_text">Los iconos, el aspecto de la pantalla de inicio (tamaño, forma y nombres de los iconos), el fondo y el tamaño de iconos del dock, las carpetas, el aspecto del cajón de aplicaciones y el cristal vuelven a los valores predeterminados. La cuadrícula, las posiciones del dock, si el dock se muestra y el ajuste del teclado del cajón se mantienen, igual que las aplicaciones, carpetas y widgets, la agenda, las aplicaciones ocultas y privadas y el fondo de pantalla. La fuente vuelve a ser la del sistema.</string>
     <string name="reset_icons">El paquete de iconos, el fondo, el tamaño y la forma de los iconos y los nombres de esta página vuelven a sus valores predeterminados. La pantalla de inicio, el dock y el cajón mantienen sus ajustes.</string>
     <string name="reset_home">La cuadrícula de 4 × 8, el tamaño y la forma de los iconos, los nombres, el radio de esquina y el indicador de página vuelven a sus valores predeterminados. Las aplicaciones y los widgets que ya no quepan se mueven a espacios libres.</string>
     <string name="reset_dock">La visibilidad, las posiciones, el tamaño de los iconos y el fondo del dock vuelven a sus valores predeterminados. Las aplicaciones del dock se quedan.</string>
@@ -581,4 +581,17 @@
     <string name="music_pause">Pausa</string>
     <string name="music_previous">Anterior</string>
     <string name="music_next">Siguiente</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Fuente</string>
+    <string name="font_system">Fuente del sistema</string>
+    <string name="font_own">Fuente propia</string>
+    <string name="font_own_summary">Elige un archivo TTF u OTF</string>
+    <string name="font_replace">Elegir otro archivo</string>
+    <string name="font_sample">El pingüino Wenceslao comió kiwi y queso, 0123456789</string>
+    <string name="font_partial">Esta fuente no tiene caracteres para tu idioma. Android usa para ellos la fuente del sistema.</string>
+    <string name="font_invalid">Este archivo no es una fuente que clearlauncher pueda usar.</string>
+    <string name="font_too_large">La fuente supera los 10 MB.</string>
+    <string name="backup_look_files">La copia de seguridad incluye tu propia fuente.</string>
+    <string name="search_font">tipografía, letra, texto, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">tipografía, letra, archivo, ttf, otf, importar</string>
 </resources>

@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: želite ponastaviti videz?</string>
     <string name="reset_all_look_summary">Ikone, začetni zaslon, spodnja vrstica, mape, predal in steklo na privzete vrednosti</string>
     <string name="reset_all_look_title">Želite ponastaviti celoten videz?</string>
-    <string name="reset_all_look_text">Ikone, videz začetnega zaslona (velikost in oblika ikon, imena), podlaga in velikost ikon spodnje vrstice, mape, videz predala z aplikacijami in steklo se vrnejo na privzete vrednosti. Mreža, mesta v spodnji vrstici in njen prikaz ter nastavitev tipkovnice v predalu ostanejo, prav tako aplikacije, mape in pripomočki, razpored, skrite in zasebne aplikacije ter ozadje.</string>
+    <string name="reset_all_look_text">Ikone, videz začetnega zaslona (velikost in oblika ikon, imena), podlaga in velikost ikon spodnje vrstice, mape, videz predala z aplikacijami in steklo se vrnejo na privzete vrednosti. Mreža, mesta v spodnji vrstici in njen prikaz ter nastavitev tipkovnice v predalu ostanejo, prav tako aplikacije, mape in pripomočki, razpored, skrite in zasebne aplikacije ter ozadje. Pisava je spet sistemska.</string>
     <string name="reset_icons">Paket ikon, podlaga, velikost ikon, oblika ikon in imena na tej strani se vrnejo na privzete vrednosti. Začetni zaslon, spodnja vrstica in predal obdržijo svoje nastavitve.</string>
     <string name="reset_home">Mreža 4 × 8, velikost ikon, oblika ikon, imena, polmer vogalov in kazalnik strani se vrnejo na privzete vrednosti. Aplikacije in pripomočki, ki ne gredo več nanjo, se premaknejo na prosta mesta.</string>
     <string name="reset_dock">Prikaz spodnje vrstice, mesta, velikost ikon in podlaga se vrnejo na privzete vrednosti. Aplikacije v spodnji vrstici ostanejo.</string>
@@ -591,4 +591,17 @@
     <string name="music_pause">Zaustavi</string>
     <string name="music_previous">Prejšnja</string>
     <string name="music_next">Naslednja</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Pisava</string>
+    <string name="font_system">Sistemska pisava</string>
+    <string name="font_own">Lastna pisava</string>
+    <string name="font_own_summary">Izberite datoteko TTF ali OTF</string>
+    <string name="font_replace">Izberi drugo datoteko</string>
+    <string name="font_sample">V kožuščku hudobnega fanta stopiclja mizar, 0123456789</string>
+    <string name="font_partial">Ta pisava nima znakov za vaš jezik. Android zanje uporabi sistemsko pisavo.</string>
+    <string name="font_invalid">Ta datoteka ni pisava, ki bi jo clearlauncher lahko uporabil.</string>
+    <string name="font_too_large">Pisava je večja od 10 MB.</string>
+    <string name="backup_look_files">Varnostna kopija vsebuje vašo lastno pisavo.</string>
+    <string name="search_font">font, besedilo, črke, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">font, datoteka, ttf, otf, uvoz</string>
 </resources>

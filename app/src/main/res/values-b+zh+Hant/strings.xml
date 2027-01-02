@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s：要重設外觀嗎？</string>
     <string name="reset_all_look_summary">圖示、主畫面、Dock、資料夾、應用程式匣和玻璃恢復為預設值</string>
     <string name="reset_all_look_title">要重設全部外觀嗎？</string>
-    <string name="reset_all_look_text">圖示、主畫面外觀（圖示大小、形狀和應用程式名稱）、Dock 的背景和圖示大小、資料夾、應用程式匣的外觀和玻璃將恢復為預設值。格線、Dock 的位置數及其是否顯示、應用程式匣的鍵盤設定維持不變，主畫面上的應用程式、資料夾和小工具、行程、隱藏和私密應用程式以及桌布也不變。</string>
+    <string name="reset_all_look_text">圖示、主畫面外觀（圖示大小、形狀和應用程式名稱）、Dock 的背景和圖示大小、資料夾、應用程式匣的外觀和玻璃將恢復為預設值。格線、Dock 的位置數及其是否顯示、應用程式匣的鍵盤設定維持不變，主畫面上的應用程式、資料夾和小工具、行程、隱藏和私密應用程式以及桌布也不變。字型恢復為系統字型。</string>
     <string name="reset_icons">這個頁面上的圖示包、背景、圖示大小、圖示形狀和應用程式名稱會恢復預設值。主畫面、Dock 和應用程式匣保留各自的設定。</string>
     <string name="reset_home">4 × 8 格線、圖示大小、圖示形狀、應用程式名稱、圓角和頁面指示器會恢復預設值。放不下的應用程式和小工具會移到空位。</string>
     <string name="reset_dock">Dock 的顯示、位置數、圖示大小和背景會恢復預設值。Dock 中的應用程式維持不變。</string>
@@ -561,4 +561,17 @@
     <string name="music_pause">暫停</string>
     <string name="music_previous">上一首</string>
     <string name="music_next">下一首</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">字型</string>
+    <string name="font_system">系統字型</string>
+    <string name="font_own">自己的字型</string>
+    <string name="font_own_summary">選擇 TTF 或 OTF 檔案</string>
+    <string name="font_replace">選擇其他檔案</string>
+    <string name="font_sample">天地玄黃，宇宙洪荒。Abc 0123456789</string>
+    <string name="font_partial">此字型不包含你所用語言的字元，Android 會改用系統字型顯示。</string>
+    <string name="font_invalid">clearlauncher 無法使用此檔案作為字型。</string>
+    <string name="font_too_large">字型大於 10 MB。</string>
+    <string name="backup_look_files">備份包含你自己的字型。</string>
+    <string name="search_font">字型, 字體, 文字, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">字型, 字體, 檔案, ttf, otf, 匯入</string>
 </resources>

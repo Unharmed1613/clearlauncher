@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: هل تريد إعادة ضبط المظهر؟</string>
     <string name="reset_all_look_summary">الرموز والشاشة الرئيسية وشريط الإرساء والمجلدات ودرج التطبيقات والزجاج تعود إلى الإعدادات الافتراضية</string>
     <string name="reset_all_look_title">هل تريد إعادة ضبط المظهر بالكامل؟</string>
-    <string name="reset_all_look_text">تعود الرموز ومظهر الشاشة الرئيسية (حجم الرموز وشكلها وأسماؤها) وخلفية شريط الإرساء وحجم رموزه والمجلدات ومظهر درج التطبيقات والزجاج إلى الإعدادات الافتراضية. وتبقى الشبكة وخانات شريط الإرساء وإظهاره وإعداد لوحة المفاتيح في الدرج، كما تبقى التطبيقات والمجلدات والأدوات والأجندة والتطبيقات المخفية والخاصة والخلفية.</string>
+    <string name="reset_all_look_text">تعود الرموز ومظهر الشاشة الرئيسية (حجم الرموز وشكلها وأسماؤها) وخلفية شريط الإرساء وحجم رموزه والمجلدات ومظهر درج التطبيقات والزجاج إلى الإعدادات الافتراضية. وتبقى الشبكة وخانات شريط الإرساء وإظهاره وإعداد لوحة المفاتيح في الدرج، كما تبقى التطبيقات والمجلدات والأدوات والأجندة والتطبيقات المخفية والخاصة والخلفية. ويعود الخط إلى خط النظام.</string>
     <string name="reset_icons">تعود حزمة الرموز والخلفية وحجم الرموز وشكلها والأسماء في هذه الصفحة إلى قيمها التلقائية. وتحتفظ الشاشة الرئيسية وشريط الإرساء والدرج بإعداداتها.</string>
     <string name="reset_home">تعود الشبكة 4 × 8 وحجم الرموز وشكلها والأسماء ونصف قطر الزوايا ومؤشر الصفحات إلى قيمها التلقائية. وتنتقل التطبيقات والتطبيقات المصغّرة التي لم تعد تتسع إلى أماكن فارغة.</string>
     <string name="reset_dock">يعود ظهور شريط الإرساء وخاناته وحجم الرموز والخلفية إلى القيم التلقائية. وتبقى التطبيقات في شريط الإرساء.</string>
@@ -611,4 +611,17 @@
     <string name="music_pause">إيقاف مؤقت</string>
     <string name="music_previous">السابق</string>
     <string name="music_next">التالي</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">الخط</string>
+    <string name="font_system">خط النظام</string>
+    <string name="font_own">خط خاص</string>
+    <string name="font_own_summary">اختر ملف TTF أو OTF</string>
+    <string name="font_replace">اختر ملفًا آخر</string>
+    <string name="font_sample">نص حكيم له سر قاطع وذو شأن عظيم 0123456789</string>
+    <string name="font_partial">لا يحتوي هذا الخط على أحرف لغتك. يستخدم Android خط النظام بدلاً منها.</string>
+    <string name="font_invalid">هذا الملف ليس خطًا يمكن لتطبيق clearlauncher استخدامه.</string>
+    <string name="font_too_large">حجم الخط أكبر من 10 ميغابايت.</string>
+    <string name="backup_look_files">تتضمن النسخة الاحتياطية خطك الخاص.</string>
+    <string name="search_font">خط, نص, أحرف, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">خط, ملف, ttf, otf, استيراد</string>
 </resources>

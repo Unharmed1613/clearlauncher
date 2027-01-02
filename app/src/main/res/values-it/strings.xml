@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: ripristinare l’aspetto?</string>
     <string name="reset_all_look_summary">Icone, schermata Home, dock, cartelle, drawer e vetro ai valori predefiniti</string>
     <string name="reset_all_look_title">Ripristinare tutto l’aspetto?</string>
-    <string name="reset_all_look_text">Icone, aspetto della schermata Home (dimensione, forma ed etichette delle icone), sfondo e dimensione delle icone del dock, cartelle, aspetto del drawer delle app e vetro tornano ai valori predefiniti. Restano invece la griglia, i posti del dock, se il dock è visibile e l’impostazione della tastiera del drawer, così come app, cartelle e widget, l’agenda, le app nascoste e private e lo sfondo.</string>
+    <string name="reset_all_look_text">Icone, aspetto della schermata Home (dimensione, forma ed etichette delle icone), sfondo e dimensione delle icone del dock, cartelle, aspetto del drawer delle app e vetro tornano ai valori predefiniti. Restano invece la griglia, i posti del dock, se il dock è visibile e l’impostazione della tastiera del drawer, così come app, cartelle e widget, l’agenda, le app nascoste e private e lo sfondo. Il carattere torna a essere quello di sistema.</string>
     <string name="reset_icons">Pacchetto di icone, sfondo, dimensione e forma delle icone ed etichette di questa pagina tornano ai valori predefiniti. Schermata Home, dock e drawer mantengono le loro impostazioni.</string>
     <string name="reset_home">Griglia 4 × 8, dimensione e forma delle icone, etichette, raggio degli angoli e indicatore di pagina tornano ai valori predefiniti. App e widget che non ci stanno più vanno negli spazi liberi.</string>
     <string name="reset_dock">Visibilità, posti, dimensione delle icone e sfondo del dock tornano ai valori predefiniti. Le app nel dock restano.</string>
@@ -581,4 +581,17 @@
     <string name="music_pause">Pausa</string>
     <string name="music_previous">Precedente</string>
     <string name="music_next">Successivo</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Carattere</string>
+    <string name="font_system">Carattere di sistema</string>
+    <string name="font_own">Carattere personale</string>
+    <string name="font_own_summary">Scegli un file TTF o OTF</string>
+    <string name="font_replace">Scegli un altro file</string>
+    <string name="font_sample">Ma la volpe col suo balzo ha raggiunto il quieto Fido, 0123456789</string>
+    <string name="font_partial">Questo carattere non contiene le lettere della tua lingua. Android usa al loro posto il carattere di sistema.</string>
+    <string name="font_invalid">Questo file non è un carattere utilizzabile da clearlauncher.</string>
+    <string name="font_too_large">Il carattere supera i 10 MB.</string>
+    <string name="backup_look_files">Il backup contiene il tuo carattere personale.</string>
+    <string name="search_font">font, testo, lettere, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">font, file, ttf, otf, importare</string>
 </resources>

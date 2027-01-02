@@ -343,4 +343,16 @@ class BackupTest {
         assertEquals(33, read.layout.appearance.drawerDim)
         assertEquals(AppFont.System, read.layout.appearance.font)
     }
+
+    @Test
+    fun ownFontRoundTrip() {
+        val layout = Layout(appearance = Appearance(font = AppFont.Own, ownFont = OwnFont("a.ttf", "Meine")))
+        val backup = Backup(createdAt = 1, mainUserSerial = 0, layout = layout, lookFiles = mapOf("a.ttf" to "AQI="))
+        val read = decodeBackup(encodeBackup(backup))!!
+        assertEquals(layout.appearance, read.layout.appearance)
+        assertEquals(mapOf("a.ttf" to "AQI="), read.lookFiles)
+    }
+
+    @Test
+    fun backupVersionStaysThree() = assertEquals(3, BACKUP_VERSION)
 }

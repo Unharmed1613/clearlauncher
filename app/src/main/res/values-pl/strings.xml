@@ -216,7 +216,7 @@
     <string name="reset_look_title">%1$s: zresetować wygląd?</string>
     <string name="reset_all_look_summary">Ikony, ekran główny, dok, foldery, szuflada i szkło wracają do ustawień domyślnych</string>
     <string name="reset_all_look_title">Zresetować cały wygląd?</string>
-    <string name="reset_all_look_text">Ikony, wygląd ekranu głównego (rozmiar, kształt i podpisy ikon), tło i rozmiar ikon doku, foldery, wygląd szuflady aplikacji i szkło wrócą do ustawień domyślnych. Siatka, miejsca w doku, to, czy dok jest widoczny, i ustawienie klawiatury szuflady pozostaną, podobnie jak aplikacje, foldery i widżety, agenda, ukryte i prywatne aplikacje oraz tapeta.</string>
+    <string name="reset_all_look_text">Ikony, wygląd ekranu głównego (rozmiar, kształt i podpisy ikon), tło i rozmiar ikon doku, foldery, wygląd szuflady aplikacji i szkło wrócą do ustawień domyślnych. Siatka, miejsca w doku, to, czy dok jest widoczny, i ustawienie klawiatury szuflady pozostaną, podobnie jak aplikacje, foldery i widżety, agenda, ukryte i prywatne aplikacje oraz tapeta. Czcionka znów jest systemowa.</string>
     <string name="reset_icons">Pakiet ikon, tło, rozmiar ikon, kształt ikon i podpisy na tej stronie wrócą do ustawień domyślnych. Ekran główny, dok i szuflada zachowają swoje ustawienia.</string>
     <string name="reset_home">Siatka 4 × 8, rozmiar ikon, kształt ikon, podpisy, promień narożników i wskaźnik stron wrócą do ustawień domyślnych. Aplikacje i widżety, które się już nie mieszczą, przejdą na wolne miejsca.</string>
     <string name="reset_dock">Widoczność, miejsca, rozmiar ikon i tło doku wrócą do ustawień domyślnych. Aplikacje w doku zostaną.</string>
@@ -591,4 +591,17 @@
     <string name="music_pause">Wstrzymaj</string>
     <string name="music_previous">Poprzedni</string>
     <string name="music_next">Następny</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Czcionka</string>
+    <string name="font_system">Czcionka systemowa</string>
+    <string name="font_own">Własna czcionka</string>
+    <string name="font_own_summary">Wybierz plik TTF lub OTF</string>
+    <string name="font_replace">Wybierz inny plik</string>
+    <string name="font_sample">Pchnąć w tę łódź jeża lub ośm skrzyń fig, 0123456789</string>
+    <string name="font_partial">Ta czcionka nie ma znaków Twojego języka. Android używa dla nich czcionki systemowej.</string>
+    <string name="font_invalid">Ten plik nie jest czcionką, której clearlauncher może użyć.</string>
+    <string name="font_too_large">Czcionka ma ponad 10 MB.</string>
+    <string name="backup_look_files">Kopia zapasowa zawiera Twoją własną czcionkę.</string>
+    <string name="search_font">font, krój pisma, tekst, litery, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">font, plik, ttf, otf, import</string>
 </resources>

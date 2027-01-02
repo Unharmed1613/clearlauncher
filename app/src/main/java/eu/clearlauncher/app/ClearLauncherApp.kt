@@ -9,8 +9,10 @@ import eu.clearlauncher.app.data.Locks
 import eu.clearlauncher.app.data.iconSettings
 import eu.clearlauncher.app.model.CustomIcon
 import eu.clearlauncher.app.model.firstStart
+import eu.clearlauncher.app.model.lookFiles
 import eu.clearlauncher.app.model.photoFiles
 import eu.clearlauncher.app.model.removePackage
+import eu.clearlauncher.app.model.unusedLookFiles
 import eu.clearlauncher.app.model.unusedPhotos
 import eu.clearlauncher.app.model.widgetIds
 import eu.clearlauncher.app.ui.HomeEdits
@@ -75,6 +77,8 @@ class LauncherModel(app: Application) {
     val music = eu.clearlauncher.app.music.MusicRepository(app, scope, apps, notifications, store)
     /** The photo widgets' own copies of the user's photos. */
     val photos = eu.clearlauncher.app.data.PhotoStore(app)
+    /** The user's own font files. */
+    val lookFiles = eu.clearlauncher.app.data.LookFiles(app.filesDir)
     /** The photo widget the system's photo picker is open for. */
     var photoTarget: Long? = null
     val backup = eu.clearlauncher.app.data.BackupManager(app, this)
@@ -121,6 +125,16 @@ class LauncherModel(app: Application) {
             ) { _, _, _ -> }.collect {
                 // The state is read here, on the main thread that changes it, and is never half changed.
                 photos.deleteUnused { all -> unusedPhotos(all, store.layout.value, store.undo.value, photos.pending.value) }
+            }
+        }
+        // The same for own fonts.
+        scope.launch {
+            combine(
+                store.layout.map { it.lookFiles() }.distinctUntilChanged(),
+                store.undo.map { it?.before?.lookFiles().orEmpty() }.distinctUntilChanged(),
+                lookFiles.pending,
+            ) { _, _, _ -> }.collect {
+                lookFiles.deleteUnused { all -> unusedLookFiles(all, store.layout.value, store.undo.value, lookFiles.pending.value) }
             }
         }
         scope.launch {

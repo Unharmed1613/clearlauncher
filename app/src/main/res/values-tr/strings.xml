@@ -217,7 +217,7 @@
     <string name="reset_look_title">%1$s: görünüm sıfırlansın mı?</string>
     <string name="reset_all_look_summary">Simgeler, ana ekran, dock, klasörler, çekmece ve cam varsayılanlara döner</string>
     <string name="reset_all_look_title">Tüm görünüm sıfırlansın mı?</string>
-    <string name="reset_all_look_text">Simgeler, ana ekranın görünümü (simge boyutu, şekli, etiketler), dock’un arka planı ve simge boyutu, klasörler, çekmecenin görünümü ve cam varsayılanlara döner. Izgara, dock’un yuvaları ve gösterilip gösterilmediği ile çekmecenin klavye ayarı kalır; uygulamalar, klasörler ve widget’lar, ajanda, gizli ve özel uygulamalar ile duvar kağıdı da kalır.</string>
+    <string name="reset_all_look_text">Simgeler, ana ekranın görünümü (simge boyutu, şekli, etiketler), dock’un arka planı ve simge boyutu, klasörler, çekmecenin görünümü ve cam varsayılanlara döner. Izgara, dock’un yuvaları ve gösterilip gösterilmediği ile çekmecenin klavye ayarı kalır; uygulamalar, klasörler ve widget’lar, ajanda, gizli ve özel uygulamalar ile duvar kağıdı da kalır. Yazı tipi yeniden sistemin yazı tipi olur.</string>
     <string name="reset_icons">Bu sayfadaki simge paketi, arka plan, simge boyutu, simge şekli ve etiketler varsayılanlara döner. Ana ekran, dock ve çekmece ayarlarını korur.</string>
     <string name="reset_home">4 × 8 ızgara, simge boyutu, simge şekli, etiketler, köşe yarıçapı ve sayfa göstergesi varsayılanlara döner. Artık sığmayan uygulamalar ve widget’lar boş yerlere taşınır.</string>
     <string name="reset_dock">Dock’un görünürlüğü, yuvaları, simge boyutu ve arka planı varsayılanlara döner. Dock’taki uygulamalar kalır.</string>
@@ -572,4 +572,17 @@
     <string name="music_pause">Duraklat</string>
     <string name="music_previous">Önceki</string>
     <string name="music_next">Sonraki</string>
+    <!-- Schriftart (Update 5) -->
+    <string name="font">Yazı tipi</string>
+    <string name="font_system">Sistem yazı tipi</string>
+    <string name="font_own">Kendi yazı tipiniz</string>
+    <string name="font_own_summary">Bir TTF veya OTF dosyası seçin</string>
+    <string name="font_replace">Başka dosya seç</string>
+    <string name="font_sample">Pijamalı hasta yağız şoföre çabucak güvendi, 0123456789</string>
+    <string name="font_partial">Bu yazı tipinde dilinizin karakterleri yok. Android bunlar için sistem yazı tipini kullanır.</string>
+    <string name="font_invalid">Bu dosya, clearlauncher’ın kullanabileceği bir yazı tipi değil.</string>
+    <string name="font_too_large">Yazı tipi 10 MB’tan büyük.</string>
+    <string name="backup_look_files">Yedek, kendi yazı tipinizi içerir.</string>
+    <string name="search_font">font, metin, harfler, google sans, inter, nunito, literata, atkinson</string>
+    <string name="search_font_own">font, dosya, ttf, otf, içe aktar</string>
 </resources>

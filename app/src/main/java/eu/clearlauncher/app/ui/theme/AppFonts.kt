@@ -16,7 +16,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import eu.clearlauncher.app.LauncherModel
+import eu.clearlauncher.app.data.usableFont
 import eu.clearlauncher.app.model.AppFont
+import eu.clearlauncher.app.model.Appearance
+import java.io.File
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -60,13 +63,26 @@ fun Typography.withFamily(family: FontFamily?): Typography {
     )
 }
 
-/** The font chosen in the settings; changes at once with the setting. */
+/**
+ * The user's font in [file], or null if it is missing or not [usable]: asked before Compose loads it,
+ * which would fail while drawing. It has one weight; bold is made from it.
+ */
+fun ownFamily(file: File?, usable: (File) -> Boolean): FontFamily? =
+    file?.takeIf(usable)?.let { FontFamily(Font(it, FontWeight.Normal)) }
+
+/** The font chosen in the settings, changing at once with them; null for the system's and for an own one that cannot be loaded. */
 @Composable
 fun rememberAppFont(model: LauncherModel): FontFamily? {
-    val font by remember(model) { model.store.layout.map { it.appearance.font }.distinctUntilChanged() }
-        .collectAsState(model.store.layout.value.appearance.font)
-    return remember(font) { font.bundledFamily() }
+    val chosen by remember(model) { model.store.layout.map { it.appearance.chosenFont() }.distinctUntilChanged() }
+        .collectAsState(model.store.layout.value.appearance.chosenFont())
+    return remember(chosen) {
+        val (font, own) = chosen
+        if (font == AppFont.Own) ownFamily(own?.let(model.lookFiles::file), ::usableFont) else font.bundledFamily()
+    }
 }
+
+/** The font, and the file's name if it is the user's own. */
+private fun Appearance.chosenFont(): Pair<AppFont, String?> = font to ownFont?.file?.takeIf { font == AppFont.Own }
 
 /** [font] for [content], with the colours and shapes around it: for previews of another font. */
 @Composable
