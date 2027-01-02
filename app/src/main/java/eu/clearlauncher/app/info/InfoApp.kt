@@ -2,6 +2,8 @@ package eu.clearlauncher.app.info
 
 import eu.clearlauncher.app.R
 
+private val Ofl = InfoLicense("SIL Open Font License 1.1", R.raw.info_page_ofl_1_1)
+
 /** Google Play services: the terms are on developer.android.com, no text to ship. */
 private val AndroidSdk = InfoLicense("Android Software Development Kit License", null)
 
@@ -16,6 +18,12 @@ val ThisApp = InfoApp(
     libraries = listOf(
         // Not a library: the forecast of the weather widget. Its license asks for the name of the source.
         InfoLibrary("MET Norway", InfoLicense("CC BY 4.0", null)),
+        // The fonts to choose from, unchanged from github.com/google/fonts.
+        InfoLibrary("Google Sans. Copyright 2025 The Google Sans Project Authors", Ofl),
+        InfoLibrary("Inter. Copyright 2020 The Inter Project Authors", Ofl),
+        InfoLibrary("Nunito. Copyright 2014 The Nunito Project Authors", Ofl),
+        InfoLibrary("Literata. Copyright 2017 The Literata Project Authors", Ofl),
+        InfoLibrary("Atkinson Hyperlegible Next. Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors", Ofl),
         InfoLibrary("Jetpack Compose, Material 3", Apache2),
         InfoLibrary(
             "AndroidX Activity, Annotation, AppCompat Resources, Arch Core, Autofill, Collection, Concurrent, Core, " +

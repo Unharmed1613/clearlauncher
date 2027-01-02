@@ -265,6 +265,10 @@ data class Appearance(
     val dockLabel: LabelStyle = LabelStyle(),
     /** Without shadow, as the drawer's labels always were. */
     val drawerLabel: LabelStyle = LabelStyle(shadow = false),
+    /** One font for everything clearlauncher writes (Update 5). */
+    val font: AppFont = AppFont.System,
+    /** The user's font file; kept while another font is chosen, so it can be chosen again. */
+    val ownFont: OwnFont? = null,
 )
 
 /** The drawer's labels: following the homescreen, size and lines are the homescreen's; shadow and colour stay the drawer's. */
@@ -485,13 +489,15 @@ fun Layout.resetGlassLook(): Layout = copy(appearance = appearance.copy(glass = 
  * [Layout.rows]) and the dock's number of places ([DockStyle.followGrid], [DockStyle.places]) are
  * kept, so apps, folders and widgets stay where they are; so is whether the dock is shown ([DockStyle.enabled]),
  * so a dock hidden on purpose stays hidden. Also kept: the opened drawer's keyboard
- * setting (the only non-visual option in [Appearance]) and all of the layout outside [Appearance]:
+ * setting (the only non-visual option in [Appearance]), the user's own font file (the font itself is the
+ * system's again) and all of the layout outside [Appearance]:
  * pinned, hidden and secret apps, sort order and edits. The wallpaper and the agenda are not part
  * of the layout.
  */
 fun Layout.resetAppearance(): Layout = copy(
     appearance = DefaultAppearance.copy(
         drawerKeyboard = appearance.drawerKeyboard,
+        ownFont = appearance.ownFont,
         // As the homescreen's own reset: the radius the panels show now, set explicitly.
         cornerRadius = DEFAULT_PANEL_RADIUS,
         dock = DefaultAppearance.dock.copy(

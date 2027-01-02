@@ -102,4 +102,12 @@ class AppearanceResetTest {
     @Test
     fun resetAppearanceKeepsNotificationDots() =
         assertTrue(layout.copy(notificationDots = true).resetAppearance().notificationDots)
+
+    @Test
+    fun resetBringsBackTheSystemFontAndKeepsTheOwnFile() {
+        val own = OwnFont("a.ttf", "Meine")
+        val reset = Layout(appearance = Appearance(font = AppFont.Own, ownFont = own)).resetAppearance().appearance
+        assertEquals(AppFont.System, reset.font)
+        assertEquals(own, reset.ownFont)
+    }
 }

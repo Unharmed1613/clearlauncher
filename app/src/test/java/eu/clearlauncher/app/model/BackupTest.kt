@@ -329,4 +329,18 @@ class BackupTest {
         assertEquals(false, old.contains("notificationDots"))
         assertEquals(false, decodeBackup(old)!!.layout.notificationDots)
     }
+
+    @Test
+    fun fontRoundTrip() {
+        val layout = Layout(appearance = Appearance(font = AppFont.Nunito))
+        val read = decodeBackup(encodeBackup(Backup(createdAt = 1, mainUserSerial = 0, layout = layout)))!!
+        assertEquals(AppFont.Nunito, read.layout.appearance.font)
+    }
+
+    @Test
+    fun backupWithoutFontReads() {
+        val read = decodeBackup("""{"app":"clearlauncher","version":3,"createdAt":1,"mainUserSerial":0,"layout":{"appearance":{"drawerDim":33}}}""")!!
+        assertEquals(33, read.layout.appearance.drawerDim)
+        assertEquals(AppFont.System, read.layout.appearance.font)
+    }
 }
