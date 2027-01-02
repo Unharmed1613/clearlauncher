@@ -50,8 +50,8 @@
   - `Appearance.font: AppFont = AppFont.System`, `Appearance.ownFont: OwnFont? = null`
   - `fun AppFont.covers(language: String): Boolean` (ISO-Code der App-Sprache; `System` und `Own` immer `true`)
 
-- [ ] **Step 1: Schriftdateien holen.** Quelle `https://github.com/google/fonts/tree/main/ofl/<ordner>`, nur die aufrechte Datei, unverändert, umbenannt wie oben: `googlesans/GoogleSans[GRAD,opsz,wght].ttf` (4 974 940 Byte), `inter/Inter[opsz,wght].ttf` (876 576), `nunito/Nunito[wght].ttf` (276 932), `literata/Literata[opsz,wght].ttf` (955 132), `atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf` (114 552). Weicht eine Größe ab, gibt es eine neue Fassung: Lizenz und Zeichen in `METADATA.pb` erneut prüfen. Commit-Kennung der Quelle in die Commit-Nachricht.
-- [ ] **Step 2: Failing tests**
+- [x] **Step 1: Schriftdateien holen.** Quelle `https://github.com/google/fonts/tree/main/ofl/<ordner>`, nur die aufrechte Datei, unverändert, umbenannt wie oben: `googlesans/GoogleSans[GRAD,opsz,wght].ttf` (4 974 940 Byte), `inter/Inter[opsz,wght].ttf` (876 576), `nunito/Nunito[wght].ttf` (276 932), `literata/Literata[opsz,wght].ttf` (955 132), `atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf` (114 552). Weicht eine Größe ab, gibt es eine neue Fassung: Lizenz und Zeichen in `METADATA.pb` erneut prüfen. Commit-Kennung der Quelle in die Commit-Nachricht.
+- [x] **Step 2: Failing tests**
 
 ```kotlin
 // AppFontTest
@@ -74,11 +74,11 @@ private fun bundledCovering(language: String) = AppFont.entries.filter { it.file
 ```
 
   `BackupTest`: `fontRoundTrip` (Layout mit `font = Nunito` schreiben und lesen), `backupWithoutFontReads` (vorhandenes altes JSON → `System`).
-- [ ] **Step 3:** `.\gradlew.bat :app:testDebugUnitTest --tests "*AppFontTest" --tests "*AppearanceResetTest" --tests "*BackupTest"` → FAIL (unbekannte Namen).
-- [ ] **Step 4:** Umsetzen. `title` ist „Google Sans“, „Inter“, „Nunito“, „Literata“, „Atkinson Hyperlegible“ (Eigennamen, nicht übersetzt). `weights`: Google Sans `400..700`, Inter `100..900`, Nunito `200..1000`, Literata `200..900`, Atkinson `200..800`.
-- [ ] **Step 5:** Infoseite: `val Ofl = InfoLicense("SIL Open Font License 1.1", R.raw.info_page_ofl_1_1)` in `InfoApp.kt` (nicht in `InfoScreen.kt`, die Datei teilen sich alle clear-Apps), fünf `InfoLibrary`-Einträge mit Copyright-Zeile aus der jeweiligen `OFL.txt`. Die Textdatei enthält die fünf Copyright-Zeilen und einmal den Lizenztext.
-- [ ] **Step 6:** Tests → PASS. `assemblePlayTest` bauen und die Größe der APK vorher (Stand `main`) und nachher notieren; Zuwachs in den Bericht an Timo.
-- [ ] **Step 7:** Commit `Update 5: Schriften mitliefern`.
+- [x] **Step 3:** `.\gradlew.bat :app:testDebugUnitTest --tests "*AppFontTest" --tests "*AppearanceResetTest" --tests "*BackupTest"` → FAIL (unbekannte Namen).
+- [x] **Step 4:** Umsetzen. `title` ist „Google Sans“, „Inter“, „Nunito“, „Literata“, „Atkinson Hyperlegible“ (Eigennamen, nicht übersetzt). `weights`: Google Sans `400..700`, Inter `100..900`, Nunito `200..1000`, Literata `200..900`, Atkinson `200..800`.
+- [x] **Step 5:** Infoseite: `val Ofl = InfoLicense("SIL Open Font License 1.1", R.raw.info_page_ofl_1_1)` in `InfoApp.kt` (nicht in `InfoScreen.kt`, die Datei teilen sich alle clear-Apps), fünf `InfoLibrary`-Einträge mit Copyright-Zeile aus der jeweiligen `OFL.txt`. Die Textdatei enthält die fünf Copyright-Zeilen und einmal den Lizenztext.
+- [x] **Step 6:** Tests → PASS. `assemblePlayTest` bauen und die Größe der APK vorher (Stand `main`) und nachher notieren; Zuwachs in den Bericht an Timo.
+- [x] **Step 7:** Commit `Update 5: Schriften mitliefern`.
 
 ### Task 2: Schrift in allen Texten
 
@@ -97,7 +97,7 @@ private fun bundledCovering(language: String) = AppFont.entries.filter { it.file
   - `@Composable fun ProvideAppFont(font: FontFamily?, content: @Composable () -> Unit)` – setzt Typografie und `LocalAppFont`, Farben und Formen bleiben (für Vorschauen)
   - `fun LabelStyle.textStyle(dark: Boolean, family: FontFamily? = null): TextStyle`
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```kotlin
 // AppFontsTest
@@ -124,14 +124,14 @@ private fun bundledCovering(language: String) = AppFont.entries.filter { it.file
 }
 ```
 
-- [ ] **Step 2:** Tests laufen lassen → FAIL.
-- [ ] **Step 3:** `AppFonts.kt` umsetzen. `bundledFamily` baut je Strichstärke aus 300, 400, 500, 600, 700 innerhalb von `weights` ein `Font(file, FontWeight(n), variationSettings = FontVariation.Settings(FontVariation.weight(n)))`. Feste Zeilenhöhe `sizeSp * 4 / 3`, weil die Schriften verschieden hoch bauen und die Zellen sonst wachsen.
-- [ ] **Step 4:** `ClearTheme` nimmt `font` und setzt `LocalAppFont`. In den drei Activities das `Appearance` oberhalb von `ClearTheme` lesen; bis Task 3 mit `appearance.font.bundledFamily()`.
-- [ ] **Step 5:** Jeden in „Files“ genannten `TextStyle(...)` um `fontFamily = LocalAppFont.current` ergänzen. `OnWallpaperTitle` wird dafür eine `@Composable`-Funktion. `ScrollBar.kt` und die `BasicTextField`s in `AppDrawer.kt` (~814) und `FolderOverlay.kt` (~105) prüfen: Nur ergänzen, wenn ihr Stil nicht aus `MaterialTheme.typography` kommt.
-- [ ] **Step 6:** `AgendaPage.datePaint` bekommt `typeface: Typeface`; an den Aufrufstellen `LocalFontFamilyResolver.current.resolve(LocalAppFont.current).value as Typeface`, bei `null` weiter `Typeface.DEFAULT`.
-- [ ] **Step 7:** `git grep -n "TextStyle(" -- '*.kt'`: Jeder Treffer außerhalb von Tests hat `fontFamily` oder geht von `MaterialTheme.typography` aus.
-- [ ] **Step 8:** Ganzer Testlauf → PASS. Im Emulator `font` fest auf `Literata` stellen (nicht einchecken, mit Serifen fällt jede vergessene Stelle auf) und Homescreen, Drawer, Ordner, Agenda, alle eigenen Widgets, Menüs, Einstellungen und Willkommensseite ansehen.
-- [ ] **Step 9:** Commit `Update 5: Schriftart gilt in allen Texten`.
+- [x] **Step 2:** Tests laufen lassen → FAIL.
+- [x] **Step 3:** `AppFonts.kt` umsetzen. `bundledFamily` baut je Strichstärke aus 300, 400, 500, 600, 700 innerhalb von `weights` ein `Font(file, FontWeight(n), variationSettings = FontVariation.Settings(FontVariation.weight(n)))`. Feste Zeilenhöhe `sizeSp * 4 / 3`, weil die Schriften verschieden hoch bauen und die Zellen sonst wachsen.
+- [x] **Step 4:** `ClearTheme` nimmt `font` und setzt `LocalAppFont`. In den drei Activities das `Appearance` oberhalb von `ClearTheme` lesen; bis Task 3 mit `appearance.font.bundledFamily()`.
+- [x] **Step 5:** Jeden in „Files“ genannten `TextStyle(...)` um `fontFamily = LocalAppFont.current` ergänzen. `OnWallpaperTitle` wird dafür eine `@Composable`-Funktion. `ScrollBar.kt` und die `BasicTextField`s in `AppDrawer.kt` (~814) und `FolderOverlay.kt` (~105) prüfen: Nur ergänzen, wenn ihr Stil nicht aus `MaterialTheme.typography` kommt.
+- [x] **Step 6:** `AgendaPage.datePaint` bekommt `typeface: Typeface`; an den Aufrufstellen `LocalFontFamilyResolver.current.resolve(LocalAppFont.current).value as Typeface`, bei `null` weiter `Typeface.DEFAULT`.
+- [x] **Step 7:** `git grep -n "TextStyle(" -- '*.kt'`: Jeder Treffer außerhalb von Tests hat `fontFamily` oder geht von `MaterialTheme.typography` aus.
+- [x] **Step 8:** Ganzer Testlauf → PASS. Im Emulator `font` fest auf `Literata` stellen (nicht einchecken, mit Serifen fällt jede vergessene Stelle auf) und Homescreen, Drawer, Ordner, Agenda, alle eigenen Widgets, Menüs, Einstellungen und Willkommensseite ansehen.
+- [x] **Step 9:** Commit `Update 5: Schriftart gilt in allen Texten`.
 
 ### Task 3: Eigene Schriftdatei und Seite „Schriftart“
 
@@ -151,7 +151,7 @@ private fun bundledCovering(language: String) = AppFont.entries.filter { it.file
   - `@Composable fun PreviewCard(layout: Layout, modifier: Modifier, onGlassShown: (Boolean) -> Unit = {}, content: @Composable (Modifier) -> Unit)` aus `LookScreen` herausgezogen (Hintergrundbild, `ProvideGlass`, `ProvideWallpaperShade`, Knopf „Hintergrund übernehmen“, dazu neu `ProvideAppFont`)
   - `Screen.Font`, `SettingId.Font` (page), `SettingId.FontOwn`
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```kotlin
 // LookFilesTest
@@ -191,23 +191,23 @@ private val own = Appearance(font = AppFont.Own, ownFont = OwnFont("a.ttf", "Mei
 ```
 
   `BackupTest`: `ownFontRoundTrip` (Name und Bytes), `backupVersionStaysThree`.
-- [ ] **Step 2:** Tests → FAIL.
-- [ ] **Step 3:** `LookFiles` nach dem Muster von `PhotoStore` umsetzen (Sperre, `pending`). `save` schreibt erst `pending` und prüft eine Schrift danach mit `Typeface.Builder(file).build() != null`, sonst löschen und `null`. `writeChecked` prüft dasselbe, dazu Größe und dass der Name zum Inhalt passt; bei `.jpg` Seitenlänge 1 bis 8192 px.
-- [ ] **Step 4:** `ownFamily` gibt `FontFamily(Font(file, FontWeight.Normal))`; fett rechnet Compose dazu. `rememberAppFont` prüft die Datei mit `Typeface.Builder`, bevor Compose sie lädt, sonst würde eine kaputte Datei beim Zeichnen abstürzen. Die drei Activities nutzen jetzt `rememberAppFont`.
-- [ ] **Step 5:** Aufräumen in `LauncherModel.init` wie bei den Fotos, mit `unusedLookFiles`. Sicherung: Dateien schreiben; beim Wiederherstellen `claim`, `writeChecked`, `keepLookFiles`, `done`.
-- [ ] **Step 6:** Tests → PASS.
-- [ ] **Step 7:** `PreviewCard` herausziehen; `LookScreen` sieht danach unverändert aus (vorher und nachher Screenshot je Reiter vergleichen).
-- [ ] **Step 8:** Seite „Schriftart“: oben `PreviewCard` mit `HomePreview` und eingeschalteten Beschriftungen, damit man die Schrift sieht. Darunter eine Zeile je Schrift, Auswahl mit `Role.RadioButton`, Name und Beispielsatz in der Schrift selbst; Antippen gilt sofort. Letzte Zeile „Eigene Schrift“: ohne Datei öffnet sie `OpenDocument` mit `font/*`, `application/x-font-ttf`, `application/x-font-otf`, `application/vnd.ms-opentype`, `application/octet-stream`; mit Datei wählt sie diese aus, ein Knopf daneben tauscht sie. Name ist der Dateiname ohne Endung, höchstens 40 Zeichen. Vor und nach der Dateiauswahl `relock.externalStarted()` und `locked()` wie bei `openBackup`. Lesen bricht nach `MAX_FONT_BYTES + 1` ab.
-- [ ] **Step 9:** Hauptseite: `NavigationRow` „Schriftart“ direkt vor „Icons“, Zusammenfassung ist der Name der Schrift. `back()`, `SettingId.symbol`, `accent` (Pink) und `place` ergänzen. Neues Symbol `FontSymbol` (großes und kleines A).
-- [ ] **Step 10:** Texte: `font` „Font“/„Schriftart“, `font_system` „System font“/„Systemschrift“, `font_own` „Own font“/„Eigene Schrift“, `font_own_summary` „Choose a TTF or OTF file“/„TTF- oder OTF-Datei auswählen“, `font_replace` „Choose another file“/„Andere Datei auswählen“, `font_sample` „The quick brown fox jumps over 12 lazy dogs“/„Zwölf Boxkämpfer jagen Viktor quer über den Sylter Deich“ (je Sprache ein eigener kurzer Satz, nicht übersetzt), `font_partial` „This font has no characters for your language. Android uses the system font for them.“/„Diese Schrift hat keine Zeichen für deine Sprache. Android nimmt dafür die Systemschrift.“, `font_invalid` „This file is not a font clearlauncher can use.“/„Diese Datei ist keine Schrift, die clearlauncher verwenden kann.“, `font_too_large` „The font is larger than 10 MB.“/„Die Schrift ist größer als 10 MB.“, `search_font`, `search_font_own` mit Suchwörtern.
-- [ ] **Step 11:** Ganzer Testlauf → PASS. Commit `Update 5: Seite „Schriftart“ mit eigener Datei`.
+- [x] **Step 2:** Tests → FAIL.
+- [x] **Step 3:** `LookFiles` nach dem Muster von `PhotoStore` umsetzen (Sperre, `pending`). `save` schreibt erst `pending` und prüft eine Schrift danach mit `Typeface.Builder(file).build() != null`, sonst löschen und `null`. `writeChecked` prüft dasselbe, dazu Größe und dass der Name zum Inhalt passt; bei `.jpg` Seitenlänge 1 bis 8192 px.
+- [x] **Step 4:** `ownFamily` gibt `FontFamily(Font(file, FontWeight.Normal))`; fett rechnet Compose dazu. `rememberAppFont` prüft die Datei mit `Typeface.Builder`, bevor Compose sie lädt, sonst würde eine kaputte Datei beim Zeichnen abstürzen. Die drei Activities nutzen jetzt `rememberAppFont`.
+- [x] **Step 5:** Aufräumen in `LauncherModel.init` wie bei den Fotos, mit `unusedLookFiles`. Sicherung: Dateien schreiben; beim Wiederherstellen `claim`, `writeChecked`, `keepLookFiles`, `done`.
+- [x] **Step 6:** Tests → PASS.
+- [x] **Step 7:** `PreviewCard` herausziehen; `LookScreen` sieht danach unverändert aus (vorher und nachher Screenshot je Reiter vergleichen).
+- [x] **Step 8:** Seite „Schriftart“: oben `PreviewCard` mit `HomePreview` und eingeschalteten Beschriftungen, damit man die Schrift sieht. Darunter eine Zeile je Schrift, Auswahl mit `Role.RadioButton`, Name und Beispielsatz in der Schrift selbst; Antippen gilt sofort. Letzte Zeile „Eigene Schrift“: ohne Datei öffnet sie `OpenDocument` mit `font/*`, `application/x-font-ttf`, `application/x-font-otf`, `application/vnd.ms-opentype`, `application/octet-stream`; mit Datei wählt sie diese aus, ein Knopf daneben tauscht sie. Name ist der Dateiname ohne Endung, höchstens 40 Zeichen. Vor und nach der Dateiauswahl `relock.externalStarted()` und `locked()` wie bei `openBackup`. Lesen bricht nach `MAX_FONT_BYTES + 1` ab.
+- [x] **Step 9:** Hauptseite: `NavigationRow` „Schriftart“ direkt vor „Icons“, Zusammenfassung ist der Name der Schrift. `back()`, `SettingId.symbol`, `accent` (Pink) und `place` ergänzen. Neues Symbol `FontSymbol` (großes und kleines A).
+- [x] **Step 10:** Texte: `font` „Font“/„Schriftart“, `font_system` „System font“/„Systemschrift“, `font_own` „Own font“/„Eigene Schrift“, `font_own_summary` „Choose a TTF or OTF file“/„TTF- oder OTF-Datei auswählen“, `font_replace` „Choose another file“/„Andere Datei auswählen“, `font_sample` „The quick brown fox jumps over 12 lazy dogs“/„Zwölf Boxkämpfer jagen Viktor quer über den Sylter Deich“ (je Sprache ein eigener kurzer Satz, nicht übersetzt), `font_partial` „This font has no characters for your language. Android uses the system font for them.“/„Diese Schrift hat keine Zeichen für deine Sprache. Android nimmt dafür die Systemschrift.“, `font_invalid` „This file is not a font clearlauncher can use.“/„Diese Datei ist keine Schrift, die clearlauncher verwenden kann.“, `font_too_large` „The font is larger than 10 MB.“/„Die Schrift ist größer als 10 MB.“, `search_font`, `search_font_own` mit Suchwörtern.
+- [x] **Step 11:** Ganzer Testlauf → PASS. Commit `Update 5: Seite „Schriftart“ mit eigener Datei`.
 
 ### Etappe 1 prüfen
 
-- [ ] `assemblePlayTest` auf `emulator-5582` installieren. Jede Schrift auf Homescreen, Drawer, Agenda und in den Einstellungen; Deutsch, Arabisch, Russisch, Hindi, Chinesisch; 200 % Schrift; hell und dunkel. Nichts abgeschnitten, Zellen nicht höher als mit Systemschrift.
-- [ ] Eigene Schrift: gültige TTF und OTF, PDF mit Endung `.ttf`, Datei über 10 MB, abgeschnittene TTF. Danach in der Test-App (`run-as`, falls der Build es zulässt, sonst mit einem Debug-Build) die Datei unter `files/looks` durch Müll ersetzen und neu starten: Systemschrift, kein Absturz.
-- [ ] Kaltstart mit Systemschrift und mit Google Sans je fünfmal messen (`am start -W`). Mehr als 50 ms Unterschied: Ursache suchen, bevor es weitergeht.
-- [ ] Unterlagen im Projektordner nachführen: `clearlauncher-changelog.md`, `clearlauncher-funktionen.md`. Test-App Timo geben, Zuwachs der App-Größe nennen.
+- [x] `assemblePlayTest` auf `emulator-5582` installieren. Jede Schrift auf Homescreen, Drawer, Agenda und in den Einstellungen; Deutsch, Arabisch, Russisch, Hindi, Chinesisch; 200 % Schrift; hell und dunkel. Nichts abgeschnitten, Zellen nicht höher als mit Systemschrift.
+- [x] Eigene Schrift: gültige TTF und OTF, PDF mit Endung `.ttf`, Datei über 10 MB, abgeschnittene TTF. Danach in der Test-App (`run-as`, falls der Build es zulässt, sonst mit einem Debug-Build) die Datei unter `files/looks` durch Müll ersetzen und neu starten: Systemschrift, kein Absturz.
+- [x] Kaltstart mit Systemschrift und mit Google Sans je fünfmal messen (`am start -W`). Mehr als 50 ms Unterschied: Ursache suchen, bevor es weitergeht.
+- [x] Unterlagen im Projektordner nachführen: `clearlauncher-changelog.md`, `clearlauncher-funktionen.md`. Test-App Timo geben, Zuwachs der App-Größe nennen.
 
 ---
 

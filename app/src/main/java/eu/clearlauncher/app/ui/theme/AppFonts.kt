@@ -6,6 +6,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -21,8 +22,6 @@ import eu.clearlauncher.app.data.usableFont
 import eu.clearlauncher.app.model.AppFont
 import eu.clearlauncher.app.model.Appearance
 import java.io.File
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 /**
  * The chosen font for text whose style does not come from the theme's typography; null is the
@@ -82,8 +81,9 @@ fun ownFamily(file: File?, usable: (File) -> Boolean): FontFamily? =
 /** The font chosen in the settings, changing at once with them; null for the system's and for an own one that cannot be loaded. */
 @Composable
 fun rememberAppFont(model: LauncherModel): FontFamily? {
-    val chosen by remember(model) { model.store.layout.map { it.appearance.chosenFont() }.distinctUntilChanged() }
-        .collectAsState(model.store.layout.value.appearance.chosenFont())
+    val layout = model.store.layout.collectAsState()
+    // Derived, so that only another font and not every change to the layout redraws everything.
+    val chosen by remember(layout) { derivedStateOf { layout.value.appearance.chosenFont() } }
     return remember(chosen) {
         val (font, own) = chosen
         if (font == AppFont.Own) ownFamily(own?.let(model.lookFiles::file), ::usableFont) else font.bundledFamily()
