@@ -58,6 +58,7 @@ import eu.clearlauncher.app.model.IconStyle
 import eu.clearlauncher.app.model.LabelColor
 import eu.clearlauncher.app.model.LabelStyle
 import androidx.compose.ui.graphics.luminance
+import eu.clearlauncher.app.ui.theme.fixedLines
 
 val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("LauncherModel missing") }
 
@@ -145,6 +146,7 @@ fun LabelStyle.textStyle(dark: Boolean, family: FontFamily? = null): TextStyle {
         fontSize = l.sizeSp.sp,
         fontFamily = family,
         lineHeight = if (family == null) TextUnit.Unspecified else (l.sizeSp * 4 / 3).sp,
+        lineHeightStyle = fixedLines(family),
         shadow = when {
             !l.shadow -> null
             dark -> Shadow(Color.White.copy(alpha = 0.5f), Offset(0f, 1f), 4f)

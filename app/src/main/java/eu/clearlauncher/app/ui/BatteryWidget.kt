@@ -58,6 +58,7 @@ import eu.clearlauncher.app.battery.tone
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.text.rememberAppText
 import eu.clearlauncher.app.ui.theme.LocalAppFont
+import eu.clearlauncher.app.ui.theme.fixedLines
 
 private val LowColor = Color(0xFFE5484D)
 private val ChargingColor = Color(0xFF30A46C)
@@ -109,14 +110,14 @@ fun BatteryFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
                         val title = (ring * 0.26f).coerceIn(12.dp, 20.dp)
                         Text(
                             stringResource(R.string.battery),
-                            style = TextStyle(fontFamily = LocalAppFont.current, fontSize = fixed(title), lineHeight = fixed(title * 1.25f), fontWeight = FontWeight.Medium, shadow = shadow),
+                            style = TextStyle(fontFamily = LocalAppFont.current, lineHeightStyle = fixedLines(LocalAppFont.current), fontSize = fixed(title), lineHeight = fixed(title * 1.25f), fontWeight = FontWeight.Medium, shadow = shadow),
                             color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         if (untilFull != null) {
                             val small = (title * 0.8f).coerceAtLeast(11.dp)
                             Text(
                                 untilFull,
-                                style = TextStyle(fontFamily = LocalAppFont.current, fontSize = fixed(small), lineHeight = fixed(small * 1.25f), shadow = shadow),
+                                style = TextStyle(fontFamily = LocalAppFont.current, lineHeightStyle = fixedLines(LocalAppFont.current), fontSize = fixed(small), lineHeight = fixed(small * 1.25f), shadow = shadow),
                                 color = color.copy(alpha = 0.85f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -132,7 +133,7 @@ fun BatteryFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             untilFull.orEmpty(),
-                            style = TextStyle(fontFamily = LocalAppFont.current, fontSize = fixed(12.dp), lineHeight = fixed(15.dp), textAlign = TextAlign.Center, shadow = shadow),
+                            style = TextStyle(fontFamily = LocalAppFont.current, lineHeightStyle = fixedLines(LocalAppFont.current), fontSize = fixed(12.dp), lineHeight = fixed(15.dp), textAlign = TextAlign.Center, shadow = shadow),
                             color = color, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -172,6 +173,7 @@ private fun BatteryRing(battery: BatteryState?, percent: String, size: Dp, shado
                 percent,
                 style = TextStyle(
                     fontFamily = LocalAppFont.current,
+                    lineHeightStyle = fixedLines(LocalAppFont.current),
                     fontSize = fixed(size * 0.23f), lineHeight = fixed(size * 0.28f), fontWeight = FontWeight.Medium, shadow = shadow,
                 ),
                 color = color, maxLines = 1, softWrap = false,

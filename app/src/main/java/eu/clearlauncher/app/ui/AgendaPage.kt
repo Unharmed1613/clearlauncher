@@ -416,6 +416,7 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
     val number = day.date.dayOfMonth.toString()
     val ink = LocalAgendaInk.current.toArgb()
     val typeface = appTypeface()
+    val systemFont = LocalAppFont.current == null
     // Drawn straight on the canvas like in the widget: text views add space above and below
     // the letters, so weekday and number would sit too far apart.
     if (day.isToday) {
@@ -426,8 +427,9 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
                     val small = datePaint(typeface, accent.onContainer, 11.sp.toPx())
                     val big = datePaint(typeface, accent.onContainer, 15.sp.toPx())
                     // Both lines as one block in the middle of the circle, 3 dp apart.
-                    val smallCap = -small.fontMetrics.ascent * 0.72f
-                    val bigCap = -big.fontMetrics.ascent * 0.72f
+                    // Measured for a chosen font, since fonts differ; the system's keeps the share it always had.
+                    val smallCap = if (systemFont) -small.fontMetrics.ascent * 0.72f else capHeight(small, letters)
+                    val bigCap = if (systemFont) -big.fontMetrics.ascent * 0.72f else capHeight(big, number)
                     val block = smallCap + 3.dp.toPx() + bigCap
                     val top = (size.height - block) / 2f
                     canvas.nativeCanvas.drawText(letters, size.width / 2f, top + smallCap, small)

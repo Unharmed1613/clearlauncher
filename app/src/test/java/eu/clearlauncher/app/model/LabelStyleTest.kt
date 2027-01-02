@@ -1,6 +1,7 @@
 package eu.clearlauncher.app.model
 
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import eu.clearlauncher.app.ui.textStyle
@@ -104,6 +105,7 @@ class LabelStyleTest {
         val style = LabelStyle().textStyle(dark = false)
         assertNull(style.fontFamily)
         assertEquals(TextUnit.Unspecified, style.lineHeight)
+        assertNull(style.lineHeightStyle)
     }
 
     @Test
@@ -111,5 +113,7 @@ class LabelStyleTest {
         val style = LabelStyle(sizeSp = 12).textStyle(dark = false, family = FontFamily.Serif)
         assertEquals(FontFamily.Serif, style.fontFamily)
         assertEquals(16.sp, style.lineHeight)
+        // Without it Compose ignores the line height of a single line, and a tall font grows the cell.
+        assertEquals(LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None), style.lineHeightStyle)
     }
 }

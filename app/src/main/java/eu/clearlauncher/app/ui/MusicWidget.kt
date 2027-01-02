@@ -52,6 +52,7 @@ import eu.clearlauncher.app.music.Song
 import eu.clearlauncher.app.music.controls
 import eu.clearlauncher.app.music.musicShape
 import eu.clearlauncher.app.ui.theme.LocalAppFont
+import eu.clearlauncher.app.ui.theme.fixedLines
 
 enum class MusicAction { Open, Previous, PlayPause, Next }
 
@@ -107,7 +108,7 @@ fun MusicFace(
     // Sized to the widget, so the system font scale must not grow it past the edge.
     val font = LocalAppFont.current
     fun style(size: Dp, weight: FontWeight = FontWeight.Normal) = with(density) {
-        TextStyle(fontFamily = font, fontSize = size.toSp(), lineHeight = (size * 1.3f).toSp(), fontWeight = weight, shadow = shadow)
+        TextStyle(fontFamily = font, lineHeightStyle = fixedLines(font), fontSize = size.toSp(), lineHeight = (size * 1.3f).toSp(), fontWeight = weight, shadow = shadow)
     }
     val content: @Composable () -> Unit = {
         if (!allowed || song == null) MusicHint(allowed, width, height, style(14.dp), onAction)

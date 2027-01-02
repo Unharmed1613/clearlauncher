@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import eu.clearlauncher.app.LauncherModel
 import eu.clearlauncher.app.data.usableFont
 import eu.clearlauncher.app.model.AppFont
@@ -39,6 +40,14 @@ fun AppFont.bundledFamily(): FontFamily? {
         fontWeights(weights).map { Font(id, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it))) },
     )
 }
+
+/**
+ * Makes a style's line height hold for a single line too, in the middle of it. Without this Compose
+ * ignores it there and a tall font needs more room than planned. Null for the system's font, whose
+ * texts stay as they always were.
+ */
+fun fixedLines(family: FontFamily?): LineHeightStyle? =
+    if (family == null) null else LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 /** Every style in [family]; unchanged for the system's font. */
 fun Typography.withFamily(family: FontFamily?): Typography {
