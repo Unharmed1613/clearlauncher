@@ -88,6 +88,8 @@ import eu.clearlauncher.app.agenda.TaskRef
 import eu.clearlauncher.app.agenda.openIntent
 import eu.clearlauncher.app.agenda.calendarTimeUri
 import eu.clearlauncher.app.settings.SettingsActivity
+import eu.clearlauncher.app.ui.theme.LocalAppFont
+import eu.clearlauncher.app.ui.theme.appTypeface
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.TextStyle as JTextStyle
@@ -273,7 +275,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
         Text(
             month,
             color = ink,
-            style = TextStyle(fontSize = if (compact) 18.sp else 22.sp),
+            style = TextStyle(fontFamily = LocalAppFont.current, fontSize = if (compact) 18.sp else 22.sp),
             modifier = Modifier
                 .weight(1f)
                 .widgetPartClick { context.startSafely(Intent(Intent.ACTION_VIEW, calendarTimeUri(today))) },
@@ -296,7 +298,7 @@ private fun Header(today: LocalDate, accent: AgendaAccent, compact: Boolean) {
 private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> Unit) {
     val ink = LocalAgendaInk.current
     Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 4.dp else 8.dp, vertical = if (compact) 4.dp else 24.dp)) {
-        Text(text, color = ink, style = TextStyle(fontSize = if (compact) 14.sp else 16.sp))
+        Text(text, color = ink, style = TextStyle(fontFamily = LocalAppFont.current, fontSize = if (compact) 14.sp else 16.sp))
         Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
         Box(
             Modifier
@@ -305,7 +307,7 @@ private fun Hint(text: String, action: String, compact: Boolean, onClick: () -> 
                 .widgetPartClick(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
         ) {
-            Text(action, color = ink, style = TextStyle(fontSize = 15.sp))
+            Text(action, color = ink, style = TextStyle(fontFamily = LocalAppFont.current, fontSize = 15.sp))
         }
     }
 }
@@ -358,7 +360,7 @@ private fun ConnectTasks(modifier: Modifier) {
         Text(
             stringResource(R.string.tasks_show),
             color = ink,
-            style = TextStyle(fontSize = 14.sp),
+            style = TextStyle(fontFamily = LocalAppFont.current, fontSize = 14.sp),
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .background(ink.copy(alpha = 0.18f))
@@ -398,7 +400,7 @@ private fun AgendaLine(line: Line, accent: AgendaAccent, onComplete: (TaskRef, S
                 Text(
                     stringResource(R.string.events_none),
                     color = dim,
-                    style = TextStyle(fontSize = TITLE_SP),
+                    style = TextStyle(fontFamily = LocalAppFont.current, fontSize = TITLE_SP),
                     modifier = Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
                 )
             } else {
@@ -413,6 +415,7 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
     val letters = day.date.dayOfWeek.getDisplayName(JTextStyle.SHORT_STANDALONE, rememberAppText().locale).removeSuffix(".")
     val number = day.date.dayOfMonth.toString()
     val ink = LocalAgendaInk.current.toArgb()
+    val typeface = appTypeface()
     // Drawn straight on the canvas like in the widget: text views add space above and below
     // the letters, so weekday and number would sit too far apart.
     if (day.isToday) {
@@ -420,8 +423,8 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
             Canvas(Modifier.size(TODAY_BADGE)) {
                 drawCircle(Color(accent.container))
                 drawIntoCanvas { canvas ->
-                    val small = datePaint(accent.onContainer, 11.sp.toPx())
-                    val big = datePaint(accent.onContainer, 15.sp.toPx())
+                    val small = datePaint(typeface, accent.onContainer, 11.sp.toPx())
+                    val big = datePaint(typeface, accent.onContainer, 15.sp.toPx())
                     // Both lines as one block in the middle of the circle, 3 dp apart.
                     val smallCap = -small.fontMetrics.ascent * 0.72f
                     val bigCap = -big.fontMetrics.ascent * 0.72f
@@ -436,8 +439,8 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
         // Measured at Google: weekday 4 dp below the pill's top edge, the number 17 dp below the weekday.
         Canvas(Modifier.width(DATE_COLUMN).height(36.dp)) {
             drawIntoCanvas { canvas ->
-                val small = datePaint(ink, 12.sp.toPx())
-                val big = datePaint(ink, 16.sp.toPx())
+                val small = datePaint(typeface, ink, 12.sp.toPx())
+                val big = datePaint(typeface, ink, 16.sp.toPx())
                 val weekdayTop = 4.dp.toPx()
                 val dayTop = weekdayTop + 17.dp.toPx()
                 canvas.nativeCanvas.drawText(letters, size.width / 2f, weekdayTop + capHeight(small, letters), small)
@@ -447,10 +450,10 @@ private fun DateColumn(day: AgendaDay, accent: AgendaAccent) {
     }
 }
 
-private fun datePaint(color: Int, sizePx: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+private fun datePaint(font: Typeface, color: Int, sizePx: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     this.color = color
     textAlign = Paint.Align.CENTER
-    typeface = Typeface.DEFAULT
+    typeface = font
     textSize = sizePx
 }
 
@@ -496,9 +499,9 @@ private fun Pill(item: AgendaItem, firstOfDay: Boolean, today: Boolean, onComple
             }
         }
         Column {
-            Text(item.title, color = Color.White, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = TextStyle(fontSize = TITLE_SP))
+            Text(item.title, color = Color.White, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = TextStyle(fontFamily = LocalAppFont.current, fontSize = TITLE_SP))
             if (second != null) {
-                Text(second, color = Color.White, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = TextStyle(fontSize = TITLE_SP))
+                Text(second, color = Color.White, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = TextStyle(fontFamily = LocalAppFont.current, fontSize = TITLE_SP))
             }
         }
     }

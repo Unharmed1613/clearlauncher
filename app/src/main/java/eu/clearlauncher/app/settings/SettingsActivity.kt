@@ -80,6 +80,7 @@ import eu.clearlauncher.app.ui.PhoneSymbol
 import eu.clearlauncher.app.data.AppIcon
 import eu.clearlauncher.app.ui.LocalWallpaperColor
 import eu.clearlauncher.app.ui.rememberWallpaperColor
+import eu.clearlauncher.app.ui.theme.rememberAppFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
@@ -457,7 +458,7 @@ class SettingsActivity : ComponentActivity() {
             val lock = remember(lockOn, unlocked) {
                 SettingsLockState(lockOn && !unlocked, relock::externalStarted, ::requestUnlock)
             }
-            ClearTheme {
+            ClearTheme(font = rememberAppFont(model)) {
                 CompositionLocalProvider(
                     LocalLauncherModel provides model,
                     LocalWallpaperColor provides rememberWallpaperColor(),

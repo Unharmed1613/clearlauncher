@@ -1,6 +1,8 @@
 package eu.clearlauncher.app.ui
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.model.GlassKind
 import androidx.compose.foundation.Image
@@ -133,13 +135,16 @@ private val DarkLabel = Color(0xFF1B1B1F)
 
 /**
  * Label text on the wallpaper. Light: white with a soft shadow, like the Pixel launcher (the
- * default, as labels always were); dark: near-black with a light shadow.
+ * default, as labels always were); dark: near-black with a light shadow. In a chosen font ([family])
+ * the lines are as high as [labelRoom] plans, since fonts differ in height.
  */
-fun LabelStyle.textStyle(dark: Boolean): TextStyle {
+fun LabelStyle.textStyle(dark: Boolean, family: FontFamily? = null): TextStyle {
     val l = clamped()
     return TextStyle(
         color = if (dark) DarkLabel else Color.White,
         fontSize = l.sizeSp.sp,
+        fontFamily = family,
+        lineHeight = if (family == null) TextUnit.Unspecified else (l.sizeSp * 4 / 3).sp,
         shadow = when {
             !l.shadow -> null
             dark -> Shadow(Color.White.copy(alpha = 0.5f), Offset(0f, 1f), 4f)

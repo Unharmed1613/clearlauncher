@@ -28,6 +28,7 @@ import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.data.darkContentOn
 import eu.clearlauncher.app.model.Appearance
 import eu.clearlauncher.app.model.dockIcons
+import eu.clearlauncher.app.ui.theme.LocalAppFont
 
 /*
  * Label colour "Auto" on the wallpaper: decided once per area (homescreen grid, dock), after the
@@ -111,7 +112,7 @@ data class AreaLabels(val shown: Boolean, val text: TextStyle, val lines: Int)
 fun homeLabels(appearance: Appearance, rows: ScreenRows?): AreaLabels {
     val label = appearance.homeLabel.clamped()
     val dark = label.color.dark(wallpaperDarkLabels(rows))
-    return AreaLabels(appearance.home.labels, label.textStyle(dark), label.lines)
+    return AreaLabels(appearance.home.labels, label.textStyle(dark, LocalAppFont.current), label.lines)
 }
 
 /** Labels of the dock: dock icons never have labels. */

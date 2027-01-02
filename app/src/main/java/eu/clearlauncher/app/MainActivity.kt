@@ -55,6 +55,7 @@ import eu.clearlauncher.app.model.defaultSize
 import eu.clearlauncher.app.model.setPhotos
 import androidx.activity.result.PickVisualMediaRequest
 import eu.clearlauncher.app.model.weatherPlaces
+import eu.clearlauncher.app.ui.theme.rememberAppFont
 import eu.clearlauncher.app.weather.refreshWeather
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -208,7 +209,7 @@ class MainActivity : ComponentActivity(), LauncherActions {
                     }
             }
 
-            ClearTheme(dark) {
+            ClearTheme(dark, rememberAppFont(model)) {
                 CompositionLocalProvider(LocalLauncherModel provides model, LocalWallpaperColor provides rememberWallpaperColor()) {
                     val appearance by remember { model.store.layout.map { it.appearance }.distinctUntilChanged() }
                         .collectAsState(model.store.layout.value.appearance)

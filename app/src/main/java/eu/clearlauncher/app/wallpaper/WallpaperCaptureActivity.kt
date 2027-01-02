@@ -29,6 +29,7 @@ import eu.clearlauncher.app.ClearLauncherApp
 import eu.clearlauncher.app.R
 import eu.clearlauncher.app.data.WallpaperCopy
 import eu.clearlauncher.app.ui.centerWallpaper
+import eu.clearlauncher.app.ui.theme.rememberAppFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import eu.clearlauncher.app.ui.theme.ClearTheme
@@ -59,7 +60,7 @@ class WallpaperCaptureActivity : ComponentActivity() {
         WallpaperCapture.isBare = ::isBare
         WallpaperCapture.onResult = onResult
         setContent {
-            ClearTheme {
+            ClearTheme(font = rememberAppFont((application as ClearLauncherApp).model)) {
                 if (explaining) {
                     AlertDialog(
                         onDismissRequest = ::finish,

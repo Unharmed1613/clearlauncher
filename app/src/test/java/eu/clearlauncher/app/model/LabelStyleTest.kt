@@ -1,8 +1,13 @@
 package eu.clearlauncher.app.model
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import eu.clearlauncher.app.ui.textStyle
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -92,5 +97,19 @@ class LabelStyleTest {
         assertEquals(changed.homeLabel, a.homeLabel)
         assertEquals(changed.dockLabel, a.dockLabel)
         assertEquals(changed.drawerLabel, a.drawerLabel)
+    }
+
+    @Test
+    fun labelsKeepTheirStyleWithoutAFont() {
+        val style = LabelStyle().textStyle(dark = false)
+        assertNull(style.fontFamily)
+        assertEquals(TextUnit.Unspecified, style.lineHeight)
+    }
+
+    @Test
+    fun labelsWithAFontHaveAFixedLineHeight() {
+        val style = LabelStyle(sizeSp = 12).textStyle(dark = false, family = FontFamily.Serif)
+        assertEquals(FontFamily.Serif, style.fontFamily)
+        assertEquals(16.sp, style.lineHeight)
     }
 }

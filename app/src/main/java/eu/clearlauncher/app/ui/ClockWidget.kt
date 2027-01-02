@@ -54,6 +54,7 @@ import eu.clearlauncher.app.clock.shownAlarm
 import eu.clearlauncher.app.clock.timeText
 import eu.clearlauncher.app.model.BuiltinWidgetItem
 import eu.clearlauncher.app.text.rememberAppText
+import eu.clearlauncher.app.ui.theme.LocalAppFont
 import java.time.Instant
 import java.time.ZoneId
 
@@ -90,7 +91,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
 
     val content: @Composable () -> Unit = {
         val color = LocalContentColor.current
-        val small = TextStyle(fontSize = fixed(sizes.dateSp), lineHeight = fixed(sizes.dateSp * 1.3f), shadow = shadow)
+        val small = TextStyle(fontFamily = LocalAppFont.current, fontSize = fixed(sizes.dateSp), lineHeight = fixed(sizes.dateSp * 1.3f), shadow = shadow)
         Column(
             // Clipped, so nothing can spill over the icons around it.
             Modifier.fillMaxSize().clipToBounds().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -100,6 +101,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
             Text(
                 timeText(now, zone, is24h),
                 style = TextStyle(
+                    fontFamily = LocalAppFont.current,
                     fontSize = fixed(sizes.timeSp),
                     lineHeight = fixed(sizes.timeSp * 1.4f),
                     fontWeight = FontWeight.Light,
@@ -131,6 +133,7 @@ fun ClockFace(item: BuiltinWidgetItem, width: Dp, height: Dp) {
                     Text(
                         alarmText(alarm, zone, is24h, text.locale),
                         style = TextStyle(
+                            fontFamily = LocalAppFont.current,
                             fontSize = fixed(sizes.alarmSp),
                             lineHeight = fixed(sizes.alarmSp * 1.3f),
                             fontWeight = FontWeight.Medium,
