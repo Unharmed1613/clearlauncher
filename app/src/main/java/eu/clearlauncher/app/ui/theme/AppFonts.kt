@@ -42,12 +42,12 @@ fun AppFont.bundledFamily(): FontFamily? {
 }
 
 /**
- * Makes a style's line height hold for a single line too, in the middle of it. Without this Compose
- * ignores it there and a tall font needs more room than planned. Null for the system's font, whose
- * texts stay as they always were.
+ * Keeps lines as close to a style's line height as Compose allows, also a single one, with the text in
+ * the middle. A tall font may still need a little more: where that matters the height is set as well.
+ * Null for the system's font, whose texts stay as they always were.
  */
 fun fixedLines(family: FontFamily?): LineHeightStyle? =
-    if (family == null) null else LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+    if (family == null) null else LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None, LineHeightStyle.Mode.Tight)
 
 /** Every style in [family]; unchanged for the system's font. */
 fun Typography.withFamily(family: FontFamily?): Typography {

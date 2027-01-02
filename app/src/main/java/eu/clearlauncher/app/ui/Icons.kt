@@ -1,5 +1,6 @@
 package eu.clearlauncher.app.ui
 
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
@@ -58,6 +59,7 @@ import eu.clearlauncher.app.model.IconStyle
 import eu.clearlauncher.app.model.LabelColor
 import eu.clearlauncher.app.model.LabelStyle
 import androidx.compose.ui.graphics.luminance
+import eu.clearlauncher.app.ui.theme.LocalAppFont
 import eu.clearlauncher.app.ui.theme.fixedLines
 
 val LocalLauncherModel = staticCompositionLocalOf<LauncherModel> { error("LauncherModel missing") }
@@ -170,10 +172,12 @@ fun LabelStyle.panelTextStyle(): TextStyle {
     }
     val shadow = if (!l.shadow) null else textStyle(dark = color.luminance() > 0.5f).shadow
     // Line height as the small body text has it at 12 sp (16 sp), growing with the size.
-    return MaterialTheme.typography.bodySmall.copy(
+    val base = MaterialTheme.typography.bodySmall
+    return base.copy(
         color = color,
         fontSize = l.sizeSp.sp,
         lineHeight = (l.sizeSp * 4 / 3).sp,
+        lineHeightStyle = fixedLines(LocalAppFont.current) ?: base.lineHeightStyle,
         shadow = shadow,
     )
 }
@@ -191,6 +195,19 @@ fun AppIconImage(key: AppKey, size: Dp, modifier: Modifier = Modifier) {
     } else {
         Box(modifier.size(size))
     }
+}
+
+/**
+ * In a chosen font a label is exactly as high as [labelRoom] plans, with the text in the middle: a tall
+ * font would otherwise make the cells higher. With the system's font labels size themselves as always.
+ */
+@Composable
+private fun labelHeight(style: TextStyle, lines: Int): Modifier {
+    if (LocalAppFont.current == null || !style.lineHeight.isSp) return Modifier
+    // As a share of the text size, like Compose: at a large system font scale Android grows 16 sp less than 12 sp.
+    val line = with(LocalDensity.current) { style.fontSize.toDp() } * (style.lineHeight.value / style.fontSize.value)
+    val height = line * lines.coerceIn(1, 2)
+    return Modifier.height(height).wrapContentHeight(unbounded = true)
 }
 
 /** Icon with label underneath, as on the homescreen, in folders and in the drawer. */
@@ -225,7 +242,7 @@ fun LabeledIcon(
             maxLines = lines.coerceIn(1, 2),
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(labelHeight(labelStyle, lines)),
             onTextLayout = { result ->
                 val width = result.size.width
                 val done = fitted

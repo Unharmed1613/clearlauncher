@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,6 +51,7 @@ import eu.clearlauncher.app.model.WeatherPlace
 import eu.clearlauncher.app.text.hour
 import eu.clearlauncher.app.text.rememberAppText
 import eu.clearlauncher.app.text.time
+import eu.clearlauncher.app.ui.theme.LocalAppFont
 import eu.clearlauncher.app.weather.Coord
 import eu.clearlauncher.app.weather.Day
 import eu.clearlauncher.app.weather.Forecast
@@ -267,6 +270,13 @@ private fun DayList(days: List<Day>, rowHeight: Dp, width: Dp) {
         val widest = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
         with(density) { widest.toDp() + 8.dp }.coerceIn(56.dp, width * 0.4f)
     }
+    // In right-to-left text some fonts come out a little wider than Compose measures them, and "-3°"
+    // wrapped away: a little room to spare for a chosen font, nothing changes for the system's.
+    val spare = LocalAppFont.current != null
+    val rangeWidth = remember(days, labelStyle, density, spare) {
+        if (!spare) 0.dp
+        else with(density) { (days.maxOfOrNull { measurer.measure(it.range(), labelStyle, maxLines = 1).size.width } ?: 0).toDp() + 6.dp }
+    }
     Column(Modifier.fillMaxWidth()) {
         days.forEachIndexed { i, day ->
             Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -289,8 +299,16 @@ private fun DayList(days: List<Day>, rowHeight: Dp, width: Dp) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("${day.maxC.degrees()} / ${day.minC.degrees()}", style = MaterialTheme.typography.bodyMedium, color = color)
+                Text(
+                    day.range(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(min = rangeWidth),
+                )
             }
         }
     }
 }
+
+private fun Day.range(): String = "${maxC.degrees()} / ${minC.degrees()}"

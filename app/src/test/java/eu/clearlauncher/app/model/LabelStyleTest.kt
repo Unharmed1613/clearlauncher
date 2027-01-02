@@ -113,7 +113,8 @@ class LabelStyleTest {
         val style = LabelStyle(sizeSp = 12).textStyle(dark = false, family = FontFamily.Serif)
         assertEquals(FontFamily.Serif, style.fontFamily)
         assertEquals(16.sp, style.lineHeight)
-        // Without it Compose ignores the line height of a single line, and a tall font grows the cell.
-        assertEquals(LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None), style.lineHeightStyle)
+        // Otherwise a single line is never lower than the font itself, and a tall font grows the cell.
+        assertEquals(LineHeightStyle.Mode.Tight, style.lineHeightStyle?.mode)
+        assertEquals(LineHeightStyle.Trim.None, style.lineHeightStyle?.trim)
     }
 }
